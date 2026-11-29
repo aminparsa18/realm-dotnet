@@ -16,11 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -578,7 +574,7 @@ namespace Realms.Tests.Database
             Assert.That((RealmInteger<long>?)rv == null);
             Assert.That((string?)rv == null);
             Assert.That((byte[]?)rv == null);
-            Assert.That((RealmObject?)rv == null);
+            Assert.That((RealmObjectBase?)rv == null);
         }
 
         [Test]

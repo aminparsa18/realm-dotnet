@@ -25,11 +25,7 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using Realms.Logging;
 using static Realms.ChangeSet;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {

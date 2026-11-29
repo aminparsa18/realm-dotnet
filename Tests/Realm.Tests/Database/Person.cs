@@ -18,11 +18,7 @@
 
 using System;
 using System.Collections.Generic;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {

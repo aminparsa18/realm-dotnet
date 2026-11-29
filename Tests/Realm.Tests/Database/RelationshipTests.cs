@@ -20,11 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 // NOTE some of the following data comes from Tim's data used in the Browser screenshot in the Mac app store
 // unlike the Cocoa definitions, we use Pascal casing for properties

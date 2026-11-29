@@ -31,8 +31,6 @@
     <ProjectReference Include="..\..\..\Realm\Realm.SourceGenerator\Realm.SourceGenerator.csproj"
       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
-  <Import Project="..\..\..\Realm\Realm.Fody\InSolutionWeaver.props"
-    Condition="'$(UseRealmNupkgsWithVersion)' == ''" />
   <ItemGroup Condition="'$(UseRealmNupkgsWithVersion)' != ''">
     <PackageReference Include="Realm" PrivateAssets="None" />
   </ItemGroup>
@@ -57,9 +55,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Update="FodyWeavers.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>

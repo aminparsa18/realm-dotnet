@@ -16,13 +16,8 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-#if TEST_WEAVER
-using TestEmbeddedObject = Realms.EmbeddedObject;
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
-#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;

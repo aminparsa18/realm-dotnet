@@ -187,7 +187,6 @@ NDependOut
 *.realm.log_b
 *.xam
 Resource.designer.cs
-FodyWeavers.xsd
 Realm/Realm.Unity/Runtime/**/*.dll
 Realm/Realm.Unity/Runtime/**/*.so
 Realm/Realm.Unity/Runtime/**/*.dylib

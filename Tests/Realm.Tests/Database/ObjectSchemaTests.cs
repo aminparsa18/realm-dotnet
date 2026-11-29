@@ -22,11 +22,7 @@ using System.Linq;
 using MongoDB.Bson;
 using NUnit.Framework;
 using Realms.Schema;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {
@@ -1611,9 +1607,6 @@ namespace Realms.Tests.Database
 
     public partial class RequiredPropertyClass : TestRealmObject
     {
-#if TEST_WEAVER
-        [Required]
-#endif
         public string FooRequired { get; set; } = string.Empty;
     }
 

@@ -14,10 +14,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(TestWeavedClasses)' == 'true'">
-    <DefineConstants>$(DefineConstants);TEST_WEAVER</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="NUnit" />
     <PackageReference Include="NUnitLite" />
@@ -41,7 +37,6 @@
     <ProjectReference Include="..\..\Realm\Realm\Realm.csproj" PrivateAssets="None" />
     <ProjectReference Include="..\..\Realm\Realm.SourceGenerator\Realm.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
-  <Import Project="..\..\Realm\Realm.Fody\InSolutionWeaver.props" Condition="'$(UseRealmNupkgsWithVersion)' == ''" />
   <ItemGroup Condition="'$(UseRealmNupkgsWithVersion)' != ''">
     <PackageReference Include="Realm" PrivateAssets="None" />
   </ItemGroup>

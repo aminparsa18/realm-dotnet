@@ -155,7 +155,7 @@ namespace PerformanceTests
         }
 
         [Explicit]
-        public class RequiredListTypesObject : RealmObject
+        public partial class RequiredListTypesObject : IRealmObject
         {
             public IList<char> CharProperty { get; } = null!;
 

@@ -4,12 +4,9 @@
   </PropertyGroup>
   <!-- Realm runtime and tooling -->
   <ItemGroup>
-    <PackageVersion Include="Fody" Version="6.9.3" />
-    <PackageVersion Include="FodyHelpers" Version="6.9.3" />
     <PackageVersion Include="MongoDB.Bson" Version="3.14.1" />
     <PackageVersion Include="Remotion.Linq" Version="2.2.0" />
     <PackageVersion Include="PolySharp" Version="1.17.1" />
-    <PackageVersion Include="PropertyChanged.Fody" Version="4.1.0" />
   </ItemGroup>
   <!-- Build infrastructure -->
   <ItemGroup>

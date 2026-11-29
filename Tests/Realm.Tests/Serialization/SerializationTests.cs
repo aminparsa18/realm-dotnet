@@ -30,7 +30,6 @@ using static Realms.Tests.TestHelpers;
 
 namespace Realms.Tests.Serialization
 {
-#if !TEST_WEAVER
     [TestFixture(true)]
     [TestFixture(false)]
     public class SerializationTests : RealmInstanceTest
@@ -518,5 +517,4 @@ namespace Realms.Tests.Serialization
             }
         }
     }
-#endif
 }

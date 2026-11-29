@@ -28,11 +28,7 @@ using NUnit.Framework;
 using Realms.Exceptions;
 using Realms.Helpers;
 using Realms.Schema;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {
@@ -134,11 +130,7 @@ namespace Realms.Tests.Database
         {
             var person = new Person();
 
-#if TEST_WEAVER
-            Assert.That(person.ObjectSchema, Is.Null);
-#else
             Assert.That(person.ObjectSchema, Is.Not.Null);
-#endif
             _realm.Write(() =>
             {
                 _realm.Add(person);
@@ -792,11 +784,7 @@ namespace Realms.Tests.Database
         [Ignored]
         public int OnManagedCalled { get; private set; }
 
-#if TEST_WEAVER
-        protected internal override void OnManaged()
-#else
         partial void OnManaged()
-#endif
         {
             OnManagedCalled++;
         }

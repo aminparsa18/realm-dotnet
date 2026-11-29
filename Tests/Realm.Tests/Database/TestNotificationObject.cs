@@ -16,11 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 using System.Collections.Generic;
 using System.Linq;
 

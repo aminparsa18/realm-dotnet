@@ -20,11 +20,7 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 using NUnit.Framework;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {

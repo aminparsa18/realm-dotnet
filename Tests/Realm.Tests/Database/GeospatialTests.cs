@@ -23,13 +23,8 @@ using MongoDB.Bson;
 using NUnit.Framework;
 using Realms.Exceptions;
 
-#if TEST_WEAVER
-using TestEmbeddedObject = Realms.EmbeddedObject;
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {
@@ -424,11 +419,6 @@ namespace Realms.Tests.Database
                 }
             }
 
-#if TEST_WEAVER
-            private CustomGeoPoint()
-            {
-            }
-#endif
 
             public BsonDocument ToBsonDocument()
             {

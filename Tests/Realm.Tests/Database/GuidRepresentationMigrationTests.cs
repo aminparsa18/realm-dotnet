@@ -22,13 +22,8 @@ using System.Linq;
 using MongoDB.Bson;
 using NUnit.Framework;
 using Realms.Logging;
-#if TEST_WEAVER
-using TestEmbeddedObject = Realms.EmbeddedObject;
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {

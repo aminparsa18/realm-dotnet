@@ -9,7 +9,6 @@
     <UseMaui>true</UseMaui>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DisableFody>true</DisableFody>
 
     <ApplicationTitle>Realm Benchmarks</ApplicationTitle>
     <ApplicationId>io.realm.mauibenchmarks</ApplicationId>

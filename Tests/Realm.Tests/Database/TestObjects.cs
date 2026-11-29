@@ -16,13 +16,8 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-#if TEST_WEAVER
-using TestEmbeddedObject = Realms.EmbeddedObject;
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
-#endif
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -60,9 +55,6 @@ namespace Realms.Tests
 
         public Guid GuidProperty { get; set; }
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public string RequiredStringProperty { get; set; } = string.Empty;
 
         public string? StringProperty { get; set; }
@@ -139,14 +131,8 @@ namespace Realms.Tests
 
         public IList<Guid> GuidList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<string> StringList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<byte[]> ByteArrayList { get; } = null!;
 
         public IList<DateTimeOffset> DateTimeOffsetList { get; } = null!;
@@ -208,16 +194,10 @@ namespace Realms.Tests
 
         public ISet<ObjectId> ObjectIdSet { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public ISet<string> StringSet { get; } = null!;
 
         public ISet<string?> NullableStringSet { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public ISet<byte[]> ByteArraySet { get; } = null!;
 
         public ISet<byte[]?> NullableByteArraySet { get; } = null!;
@@ -274,16 +254,10 @@ namespace Realms.Tests
 
         public IList<ObjectId> ObjectIdList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<string> StringList { get; } = null!;
 
         public IList<string?> NullableStringList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<byte[]> ByteArrayList { get; } = null!;
 
         public IList<byte[]?> NullableByteArrayList { get; } = null!;
@@ -342,16 +316,10 @@ namespace Realms.Tests
 
         public IDictionary<string, ObjectId> ObjectIdDict { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, string> StringDict { get; } = null!;
 
         public IDictionary<string, string?> NullableStringDict { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, byte[]> ByteArrayDict { get; } = null!;
 
         public IDictionary<string, byte[]?> NullableByteArrayDict { get; } = null!;
@@ -419,14 +387,8 @@ namespace Realms.Tests
 
         public IList<ObjectId> ObjectIdList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<string> StringList { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<byte[]> ByteArrayList { get; } = null!;
 
         public IList<DateTimeOffset> DateTimeOffsetList { get; } = null!;
@@ -459,14 +421,8 @@ namespace Realms.Tests
 
         public ISet<ObjectId> ObjectIdSet { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public ISet<string> StringSet { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public ISet<byte[]> ByteArraySet { get; } = null!;
 
         public ISet<DateTimeOffset> DateTimeOffsetSet { get; } = null!;
@@ -497,14 +453,8 @@ namespace Realms.Tests
 
         public IDictionary<string, ObjectId> ObjectIdDict { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, string> StringDict { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, byte[]> ByteArrayDict { get; } = null!;
 
         public IDictionary<string, DateTimeOffset> DateTimeOffsetDict { get; } = null!;
@@ -585,9 +535,6 @@ namespace Realms.Tests
 
         public IDictionary<string, ObjectId> ObjectIdDictionary { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, string> StringDictionary { get; } = null!;
 
         public IDictionary<string, string?> NullableStringDictionary { get; } = null!;
@@ -622,9 +569,6 @@ namespace Realms.Tests
 
         public IDictionary<string, byte[]?> NullableBinaryDictionary { get; } = null!;
 
-#if TEST_WEAVER
-        [Required]
-#endif
         public IDictionary<string, byte[]> BinaryDictionary { get; } = null!;
 
         public IDictionary<string, IntPropertyObject?> ObjectDictionary { get; } = null!;
@@ -724,9 +668,6 @@ namespace Realms.Tests
     public partial class RequiredPrimaryKeyStringObject : TestRealmObject
     {
         [PrimaryKey]
-#if TEST_WEAVER
-        [Required]
-#endif
         [MapTo("_id")]
         public string Id { get; set; } = null!;
 
@@ -882,9 +823,6 @@ namespace Realms.Tests
 
     public partial class RequiredStringObject : TestRealmObject
     {
-#if TEST_WEAVER
-        [Required]
-#endif
         public string String { get; set; } = null!;
     }
 
@@ -972,9 +910,6 @@ namespace Realms.Tests
 
     public partial class ObjectWithRequiredStringList : TestRealmObject
     {
-#if TEST_WEAVER
-        [Required]
-#endif
         public IList<string> Strings { get; } = null!;
     }
 
@@ -1141,11 +1076,7 @@ namespace Realms.Tests
     {
         [PrimaryKey]
         [MapTo("_id")]
-#if TEST_WEAVER
-        public string Id { get; private set; } = null!;
-#else
         public string Id { get; private set; }
-#endif
 
         public int Value { get; set; }
 
@@ -1162,26 +1093,13 @@ namespace Realms.Tests
             Id = id;
         }
 
-#if TEST_WEAVER
-        public LinksObject()
-        {
-        }
-#endif
     }
 
     public partial class ObjectWithFtsIndex : TestRealmObject
     {
         [PrimaryKey]
-#if TEST_WEAVER
-        [Required]
-        public string Title { get; set; } = null!;
-#else
         public string Title { get; set; }
-#endif
 
-#if TEST_WEAVER
-        [Required]
-#endif
         [Indexed(IndexType.FullText)]
         public string Summary { get; set; } = string.Empty;
 
@@ -1195,11 +1113,6 @@ namespace Realms.Tests
             NullableSummary = summary;
         }
 
-#if TEST_WEAVER
-        private ObjectWithFtsIndex()
-        {
-        }
-#endif
     }
 
     [Explicit]

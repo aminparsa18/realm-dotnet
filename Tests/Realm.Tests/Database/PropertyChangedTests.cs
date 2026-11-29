@@ -22,11 +22,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
-#if TEST_WEAVER
-using TestRealmObject = Realms.RealmObject;
-#else
 using TestRealmObject = Realms.IRealmObject;
-#endif
 
 namespace Realms.Tests.Database
 {
@@ -882,11 +878,7 @@ namespace Realms.Tests.Database
             }
         }
 
-#if TEST_WEAVER
-        protected override void OnPropertyChanged(string propertyName)
-#else
         partial void OnPropertyChanged(string? propertyName)
-#endif
         {
             if (propertyName == nameof(Birthday))
             {

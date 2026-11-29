@@ -7,7 +7,6 @@
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
     <GenerateProgramFile>false</GenerateProgramFile>
-    <DisableFody>true</DisableFody>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
