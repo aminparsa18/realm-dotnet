@@ -919,7 +919,6 @@ namespace Realms.Tests.Database
             Assert.That(recursiveObjViaBacklinks, Is.EqualTo(parent.RecursiveObject));
             Assert.That(recursiveObjViaBacklinks.DynamicApi.Get<string>(nameof(EmbeddedLevel1.String)), Is.EqualTo("level 1"));
 
-#if !UNITY
             dynamic dynamicParentViaBacklinks = topLevelBacklinks.Single();
             Assert.That(dynamicParentViaBacklinks, Is.EqualTo(parent));
 
@@ -927,7 +926,6 @@ namespace Realms.Tests.Database
 
             Assert.That(dynamicRecursiveObjViaBacklinks, Is.EqualTo(parent.RecursiveObject));
             Assert.That(dynamicRecursiveObjViaBacklinks.String, Is.EqualTo("level 1"));
-#endif
 
             var secondLevelBacklinks = parent.RecursiveObject.Child.DynamicApi.GetBacklinksFromType(nameof(EmbeddedLevel1), nameof(EmbeddedLevel1.Child));
             Assert.That(secondLevelBacklinks.Count(), Is.EqualTo(1));

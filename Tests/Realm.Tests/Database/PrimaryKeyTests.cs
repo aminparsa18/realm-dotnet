@@ -154,7 +154,6 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(firstValue).ToString()));
             Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(secondValue).ToString()));
 
-#if !UNITY
             dynamic dynamicObj = obj;
 
             Assert.DoesNotThrow(() => SetDynamicValue(firstValue));
@@ -203,7 +202,6 @@ namespace Realms.Tests.Database
                     }
                 });
             }
-#endif
         }
 
         [TestCaseSource(nameof(PKTestCases))]

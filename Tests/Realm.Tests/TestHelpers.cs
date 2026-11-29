@@ -183,11 +183,7 @@ namespace Realms.Tests
         {
             get
             {
-#if UNITY
-                return true;
-#else
                 return false;
-#endif
             }
         }
 

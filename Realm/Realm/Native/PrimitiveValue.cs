@@ -337,14 +337,7 @@ namespace Realms.Native
 
             var byteCount = Encoding.UTF8.GetMaxByteCount(value.Length);
             var buffer = arena.Allocate<byte>(byteCount + 1);
-#if NETCOREAPP2_1_OR_GREATER
             byteCount = Encoding.UTF8.GetBytes(value, new Span<byte>(buffer.Data, buffer.Length));
-#else
-            fixed (char* stringBytes = value)
-            {
-                byteCount = Encoding.UTF8.GetBytes(stringBytes, value.Length, buffer.Data, buffer.Length);
-            }
-#endif
 
             buffer.Data[byteCount] = 0;
             return new StringValue { data = buffer.Data, size = byteCount };

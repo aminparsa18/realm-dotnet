@@ -76,7 +76,6 @@ namespace Realms.Tests.Database
                 Assert.That(allTypesObject.DynamicApi.Get<char?>(nameof(AllTypesObject.NullableCharProperty)), Is.EqualTo('o'));
                 Assert.That(allTypesObject.DynamicApi.Get<string>(nameof(AllTypesObject.StringProperty)), Is.EqualTo("o"));
 
-#if !UNITY
                 var dynamicAto = realm.Write(() =>
                 {
                     dynamic ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
@@ -92,7 +91,6 @@ namespace Realms.Tests.Database
                 Assert.That((char)dynamicAto.CharProperty, Is.EqualTo('F'));
                 Assert.That((char)dynamicAto.NullableCharProperty, Is.EqualTo('o'));
                 Assert.That(dynamicAto.StringProperty, Is.EqualTo("o"));
-#endif
             });
         }
 
@@ -103,9 +101,7 @@ namespace Realms.Tests.Database
             Assert.That(() => _ = ato.DynamicApi, Throws.TypeOf<NotSupportedException>());
         }
 
-#if !UNITY // Unity doesn't support generic test cases
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndGetValueCases))]
-#endif
         public void SetAndGetValue<T>(string propertyName, T propertyValue)
         {
             RunTestInAllModes((realm, isDynamic) =>
@@ -143,9 +139,7 @@ namespace Realms.Tests.Database
             });
         }
 
-#if !UNITY // Unity doesn't support generic test cases
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndReplaceWithNullCases))]
-#endif
         public void SetValueAndReplaceWithNull<T>(string propertyName, T propertyValue)
         {
             RunTestInAllModes((realm, isDynamic) =>
@@ -228,7 +222,6 @@ namespace Realms.Tests.Database
 
                 Assert.That(allTypesObject.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)), Is.EqualTo(rv));
 
-#if !UNITY
                 var dynamicAto = realm.Write(() =>
                 {
                     dynamic ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
@@ -239,7 +232,6 @@ namespace Realms.Tests.Database
                 });
 
                 Assert.That((RealmValue)dynamicAto.RealmValueProperty, Is.EqualTo(rv));
-#endif
             });
         }
 
@@ -260,7 +252,6 @@ namespace Realms.Tests.Database
 
                 Assert.That(ato.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)), Is.EqualTo(rv));
 
-#if !UNITY
                 var (dynamicAto, dynamicRV) = realm.Write(() =>
                 {
                     dynamic intObject = realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId());
@@ -273,7 +264,6 @@ namespace Realms.Tests.Database
                 });
 
                 Assert.That((RealmValue)dynamicAto.RealmValueProperty, Is.EqualTo(dynamicRV));
-#endif
             });
         }
 

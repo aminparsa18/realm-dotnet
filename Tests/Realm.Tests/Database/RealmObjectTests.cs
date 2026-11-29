@@ -304,7 +304,6 @@ namespace Realms.Tests.Database
             });
         }
 
-#if !UNITY
 
         [Test]
         public void RealmObject_WhenSerialized_NewtonsoftJson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
@@ -312,7 +311,6 @@ namespace Realms.Tests.Database
             TestSerialization(managed, obj => Newtonsoft.Json.JsonConvert.SerializeObject(obj), expectCollections: true);
         }
 
-#endif
 
         private void TestSerialization(bool managed, Func<SerializedObject, string> serializationFunction, bool expectCollections = false)
         {

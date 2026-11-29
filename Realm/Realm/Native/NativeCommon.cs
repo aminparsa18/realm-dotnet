@@ -23,9 +23,6 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Realms.Helpers;
 using Realms.Logging;
-#if !NET5_0_OR_GREATER
-using System.IO;
-#endif
 
 namespace Realms
 {
@@ -43,7 +40,6 @@ namespace Realms
         {
             if (Interlocked.CompareExchange(ref _isInitialized, 1, 0) == 0)
             {
-#if NET5_0_OR_GREATER
                 if (OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
                 {
                     NativeLibrary.SetDllImportResolver(typeof(NativeCommon).Assembly, (libraryName, assembly, searchPath) =>
@@ -56,19 +52,6 @@ namespace Realms
                         return NativeLibrary.Load(libraryName, assembly, searchPath);
                     });
                 }
-#else
-                if (Environment.OSVersion.Platform == PlatformID.Win32NT)
-                {
-                    // This is the path for regular windows apps using NuGet.
-                    AddWindowsWrappersToPath("lib\\win32");
-
-                    // This is the path for Unity apps built as standalone.
-                    AddWindowsWrappersToPath("..\\Plugins", isUnityTarget: true);
-
-                    // This is the path in the Unity package - it is what the Editor uses.
-                    AddWindowsWrappersToPath("Windows", isUnityTarget: true);
-                }
-#endif
 
                 SynchronizationContextScheduler.Initialize();
                 SharedRealmHandle.Initialize();
@@ -106,32 +89,5 @@ namespace Realms
             }
         }
 
-#if !NET5_0_OR_GREATER
-
-        private static void AddWindowsWrappersToPath(string relativePath, bool isUnityTarget = false)
-        {
-            try
-            {
-                var assemblyLocation = Path.GetDirectoryName(typeof(NativeCommon).Assembly.Location)!;
-
-                // Unity doesn't support arm/arm64 builds for windows - only through UWP, so we're not
-                // special-casing the naming there.
-                var architecture = RuntimeInformation.ProcessArchitecture switch
-                {
-                    Architecture.X86 => "x86",
-                    Architecture.X64 => isUnityTarget ? "x86_64" : "x64",
-                    Architecture.Arm64 => "arm64",
-                    _ => throw new NotSupportedException($"Unknown architecture: {RuntimeInformation.ProcessArchitecture}"),
-                };
-
-                var expectedFilePath = Path.GetFullPath(Path.Combine(assemblyLocation, relativePath, architecture));
-                var path = expectedFilePath + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
-                Environment.SetEnvironmentVariable("PATH", path, EnvironmentVariableTarget.Process);
-            }
-            catch
-            {
-            }
-        }
-#endif
     }
 }
