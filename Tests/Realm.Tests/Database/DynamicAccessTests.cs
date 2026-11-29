@@ -1,4 +1,4 @@
-////////////////////////////////////////////////////////////////////////////
+﻿////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2016 Realm Inc.
 //
@@ -22,6 +22,7 @@ using System.Runtime.CompilerServices;
 using Microsoft.CSharp.RuntimeBinder;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using Realms.Dynamic;
 using Realms.Exceptions;
 using Realms.Helpers;
@@ -62,7 +63,7 @@ namespace Realms.Tests.Database
                 var allTypesObject = realm.Write(() =>
                 {
                     var ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
-                    Assert.That(ato, isDynamic ? Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
+                    Assert.That(ato, isDynamic ? (IResolveConstraint)Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
 
                     ato.DynamicApi.Set(nameof(AllTypesObject.CharProperty), 'F');
                     ato.DynamicApi.Set(nameof(AllTypesObject.NullableCharProperty), 'o');
@@ -79,7 +80,7 @@ namespace Realms.Tests.Database
                 var dynamicAto = realm.Write(() =>
                 {
                     dynamic ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
-                    Assert.That(ato, isDynamic ? Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
+                    Assert.That(ato, isDynamic ? (IResolveConstraint)Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
 
                     ato.CharProperty = 'F';
                     ato.NullableCharProperty = 'o';

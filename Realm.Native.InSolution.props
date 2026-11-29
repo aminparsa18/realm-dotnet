@@ -1,0 +1,47 @@
+<Project>
+  <!--
+    Native Realm wrappers for MAUI heads (Android, iOS, Mac Catalyst, Windows) built from this repo.
+    Import from a MAUI project that references Realm.csproj directly. Skipped when UseRealmNupkgsWithVersion is set.
+  -->
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios')) AND '$(UseRealmNupkgsWithVersion)' == ''">
+    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\iphoneos\$(Configuration)\realm-wrappers.framework" Condition="$(RuntimeIdentifier.StartsWith('ios-'))">
+      <Kind>Framework</Kind>
+      <SmartLink>False</SmartLink>
+    </NativeReference>
+    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\iphonesimulator\$(Configuration)\realm-wrappers.framework" Condition="!$(RuntimeIdentifier.StartsWith('ios-'))">
+      <Kind>Framework</Kind>
+      <SmartLink>False</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('-maccatalyst')) AND '$(UseRealmNupkgsWithVersion)' == ''">
+    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\macosx\$(Configuration)\realm-wrappers.framework">
+      <Kind>Framework</Kind>
+      <SmartLink>False</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="$(TargetFramework.Contains('-windows')) AND '$(UseRealmNupkgsWithVersion)' == ''">
+    <None Include="$(MSBuildThisFileDirectory)wrappers\build\Windows\$(Configuration)-x64\realm-wrappers.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Condition="$(TargetFramework.Contains('-android')) AND '$(UseRealmNupkgsWithVersion)' == ''">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86\librealm-wrappers.so">
+      <Link>lib\x86\librealm-wrappers.so</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </AndroidNativeLibrary>
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86_64\librealm-wrappers.so">
+      <Link>lib\x86_64\librealm-wrappers.so</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </AndroidNativeLibrary>
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so">
+      <Link>lib\arm64-v8a\librealm-wrappers.so</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </AndroidNativeLibrary>
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-armeabi-v7a\librealm-wrappers.so">
+      <Link>lib\armeabi-v7a\librealm-wrappers.so</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </AndroidNativeLibrary>
+  </ItemGroup>
+</Project>

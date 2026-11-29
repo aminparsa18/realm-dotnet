@@ -1,4 +1,4 @@
-////////////////////////////////////////////////////////////////////////////
+﻿////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2016 Realm Inc.
 //
@@ -554,7 +554,7 @@ namespace Realms.Tests.Database
             {
                 var dani = FindOwner(realm, "Dani");
                 var iter = GetDogs(dani).GetEnumerator();
-                Assert.IsNotNull(iter);
+                Assert.That((object)iter, Is.Not.Null);
 
                 var movedOnToFirstItem = iter.MoveNext();
                 Assert.That(movedOnToFirstItem, Is.False);
@@ -570,7 +570,7 @@ namespace Realms.Tests.Database
             {
                 dynamic dani = FindOwner(realm, "Dani");
                 var iter = dani.Dogs.GetEnumerator();
-                Assert.IsNotNull(iter);
+                Assert.That((object)iter, Is.Not.Null);
 
                 var movedOnToFirstItem = iter.MoveNext();
                 Assert.That(movedOnToFirstItem, Is.False);

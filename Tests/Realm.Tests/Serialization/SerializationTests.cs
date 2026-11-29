@@ -354,7 +354,7 @@ namespace Realms.Tests.Serialization
         };
 
         [TestCaseSource(nameof(PrimitiveTestCases))]
-        public void RealmObject_Primitive_Serializes(TestCaseData<AllTypesObject> testCase)
+        public void RealmObject_Primitive_Serializes(TestHelpers.TestCaseData<AllTypesObject> testCase)
         {
             var original = testCase.Value;
             AddIfNecessary(original);
@@ -368,7 +368,7 @@ namespace Realms.Tests.Serialization
         }
 
         [TestCaseSource(nameof(RealmValueObjectTestCases))]
-        public void RealmObject_RealmValue_Serializes(TestCaseData<AllTypesObject> testCase)
+        public void RealmObject_RealmValue_Serializes(TestHelpers.TestCaseData<AllTypesObject> testCase)
         {
             var original = testCase.Value;
             var originalLink = original.RealmValueProperty.AsRealmObject<LinksObject>();
@@ -390,7 +390,7 @@ namespace Realms.Tests.Serialization
          * Nevertheless, the correctness of the serialization and deserialization is proven in the tests in MongoClientTests.cs
          */
         [TestCaseSource(nameof(LinksTestCases))]
-        public void RealmObject_Links_Serializes(TestCaseData<LinksObject> testCase)
+        public void RealmObject_Links_Serializes(TestHelpers.TestCaseData<LinksObject> testCase)
         {
             var linksObj = testCase.Value;
             AddIfNecessary(linksObj);
@@ -462,7 +462,7 @@ namespace Realms.Tests.Serialization
          * Nevertheless, the correctness of the serialization and deserialization is proven in the tests in MongoClientTests.cs
          */
         [TestCaseSource(nameof(EmbeddedTestCases))]
-        public void RealmObject_Embedded_Serializes(TestCaseData<ObjectWithEmbeddedProperties> testCase)
+        public void RealmObject_Embedded_Serializes(TestHelpers.TestCaseData<ObjectWithEmbeddedProperties> testCase)
         {
             var original = testCase.Value;
             AddIfNecessary(original);
@@ -490,7 +490,7 @@ namespace Realms.Tests.Serialization
         }
 
         [TestCaseSource(nameof(CollectionTestCases))]
-        public void CollectionsObject_Serializes(TestCaseData<Property> testCase)
+        public void CollectionsObject_Serializes(TestHelpers.TestCaseData<Property> testCase)
         {
             var prop = testCase.Value;
             var original = new CollectionsObject();

@@ -34,7 +34,7 @@ namespace SourceGeneratorTests
         {
             public Test()
             {
-                ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
+                ReferenceAssemblies = new ReferenceAssemblies("net10.0", new PackageIdentity("Microsoft.NETCore.App.Ref", "10.0.0"), System.IO.Path.Combine("ref", "net10.0"));
                 TestState.AdditionalReferences.Add(typeof(ObjectId).Assembly.Location);
                 TestState.AdditionalReferences.Add(typeof(Realms.Realm).Assembly.Location);
 
