@@ -88,8 +88,6 @@ namespace Realms.Tests.Database
 
         private void RunDynamicTestInAllModes(Action<Realm> test)
         {
-            TestHelpers.IgnoreOnUnity();
-
             RunTestInAllModes(test);
         }
 

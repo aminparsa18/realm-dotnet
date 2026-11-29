@@ -857,8 +857,6 @@ namespace Realms.Tests.Database
         [Test]
         public void DynamicBacklinks()
         {
-            TestHelpers.IgnoreOnUnity();
-
             var parent = new ObjectWithEmbeddedProperties
             {
                 RecursiveObject = new EmbeddedLevel1

@@ -112,8 +112,6 @@ namespace Realms.Tests
 
         public static async Task WaitUntilReferencesAreCollected(int milliseconds, params WeakReference[] references)
         {
-            IgnoreOnUnity("Waiting on GC seems to lock up on Unity on Linux.", OSPlatform.Linux);
-
             using var cts = new CancellationTokenSource(milliseconds);
 
             try
@@ -177,37 +175,12 @@ namespace Realms.Tests
             }
         }
 
-        public static bool IsUWP { get; set; }
-
-        public static bool IsUnity
-        {
-            get
-            {
-                return false;
-            }
-        }
-
-        [System.Diagnostics.Conditional("UNITY")]
-        public static void IgnoreOnUnity(string message = "dynamic is not supported on Unity", OSPlatform? platform = null)
-        {
-            if (platform == null || RuntimeInformation.IsOSPlatform(platform.Value))
-            {
-                Assert.Ignore(message);
-            }
-        }
-
         public static Func<HttpMessageHandler> TestHttpHandlerFactory = () => new HttpClientHandler();
-
-        private static readonly decimal _decimalValue = 1.23456789M;
 
         public static readonly Action _preserveAction;
 
         static TestHelpers()
         {
-            // Preserve the >= and <= operators on System.decimal as IL2CPP will strip them otherwise.
-            _ = decimal.MaxValue >= _decimalValue;
-            _ = decimal.MinValue <= _decimalValue;
-
             _preserveAction = () =>
             {
                 // Preserve all the realm.Find<T> overloads
