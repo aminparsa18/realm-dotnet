@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <ItemGroup Label="References">
-    <PackageReference Include="MongoDB.Bson" Version="3.14.1" />
+    <PackageReference Include="MongoDB.Bson" />
   </ItemGroup>
 
   <ItemGroup>
