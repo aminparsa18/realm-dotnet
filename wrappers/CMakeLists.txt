@@ -21,6 +21,14 @@ if(ANDROID)
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
 endif()
 
+# Newer Clang (Xcode, Android NDK r29+) rejects the std::is_pod specializations in realm-core's bundled S2
+# library (-Winvalid-specialization, an error by default). They are harmless, so that diagnostic is turned off.
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-Winvalid-specialization REALM_DOTNET_HAVE_WINVALID_SPECIALIZATION)
+if(REALM_DOTNET_HAVE_WINVALID_SPECIALIZATION)
+  add_compile_options(-Wno-invalid-specialization)
+endif()
+
 option(REALM_DOTNET_BUILD_CORE_FROM_SOURCE "Build Realm Core from source, as opposed to downloading prebuilt binaries" ON)
 
 if(REALM_DOTNET_BUILD_CORE_FROM_SOURCE)
