@@ -67,6 +67,7 @@ namespace SourceGeneratorTests
             test.TestState.Sources.Add(source);
             test.TestState.GeneratedSources.Add((typeof(RealmGenerator), generatedFileName, generated));
             test.TestState.AnalyzerConfigFiles.Add(("/.globalConfig", BuildGlobalOptions(options)));
+            AddExpectedModuleInitializer(test, (source, new[] { className }));
 
             await test.RunAsync();
         }
