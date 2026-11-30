@@ -4,7 +4,7 @@
 
 A personal fork of `realm-dotnet` (upstream is no longer maintained), being reshaped into a **MAUI-only** local database library. It may be renamed and republished as `Plugin.Maui.Realm`. The only target that matters is .NET MAUI on Android, iOS and Windows. If something does not serve MAUI, it is a candidate for removal.
 
-Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `community`.
+Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `main`.
 
 ## Direction and decisions already made
 

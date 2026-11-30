@@ -5,7 +5,7 @@ name: Main Build
 'on':
   push:
     branches:
-    - community
+    - main
   workflow_dispatch:
     inputs:
       publish-prerelease:

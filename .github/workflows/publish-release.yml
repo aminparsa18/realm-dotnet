@@ -60,7 +60,7 @@ jobs:
         artifacts: Realm/packages/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz
         bodyFile: Realm/packages/ExtractedChangelog/ExtractedChangelog.md
         name: ${{ steps.get-version.outputs.package_version }}
-        commit: community
+        commit: main
         tag: ${{ steps.get-version.outputs.package_version }}
         token: ${{ secrets.GITHUB_TOKEN }}
         draft: false
@@ -90,7 +90,7 @@ jobs:
         title: Prepare for vNext
         body: Update Changelog for vNext
         delete-branch: true
-        base: community
+        base: main
         commit-message: Prepare for vNext
         labels: no-jira-ticket
     - name: Merge Pull Request
