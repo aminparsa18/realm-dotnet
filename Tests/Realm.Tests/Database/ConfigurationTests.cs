@@ -20,18 +20,18 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ConfigurationTests : RealmInstanceTest
     {
         protected override bool OverrideDefaultConfig => false;
 
-        [Test]
+        [Fact]
         public void DefaultConfigurationShouldHaveValidPath()
         {
             // Arrange
@@ -41,7 +41,7 @@ namespace Realms.Tests.Database
             Assert.That(Path.IsPathRooted(config.DatabasePath));
         }
 
-        [Test]
+        [Fact]
         public void CanSetConfigurationPartialPath()
         {
             // Arrange
@@ -52,7 +52,7 @@ namespace Realms.Tests.Database
             Assert.That(config.DatabasePath, Does.EndWith(Path.Combine("jan", "docs", "default.realm")));
         }
 
-        [Test]
+        [Fact]
         public void PathIsCanonicalised()
         {
             // Arrange
@@ -64,7 +64,7 @@ namespace Realms.Tests.Database
             Assert.That(config.DatabasePath, Does.Not.Contain(".."));  // our use of relative up and down again was normalised out
         }
 
-        [Test]
+        [Fact]
         public void CanOverrideConfigurationFilename()
         {
             // Arrange
@@ -75,7 +75,7 @@ namespace Realms.Tests.Database
             Assert.That(config2.DatabasePath, Does.EndWith("fred.realm"));
         }
 
-        [Test]
+        [Fact]
         public void CanSetDefaultConfiguration()
         {
             // Arrange
@@ -86,7 +86,7 @@ namespace Realms.Tests.Database
             Assert.That(RealmConfiguration.DefaultConfiguration.DatabasePath, Does.EndWith("fred.realm"));
         }
 
-        [Test]
+        [Fact]
         public void EncryptionKeyMustBe64Bytes()
         {
             // Arrange
@@ -99,7 +99,7 @@ namespace Realms.Tests.Database
             Assert.That(() => config.EncryptionKey = bigKey, Throws.TypeOf<FormatException>());
         }
 
-        [Test]
+        [Fact]
         public void ValidEncryptionKeyAccepted()
         {
             // Arrange
@@ -110,7 +110,7 @@ namespace Realms.Tests.Database
             Assert.That(() => config.EncryptionKey = null, Throws.Nothing);
         }
 
-        [Test]
+        [Fact]
         public void UnableToOpenWithNoKey()
         {
             // Arrange
@@ -125,7 +125,7 @@ namespace Realms.Tests.Database
             Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
         }
 
-        [Test]
+        [Fact]
         public void UnableToOpenWithKeyIfNotEncrypted()
         {
             // Arrange
@@ -139,7 +139,7 @@ namespace Realms.Tests.Database
             Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
         }
 
-        [Test]
+        [Fact]
         public void UnableToOpenWithDifferentKey()
         {
             // Arrange
@@ -155,7 +155,7 @@ namespace Realms.Tests.Database
             Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
         }
 
-        [Test]
+        [Fact]
         public void AbleToReopenEncryptedWithSameKey()
         {
             // Arrange
@@ -179,7 +179,7 @@ namespace Realms.Tests.Database
             }, Throws.Nothing);
         }
 
-        [Test]
+        [Fact]
         public void ReadOnlyFilesMustExist()
         {
             // Arrange
@@ -189,7 +189,7 @@ namespace Realms.Tests.Database
             Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmFileNotFoundException>());
         }
 
-        [Test]
+        [Fact]
         public void ReadOnlyRealmsWillNotAutoMigrate()
         {
             // Arrange
@@ -201,7 +201,7 @@ namespace Realms.Tests.Database
             Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmMigrationNeededException>());
         }
 
-        [Test]
+        [Fact]
         public void ReadOnlyRealmsArentWritable()
         {
             _configuration.SchemaVersion = 0;  // must set version before file can be opened readOnly
@@ -226,7 +226,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void DuplicateClassNames_ThrowsException()
         {
             var ex = Assert.Throws<ArgumentException>(() => _ = new RealmConfiguration
@@ -242,7 +242,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Bar.DuplicateClass"));
         }
 
-        [Test]
+        [Fact]
         public void Configuration_WhenCreatedFromMultipleThreads_DoesntThrow()
         {
             TestHelpers.RunAsyncTest(async () =>

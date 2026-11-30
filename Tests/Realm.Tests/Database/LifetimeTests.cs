@@ -17,14 +17,14 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class LifetimeTests : RealmTest
     {
-        [Test]
+        [Fact]
         public void RealmObjectsShouldKeepRealmAlive()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -48,7 +48,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void FinalizedRealmsShouldNotInvalidateSiblingRealms()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -75,7 +75,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TransactionShouldHoldStrongReferenceToRealm()
         {
             TestHelpers.RunAsyncTest(async () =>

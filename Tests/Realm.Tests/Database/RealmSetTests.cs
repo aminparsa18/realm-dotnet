@@ -23,12 +23,12 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmSetTests : RealmInstanceTest
     {
         #region Boolean
@@ -59,38 +59,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<bool?>(new bool?[] { null, null }, new bool?[] { null, false }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(BoolTestValues))]
         public void RealmSet_WhenUnmanaged_Bool(TestCaseData<bool> testData)
         {
             RunUnmanagedTests(o => o.BooleanSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBoolTestValues))]
         public void RealmSet_WhenUnmanaged_NullableBool(TestCaseData<bool?> testData)
         {
             RunUnmanagedTests(o => o.NullableBooleanSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(BoolTestValues))]
         public void RealmSet_WhenManaged_Bool(TestCaseData<bool> testData)
         {
             RunManagedTests(o => o.BooleanSet, o => o.BooleanList, o => o.BooleanDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBoolTestValues))]
         public void RealmSet_WhenManaged_NullableBool(TestCaseData<bool?> testData)
         {
             RunManagedTests(o => o.NullableBooleanSet, o => o.NullableBooleanList, o => o.NullableBooleanDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Bool_Notifications()
         {
             var testData = new TestCaseData<bool>(true);
             RunManagedNotificationsTests(o => o.BooleanSet, testData, newValue: false);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableBool_Notifications()
         {
             var testData = new TestCaseData<bool?>(true);
@@ -130,38 +134,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<byte?>(new byte?[] { null, null }, new byte?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void RealmSet_WhenUnmanaged_Byte(TestCaseData<byte> testData)
         {
             RunUnmanagedTests(o => o.ByteSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void RealmSet_WhenUnmanaged_NullableByte(TestCaseData<byte?> testData)
         {
             RunUnmanagedTests(o => o.NullableByteSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void RealmSet_WhenManaged_Byte(TestCaseData<byte> testData)
         {
             RunManagedTests(o => o.ByteSet, o => o.ByteList, o => o.ByteDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void RealmSet_WhenManaged_NullableByte(TestCaseData<byte?> testData)
         {
             RunManagedTests(o => o.NullableByteSet, o => o.NullableByteList, o => o.NullableByteDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Byte_Notifications()
         {
             var testData = new TestCaseData<byte>(123, 99);
             RunManagedNotificationsTests(o => o.ByteSet, testData, newValue: (byte)111);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableByte_Notifications()
         {
             var testData = new TestCaseData<byte?>(123, null, 99);
@@ -201,38 +209,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<short?>(new short?[] { null, null }, new short?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void RealmSet_WhenUnmanaged_Int16(TestCaseData<short> testData)
         {
             RunUnmanagedTests(o => o.Int16Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void RealmSet_WhenUnmanaged_NullableInt16(TestCaseData<short?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt16Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void RealmSet_WhenManaged_Int16(TestCaseData<short> testData)
         {
             RunManagedTests(o => o.Int16Set, o => o.Int16List, o => o.Int16Dict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void RealmSet_WhenManaged_NullableInt16(TestCaseData<short?> testData)
         {
             RunManagedTests(o => o.NullableInt16Set, o => o.NullableInt16List, o => o.NullableInt16Dict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Int16_Notifications()
         {
             var testData = new TestCaseData<short>(999, 99);
             RunManagedNotificationsTests(o => o.Int16Set, testData, newValue: (short)111);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableInt16_Notifications()
         {
             var testData = new TestCaseData<short?>(999, null, 99);
@@ -272,38 +284,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<int?>(new int?[] { null, null }, new int?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void RealmSet_WhenUnmanaged_Int32(TestCaseData<int> testData)
         {
             RunUnmanagedTests(o => o.Int32Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void RealmSet_WhenUnmanaged_NullableInt32(TestCaseData<int?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt32Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void RealmSet_WhenManaged_Int32(TestCaseData<int> testData)
         {
             RunManagedTests(o => o.Int32Set, o => o.Int32List, o => o.Int32Dict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void RealmSet_WhenManaged_NullableInt32(TestCaseData<int?> testData)
         {
             RunManagedTests(o => o.NullableInt32Set, o => o.NullableInt32List, o => o.NullableInt32Dict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Int32_Notifications()
         {
             var testData = new TestCaseData<int>(123456789, 99);
             RunManagedNotificationsTests(o => o.Int32Set, testData, newValue: int.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableInt32_Notifications()
         {
             var testData = new TestCaseData<int?>(123, null, 99);
@@ -343,38 +359,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<long?>(new long?[] { null, null }, new long?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void RealmSet_WhenUnmanaged_Int64(TestCaseData<long> testData)
         {
             RunUnmanagedTests(o => o.Int64Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void RealmSet_WhenUnmanaged_NullableInt64(TestCaseData<long?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt64Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void RealmSet_WhenManaged_Int64(TestCaseData<long> testData)
         {
             RunManagedTests(o => o.Int64Set, o => o.Int64List, o => o.Int64Dict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void RealmSet_WhenManaged_NullableInt64(TestCaseData<long?> testData)
         {
             RunManagedTests(o => o.NullableInt64Set, o => o.NullableInt64List, o => o.NullableInt64Dict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Int64_Notifications()
         {
             var testData = new TestCaseData<long>(123, 99);
             RunManagedNotificationsTests(o => o.Int64Set, testData, newValue: long.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableInt64_Notifications()
         {
             var testData = new TestCaseData<long?>(123, null, 99);
@@ -414,38 +434,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<float?>(new float?[] { null, null }, new float?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(FloatTestValues))]
         public void RealmSet_WhenUnmanaged_Float(TestCaseData<float> testData)
         {
             RunUnmanagedTests(o => o.SingleSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableFloatTestValues))]
         public void RealmSet_WhenUnmanaged_NullableFloat(TestCaseData<float?> testData)
         {
             RunUnmanagedTests(o => o.NullableSingleSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(FloatTestValues))]
         public void RealmSet_WhenManaged_Float(TestCaseData<float> testData)
         {
             RunManagedTests(o => o.SingleSet, o => o.SingleList, o => o.SingleDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableFloatTestValues))]
         public void RealmSet_WhenManaged_NullableFloat(TestCaseData<float?> testData)
         {
             RunManagedTests(o => o.NullableSingleSet, o => o.NullableSingleList, o => o.NullableSingleDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Float_Notifications()
         {
             var testData = new TestCaseData<float>(123.456f, 99);
             RunManagedNotificationsTests(o => o.SingleSet, testData, newValue: float.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableFloat_Notifications()
         {
             var testData = new TestCaseData<float?>(123.567f, null, 99);
@@ -485,38 +509,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<double?>(new double?[] { null, null }, new double?[] { null, 6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void RealmSet_WhenUnmanaged_Double(TestCaseData<double> testData)
         {
             RunUnmanagedTests(o => o.DoubleSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void RealmSet_WhenUnmanaged_NullableDouble(TestCaseData<double?> testData)
         {
             RunUnmanagedTests(o => o.NullableDoubleSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void RealmSet_WhenManaged_Double(TestCaseData<double> testData)
         {
             RunManagedTests(o => o.DoubleSet, o => o.DoubleList, o => o.DoubleDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void RealmSet_WhenManaged_NullableDouble(TestCaseData<double?> testData)
         {
             RunManagedTests(o => o.NullableDoubleSet, o => o.NullableDoubleList, o => o.NullableDoubleDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Double_Notifications()
         {
             var testData = new TestCaseData<double>(123.9999, 99);
             RunManagedNotificationsTests(o => o.DoubleSet, testData, newValue: double.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableDouble_Notifications()
         {
             var testData = new TestCaseData<double?>(123.1111, null, 99);
@@ -560,38 +588,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<decimal?>(new decimal?[] { 1.9357683758257382523m, null, 8.75878832943928m }, new decimal?[] { 1.9357683758257382523m, 8.75878832943928m }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void RealmSet_WhenUnmanaged_Decimal(TestCaseData<decimal> testData)
         {
             RunUnmanagedTests(o => o.DecimalSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void RealmSet_WhenUnmanaged_NullableDecimal(TestCaseData<decimal?> testData)
         {
             RunUnmanagedTests(o => o.NullableDecimalSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void RealmSet_WhenManaged_Decimal(TestCaseData<decimal> testData)
         {
             RunManagedTests(o => o.DecimalSet, o => o.DecimalList, o => o.DecimalDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void RealmSet_WhenManaged_NullableDecimal(TestCaseData<decimal?> testData)
         {
             RunManagedTests(o => o.NullableDecimalSet, o => o.NullableDecimalList, o => o.NullableDecimalDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Decimal_Notifications()
         {
             var testData = new TestCaseData<decimal>(123.7777777m, 99);
             RunManagedNotificationsTests(o => o.DecimalSet, testData, newValue: decimal.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableDecimal_Notifications()
         {
             var testData = new TestCaseData<decimal?>(123.999999999m, null, 99);
@@ -646,38 +678,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1.9357683758257382523m, null, 8.75878832943928m }, new Decimal128?[] { 1.9357683758257382523m, 8.75878832943928m }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void RealmSet_WhenUnmanaged_Decimal128(TestCaseData<Decimal128> testData)
         {
             RunUnmanagedTests(o => o.Decimal128Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void RealmSet_WhenUnmanaged_NullableDecimal128(TestCaseData<Decimal128?> testData)
         {
             RunUnmanagedTests(o => o.NullableDecimal128Set, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void RealmSet_WhenManaged_Decimal128(TestCaseData<Decimal128> testData)
         {
             RunManagedTests(o => o.Decimal128Set, o => o.Decimal128List, o => o.Decimal128Dict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void RealmSet_WhenManaged_NullableDecimal128(TestCaseData<Decimal128?> testData)
         {
             RunManagedTests(o => o.NullableDecimal128Set, o => o.NullableDecimal128List, o => o.NullableDecimal128Dict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Decimal128_Notifications()
         {
             var testData = new TestCaseData<Decimal128>(123.9999999999m, 99);
             RunManagedNotificationsTests(o => o.Decimal128Set, testData, newValue: Decimal128.MinValue);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableDecimal128_Notifications()
         {
             var testData = new TestCaseData<Decimal128?>(123, null, 99.123456789m);
@@ -726,38 +762,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<ObjectId?>(new ObjectId?[] { null, null }, new ObjectId?[] { null, ObjectId6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void RealmSet_WhenUnmanaged_ObjectId(TestCaseData<ObjectId> testData)
         {
             RunUnmanagedTests(o => o.ObjectIdSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void RealmSet_WhenUnmanaged_NullableObjectId(TestCaseData<ObjectId?> testData)
         {
             RunUnmanagedTests(o => o.NullableObjectIdSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void RealmSet_WhenManaged_ObjectId(TestCaseData<ObjectId> testData)
         {
             RunManagedTests(o => o.ObjectIdSet, o => o.ObjectIdList, o => o.ObjectIdDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void RealmSet_WhenManaged_NullableObjectId(TestCaseData<ObjectId?> testData)
         {
             RunManagedTests(o => o.NullableObjectIdSet, o => o.NullableObjectIdList, o => o.NullableObjectIdDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_ObjectId_Notifications()
         {
             var testData = new TestCaseData<ObjectId>(TestHelpers.GenerateRepetitiveObjectId(1), TestHelpers.GenerateRepetitiveObjectId(2));
             RunManagedNotificationsTests(o => o.ObjectIdSet, testData, newValue: TestHelpers.GenerateRepetitiveObjectId(255));
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableObjectId_Notifications()
         {
             var testData = new TestCaseData<ObjectId?>(TestHelpers.GenerateRepetitiveObjectId(1), TestHelpers.GenerateRepetitiveObjectId(2));
@@ -807,38 +847,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<DateTimeOffset?>(new DateTimeOffset?[] { null, null }, new DateTimeOffset?[] { null, Date6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(DateTimeOffsetTestValues))]
         public void RealmSet_WhenUnmanaged_DateTimeOffset(TestCaseData<DateTimeOffset> testData)
         {
             RunUnmanagedTests(o => o.DateTimeOffsetSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTimeOffsetTestValues))]
         public void RealmSet_WhenUnmanaged_NullableDateTimeOffset(TestCaseData<DateTimeOffset?> testData)
         {
             RunUnmanagedTests(o => o.NullableDateTimeOffsetSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DateTimeOffsetTestValues))]
         public void RealmSet_WhenManaged_DateTimeOffset(TestCaseData<DateTimeOffset> testData)
         {
             RunManagedTests(o => o.DateTimeOffsetSet, o => o.DateTimeOffsetList, o => o.DateTimeOffsetDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTimeOffsetTestValues))]
         public void RealmSet_WhenManaged_NullableDateTimeOffset(TestCaseData<DateTimeOffset?> testData)
         {
             RunManagedTests(o => o.NullableDateTimeOffsetSet, o => o.NullableDateTimeOffsetList, o => o.NullableDateTimeOffsetDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_DateTimeOffset_Notifications()
         {
             var testData = new TestCaseData<DateTimeOffset>(Date0, Date1);
             RunManagedNotificationsTests(o => o.DateTimeOffsetSet, testData, newValue: Date5);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableDateTimeOffset_Notifications()
         {
             var testData = new TestCaseData<DateTimeOffset?>(Date0, null, Date2);
@@ -878,38 +922,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<string?>(new string?[] { null, null }, new string?[] { null, "f" }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(StringTestValues))]
         public void RealmSet_WhenUnmanaged_String(TestCaseData<string> testData)
         {
             RunUnmanagedTests(o => o.StringSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void RealmSet_WhenUnmanaged_NullableString(TestCaseData<string?> testData)
         {
             RunUnmanagedTests(o => o.NullableStringSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringTestValues))]
         public void RealmSet_WhenManaged_String(TestCaseData<string> testData)
         {
             RunManagedTests(o => o.StringSet, o => o.StringList, o => o.StringDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void RealmSet_WhenManaged_NullableString(TestCaseData<string?> testData)
         {
             RunManagedTests(o => o.NullableStringSet, o => o.NullableStringList, o => o.NullableStringDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_String_Notifications()
         {
             var testData = new TestCaseData<string>("abc", "cde");
             RunManagedNotificationsTests(o => o.StringSet, testData, newValue: string.Empty);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableString_Notifications()
         {
             var testData = new TestCaseData<string?>("fge", null, "zzzz");
@@ -965,38 +1013,42 @@ namespace Realms.Tests.Database
             new object[] { new TestCaseData<byte[]?>(new byte[]?[] { null, null }, new byte[]?[] { null, Binary6 }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(BinaryTestValues))]
         public void RealmSet_WhenUnmanaged_Binary(TestCaseData<byte[]> testData)
         {
             RunUnmanagedTests(o => o.ByteArraySet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBinaryTestValues))]
         public void RealmSet_WhenUnmanaged_NullableBinary(TestCaseData<byte[]?> testData)
         {
             RunUnmanagedTests(o => o.NullableByteArraySet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(BinaryTestValues))]
         public void RealmSet_WhenManaged_Binary(TestCaseData<byte[]> testData)
         {
             RunManagedTests(o => o.ByteArraySet, o => o.ByteArrayList, o => o.ByteArrayDict, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBinaryTestValues))]
         public void RealmSet_WhenManaged_NullableBinary(TestCaseData<byte[]?> testData)
         {
             RunManagedTests(o => o.NullableByteArraySet, o => o.NullableByteArrayList, o => o.NullableByteArrayDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Binary_Notifications()
         {
             var testData = new TestCaseData<byte[]>(Binary0, Binary1);
             RunManagedNotificationsTests(o => o.ByteArraySet, testData, newValue: BinaryMax);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_NullableBinary_Notifications()
         {
             var testData = new TestCaseData<byte[]?>(Binary1, null, Binary5);
@@ -1048,12 +1100,14 @@ namespace Realms.Tests.Database
             return result;
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectTestValues))]
         public void RealmSet_WhenUnmanaged_Object(TestCaseData<IntPropertyObject> testData)
         {
             RunUnmanagedTests(o => o.ObjectSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectTestValues))]
         public void RealmSet_WhenManaged_Object(TestCaseData<IntPropertyObject> testData)
         {
@@ -1066,7 +1120,7 @@ namespace Realms.Tests.Database
 #pragma warning restore CS8619 // Nullability of reference types in value doesn't match target type.
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_Object_Notifications()
         {
             var testData = new TestCaseData<IntPropertyObject>(GenerateObjects(1, 2, 3));
@@ -1127,19 +1181,21 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<RealmValue>(new[] { d1, d2, d3, d4 } as IEnumerable<RealmValue>, new[] { d1, d2, d3, d4 });
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmTestValues))]
         public void RealmSet_WhenUnmanaged_RealmValue(TestCaseData<RealmValue> testData)
         {
             RunUnmanagedTests(o => o.RealmValueSet, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmTestValues))]
         public void RealmSet_WhenManaged_RealmValue(TestCaseData<RealmValue> testData)
         {
             RunManagedTests(o => o.RealmValueSet, o => o.RealmValueList, o => o.RealmValueDict, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmSet_WhenManaged_RealmValue_Notifications()
         {
             var testData = new TestCaseData<RealmValue>(new RealmValue[]
@@ -1163,7 +1219,7 @@ namespace Realms.Tests.Database
 
         #endregion
 
-        [Test]
+        [Fact]
         public void ObjectFromAnotherRealm_ThrowsRealmException()
         {
             var realm2 = GetRealm(CreateConfiguration(Guid.NewGuid().ToString()));

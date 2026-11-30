@@ -24,18 +24,18 @@ using System.Reflection;
 using System.Text;
 using System.Xml.Serialization;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
 using Realms.Helpers;
 using Realms.Schema;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmObjectTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void Realm_Add_InvokesOnManaged()
         {
             var obj = new OnManagedTestClass
@@ -67,7 +67,7 @@ namespace Realms.Tests.Database
             Assert.That(updatedObj.OnManagedCalled, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_SetRelatedObject_InvokesOnManaged()
         {
             var first = new OnManagedTestClass
@@ -96,7 +96,7 @@ namespace Realms.Tests.Database
             Assert.That(first.RelatedObject!.OnManagedCalled, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_AddToRelatedList_InvokesOnManaged()
         {
             var first = new OnManagedTestClass
@@ -125,7 +125,7 @@ namespace Realms.Tests.Database
             Assert.That(first.RelatedCollection[0].OnManagedCalled, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_ObjectSchema_ReturnsValueWhenManagedAndUnmanaged()
         {
             var person = new Person();
@@ -142,7 +142,7 @@ namespace Realms.Tests.Database
             Assert.That(property.Type, Is.EqualTo(PropertyType.NullableString));
         }
 
-        [Test]
+        [Fact]
         public void Realm_Find_InvokesOnManaged()
         {
             _realm.Write(() =>
@@ -157,7 +157,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.OnManagedCalled, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmResults_InvokesOnManaged()
         {
             _realm.Write(() =>
@@ -187,7 +187,7 @@ namespace Realms.Tests.Database
             Assert.That(first.OnManagedCalled, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmObjectEqualsCheck_WhenDeleted_ReturnsFalse()
         {
             var george = new Person { FirstName = "George" };
@@ -206,7 +206,7 @@ namespace Realms.Tests.Database
             Assert.That(peter, Is.Not.EqualTo(george));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_GetHashCode_ChangesAfterAddingToRealm()
         {
             var objA = new RequiredPrimaryKeyStringObject { Id = "a" };
@@ -226,7 +226,7 @@ namespace Realms.Tests.Database
             Assert.That(objA.GetHashCode(), Is.EqualTo(managedHash), "The hash code of a managed object should be stable");
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_GetHashCode_IsDifferentForDifferentObjects()
         {
             var objA = new RequiredPrimaryKeyStringObject { Id = "a" };
@@ -243,7 +243,7 @@ namespace Realms.Tests.Database
             Assert.That(objA.GetHashCode(), Is.Not.EqualTo(objB.GetHashCode()), "Different managed objects should have different hashes");
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_GetHashCode_IsSameForEqualManagedObjects()
         {
             var obj = _realm.Write(() =>
@@ -257,7 +257,7 @@ namespace Realms.Tests.Database
             Assert.That(objAgain, Is.EqualTo(obj));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_GetHashCode_RemainsStableAfterDeletion()
         {
             var obj = _realm.Write(() =>
@@ -278,13 +278,15 @@ namespace Realms.Tests.Database
             Assert.That(objAgain.GetHashCode(), Is.EqualTo(managedHash), "Object that didn't hash its hash code and its row got deleted should still have the same hash code");
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmObject_WhenSerialized_WithMongoDBBson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
         {
             TestSerialization(managed, obj => SerializationHelper.ToNativeJson(obj));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmObject_WhenSerialized_Xml_ShouldSkipBaseProperties([Values(true, false)] bool managed)
         {
             TestSerialization(managed, obj =>
@@ -297,7 +299,8 @@ namespace Realms.Tests.Database
         }
 
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmObject_WhenSerialized_NewtonsoftJson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
         {
             TestSerialization(managed, obj => Newtonsoft.Json.JsonConvert.SerializeObject(obj), expectCollections: true);
@@ -353,7 +356,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void FrozenObject_GetsGarbageCollected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -377,14 +380,14 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Freeze_WhenObjectIsUnmanaged_Throws()
         {
             var owner = new Owner();
             Assert.Throws<RealmException>(() => Freeze(owner), "Unmanaged objects cannot be frozen.");
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Freeze_WhenFrozen_ReturnsSameInstance()
         {
             var obj = new Owner();
@@ -400,7 +403,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(frozenObj, deepFrozenObj));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Freeze_DoesntModifyOriginal()
         {
             var obj = new Owner();
@@ -416,7 +419,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.IsValid);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_WhenFrozen_FailsToSubscribeToNotifications()
         {
             var obj = new Owner();
@@ -430,7 +433,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmFrozenException>(() => frozenObj.PropertyChanged += (_, __) => { }, "It is not possible to add a change listener to a frozen RealmObjectBase since it never changes.");
         }
 
-        [Test]
+        [Fact]
         public void FrozenObject_DoesntChange()
         {
             var livePeter = new Owner
@@ -475,7 +478,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenPeter2.TopDog!.Name, Is.EqualTo("Dogsimus"));
         }
 
-        [Test]
+        [Fact]
         public void FrozenObject_DoesntGetDeleted()
         {
             var frozenPeter = Freeze(_realm.Write(() =>
@@ -496,7 +499,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenPeter.Name, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Equals_WhenOtherIsNull_ReturnsFalse()
         {
             var obj = new Person();
@@ -510,7 +513,7 @@ namespace Realms.Tests.Database
             Assert.That(obj!.Equals(null), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_InitializedFields_GetCorrectValues()
         {
             // This test ensures we only run the initialization instructions of Realm Object fields once.
@@ -531,7 +534,7 @@ namespace Realms.Tests.Database
             Assert.That(obj2.Id, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_EqualsInvalidObject_WhenValid_ReturnsFalse()
         {
             var obj = new Person();
@@ -547,7 +550,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.Equals(InvalidObject.Instance), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_EqualsInvalidObject_WhenInvalid_ReturnsTrue()
         {
             var obj = _realm.Write(() =>
@@ -567,7 +570,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.Equals(InvalidObject.Instance), Is.True);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_EqualsADifferentType_ReturnsFalse()
         {
             var person = new Person();
@@ -602,7 +605,7 @@ namespace Realms.Tests.Database
             Assert.That(person.Equals(owner), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Equals_WhenSameInstance_ReturnsTrue()
         {
             var person = new Person();
@@ -616,7 +619,7 @@ namespace Realms.Tests.Database
             Assert.That(person.Equals(person));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Equals_UnmanagedDifferentInstance()
         {
             var firstWithPK = new PrimaryKeyStringObject { Id = "abc" };
@@ -630,7 +633,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(firstNoPK, secondNoPK), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Equals_ManagedSameInstance_WithPK()
         {
             var firstWithPK = new PrimaryKeyStringObject { Id = "abc" };
@@ -663,7 +666,7 @@ namespace Realms.Tests.Database
             Assert.That(objFromFind.Equals(secondWithPK), Is.True);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_Equals_ManagedSameInstance_NoPK()
         {
             var person = new Person();
@@ -685,7 +688,7 @@ namespace Realms.Tests.Database
             Assert.That(person.Equals(personFromResults), Is.True);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_ToString_WhenUnmanaged()
         {
             var unmanaged = new Owner();
@@ -700,7 +703,7 @@ namespace Realms.Tests.Database
             Assert.That(unmanagedWithPK.ToString(), Is.EqualTo($"PrimaryKeyStringObject (unmanaged)"));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_ToString_WithoutPK()
         {
             var managed = _realm.Write(() => _realm.Add(new Owner()));
@@ -708,7 +711,7 @@ namespace Realms.Tests.Database
             Assert.That(managed.ToString(), Is.EqualTo("Owner"));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_ToString_WithPK()
         {
             var managedWithPK = _realm.Write(() => _realm.Add(new PrimaryKeyStringObject
@@ -720,7 +723,7 @@ namespace Realms.Tests.Database
             Assert.That(managedWithPK.ToString(), Is.EqualTo($"PrimaryKeyStringObject (_id = abc)"));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_ToString_WhenDeleted()
         {
             var obj = _realm.Write(() => _realm.Add(new PrimaryKeyStringObject
@@ -736,7 +739,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.ToString(), Is.EqualTo($"PrimaryKeyStringObject (removed)"));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_WhenThrowsBeforeInitializer_DoesNotCrash()
         {
             // This tests that a RealmObject without an accessor (due to an exception thrown

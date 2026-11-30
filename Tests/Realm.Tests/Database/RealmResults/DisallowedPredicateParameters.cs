@@ -18,14 +18,14 @@
 
 using System;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class DisallowedPredicateParameters : RealmTest
     {
-        [Test]
+        [Fact]
         public void DisallowedPredicateParametersShouldThrow()
         {
             using var realm = GetRealm();

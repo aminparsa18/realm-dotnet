@@ -19,13 +19,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using NUnit.Framework;
 using Realms.Logging;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
-    public class LoggerTests
+    [Preserve(AllMembers = true)]
+    public class LoggerTests : IDisposable
     {
         private readonly LogCategory _originalLogCategory = LogCategory.Realm;
         private readonly LogLevel _originalLogLevel = RealmLogger.GetLogLevel(LogCategory.Realm);
@@ -43,14 +43,12 @@ namespace Realms.Tests.Database
             protected override void LogImpl(LogLevel level, LogCategory category, string message) => _logFunction(level, category, message);
         }
 
-        [SetUp]
-        public void Setup()
+        public LoggerTests()
         {
             _originalLogger = RealmLogger.Default;
         }
 
-        [TearDown]
-        public void TearDown()
+        public void Dispose()
         {
             RealmLogger.Default = _originalLogger;
             RealmLogger.SetLogLevel(_originalLogLevel, _originalLogCategory);
@@ -64,7 +62,7 @@ namespace Realms.Tests.Database
             Assert.That(actual, Does.Contain(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd")));
         }
 
-        [Test]
+        [Fact]
         public void Logger_CanSetDefaultLoggerToBuiltInLogger()
         {
             var messages = new List<string>();
@@ -76,7 +74,7 @@ namespace Realms.Tests.Database
             AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "This is very dangerous!");
         }
 
-        [Test]
+        [Fact]
         public void Logger_CanSetDefaultLoggerToUserDefinedLogger()
         {
             var messages = new List<string>();
@@ -88,7 +86,7 @@ namespace Realms.Tests.Database
             AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
         }
 
-        [Test]
+        [Fact]
         public void Logger_SkipsDebugMessagesByDefault()
         {
             var messages = new List<string>();
@@ -99,7 +97,7 @@ namespace Realms.Tests.Database
             Assert.That(messages.Count, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void Logger_SetsLogLevelAtGivenCategory()
         {
             var categories = LogCategory.NameToCategory.Values;
@@ -110,7 +108,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Logger_SetsLogLevelAtSubcategories()
         {
             var storageCategories = new[]
@@ -132,9 +130,10 @@ namespace Realms.Tests.Database
             }
         }
 
-        [TestCase(LogLevel.Error)]
-        [TestCase(LogLevel.Info)]
-        [TestCase(LogLevel.Debug)]
+        [Theory]
+        [InlineData(LogLevel.Error)]
+        [InlineData(LogLevel.Info)]
+        [InlineData(LogLevel.Debug)]
         public void Logger_WhenLevelIsSet_LogsOnlyExpectedLevels(LogLevel level)
         {
             var categories = LogCategory.NameToCategory.Values;
@@ -154,7 +153,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Logger_LogsAtGivenCategory()
         {
             var categories = LogCategory.NameToCategory.Values;
@@ -170,7 +169,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Logger_LogsSdkCategoryByDefault()
         {
             var messages = new List<string>();
@@ -182,7 +181,7 @@ namespace Realms.Tests.Database
             AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
         }
 
-        [Test]
+        [Fact]
         public void Logger_CallsCustomFunction()
         {
             var messages = new List<string>();
@@ -194,7 +193,7 @@ namespace Realms.Tests.Database
             AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
         }
 
-        [Test, Ignore("We have fewer log categories since we're manually removing the Sync-related ones")]
+        [Fact(Skip = "We have fewer log categories since we're manually removing the Sync-related ones")]
         public void Logger_MatchesCoreCategoryNames()
         {
             var coreCategoryNames = SharedRealmHandle.GetLogCategoryNames();
@@ -209,7 +208,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Logger_WhenNonExistentCategoryName_FromNameThrows()
         {
             var nonExistentNames = new[] { "realm", "Realm.app", string.Empty };
@@ -219,7 +218,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void FileLogger()
         {
             var tempFilePath = Path.GetTempFileName();

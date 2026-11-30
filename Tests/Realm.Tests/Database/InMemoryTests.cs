@@ -20,11 +20,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class InMemoryTests : RealmTest
     {
         private InMemoryConfiguration _config = null!;
@@ -36,7 +36,7 @@ namespace Realms.Tests.Database
             _config = new InMemoryConfiguration(Guid.NewGuid().ToString());
         }
 
-        [Test]
+        [Fact]
         public void InMemoryRealm_WhenDeleted_RemovesAuxiliaryFiles()
         {
             using (var realm = GetRealm(_config))
@@ -59,7 +59,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void InMemoryRealm_ReceivesNotifications()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -97,7 +97,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void InMemoryRealm_WhenMultipleInstancesOpen_DoesntDeleteData()
         {
             var first = GetRealm(_config);
@@ -121,7 +121,7 @@ namespace Realms.Tests.Database
             Assert.That(File.Exists(_config.DatabasePath), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void InMemoryRealm_WhenGarbageCollected_DeletesData()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -147,7 +147,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void InMemoryRealmWithFrozenObjects_WhenDeleted_DoesNotThrow()
         {
             var realm = GetRealm(_config);
@@ -167,14 +167,14 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Realm.DeleteRealm(_config));
         }
 
-        [Test]
+        [Fact]
         public void InMemoryConfiguration_Identifier_ReturnsSuppliedValue()
         {
             var config = new InMemoryConfiguration("foo-bar");
             Assert.That(config.Identifier, Is.EqualTo("foo-bar"));
         }
 
-        [Test]
+        [Fact]
         public void InMemoryConfiguration_GetInstanceAsync()
         {
             TestHelpers.RunAsyncTest(async () =>

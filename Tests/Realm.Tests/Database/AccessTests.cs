@@ -19,14 +19,15 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class AccessTests : RealmInstanceTest
     {
+        [Theory]
         [TestCaseSource(nameof(SetAndGetValueCases))]
         public void SetAndGetValue(string propertyName, object propertyValue)
         {
@@ -74,6 +75,7 @@ namespace Realms.Tests.Database
             new object[] { "GuidProperty", Guid.Parse("{C4EC8CEF-D62A-405E-83BB-B0A3D8DABB36}") },
         };
 
+        [Theory]
         [TestCaseSource(nameof(SetAndReplaceWithNullCases))]
         public void SetValueAndReplaceWithNull(string propertyName, object propertyValue)
         {
@@ -117,7 +119,7 @@ namespace Realms.Tests.Database
             new object[] { "NullableGuidProperty", Guid.Parse("{C4EC8CEF-D62A-405E-83BB-B0A3D8DABB36}") }
         };
 
-        [Test]
+        [Fact]
         public void AccessingRemovedObjectShouldThrow()
         {
             // Arrange
@@ -137,7 +139,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmInvalidObjectException>(() => _ = person.FirstName);
         }
 
-        [Test]
+        [Fact]
         public void AccessingObject_WhenRealmIsClosed_ShouldThrow()
         {
             var person = _realm.Write(() => _realm.Add(new Person()));
@@ -146,7 +148,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmClosedException>(() => _ = person.FirstName);
         }
 
-        [Test]
+        [Fact]
         public void AccessingObject_WhenRealmIsClosedWhileAnotherInstanceIsOpen_WhenShouldThrow()
         {
             var sameRealm = GetRealm(_realm.Config);
@@ -196,7 +198,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => _ = sameCollection[0]);
         }
 
-        [Test]
+        [Fact]
         public void AccessingList_WhenRealmIsClosed_ShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosed(obj =>
@@ -205,7 +207,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringList.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingList_WhenRealmIsClosedWhileAnotherInstanceIsOpen_WhenShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosedWhileAnotherInstanceIsOpen(obj =>
@@ -214,7 +216,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringList.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingSet_WhenRealmIsClosed_ShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosed(obj =>
@@ -223,7 +225,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringSet.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingSet_WhenRealmIsClosedWhileAnotherInstanceIsOpen_WhenShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosedWhileAnotherInstanceIsOpen(obj =>
@@ -232,7 +234,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringSet.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingDict_WhenRealmIsClosed_ShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosed(obj =>
@@ -241,7 +243,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringDict.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingDict_WhenRealmIsClosedWhileAnotherInstanceIsOpen_WhenShouldThrow()
         {
             TestAccessingCollection_WhenRealmIsClosedWhileAnotherInstanceIsOpen(obj =>
@@ -250,7 +252,7 @@ namespace Realms.Tests.Database
             }, obj => obj.StringDict.AsRealmCollection());
         }
 
-        [Test]
+        [Fact]
         public void AccessingResults_WhenRealmIsClosed_ShouldThrow()
         {
             _realm.Write(() => _realm.Add(new CollectionsObject()));
@@ -261,7 +263,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmClosedException>(() => _ = collection.AsRealmCollection()[0]);
         }
 
-        [Test]
+        [Fact]
         public void AccessingResults_WhenRealmIsClosedWhileAnotherInstanceIsOpen_WhenShouldThrow()
         {
             var sameRealm = GetRealm(_realm.Config);
@@ -276,7 +278,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => _ = sameCollection.ElementAt(0));
         }
 
-        [Test]
+        [Fact]
         public void RealmObjectProperties_WhenNotSet_ShouldHaveDefaultValues()
         {
             var obj = new AllTypesObject

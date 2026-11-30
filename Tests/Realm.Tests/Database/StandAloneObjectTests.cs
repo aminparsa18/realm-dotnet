@@ -18,12 +18,12 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class StandAloneObjectTests : RealmTest
     {
         private Person _person = null!;
@@ -34,7 +34,7 @@ namespace Realms.Tests.Database
             base.CustomSetUp();
         }
 
-        [Test]
+        [Fact]
         public void PropertyGet()
         {
             string? firstName = null;
@@ -42,15 +42,15 @@ namespace Realms.Tests.Database
             Assert.That(string.IsNullOrEmpty(firstName));
         }
 
-        [Test]
+        [Fact]
         public void PropertySet()
         {
             const string Name = "John";
             Assert.DoesNotThrow(() => _person.FirstName = Name);
-            Assert.AreEqual(Name, _person.FirstName);
+            Assert.That(_person.FirstName, Is.EqualTo(Name));
         }
 
-        [Test]
+        [Fact]
         public void AddToRealm()
         {
             _person.FirstName = "Arthur";
@@ -71,7 +71,7 @@ namespace Realms.Tests.Database
             Assert.That(p.IsInteresting);
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_WhenStandalone_ShouldHaveDefaultEqualsImplementation()
         {
             var otherPerson = new Person();
@@ -79,7 +79,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => _person.Equals(otherPerson));
         }
 
-        [Test]
+        [Fact]
         public void RealmObject_WhenManaged_ShouldNotThrow()
         {
             // This is a test to ensure that our weaver is generating valid IL regardless of property configurations

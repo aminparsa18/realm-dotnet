@@ -23,12 +23,12 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class CollectionTests : RealmInstanceTest
     {
         private const string AnimalFarm = "Animal Farm";
@@ -37,7 +37,7 @@ namespace Realms.Tests.Database
         private const string WheelOfTime = "The Wheel of Time";
         private const string Silmarillion = "The Silmarillion";
 
-        [Test]
+        [Fact]
         public void ListInsert_WhenIndexIsNegative_ShouldThrow()
         {
             var container = new ContainerObject();
@@ -49,7 +49,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void ListInsert_WhenIndexIsMoreThanCount_ShouldThrow()
         {
             var container = new ContainerObject();
@@ -67,7 +67,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void ListAdd_WhenValueIsNull_ShouldThrow()
         {
             var container = new ContainerObject();
@@ -81,7 +81,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListOfEmbeddedAdd_WhenValueIsNull_ShouldThrow()
         {
             var container = _realm.Write(() => _realm.Add(new CollectionsObject()));
@@ -94,7 +94,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetAdd_WhenValueIsNull_ShouldThrow()
         {
             var container = _realm.Write(() => _realm.Add(new CollectionsObject()));
@@ -106,7 +106,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Insert_WhenIndexIsEqualToCount_ShouldWork()
         {
             var container = new ContainerObject();
@@ -123,13 +123,14 @@ namespace Realms.Tests.Database
             Assert.That(container.Items[1], Is.EqualTo(toInsert2));
         }
 
-        [TestCase(0, 3, "12304")]
-        [TestCase(0, 4, "12340")]
-        [TestCase(4, 0, "40123")]
-        [TestCase(2, 4, "01342")]
-        [TestCase(3, 1, "03124")]
-        [TestCase(4, 4, "01234")]
-        [TestCase(1, 1, "01234")]
+        [Theory]
+        [InlineData(0, 3, "12304")]
+        [InlineData(0, 4, "12340")]
+        [InlineData(4, 0, "40123")]
+        [InlineData(2, 4, "01342")]
+        [InlineData(3, 1, "03124")]
+        [InlineData(4, 4, "01234")]
+        [InlineData(1, 1, "01234")]
         public void Move_WhenUnmanaged_ShouldMoveTheItem(int from, int to, string expected)
         {
             var list = new List<IntPropertyObject>();
@@ -144,10 +145,11 @@ namespace Realms.Tests.Database
             Assert.That(string.Join(string.Empty, list.Select(i => i.Int)), Is.EqualTo(expected));
         }
 
-        [TestCase(0, -1)]
-        [TestCase(4, 5)]
-        [TestCase(1, 5)]
-        [TestCase(3, -3)]
+        [Theory]
+        [InlineData(0, -1)]
+        [InlineData(4, 5)]
+        [InlineData(1, 5)]
+        [InlineData(3, -3)]
         public void Move_WhenUnmanagedAndDestinationIndexIsInvalid_ShouldThrow(int from, int to)
         {
             var list = new List<IntPropertyObject>();
@@ -161,13 +163,14 @@ namespace Realms.Tests.Database
             Assert.That(() => list.Move(item, to), Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [TestCase(0, 3, "12304")]
-        [TestCase(0, 4, "12340")]
-        [TestCase(4, 0, "40123")]
-        [TestCase(2, 4, "01342")]
-        [TestCase(3, 1, "03124")]
-        [TestCase(4, 4, "01234")]
-        [TestCase(1, 1, "01234")]
+        [Theory]
+        [InlineData(0, 3, "12304")]
+        [InlineData(0, 4, "12340")]
+        [InlineData(4, 0, "40123")]
+        [InlineData(2, 4, "01342")]
+        [InlineData(3, 1, "03124")]
+        [InlineData(4, 4, "01234")]
+        [InlineData(1, 1, "01234")]
         public void Move_WhenManaged_ShouldMoveTheItem(int from, int to, string expected)
         {
             var container = GetPopulatedManagedContainerObject();
@@ -181,10 +184,11 @@ namespace Realms.Tests.Database
             Assert.That(string.Join(string.Empty, container.Items.Select(i => i.Int)), Is.EqualTo(expected));
         }
 
-        [TestCase(0, -1)]
-        [TestCase(4, 5)]
-        [TestCase(1, 5)]
-        [TestCase(3, -3)]
+        [Theory]
+        [InlineData(0, -1)]
+        [InlineData(4, 5)]
+        [InlineData(1, 5)]
+        [InlineData(3, -3)]
         public void Move_WhenManagedAndDestinationIndexIsInvalid_ShouldThrow(int from, int to)
         {
             var container = GetPopulatedManagedContainerObject();
@@ -196,7 +200,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void IList_IsReadOnly_WhenRealmIsReadOnly_ShouldBeTrue()
         {
             var writeableContainer = GetPopulatedManagedContainerObject();
@@ -212,14 +216,14 @@ namespace Realms.Tests.Database
             Assert.That(readonlyContainer.Items.IsReadOnly);
         }
 
-        [Test]
+        [Fact]
         public void Results_GetAtIndex_WhenIndexIsOutOfRange_ShouldThrow()
         {
             Assert.That(() => _realm.All<IntPropertyObject>().AsRealmCollection()[-1], Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => _realm.All<IntPropertyObject>().AsRealmCollection()[0], Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void List_GetAtIndex_WhenIndexIsOutOfRange_ShouldThrow()
         {
             var owner = new Owner();
@@ -229,7 +233,7 @@ namespace Realms.Tests.Database
             Assert.That(() => owner.ListOfDogs.AsRealmCollection()[0], Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void List_WhenRealmIsClosed_ShouldBeInvalid()
         {
             var container = GetPopulatedManagedContainerObject();
@@ -241,7 +245,7 @@ namespace Realms.Tests.Database
             Assert.That(container.Items.AsRealmCollection().IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void List_WhenParentIsDeleted_ShouldBeInvalid()
         {
             var container = GetPopulatedManagedContainerObject();
@@ -253,7 +257,7 @@ namespace Realms.Tests.Database
             Assert.That(container.Items.AsRealmCollection().IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Results_WhenRealmIsClosed_ShouldBeInvalid()
         {
             var items = _realm.All<IntPropertyObject>();
@@ -265,7 +269,7 @@ namespace Realms.Tests.Database
             Assert.That(items.AsRealmCollection().IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Results_WhenEnumerating_ShouldBeStable()
         {
             TestStableIteration(
@@ -277,7 +281,7 @@ namespace Realms.Tests.Database
             Assert.That(items, Is.EquivalentTo(Enumerable.Range(2, 10)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectList_WhenEnumeratingAndRemovingFromList_ShouldBeStable()
         {
             var container = new ContainerObject();
@@ -294,7 +298,7 @@ namespace Realms.Tests.Database
             Assert.That(items, Is.EquivalentTo(Enumerable.Range(0, 10)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectList_WhenEnumeratingFrozenList_ShouldBeStable()
         {
             var container = new ContainerObject();
@@ -325,7 +329,7 @@ namespace Realms.Tests.Database
             Assert.That(items, Is.EquivalentTo(Enumerable.Range(0, 10)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectList_WhenEnumeratingAndRemovingFromRealm_ShouldBeStable()
         {
             var container = new ContainerObject();
@@ -340,7 +344,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<IntPropertyObject>(), Is.Empty);
         }
 
-        [Test, Ignore("Snapshotting primitive lists does not work with Core 6. We should probably freeze the list when that is implemented.")]
+        [Fact(Skip = "Snapshotting primitive lists does not work with Core 6. We should probably freeze the list when that is implemented.")]
         public void PrimitiveList_WhenEnumerating_ShouldBeStable()
         {
             var container = new ListsObject();
@@ -354,7 +358,7 @@ namespace Realms.Tests.Database
             Assert.That(container.Int32List, Is.Empty);
         }
 
-        [Test]
+        [Fact]
         public void Collection_GetEnumerator_WhenCollectionDeleted_ReturnsEmpty()
         {
             var container = new ContainerObject
@@ -394,7 +398,7 @@ namespace Realms.Tests.Database
             Assert.That(counter, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void ListAsRealmQueryable_RaisesNotifications()
         {
             var joe = new Owner
@@ -434,7 +438,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void ListAsRealmQueryable_WhenNotRealmList_Throws()
         {
             var list = new List<Dog>();
@@ -444,7 +448,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("list must be a Realm List property"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_ReturnsCorrectElementAtResult()
         {
             var joe = new Owner
@@ -471,7 +475,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_PassesArgumentsCorrectly()
         {
             var joe = new Owner
@@ -496,7 +500,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ToArray().Select(d => d.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_CanSortResults()
         {
             var joe = new Owner
@@ -521,7 +525,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ElementAt(1).Name, Is.EqualTo("Fido"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_CanBeFilteredWithLinq()
         {
             var joe = new Owner
@@ -553,7 +557,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_CanBeFilteredWithStringPredicate()
         {
             var joe = new Owner
@@ -585,7 +589,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_SupportsCollectionIndexes()
         {
             var joe = new Owner
@@ -652,7 +656,7 @@ namespace Realms.Tests.Database
             Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_WhenNotRealmList_Throws()
         {
             var list = new List<Dog>();
@@ -662,7 +666,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("list must be a Realm List property"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_InvalidPredicate_Throws()
         {
             var joe = new Owner
@@ -677,7 +681,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
         }
 
-        [Test]
+        [Fact]
         public void ListFilter_NoArguments_Throws()
         {
             var joe = new Owner
@@ -692,7 +696,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
         }
 
-        [Test]
+        [Fact]
         public void Set_WhenIndexIsNegative_ShouldThrow()
         {
             var container = new ContainerObject();
@@ -704,7 +708,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void Set_WhenIndexIsMoreThanCount_ShouldThrow()
         {
             var container = new ContainerObject();
@@ -722,7 +726,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void Set_WhenObjectIsManaged_ShouldWork()
         {
             var container = new ContainerObject();
@@ -749,7 +753,7 @@ namespace Realms.Tests.Database
             Assert.That(container.Items[0].Int, Is.EqualTo(42));
         }
 
-        [Test]
+        [Fact]
         public void Set_WhenObjectIsUnmanaged_ShouldAddToRealm()
         {
             var container = new ContainerObject();
@@ -775,7 +779,7 @@ namespace Realms.Tests.Database
             Assert.That(container.Items[0].Int, Is.EqualTo(42));
         }
 
-        [Test]
+        [Fact]
         public void SetAsRealmQueryable_RaisesNotifications()
         {
             var joe = new Owner
@@ -815,7 +819,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SetAsRealmQueryable_WhenNotRealmSet_Throws()
         {
             var set = new HashSet<Dog>();
@@ -825,7 +829,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("set must be a Realm Set property"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_ReturnsCorrectElementAtResult()
         {
             var joe = new Owner
@@ -852,7 +856,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_PassesArgumentsCorrectly()
         {
             var joe = new Owner
@@ -877,7 +881,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ToArray().Select(d => d.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_CanSortResults()
         {
             var joe = new Owner
@@ -902,7 +906,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ElementAt(1).Name, Is.EqualTo("Fido"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_CanBeFilteredWithLinq()
         {
             var joe = new Owner
@@ -934,7 +938,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_CanBeFilteredWithStringPredicate()
         {
             var joe = new Owner
@@ -966,7 +970,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_SupportsCollectionIndexes()
         {
             var joe = new Owner
@@ -1026,7 +1030,7 @@ namespace Realms.Tests.Database
                 .And.Message.Contains("[2] not expected"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_WhenNotRealmSet_Throws()
         {
             var set = new HashSet<Dog>();
@@ -1036,7 +1040,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("set must be a Realm Set property"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_InvalidPredicate_Throws()
         {
             var joe = new Owner
@@ -1051,7 +1055,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
         }
 
-        [Test]
+        [Fact]
         public void SetFilter_NoArguments_Throws()
         {
             var joe = new Owner
@@ -1066,7 +1070,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
         }
 
-        [Test]
+        [Fact]
         public void Set_EmitsModifiedNotifications()
         {
             var container = new ContainerObject();
@@ -1099,7 +1103,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_SanityTest()
         {
             _realm.Write(() =>
@@ -1116,7 +1120,7 @@ namespace Realms.Tests.Database
             Assert.That(query.ToArray().All(i => i.Int >= 5));
         }
 
-        [Test]
+        [Fact]
         public void Results_Filter_WhenArgumentIsDeletedObject_Throws()
         {
             var targetObj = _realm.Write(() =>
@@ -1270,6 +1274,7 @@ namespace Realms.Tests.Database
             new object[] { new StringQueryTestData(nameof(AllTypesObject.ByteArrayProperty), new byte[] { 0x5, 0x4, 0x3, 0x2, 0x1 }, 34L) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(StringQuery_AllTypes))]
         public void QueryFilter_WithAnyArguments_ShouldMatch(StringQueryTestData data)
         {
@@ -1288,9 +1293,10 @@ namespace Realms.Tests.Database
 
             var matches = _realm.All<AllTypesObject>().Filter($"{data.PropertyName} = $0", data.MatchingValue);
             var foundVal = propInfo.GetValue(matches.Single());
-            Assert.AreEqual(foundVal, boxedMatch);
+            Assert.That(boxedMatch, Is.EqualTo(foundVal));
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringQuery_NumericValues))]
         public void QueryFilter_WithNumericArguments(StringQueryNumericData data)
         {
@@ -1306,15 +1312,16 @@ namespace Realms.Tests.Database
             var matches = _realm.All<AllTypesObject>().Filter($"{data.PropertyName} = $0", data.ValueToQueryFor);
             if (data.ExpectedMatch)
             {
-                Assert.AreEqual(matches.Count(), 1);
-                Assert.AreEqual(propInfo.GetValue(matches.Single()), boxedMatch);
+                Assert.That(1, Is.EqualTo(matches.Count()));
+                Assert.That(boxedMatch, Is.EqualTo(propInfo.GetValue(matches.Single())));
             }
             else
             {
-                Assert.AreEqual(matches.Count(), 0);
+                Assert.That(0, Is.EqualTo(matches.Count()));
             }
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringQuery_AllTypes))]
         public void QueryFilter_WithAnyEmbeddedObjectArguments_ShouldMatch(StringQueryTestData data)
         {
@@ -1340,9 +1347,10 @@ namespace Realms.Tests.Database
 
             var matches = _realm.All<ObjectWithEmbeddedProperties>().Filter("AllTypesObject = $0", embeddedAllTypesMatch);
             var foundObj = propInfoEmbeddedAllTypes.GetValue(matches.Single().AllTypesObject);
-            Assert.AreEqual(foundObj, boxedMatch);
+            Assert.That(boxedMatch, Is.EqualTo(foundObj));
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringQuery_MismatchingTypes_ToThrow))]
         public void QueryFilter_WithWrongArguments_ShouldThrow(StringQueryTestData data)
         {
@@ -1361,13 +1369,13 @@ namespace Realms.Tests.Database
                 .Or.Contain("Cannot convert"));
         }
 
-        [Test]
+        [Fact]
         public void QueryFilter_WithArgumentsObjectList_ShouldMatch()
         {
             Internal_QueryFilter_OnObjects(true);
         }
 
-        [Test]
+        [Fact]
         public void QueryFilter_WithArgumentsObject_ShouldMatch()
         {
             Internal_QueryFilter_OnObjects(false);
@@ -1389,10 +1397,10 @@ namespace Realms.Tests.Database
             });
 
             var matches = queryList ? _realm.All<Owner>().Filter("ANY ListOfDogs.Name == $0", dog1.Name) : _realm.All<Owner>().Filter("TopDog == $0", dog1);
-            Assert.AreEqual(marioOwner, matches.Single());
+            Assert.That(matches.Single(), Is.EqualTo(marioOwner));
         }
 
-        [Test]
+        [Fact]
         public void QueryFilter_WithArgumentsUnmanagedObjects_ShouldThrow()
         {
             _realm.Write(() =>
@@ -1403,7 +1411,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentException>(() => _realm.All<Owner>().Filter("TopDog = $0", new Dog { Name = "Doge", Color = "almost yellow", Vaccinated = true }));
         }
 
-        [Test]
+        [Fact]
         public void QueryFilter_WithNullArguments()
         {
             var nullableObjMatch = new AllTypesObject { RequiredStringProperty = "hello", NullableInt32Property = null };
@@ -1415,13 +1423,13 @@ namespace Realms.Tests.Database
             });
 
             var matches = _realm.All<AllTypesObject>().Filter("NullableInt32Property = $0", (int?)null);
-            Assert.AreEqual(matches.Single(), nullableObjMatch);
+            Assert.That(nullableObjMatch, Is.EqualTo(matches.Single()));
 
             QueryArgument[] argumentsArray = null!;
             Assert.Throws<ArgumentNullException>(() => _realm.All<Dog>().Filter("Name = $0", argumentsArray));
         }
 
-        [Test]
+        [Fact]
         public void QueryFilter_WithMultipleArguments_ShouldMatch()
         {
             var matchingObj = new AllTypesObject { RequiredStringProperty = "hello pp", Int32Property = 9, SingleProperty = 21.0f, CharProperty = 'p' };
@@ -1433,10 +1441,10 @@ namespace Realms.Tests.Database
             });
 
             var matches = _realm.All<AllTypesObject>().Filter("Int32Property == $0 && SingleProperty == $1 && CharProperty == $2 && RequiredStringProperty == $3", 9, 21.0f, 'p', "hello pp");
-            Assert.AreEqual(matches.Single(), matchingObj);
+            Assert.That(matchingObj, Is.EqualTo(matches.Single()));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_List()
         {
             _realm.Write(() =>
@@ -1469,7 +1477,7 @@ namespace Realms.Tests.Database
             Assert.That(owners.ToArray().All(o => o.ListOfDogs.Any(d => d.Vaccinated)));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_NamedBacklink()
         {
             _realm.Write(() =>
@@ -1500,7 +1508,7 @@ namespace Realms.Tests.Database
             Assert.That(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_UnnamedBacklink()
         {
             _realm.Write(() =>
@@ -1531,7 +1539,7 @@ namespace Realms.Tests.Database
             Assert.That(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_FollowLinks()
         {
             PopulateAObjects();
@@ -1541,7 +1549,7 @@ namespace Realms.Tests.Database
             Assert.That(objects.ToArray().All(o => o.B!.C!.Int < 5));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_Notifications()
         {
             PopulateAObjects(3, 4, 5, 6, 7);
@@ -1578,7 +1586,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_BeforeLINQ()
         {
             PopulateAObjects();
@@ -1591,7 +1599,7 @@ namespace Realms.Tests.Database
             Assert.That(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_AfterLINQ()
         {
             PopulateAObjects();
@@ -1604,7 +1612,7 @@ namespace Realms.Tests.Database
             Assert.That(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_Sorted()
         {
             PopulateAObjects();
@@ -1620,7 +1628,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_Distinct()
         {
             PopulateAObjects();
@@ -1631,7 +1639,7 @@ namespace Realms.Tests.Database
             Assert.That(objects[1]!.Value, Is.True);
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_Limit()
         {
             PopulateAObjects();
@@ -1642,7 +1650,7 @@ namespace Realms.Tests.Database
             Assert.That(objects.Single().Value, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Results_GetFiltered_WhenPredicateIsInvalid_Throws()
         {
             Assert.That(
@@ -1650,7 +1658,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("'A' has no property 'Foo'"));
         }
 
-        [Test]
+        [Fact]
         public void List_IndexOf_WhenObjectBelongsToADifferentRealm_ShouldThrow()
         {
             var owner = new Owner();
@@ -1670,7 +1678,7 @@ namespace Realms.Tests.Database
             Assert.That(() => owner.ListOfDogs.IndexOf(otherRealmDog), Throws.InstanceOf<RealmObjectManagedByAnotherRealmException>());
         }
 
-        [Test]
+        [Fact]
         public void List_Freeze_ReturnsAFrozenCopy()
         {
             var obj = new Owner
@@ -1707,7 +1715,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenDogs[1].IsValid);
         }
 
-        [Test]
+        [Fact]
         public void FrozenList_GetsGarbageCollected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1729,7 +1737,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Query_Freeze_ReturnsAFrozenCopy()
         {
             _realm.Write(() =>
@@ -1754,7 +1762,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenQuery.Last().IsValid);
         }
 
-        [Test]
+        [Fact]
         public void FrozenQuery_GetsGarbageCollected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1775,21 +1783,21 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void List_Freeze_WhenUnmanaged_Throws()
         {
             var list = new List<Owner>();
             Assert.Throws<RealmException>(() => Freeze(list), "Unmanaged lists cannot be frozen.");
         }
 
-        [Test]
+        [Fact]
         public void Query_Freeze_WhenUnmanaged_Throws()
         {
             var query = new List<Owner>().AsQueryable();
             Assert.Throws<RealmException>(() => Freeze(query), "Unmanaged queries cannot be frozen.");
         }
 
-        [Test]
+        [Fact]
         public void List_Freeze_WhenFrozen_ReturnsSameInstance()
         {
             var obj = new Owner();
@@ -1805,7 +1813,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(frozenList, deepFrozenList));
         }
 
-        [Test]
+        [Fact]
         public void Query_Freeze_WhenFrozen_ReturnsSameInstance()
         {
             _realm.Write(() =>
@@ -1822,7 +1830,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(frozenQuery, deepFrozenQuery));
         }
 
-        [Test]
+        [Fact]
         public void FrozenList_DoesntChange()
         {
             var obj = new Owner
@@ -1854,7 +1862,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenList[1].Name, Is.EqualTo("Luthor"));
         }
 
-        [Test]
+        [Fact]
         public void FrozenQuery_WhenOrderedWithLINQ_DoesntChange()
         {
             _realm.Write(() =>
@@ -1882,7 +1890,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
         }
 
-        [Test]
+        [Fact]
         public void FrozenQuery_WhenOrderedWithString_DoesntChange()
         {
             _realm.Write(() =>
@@ -1910,7 +1918,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
         }
 
-        [Test]
+        [Fact]
         public void FrozenQuery_WhenFiltered_DoesntChange()
         {
             _realm.Write(() =>
@@ -1932,7 +1940,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenQuery.ToArray().FirstOrDefault(d => d.Name == "Randy"), Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ObjectFromAnotherRealm_ThrowsRealmException()
         {
             var realm2 = GetRealm(CreateConfiguration(Guid.NewGuid().ToString()));
@@ -1954,7 +1962,7 @@ namespace Realms.Tests.Database
             Assert.That(() => realm2.Write(() => obj2.EmbeddedObjectList.Add(embeddedItem)), Throws.TypeOf<RealmException>().And.Message.Contains("embedded object that is already managed"));
         }
 
-        [Test]
+        [Fact]
         public void Results_Filter_WithRemappedProperty()
         {
             _realm.Write(() =>
@@ -1982,7 +1990,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void List_Filter_WithRemappedProperty()
         {
             var obj = _realm.Write(() => _realm.Add(new SyncCollectionsObject
@@ -2006,7 +2014,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Set_Filter_WithRemappedProperty()
         {
             var obj = _realm.Write(() => _realm.Add(new SyncCollectionsObject
@@ -2031,7 +2039,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Dict_Filter_WithRemappedProperty()
         {
             var obj = _realm.Write(() => _realm.Add(new SyncCollectionsObject
@@ -2078,6 +2086,7 @@ namespace Realms.Tests.Database
             new object[] { new FtsTestData("fantasy -novel", Silmarillion) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(FtsTestCases))]
         public void Fts_Filter_SimpleTerm(FtsTestData testData)
         {
@@ -2090,6 +2099,7 @@ namespace Realms.Tests.Database
             Assert.That(nullableSummaryMatches, Is.EquivalentTo(testData.ExpectedResults));
         }
 
+        [Theory]
         [TestCaseSource(nameof(FtsTestCases))]
         public void Fts_Linq_SimpleTerm(FtsTestData testData)
         {
@@ -2102,14 +2112,14 @@ namespace Realms.Tests.Database
             Assert.That(nullableSummaryMatches, Is.EquivalentTo(testData.ExpectedResults));
         }
 
-        [Test]
+        [Fact]
         public void Fts_Linq_WhenTermsIsNull_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => _ = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.Summary, null!)).ToArray());
             Assert.Throws<ArgumentNullException>(() => _ = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.NullableSummary, null!)).ToArray());
         }
 
-        [Test]
+        [Fact]
         public void Fts_OnNonIndexedProperty_Throws()
         {
             var ex = Assert.Throws<RealmException>(() => _ = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.Title, "value")).ToArray());
@@ -2119,7 +2129,7 @@ namespace Realms.Tests.Database
             Assert.That(ex!.Message, Does.Contain("Column has no fulltext index"));
         }
 
-        [Test]
+        [Fact]
         public void QueryArgument_ToString()
         {
             QueryArgument charArg = 'A';
@@ -2241,7 +2251,7 @@ namespace Realms.Tests.Database
             Assert.That(stringArg.ToNative().Value.ToString(), Does.Contain("primitive String"));
         }
 
-        [Test]
+        [Fact]
         public void RealmResults_ICollection_UnsupportedAPI()
         {
             var results = (ICollection<Person>)_realm.All<Person>();

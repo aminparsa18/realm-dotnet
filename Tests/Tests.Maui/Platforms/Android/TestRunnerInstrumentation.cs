@@ -26,10 +26,8 @@ namespace Tests.Maui.Platforms.Android
     [Instrumentation(Name = "io.realm.mauitests.TestRunner")]
     public class TestRunnerInstrumentation : Instrumentation
     {
-        private List<string> _args = new() {
-            "--headless",
-            "--result=/storage/emulated/0/Documents/TestResults.Android.xml"
-        };
+        // Further xUnit arguments come from `adb shell am instrument -e args '...'`, e.g. "-class Realms.Tests.Database.AccessTests".
+        private List<string> _args = new() { "--headless" };
 
         public TestRunnerInstrumentation(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer)
         {

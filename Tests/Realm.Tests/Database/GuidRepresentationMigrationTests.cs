@@ -20,19 +20,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Logging;
+using Xunit;
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class GuidRepresentationMigrationTests : RealmTest
     {
         private RealmConfiguration _configuration = null!;
 
-        [Test]
+        [Fact]
         public void Migration_FlipGuid_ShouldProduceCorrectRepresentation()
         {
             var guid = Guid.NewGuid();
@@ -42,10 +42,11 @@ namespace Realms.Tests.Database
             NativeCommon.Initialize(); // ensure we can find the wrappers binary
             NativeCommon.flip_guid_for_testing(actual);
 
-            Assert.AreEqual(expected, actual);
+            Assert.That(actual, Is.EqualTo(expected));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Migration_FromLittleEndianGuidFile([Values(true, false)] bool useLegacyRepresentation)
         {
             var logger = new RealmLogger.InMemoryLogger();
@@ -84,7 +85,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void PopulatingANewFile([Values(true, false)] bool useLegacyRepresentation)
         {
             var logger = new RealmLogger.InMemoryLogger();
@@ -119,7 +121,8 @@ namespace Realms.Tests.Database
             Assert.That(logger.GetLog(), Does.Not.Contain("Guid"));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void GuidRepresentationMatchesQuery([Values(true, false)] bool useLegacyRepresentation)
         {
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -136,7 +139,7 @@ namespace Realms.Tests.Database
             AssertQueryDescription(description, guidString, useLegacyRepresentation);
         }
 
-        [Test]
+        [Fact]
         public void UnmigratedRealm_WhenOpenedAsReadonly_LogsAMessageAndDoesntChangeFile()
         {
             var logger = new RealmLogger.InMemoryLogger();
@@ -171,7 +174,7 @@ namespace Realms.Tests.Database
             Assert.That(logger.GetLog(), Does.Contain("may contain legacy Guid values but is opened as readonly so it cannot be migrated"));
         }
 
-        [Test]
+        [Fact]
         public void MigratedRealm_WhenOpenedAsReadonly_DoesntDoAnything()
         {
             TestHelpers.CopyBundledFileToDocuments("guids.realm", _configuration.DatabasePath);
@@ -206,7 +209,7 @@ namespace Realms.Tests.Database
             Assert.That(logger.GetLog(), Does.Not.Contain("Guid"));
         }
 
-        [Test]
+        [Fact]
         public void Migration_FromLittleEndian_WhenContainingAmbiguousGuids_LogsWarning()
         {
             // This tests that a file that doesn't appear to have little-endian guids is not migrated
@@ -235,7 +238,7 @@ namespace Realms.Tests.Database
             Assert.That(logger.GetLog(), Does.Contain("not marked as having migrated its Guid values, but none of the values appeared to be in little-endian"));
         }
 
-        [Test]
+        [Fact]
         public void Migration_FromLittleEndian_WhenContainingBothGoodAndBadGuids_LogsWarning()
         {
             // This tests that a file that contains both ambiguous (xxxxxxxx-xxxx-4x4x-xxxx-xxxxxxxx) and unambiguous guids

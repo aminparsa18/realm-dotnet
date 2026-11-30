@@ -19,7 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
@@ -111,7 +111,7 @@ namespace Realms.Tests.Database
         private static ISet<string> GetTagsSet(IRealmObject owner)
             => owner.DynamicApi.GetSet<string>(nameof(DynamicOwner.TagsSet));
 
-        [Test]
+        [Fact]
         public void TimHasATopDog()
         {
             RunTestInAllModes(realm =>
@@ -121,7 +121,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimHasATopDog_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -131,7 +131,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogs()
         {
             RunTestInAllModes(realm =>
@@ -149,7 +149,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogs_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -167,7 +167,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogsListed()
         {
             RunTestInAllModes(realm =>
@@ -187,7 +187,7 @@ namespace Realms.Tests.Database
         /// <summary>
         /// Check if ToList can be invoked on a related RealmResults.
         /// </summary>
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogsListed_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -204,7 +204,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimRetiredHisTopDog()
         {
             RunTestInAllModes(realm =>
@@ -221,7 +221,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimRetiredHisTopDog_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -237,7 +237,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogLater()
         {
             RunTestInAllModes(realm =>
@@ -257,7 +257,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogLater_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -277,7 +277,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogByInsert()
         {
             RunTestInAllModes(realm =>
@@ -298,7 +298,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogByInsert_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -319,7 +319,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsByOrder()
         {
             RunTestInAllModes(realm =>
@@ -350,7 +350,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsByOrder_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -378,7 +378,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsInOneClear()
         {
             RunTestInAllModes(realm =>
@@ -397,7 +397,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsInOneClear_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -414,7 +414,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesBilbo()
         {
             RunTestInAllModes(realm =>
@@ -437,7 +437,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimLosesBilbo_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -457,7 +457,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoTopDog()
         {
             RunTestInAllModes(realm =>
@@ -467,7 +467,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoTopDog_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -477,7 +477,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoDogs()
         {
             RunTestInAllModes(realm =>
@@ -494,7 +494,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoDogs_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -511,7 +511,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromEmptyListOutOfRange()
         {
             RunTestInAllModes(realm =>
@@ -526,7 +526,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromEmptyListOutOfRange_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -541,7 +541,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromIteratingEmptyList()
         {
             RunTestInAllModes(realm =>
@@ -557,7 +557,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromIteratingEmptyList_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -573,7 +573,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromTimsDogsOutOfRange()
         {
             RunTestInAllModes(realm =>
@@ -589,7 +589,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromTimsDogsOutOfRange_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -604,7 +604,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Backlinks()
         {
             RunTestInAllModes(realm =>
@@ -630,7 +630,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Backlinks_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -654,7 +654,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DynamicBacklinks()
         {
             RunTestInAllModes(realm =>
@@ -678,7 +678,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void PrimitiveList()
         {
             RunTestInAllModes(realm =>
@@ -706,7 +706,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void PrimitiveList_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -733,7 +733,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_TryGetValue()
         {
             RunTestInAllModes(realm =>
@@ -760,7 +760,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_TryGetValue_Dynamic()
         {
             TestHelpers.IgnoreOnAOT("byref delegate is not implemented in the dynamic runtime on Mono AOT.");
@@ -787,7 +787,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Count()
         {
             RunTestInAllModes(realm =>
@@ -799,7 +799,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Count_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -811,7 +811,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Get()
         {
             RunTestInAllModes(realm =>
@@ -830,7 +830,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Get_Dynamic()
         {
             TestHelpers.IgnoreOnAOT("Indexing dynamic dictionaries is not supported on AOT platforms.");
@@ -851,7 +851,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Set()
         {
             RunTestInAllModes(realm =>
@@ -888,7 +888,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Set_Dynamic()
         {
             TestHelpers.IgnoreOnAOT("Indexing dynamic dictionaries is not supported on AOT platforms.");
@@ -927,7 +927,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Add()
         {
             RunTestInAllModes(realm =>
@@ -986,7 +986,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Add_Dynamic()
         {
             TestHelpers.IgnoreOnAOT("Indexing dynamic dictionaries is not supported on AOT platforms.");
@@ -1047,7 +1047,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Keys()
         {
             RunTestInAllModes(realm =>
@@ -1058,7 +1058,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Keys_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1069,7 +1069,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Values()
         {
             RunTestInAllModes(realm =>
@@ -1088,7 +1088,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Values_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1107,7 +1107,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Iteration()
         {
             RunTestInAllModes(realm =>
@@ -1139,7 +1139,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Iteration_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1171,7 +1171,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Remove()
         {
             RunTestInAllModes(realm =>
@@ -1191,7 +1191,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Remove_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1211,7 +1211,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Count()
         {
             RunTestInAllModes(realm =>
@@ -1223,7 +1223,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Count_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1235,7 +1235,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Add()
         {
             RunTestInAllModes(realm =>
@@ -1279,7 +1279,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Add_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1323,7 +1323,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Iteration()
         {
             RunTestInAllModes(realm =>
@@ -1352,7 +1352,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Iteration_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>
@@ -1381,7 +1381,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Remove()
         {
             RunTestInAllModes(realm =>
@@ -1405,7 +1405,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Set_Remove_Dynamic()
         {
             RunDynamicTestInAllModes(realm =>

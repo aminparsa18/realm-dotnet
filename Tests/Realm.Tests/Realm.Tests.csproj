@@ -2,24 +2,26 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Realms.Tests</RootNamespace>
-    <IsTestProject>true</IsTestProject>
-    <GenerateProgramFile>false</GenerateProgramFile>
     <CodeAnalysisRuleSet>../../global.ruleset</CodeAnalysisRuleSet>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
     <NoWarn>MSB4011</NoWarn>
-    <OutputType Condition="'$(RealmTestsStandaloneExe)' == 'true'">Exe</OutputType>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>Generated</CompilerGeneratedFilesOutputPath>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
+    <!--
+      A test library hosted by Tests.Maui, which runs it in-process (see TestRunner.cs). It references the xUnit v3
+      extensibility packages rather than xunit.v3, whose build targets require an executable test project.
+    -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+    <PackageReference Include="xunit.v3.runner.inproc.console" />
+    <!-- TEMPORARY: NUnit's assertions are still used until they are converted (see NUnitAssertAliases.cs). -->
     <PackageReference Include="NUnit" />
-    <PackageReference Include="NUnitLite" />
-    <PackageReference Include="NUnit3TestAdapter" />
     <PackageReference Include="Newtonsoft.Json" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
   </ItemGroup>
 
   <ItemGroup>
@@ -65,9 +67,6 @@
     <EmbeddedResource Include="EmbeddedResources\sync-guids.realm" />
     <EmbeddedResource Include="EmbeddedResources\bad-guids.realm" />
     <EmbeddedResource Include="EmbeddedResources\mixed-guids.realm" />
-    <EmbeddedResource Include="EmbeddedResources\nunit3-junit.xslt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" />

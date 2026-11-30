@@ -21,22 +21,22 @@ using System.Collections;
 using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using NUnit.Framework;
 using NUnit.Framework.Constraints;
 using Realms.Helpers;
 using Realms.Schema;
+using Xunit;
 
 using static Realms.Tests.TestHelpers;
 
 namespace Realms.Tests.Serialization
 {
-    [TestFixture(true)]
-    [TestFixture(false)]
-    public class SerializationTests : RealmInstanceTest
+    // xUnit has no parameterized fixtures: ManagedSerializationTests and UnmanagedSerializationTests run these tests
+    // with a managed and an unmanaged object respectively.
+    public abstract class SerializationTests : RealmInstanceTest
     {
         private readonly bool _managed;
 
-        public SerializationTests(bool managed)
+        protected SerializationTests(bool managed)
         {
             _managed = managed;
         }
@@ -352,6 +352,7 @@ namespace Realms.Tests.Serialization
             }
         };
 
+        [Theory]
         [TestCaseSource(nameof(PrimitiveTestCases))]
         public void RealmObject_Primitive_Serializes(TestHelpers.TestCaseData<AllTypesObject> testCase)
         {
@@ -366,6 +367,7 @@ namespace Realms.Tests.Serialization
             AssertMatchesBsonDocument(deserializedBson, original);
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmValueObjectTestCases))]
         public void RealmObject_RealmValue_Serializes(TestHelpers.TestCaseData<AllTypesObject> testCase)
         {
@@ -388,6 +390,7 @@ namespace Realms.Tests.Serialization
          * to make those two methods generic enough to work in all cases and it's easier to check the properties one by one.
          * Nevertheless, the correctness of the serialization and deserialization is proven in the tests in MongoClientTests.cs
          */
+        [Theory]
         [TestCaseSource(nameof(LinksTestCases))]
         public void RealmObject_Links_Serializes(TestHelpers.TestCaseData<LinksObject> testCase)
         {
@@ -460,6 +463,7 @@ namespace Realms.Tests.Serialization
          * to make those two methods generic enough to work in all cases and it's easier to check the properties one by one.
          * Nevertheless, the correctness of the serialization and deserialization is proven in the tests in MongoClientTests.cs
          */
+        [Theory]
         [TestCaseSource(nameof(EmbeddedTestCases))]
         public void RealmObject_Embedded_Serializes(TestHelpers.TestCaseData<ObjectWithEmbeddedProperties> testCase)
         {
@@ -488,6 +492,7 @@ namespace Realms.Tests.Serialization
             }
         }
 
+        [Theory]
         [TestCaseSource(nameof(CollectionTestCases))]
         public void CollectionsObject_Serializes(TestHelpers.TestCaseData<Property> testCase)
         {
@@ -515,6 +520,24 @@ namespace Realms.Tests.Serialization
                     _realm.Add(obj);
                 });
             }
+        }
+    }
+
+    [Preserve(AllMembers = true)]
+    public class ManagedSerializationTests : SerializationTests
+    {
+        public ManagedSerializationTests()
+            : base(managed: true)
+        {
+        }
+    }
+
+    [Preserve(AllMembers = true)]
+    public class UnmanagedSerializationTests : SerializationTests
+    {
+        public UnmanagedSerializationTests()
+            : base(managed: false)
+        {
         }
     }
 }

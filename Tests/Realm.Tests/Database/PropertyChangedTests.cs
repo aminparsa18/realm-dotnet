@@ -21,15 +21,15 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class PropertyChangedTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void UnmanagedObject()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -58,7 +58,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void UnmanagedObject_AfterAdd_ShouldContinueTriggering()
         {
             var notifications = 0;
@@ -94,7 +94,7 @@ namespace Realms.Tests.Database
             Assert.That(notifications, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSameInstanceChanged()
         {
             TestHelpers.RunAsyncTest(() =>
@@ -110,7 +110,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenAnotherInstanceChanged()
         {
             TestHelpers.RunAsyncTest(() =>
@@ -127,7 +127,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenAnotherThreadInstanceChanged()
         {
             TestHelpers.RunAsyncTest(() =>
@@ -147,7 +147,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSameInstanceTransactionRollback()
         {
             TestManagedRollback((person, name) =>
@@ -156,7 +156,7 @@ namespace Realms.Tests.Database
             }, _realm.BeginWrite);
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenAnotherInstaceTransactionRollback()
         {
             TestManagedRollback((_, name) =>
@@ -166,7 +166,7 @@ namespace Realms.Tests.Database
             }, _realm.BeginWrite);
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenAnotherThreadInstanceTransactionRollback()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -201,7 +201,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_MultipleProperties()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -241,7 +241,7 @@ namespace Realms.Tests.Database
             Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName), nameof(Person.LastName), nameof(Person.Score) }));
         }
 
-        [Test]
+        [Fact]
         public void MultipleManagedObjects()
         {
             var firstNotifiedPropertyNames = new List<string?>();
@@ -284,7 +284,7 @@ namespace Realms.Tests.Database
             Assert.That(secondNotifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.Latitude), nameof(Person.Longitude) }));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_AfterSubscribe_CanRemove()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -316,7 +316,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_MultipleSubscribers()
         {
             var subscriber1Properties = new List<string?>();
@@ -361,7 +361,7 @@ namespace Realms.Tests.Database
             Assert.That(subscriber2Properties, Is.EquivalentTo(new[] { nameof(Person.Birthday), nameof(Person.IsInteresting) }));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenMappedTo_ShouldUsePropertyName()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -386,7 +386,7 @@ namespace Realms.Tests.Database
             Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { "Email_" }));
         }
 
-        [Test]
+        [Fact]
         public void UnmanagedObject_WhenMappedTo_ShouldUsePropertyName()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -403,7 +403,7 @@ namespace Realms.Tests.Database
             Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { "Email_" }));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenHandleIsReleased_ShouldNotReceiveNotifications()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -442,7 +442,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenChanged_CallsOnPropertyChanged()
         {
             var item = new AgedObject
@@ -468,7 +468,7 @@ namespace Realms.Tests.Database
             Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenChangedOnAnotherThread_CallsOnPropertyChanged()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -502,7 +502,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void UnmanagedObject_WhenChanged_CallsOnPropertyChanged()
         {
             var item = new AgedObject
@@ -521,7 +521,7 @@ namespace Realms.Tests.Database
             Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }));
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSubscribedDuringTransaction_AfterCommit_ShouldGetNotifications()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -561,7 +561,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSubscribedDuringTransaction_AfterRollback_ShouldGetNotifications()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -598,7 +598,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSubscribedDuringCreation_AfterCommit_ShouldReceiveNotifications()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -628,7 +628,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSubscribedDuringCreation_AfterRollback_ShouldNotThrow()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -653,7 +653,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenSubscribedDuringDeletion_AfterCommit_ShouldNotThrow()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -680,7 +680,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test, Ignore("After remove + rollback, the object handle is invalid - https://github.com/realm/realm-dotnet/issues/1332")]
+        [Fact(Skip = "After remove + rollback, the object handle is invalid - https://github.com/realm/realm-dotnet/issues/1332")]
         public void ManagedObject_WhenSubscribedDuringDeletion_AfterRollback_ShouldReceiveNotifications()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -714,7 +714,7 @@ namespace Realms.Tests.Database
             person.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenPropertyIsAfterBacklinks()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -752,7 +752,7 @@ namespace Realms.Tests.Database
             obj.PropertyChanged -= handler;
         }
 
-        [Test]
+        [Fact]
         public void ManagedObject_WhenDeleted_NotifiesIsValidChanged()
         {
             var notifiedPropertyNames = new List<string?>();

@@ -20,15 +20,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ThreadHandoverTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void ObjectReference_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -47,7 +47,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListReference_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -72,7 +72,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void QueryReference_WhenNoQueryApplied_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -82,7 +82,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_CanOnlyBeConsumedOnce()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -98,7 +98,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_WhenAnObjectIsUnmanaged_ShouldFail()
         {
             var obj = new IntPropertyObject();
@@ -106,7 +106,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(obj), Throws.InstanceOf<RealmException>().And.Message.Contains("unmanaged object"));
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_WhenObjectIsDeleted_ShouldFail()
         {
             var obj = new IntPropertyObject();
@@ -116,7 +116,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(obj), Throws.InstanceOf<RealmException>().And.Message.Contains("invalidated object"));
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_CanBeResolvedOnTheSameThread()
         {
             var objReference = SetupObjectReference();
@@ -129,7 +129,7 @@ namespace Realms.Tests.Database
             Assert.That(otherObj.Int, Is.EqualTo(12));
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_CanBeResolvedByTheSameRealm()
         {
             var objReference = SetupObjectReference();
@@ -141,7 +141,7 @@ namespace Realms.Tests.Database
             Assert.That(otherObj.Int, Is.EqualTo(12));
         }
 
-        [Test]
+        [Fact]
         public void ListReference_WhenListIsNotRealmList_ShouldFail()
         {
             IList<Dog> unmanagedDogs = new List<Dog>
@@ -158,7 +158,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void QueryReference_WhenQueryIsNotRealmResults_ShouldFail()
         {
             var unmanagedDogs = new[] { new Dog() };
@@ -170,7 +170,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void SetReference_WhenSetIsNotRealmList_ShouldFail()
         {
             var unmanagedDogs = new HashSet<Dog> { new Dog() };
@@ -184,7 +184,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void DictionaryReference_WhenDictionaryIsNotRealmResults_ShouldFail()
         {
             var unmanagedDogs = new Dictionary<string, Dog> { ["a"] = new Dog() };
@@ -196,7 +196,7 @@ namespace Realms.Tests.Database
             Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void ThreadReference_WhenResolvedWithDifferentConfiguration_ShouldReturnNull()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -213,7 +213,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ThreadSafeReference_WhenTargetRealmInTransaction_ShouldSucceed()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -235,7 +235,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ObjectReference_WhenSourceRealmInTransaction_ShouldSucceed()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -260,7 +260,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ObjectReference_ResolveDeletedObject_ShouldReturnNull()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -281,7 +281,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListReference_ResolveDeletedParentObject_ShouldReturnNull()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -306,7 +306,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetReference_ResolveDeletedParentObject_ShouldReturnNull()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -331,7 +331,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DictionaryReference_ResolveDeletedParentObject_ShouldReturnNull()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -356,7 +356,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void QueryReference_WhenFilterApplied_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -375,7 +375,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void QueryReference_WhenSortApplied_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -385,7 +385,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void QueryReference_WhenSortAndFilterApplied_ShouldWork()
         {
             TestHelpers.RunAsyncTest(async () =>

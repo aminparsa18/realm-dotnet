@@ -19,15 +19,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RemoveTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void RemoveSucceedsTest()
         {
             // Arrange
@@ -47,7 +47,7 @@ namespace Realms.Tests.Database
             Assert.That(allPeople, Is.EquivalentTo(new List<Person> { p1, p3 }));
         }
 
-        [Test]
+        [Fact]
         public void RemoveOutsideTransactionShouldFail()
         {
             // Arrange
@@ -57,7 +57,7 @@ namespace Realms.Tests.Database
             Assert.That(() => _realm.Remove(p), Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void RemoveRangeCanRemoveSpecificObjects()
         {
             // Arrange
@@ -90,7 +90,7 @@ namespace Realms.Tests.Database
                 Is.EqualTo(new[] { "person to keep" }));
         }
 
-        [Test]
+        [Fact]
         public void RemoveAll_WhenGeneric_RemovesAllObjectsOfAGivenType()
         {
             // Arrange
@@ -110,7 +110,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void RemoveAll_WhenDynamic_RemovesAllObjectsOfAGivenType()
         {
             // Arrange
@@ -130,7 +130,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void RemoveAllObjectsShouldClearTheDatabase()
         {
             // Arrange
@@ -152,7 +152,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<AllTypesObject>().Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void RemoveAllObjectsShouldClearEntireDatabaseWithPartialSchema()
         {
             var c1 = new RealmConfiguration
@@ -183,7 +183,7 @@ namespace Realms.Tests.Database
             Assert.That(r1.All<Person>(), Is.Empty);
         }
 
-        [Test]
+        [Fact]
         public void RemoveObject_FromAnotherRealm_ShouldThrow()
         {
             PerformWithOtherRealm(null, other =>
@@ -195,7 +195,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RemoveResults_FromAnotherRealm_ShouldThrow()
         {
             PerformWithOtherRealm(null, other =>
@@ -209,7 +209,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RemoveObject_WhenStandalone_ShouldThrow()
         {
             var person = new Person();
@@ -217,7 +217,7 @@ namespace Realms.Tests.Database
             Assert.That(() => _realm.Write(() => _realm.Remove(person)), Throws.TypeOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void RemoveObject_FromSameRealm_ShouldWork()
         {
             PerformWithOtherRealm(_realm.Config.DatabasePath, other =>
@@ -228,7 +228,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RemoveResults_FromTheSameRealm_ShouldWork()
         {
             PerformWithOtherRealm(_realm.Config.DatabasePath, other =>

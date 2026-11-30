@@ -18,15 +18,16 @@
 
 using System;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class DateTimeTests : RealmInstanceTest
     {
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void SetAndGetPropertyTest(
             [Values(0, 11, 23)] int hour,
             [Values(0, 6, 30, 59)] int mins,
@@ -51,7 +52,7 @@ namespace Realms.Tests.Database
             Assert.That(turingAgain.Birthday, Is.EqualTo(turingsBirthday));
         }
 
-        [Test]
+        [Fact]
         public void SortingFinelyDifferentDateTimes()
         {
             using (var transaction = _realm.BeginWrite())
@@ -78,7 +79,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void FindingByMilliseconds()
         {
             var birthday = new DateTimeOffset(1912, 6, 23, 23, 59, 59, 0, TimeSpan.Zero);
@@ -99,7 +100,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Count(p => p.Birthday > birthday), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void IndexedDateTimeOffsetTest()
         {
             // Arrange
@@ -114,7 +115,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void DateTimeOffsetShouldStoreFullPrecision()
         {
             // Arrange

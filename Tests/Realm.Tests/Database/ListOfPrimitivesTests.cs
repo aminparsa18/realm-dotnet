@@ -21,11 +21,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ListOfPrimitivesTests : RealmInstanceTest
     {
         #region TestCaseSources
@@ -289,181 +289,210 @@ namespace Realms.Tests.Database
 
         #region Managed Tests
 
+        [Theory]
         [TestCaseSource(nameof(BooleanTestValues))]
         public void Test_ManagedBooleanList(bool[] values)
         {
             RunManagedTests(obj => obj.BooleanList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void Test_ManagedByteList(byte[] values)
         {
             RunManagedTests(obj => obj.ByteList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(CharTestValues))]
         public void Test_ManagedCharList(char[] values)
         {
             RunManagedTests(obj => obj.CharList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void Test_ManagedDoubleList(double[] values)
         {
             RunManagedTests(obj => obj.DoubleList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void Test_ManagedInt16List(short[] values)
         {
             RunManagedTests(obj => obj.Int16List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void Test_ManagedInt32List(int[] values)
         {
             RunManagedTests(obj => obj.Int32List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void Test_ManagedInt64List(long[] values)
         {
             RunManagedTests(obj => obj.Int64List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void Test_ManagedDecimalList(decimal[] values)
         {
             RunManagedTests(obj => obj.DecimalList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void Test_ManagedDecimal128List(Decimal128[] values)
         {
             RunManagedTests(obj => obj.Decimal128List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void Test_ManagedObjectIdList(ObjectId[] values)
         {
             RunManagedTests(obj => obj.ObjectIdList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(GuidTestValues))]
         public void Test_ManagedGuidList(Guid[] values)
         {
             RunManagedTests(obj => obj.GuidList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DateTestValues))]
         public void Test_ManagedDateTimeOffsetList(DateTimeOffset[] values)
         {
             RunManagedTests(obj => obj.DateTimeOffsetList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringTestValues))]
         public void Test_ManagedStringList(string[] values)
         {
             RunManagedTests(obj => obj.StringList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteArrayTestValues))]
         public void Test_ManagedByteArrayList(byte[][] values)
         {
             RunManagedTests(obj => obj.ByteArrayList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBooleanTestValues))]
         public void Test_ManagedNullableBooleanList(bool?[] values)
         {
             RunManagedTests(obj => obj.NullableBooleanList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void Test_ManagedNullableByteList(byte?[] values)
         {
             RunManagedTests(obj => obj.NullableByteList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableCharTestValues))]
         public void Test_ManagedNullableCharList(char?[] values)
         {
             RunManagedTests(obj => obj.NullableCharList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void Test_ManagedNullableDoubleList(double?[] values)
         {
             RunManagedTests(obj => obj.NullableDoubleList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void Test_ManagedNullableInt16List(short?[] values)
         {
             RunManagedTests(obj => obj.NullableInt16List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void Test_ManagedNullableInt32List(int?[] values)
         {
             RunManagedTests(obj => obj.NullableInt32List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void Test_ManagedNullableInt64List(long?[] values)
         {
             RunManagedTests(obj => obj.NullableInt64List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void Test_ManagedNullableDecimalList(decimal?[] values)
         {
             RunManagedTests(obj => obj.NullableDecimalList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void Test_ManagedNullableDecimal128List(Decimal128?[] values)
         {
             RunManagedTests(obj => obj.NullableDecimal128List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void Test_ManagedNullableObjectIdList(ObjectId?[] values)
         {
             RunManagedTests(obj => obj.NullableObjectIdList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableGuidTestValues))]
         public void Test_ManagedNullableGuidList(Guid?[] values)
         {
             RunManagedTests(obj => obj.NullableGuidList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTestValues))]
         public void Test_ManagedNullableDateTimeOffsetList(DateTimeOffset?[] values)
         {
             RunManagedTests(obj => obj.NullableDateTimeOffsetList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void Test_ManagedNullableStringList(string[] values)
         {
             RunManagedTests(obj => obj.NullableStringList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteArrayTestValues))]
         public void Test_ManagedNullableByteArrayList(byte[][] values)
         {
             RunManagedTests(obj => obj.NullableByteArrayList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmValueTestValues))]
         public void Test_ManagedRealmValueList(RealmValue[] values)
         {
             RunManagedTests(obj => obj.RealmValueList, values);
         }
 
-        [TestCase]
+        [Fact]
         public void RequiredStringList_CanAddEmptyString()
         {
             var obj = new ObjectWithRequiredStringList();
@@ -475,7 +504,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.Strings[0], Is.EqualTo(string.Empty));
         }
 
-        [TestCase]
+        [Fact]
         public void RequiredStringList_CanNotAddNullString()
         {
             var obj = new ObjectWithRequiredStringList();
@@ -485,7 +514,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Attempted to add null to a list of required values"));
         }
 
-        [TestCase]
+        [Fact]
         public void RequiredStringList_WhenContainsEmptyString_CanAddToRealm()
         {
             var obj = new ObjectWithRequiredStringList();
@@ -498,7 +527,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.Strings[1], Is.Not.Empty);
         }
 
-        [TestCase]
+        [Fact]
         public void RequiredStringList_WhenContainsNull_CanNotAddToRealm()
         {
             var obj = new ObjectWithRequiredStringList();
@@ -512,144 +541,168 @@ namespace Realms.Tests.Database
 
         #region Unmanaged Tests
 
+        [Theory]
         [TestCaseSource(nameof(BooleanTestValues))]
         public void Test_UnmanagedBooleanList(bool[] values)
         {
             RunUnmanagedTests(o => o.BooleanList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void Test_UnmanagedByteList(byte[] values)
         {
             RunUnmanagedTests(o => o.ByteList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(CharTestValues))]
         public void Test_UnmanagedCharList(char[] values)
         {
             RunUnmanagedTests(o => o.CharList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void Test_UnmanagedDoubleList(double[] values)
         {
             RunUnmanagedTests(o => o.DoubleList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void Test_UnmanagedInt16List(short[] values)
         {
             RunUnmanagedTests(o => o.Int16List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void Test_UnmanagedInt32List(int[] values)
         {
             RunUnmanagedTests(o => o.Int32List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void Test_UnmanagedInt64List(long[] values)
         {
             RunUnmanagedTests(o => o.Int64List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void Test_UnmanagedDecimalList(decimal[] values)
         {
             RunUnmanagedTests(obj => obj.DecimalList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void Test_UnmanagedDecimal128List(Decimal128[] values)
         {
             RunUnmanagedTests(obj => obj.Decimal128List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void Test_UnmanagedObjectIdList(ObjectId[] values)
         {
             RunUnmanagedTests(obj => obj.ObjectIdList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(GuidTestValues))]
         public void Test_UnmanagedGuidList(Guid[] values)
         {
             RunUnmanagedTests(obj => obj.GuidList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DateTestValues))]
         public void Test_UnmanagedDateTimeOffsetList(DateTimeOffset[] values)
         {
             RunUnmanagedTests(o => o.DateTimeOffsetList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBooleanTestValues))]
         public void Test_UnmanagedNullableBooleanList(bool?[] values)
         {
             RunUnmanagedTests(o => o.NullableBooleanList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void Test_UnmanagedNullableByteList(byte?[] values)
         {
             RunUnmanagedTests(o => o.NullableByteList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableCharTestValues))]
         public void Test_UnmanagedNullableCharList(char?[] values)
         {
             RunUnmanagedTests(o => o.NullableCharList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void Test_UnmanagedNullableDoubleList(double?[] values)
         {
             RunUnmanagedTests(o => o.NullableDoubleList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void Test_UnmanagedNullableInt16List(short?[] values)
         {
             RunUnmanagedTests(o => o.NullableInt16List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void Test_UnmanagedNullableInt32List(int?[] values)
         {
             RunUnmanagedTests(o => o.NullableInt32List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void Test_UnmanagedNullableInt64List(long?[] values)
         {
             RunUnmanagedTests(o => o.NullableInt64List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void Test_UnmanagedNullableDecimalList(decimal?[] values)
         {
             RunUnmanagedTests(obj => obj.NullableDecimalList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void Test_UnmanagedNullableDecimal128List(Decimal128?[] values)
         {
             RunUnmanagedTests(obj => obj.NullableDecimal128List, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void Test_UnmanagedNullableObjectIdList(ObjectId?[] values)
         {
             RunUnmanagedTests(obj => obj.NullableObjectIdList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableGuidTestValues))]
         public void Test_UnmanagedNullableGuidList(Guid?[] values)
         {
             RunUnmanagedTests(obj => obj.NullableGuidList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTestValues))]
         public void Test_UnmanagedNullableDateTimeOffsetList(DateTimeOffset?[] values)
         {
@@ -657,6 +710,7 @@ namespace Realms.Tests.Database
         }
 
         // Unmanaged string lists can always contain null
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void Test_UnmanagedStringList(string[] values)
         {
@@ -664,12 +718,14 @@ namespace Realms.Tests.Database
         }
 
         // Unmanaged byte[] lists can always contain null
+        [Theory]
         [TestCaseSource(nameof(NullableByteArrayTestValues))]
         public void Test_UnmanagedByteArrayList(byte[][] values)
         {
             RunUnmanagedTests(o => o.NullableByteArrayList, values);
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmValueTestValues))]
         public void Test_UnmanagedRealmValueList(RealmValue[] values)
         {

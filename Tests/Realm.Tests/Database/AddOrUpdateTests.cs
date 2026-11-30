@@ -19,16 +19,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public partial class AddOrUpdateTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenDoesntExist_ShouldAdd()
         {
             var standalone = new PrimaryKeyObject
@@ -48,7 +48,7 @@ namespace Realms.Tests.Database
             Assert.That(queried, Is.EqualTo(standalone));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenExists_ShouldUpdate()
         {
             var first = new PrimaryKeyObject
@@ -79,7 +79,7 @@ namespace Realms.Tests.Database
             Assert.That(second.StringValue, Is.EqualTo("second"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenNoPrimaryKey_ShouldAdd()
         {
             var noPK = new NonPrimaryKeyObject
@@ -106,7 +106,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenParentAndChildDontExist_ShouldAddBoth()
         {
             var first = new PrimaryKeyWithPKRelation
@@ -131,7 +131,7 @@ namespace Realms.Tests.Database
             Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenParentExistsChildDoesnt_ShouldAddChild()
         {
             var first = new PrimaryKeyWithPKRelation
@@ -178,7 +178,7 @@ namespace Realms.Tests.Database
             Assert.That(child2.StringValue, Is.EqualTo("child2"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenParentAndChildExist_ShouldUpdateBoth()
         {
             var first = new PrimaryKeyWithPKRelation
@@ -222,7 +222,7 @@ namespace Realms.Tests.Database
             Assert.That(child1.StringValue, Is.EqualTo("child2"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenChildHasNoPK_ShouldAddChild()
         {
             var first = new PrimaryKeyWithNonPKRelation
@@ -259,7 +259,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenChildHasPK_ShouldUpdateChild()
         {
             var first = new PrimaryKeyWithPKRelation
@@ -299,7 +299,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child2"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItems()
         {
             var first = new PrimaryKeyWithPKList
@@ -342,7 +342,7 @@ namespace Realms.Tests.Database
         }
 
         // confirm when we do this in a single Write that child objects correctly owned
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItemsSingleWrite()
         {
             PrimaryKeyWithPKList? first = null;
@@ -378,7 +378,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("secondChild"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListHasNoPK_ShouldAddListItems()
         {
             var first = new PrimaryKeyWithNoPKList
@@ -417,7 +417,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListHasPK_ShouldAddNewAndUpdateOldItems()
         {
             var first = new PrimaryKeyWithPKList
@@ -465,7 +465,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("new child"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenParentHasNoPKChildHasPK_ShouldAddParentUpdateChild()
         {
             var first = new NonPrimaryKeyWithPKRelation
@@ -503,7 +503,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenParentHasNoPKChildHasNoPK_ShouldAddBoth()
         {
             var first = new NonPrimaryKeyWithNonPKRelation
@@ -538,7 +538,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenRelationIsNull_ShouldClearLink()
         {
             var first = new PrimaryKeyWithPKRelation
@@ -573,7 +573,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.Find<PrimaryKeyWithPKRelation>(1)!.OtherObject, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void CyclicRelations_ShouldWork()
         {
             var parent = new Parent
@@ -605,7 +605,7 @@ namespace Realms.Tests.Database
             Assert.That(persistedParent.Child!.Name, Is.EqualTo("Kate"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenChildHasNoPKAndGrandchildHasPK_ShouldAddChildUpdateGrandchild()
         {
             var parent = new PrimaryKeyWithNonPKChildWithPKGrandChild
@@ -660,7 +660,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenPKIsIntAndNull_ShouldUpdate()
         {
             var first = new NullablePrimaryKeyObject
@@ -682,7 +682,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NullablePrimaryKeyObject>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenPKIsStringAndNull_ShouldUpdate()
         {
             var first = new PrimaryKeyStringObject
@@ -704,7 +704,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<PrimaryKeyStringObject>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Add_ShouldReturnPassedInObject()
         {
             var first = new Person
@@ -720,7 +720,7 @@ namespace Realms.Tests.Database
             Assert.That(added, Is.SameAs(first));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_ShouldReturnPassedInObject()
         {
             var first = new PrimaryKeyObject
@@ -754,7 +754,7 @@ namespace Realms.Tests.Database
             Assert.That(secondAdded.StringValue, Is.EqualTo("2"));
         }
 
-        [Test]
+        [Fact]
         public void Add_ShouldReturnManaged()
         {
             var person = _realm.Write(() =>
@@ -769,7 +769,7 @@ namespace Realms.Tests.Database
             Assert.That(person.FirstName, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_ShouldReturnManaged()
         {
             var item = _realm.Write(() =>
@@ -785,17 +785,18 @@ namespace Realms.Tests.Database
             Assert.That(item.StringValue == "1");
         }
 
-        [TestCase(typeof(PrimaryKeyCharObject))]
-        [TestCase(typeof(PrimaryKeyByteObject))]
-        [TestCase(typeof(PrimaryKeyInt16Object))]
-        [TestCase(typeof(PrimaryKeyInt32Object))]
-        [TestCase(typeof(PrimaryKeyInt64Object))]
-        [TestCase(typeof(PrimaryKeyNullableCharObject))]
-        [TestCase(typeof(PrimaryKeyNullableByteObject))]
-        [TestCase(typeof(PrimaryKeyNullableInt16Object))]
-        [TestCase(typeof(PrimaryKeyNullableInt32Object))]
-        [TestCase(typeof(PrimaryKeyNullableInt64Object))]
-        [TestCase(typeof(PrimaryKeyStringObject))]
+        [Theory]
+        [InlineData(typeof(PrimaryKeyCharObject))]
+        [InlineData(typeof(PrimaryKeyByteObject))]
+        [InlineData(typeof(PrimaryKeyInt16Object))]
+        [InlineData(typeof(PrimaryKeyInt32Object))]
+        [InlineData(typeof(PrimaryKeyInt64Object))]
+        [InlineData(typeof(PrimaryKeyNullableCharObject))]
+        [InlineData(typeof(PrimaryKeyNullableByteObject))]
+        [InlineData(typeof(PrimaryKeyNullableInt16Object))]
+        [InlineData(typeof(PrimaryKeyNullableInt32Object))]
+        [InlineData(typeof(PrimaryKeyNullableInt64Object))]
+        [InlineData(typeof(PrimaryKeyStringObject))]
         public void Add_WhenPKIsDefaultAndDuplicate_ShouldThrow(Type type)
         {
             Assert.That(() =>
@@ -808,7 +809,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
         }
 
-        [Test]
+        [Fact]
         public void Add_WhenPKIsNotDefaultButDuplicate_ShouldThrow()
         {
             Assert.That(() =>
@@ -821,7 +822,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
         }
 
-        [Test]
+        [Fact]
         public void Add_WhenRequiredPropertyIsNotSet_ShouldThrow()
         {
             Assert.That(() =>
@@ -833,7 +834,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenObjectHasNonEmptyList_ShouldNotThrow()
         {
             /* This test verifies that updating an object that has PK and non-empty list will not throw an exception.
@@ -877,7 +878,7 @@ namespace Realms.Tests.Database
             }, Throws.Nothing);
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListIsNull_ShouldNotThrow()
         {
             var first = new PrimaryKeyWithPKList
@@ -891,7 +892,7 @@ namespace Realms.Tests.Database
             }, Throws.Nothing);
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenNewListIsNull_ShouldNotThrow()
         {
             var first = new PrimaryKeyWithPKList
@@ -923,7 +924,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListObjectsHavePK_ShouldOverwriteList()
         {
             // Original object - has 2 elements in the list
@@ -969,7 +970,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenListObjectsDontHavePK_ShouldOverwriteList()
         {
             var first = new PrimaryKeyWithNoPKList
@@ -1008,7 +1009,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void AddOrUpdate_WhenObjectIsRemapped_ShouldWork()
         {
             var first = new RemappedTypeObject
@@ -1051,7 +1052,7 @@ namespace Realms.Tests.Database
             Assert.That(first.MappedLink.StringValue, Is.EqualTo("Updated"));
         }
 
-        [Test]
+        [Fact]
         public void Add_WhenSameRefWasDeleted_ShouldThrow()
         {
             var first = new PrimaryKeyObject
@@ -1067,7 +1068,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void AddToList_WhenSameRefWasDeleted_ShouldThrow()
         {
             var first = new PrimaryKeyObject
@@ -1086,7 +1087,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void AddMany_WhenSameRefWasDeleted_ShouldThrow()
         {
             var first = new PrimaryKeyObject

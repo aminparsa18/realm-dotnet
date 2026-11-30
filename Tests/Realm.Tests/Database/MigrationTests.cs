@@ -21,19 +21,19 @@ using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
 using Realms.Exceptions;
 using Realms.Extensions;
 using Realms.Schema;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class MigrationTests : RealmInstanceTest
     {
         private const string FileToMigrate = "ForMigrationsToCopyAndMigrate.realm";
 
-        [Test]
+        [Fact]
         public void TriggerMigrationBySchemaVersion()
         {
             var config = (RealmConfiguration)RealmConfiguration.DefaultConfiguration;
@@ -52,7 +52,7 @@ namespace Realms.Tests.Database
             Assert.That(realm2.Config.SchemaVersion, Is.EqualTo(99));
         }
 
-        [Test]
+        [Fact]
         public void TriggerMigrationBySchemaEditing()
         {
             // NOTE to regnerate the bundled database go edit the schema in Person.cs and comment/uncomment ExtraToTriggerMigration
@@ -98,7 +98,7 @@ namespace Realms.Tests.Database
             Assert.That(person.LastName, Is.EqualTo(triggersSchemaFieldValue));
         }
 
-        [Test]
+        [Fact]
         public void ExceptionInMigrationCallback()
         {
             // Because Realms opened during migration are not immediately disposed of, they can't be deleted.
@@ -118,7 +118,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Flatten().InnerException, Is.SameAs(dummyException));
         }
 
-        [Test]
+        [Fact]
         public void MigrationTriggersDelete()
         {
             var path = RealmConfiguration.DefaultConfiguration.DatabasePath;
@@ -169,7 +169,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void MigrationRenameProperty()
         {
             var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -199,7 +199,7 @@ namespace Realms.Tests.Database
             using var realm = GetRealm(configuration);
         }
 
-        [Test]
+        [Fact]
         public void MigrationRenamePropertyErrors()
         {
             var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -265,7 +265,7 @@ namespace Realms.Tests.Database
             Assert.That(ex2.Flatten().InnerException!.Message, Does.Contain("Cannot rename property 'Person.Latitude' to 'Longitude' because the source property still exists."));
         }
 
-        [Test]
+        [Fact]
         public void MigrationRenamePropertyInvalidArguments()
         {
             var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -288,7 +288,7 @@ namespace Realms.Tests.Database
             using var realm = GetRealm(configuration);
         }
 
-        [Test]
+        [Fact]
         public void MigrationRemoveTypeInSchema()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -315,7 +315,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Flatten().InnerException!.Message, Does.Contain("Attempted to remove type 'Person', that is present in the current schema"));
         }
 
-        [Test]
+        [Fact]
         public void MigrationRemoveTypeNotInSchema()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -376,7 +376,7 @@ namespace Realms.Tests.Database
             Assert.That(newRealmDynamic.Schema.TryFindObjectSchema("Person", out _), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void MigrationRemoveTypeInvalidArguments()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -403,7 +403,7 @@ namespace Realms.Tests.Database
             using var realm = GetRealm(newRealmConfig);
         }
 
-        [Test]
+        [Fact]
         public void Migration_WhenDone_DisposesAllObjectsAndLists()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -498,7 +498,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Realm.DeleteRealm(newConfig));
         }
 
-        [Test]
+        [Fact]
         public void Migration_NewRealm_Remove()
         {
             // Reported in https://github.com/realm/realm-dotnet/issues/2587
@@ -552,7 +552,7 @@ namespace Realms.Tests.Database
             Assert.That(realm2.All<RequiredStringObject>().ToArray().Select(o => int.Parse(o.String)), Is.EqualTo(expected));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ChangePrimaryKey_Dynamic()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -588,7 +588,7 @@ namespace Realms.Tests.Database
             Assert.That(obj456!.StringValue, Is.EqualTo("123"));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ChangePrimaryKey_Static()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -624,7 +624,7 @@ namespace Realms.Tests.Database
             Assert.That(obj456!.StringValue, Is.EqualTo("123"));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ChangePrimaryKeyType()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -670,7 +670,7 @@ namespace Realms.Tests.Database
             Assert.That(realm.All<ObjectV2>().AsEnumerable().Select(o => o.Id), Is.EquivalentTo(new[] { "1", "2" }));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ChangePrimaryKey_WithDuplicates_Throws()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -714,7 +714,7 @@ namespace Realms.Tests.Database
             Assert.That(obj2.StringValue, Is.EqualTo("2"));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ToEmbedded_DuplicatesObjects()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -775,7 +775,7 @@ namespace Realms.Tests.Database
             Assert.That(newRealm.AllEmbedded<ObjectEmbedded>().Count(), Is.EqualTo(7));
         }
 
-        [Test]
+        [Fact]
         public void Migration_ToEmbedded_DeletesOrphans()
         {
             var oldRealmConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -823,7 +823,7 @@ namespace Realms.Tests.Database
             Assert.That(newRealm.AllEmbedded<ObjectEmbedded>().Any(e => e.Value == "bar"), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Migration_FindInNewRealm_WhenObjectIsDeleted_ReturnsNull()
         {
             var oldConfig = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -874,7 +874,7 @@ namespace Realms.Tests.Database
         }
 
         // Test for https://github.com/realm/realm-dotnet/issues/3597
-        [Test]
+        [Fact]
         public void Migration_MigratesListOfFloats()
         {
             var oldConfig = new RealmConfiguration(Guid.NewGuid().ToString())

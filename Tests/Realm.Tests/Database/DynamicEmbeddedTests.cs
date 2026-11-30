@@ -21,11 +21,11 @@ using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class DynamicEmbeddedTests : RealmInstanceTest
     {
         private void RunTestInAllModes(Action<Realm> test)
@@ -43,7 +43,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void QueryAll_WhenNoObjects_ReturnsNothing()
         {
             RunTestInAllModes(realm =>
@@ -53,7 +53,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void QueryAll_ByEmbedded_Fails()
         {
             RunTestInAllModes(realm =>
@@ -63,7 +63,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void CreateObject_WhenEmbedded_CanAssignToParent()
         {
             RunTestInAllModes(realm =>
@@ -112,7 +112,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListAdd_WhenEmbedded_Throws()
         {
             RunTestInAllModes(realm =>
@@ -142,7 +142,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DictionaryAdd_WhenEmbedded_Throws()
         {
             RunTestInAllModes(realm =>
@@ -174,7 +174,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListInsert_WhenEmbedded_Throws()
         {
             RunTestInAllModes(realm =>
@@ -204,7 +204,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ListSet_WhenEmbedded_Throws()
         {
             RunTestInAllModes(realm =>
@@ -234,7 +234,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DictionarySet_WhenEmbedded_Throws()
         {
             RunTestInAllModes(realm =>
@@ -264,7 +264,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmAddEmbeddedObjectToList()
         {
             RunTestInAllModes(realm =>
@@ -337,7 +337,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmAddEmbeddedObjectToDictionary()
         {
             TestHelpers.IgnoreOnAOT("Indexing dynamic dictionaries is not supported on AOT platforms.");
@@ -401,7 +401,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmInsertEmbeddedObjectInList()
         {
             RunTestInAllModes(realm =>
@@ -474,7 +474,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmSetEmbeddedObjectInList()
         {
             RunTestInAllModes(realm =>
@@ -549,7 +549,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmSetEmbeddedObjectInDictionary()
         {
             RunTestInAllModes(realm =>
@@ -629,7 +629,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmSetEmbeddedObjectInList_WhenOutOfBounds_Throws()
         {
             RunTestInAllModes(realm =>
@@ -674,7 +674,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmAddEmbeddedObjectInDictionary_WhenDuplicateKeys_Throws()
         {
             RunTestInAllModes(realm =>
@@ -702,7 +702,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmInsertEmbeddedObjectInList_WhenOutOfBounds_Throws()
         {
             RunTestInAllModes(realm =>
@@ -752,7 +752,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void List_RemoveAt()
         {
             RunTestInAllModes(realm =>
@@ -808,7 +808,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void List_Remove()
         {
             RunTestInAllModes(realm =>
@@ -881,7 +881,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_Remove()
         {
             TestHelpers.IgnoreOnAOT("Indexing dynamic dictionaries is not supported on AOT platforms.");
@@ -954,7 +954,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Embedded_Backlinks()
         {
             RunTestInAllModes(realm =>
@@ -1021,7 +1021,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Embedded_DynamicBacklinks()
         {
             RunTestInAllModes(realm =>

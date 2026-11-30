@@ -19,11 +19,11 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ConvertTests : RealmInstanceTest
     {
         private const byte ByteOne = 1;
@@ -91,7 +91,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Byte()
         {
             var byteQuery = _realm.All<AllTypesObject>().Where(o => o.ByteProperty == LongOne).ToArray();
@@ -99,7 +99,7 @@ namespace Realms.Tests.Database
             Assert.That(byteQuery[0].Int64Property, Is.EqualTo(LongOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Int16()
         {
             var int16Query = _realm.All<AllTypesObject>().Where(o => o.Int16Property == LongOne).ToArray();
@@ -107,7 +107,7 @@ namespace Realms.Tests.Database
             Assert.That(int16Query[0].Int64Property, Is.EqualTo(LongOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Int32()
         {
             var int32Query = _realm.All<AllTypesObject>().Where(o => o.Int32Property == LongOne).ToArray();
@@ -115,7 +115,7 @@ namespace Realms.Tests.Database
             Assert.That(int32Query[0].Int64Property, Is.EqualTo(LongOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Single()
         {
             var singleQuery = _realm.All<AllTypesObject>().Where(o => o.SingleProperty == DoubleOne).ToArray();
@@ -123,7 +123,7 @@ namespace Realms.Tests.Database
             Assert.That(singleQuery[0].DoubleProperty, Is.EqualTo(DoubleOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Decimal()
         {
             var singleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == Decimal128One).ToArray();
@@ -131,7 +131,7 @@ namespace Realms.Tests.Database
             Assert.That(singleQuery[0].DoubleProperty, Is.EqualTo(DoubleOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_ByteInteger()
         {
             var byteIntegerQuery = _realm.All<CounterObject>().Where(o => o.ByteProperty == LongOne).ToArray();
@@ -139,7 +139,7 @@ namespace Realms.Tests.Database
             Assert.That(byteIntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Int16Integer()
         {
             var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int16Property == LongOne).ToArray();
@@ -147,7 +147,7 @@ namespace Realms.Tests.Database
             Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingBroaderType_Int32Integer()
         {
             var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int32Property == LongOne).ToArray();
@@ -155,7 +155,7 @@ namespace Realms.Tests.Database
             Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int16()
         {
             var int16Query = _realm.All<AllTypesObject>().Where(o => o.Int16Property == ByteOne).ToArray();
@@ -163,7 +163,7 @@ namespace Realms.Tests.Database
             Assert.That(int16Query[0].ByteProperty, Is.EqualTo(ByteOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int32()
         {
             var int32Query = _realm.All<AllTypesObject>().Where(o => o.Int32Property == ByteOne).ToArray();
@@ -171,7 +171,7 @@ namespace Realms.Tests.Database
             Assert.That(int32Query[0].ByteProperty, Is.EqualTo(ByteOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int64()
         {
             var longQuery = _realm.All<AllTypesObject>().Where(o => o.Int64Property == ByteOne).ToArray();
@@ -179,7 +179,7 @@ namespace Realms.Tests.Database
             Assert.That(longQuery[0].ByteProperty, Is.EqualTo(ByteOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Double()
         {
             var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.DoubleProperty == FloatOne).ToArray();
@@ -187,7 +187,7 @@ namespace Realms.Tests.Database
             Assert.That(doubleQuery[0].DoubleProperty, Is.EqualTo(1.0));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Decimal()
         {
             var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == ByteOne).ToArray();
@@ -195,7 +195,7 @@ namespace Realms.Tests.Database
             Assert.That(decimalQuery[0].DecimalProperty, Is.EqualTo(DecimalOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Decimal128()
         {
             var decimalByDecimalQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == DecimalOne).ToArray();
@@ -211,7 +211,7 @@ namespace Realms.Tests.Database
             Assert.That(decimalByByteQuery[0].Decimal128Property, Is.EqualTo(Decimal128One));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int16Integer()
         {
             var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int16Property == ByteOne).ToArray();
@@ -219,7 +219,7 @@ namespace Realms.Tests.Database
             Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int32Integer()
         {
             var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int32Property == ByteOne).ToArray();
@@ -227,7 +227,7 @@ namespace Realms.Tests.Database
             Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenUsingNarrowerType_Int64Integer()
         {
             var int64IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int64Property == ByteOne).ToArray();
@@ -235,7 +235,7 @@ namespace Realms.Tests.Database
             Assert.That(int64IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Bool()
         {
             var boolQuery = _realm.All<AllTypesObject>().Where(o => o.NullableBooleanProperty == true).ToArray();
@@ -247,7 +247,7 @@ namespace Realms.Tests.Database
             Assert.That(boolQuery[0].NullableBooleanProperty, Is.EqualTo(true));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Byte()
         {
             var byteQuery = _realm.All<AllTypesObject>().Where(o => o.NullableByteProperty == ByteOne).ToArray();
@@ -259,7 +259,7 @@ namespace Realms.Tests.Database
             Assert.That(byteQuery[0].NullableByteProperty, Is.EqualTo(ByteOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Char()
         {
             var charQuery = _realm.All<AllTypesObject>().Where(o => o.NullableCharProperty == 'a').ToArray();
@@ -271,7 +271,7 @@ namespace Realms.Tests.Database
             Assert.That(charQuery[0].NullableCharProperty, Is.EqualTo('a'));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Date()
         {
             var dateQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDateTimeOffsetProperty == TwoThousandSeventeen).ToArray();
@@ -283,7 +283,7 @@ namespace Realms.Tests.Database
             Assert.That(dateQuery[0].NullableDateTimeOffsetProperty, Is.EqualTo(TwoThousandSeventeen));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Double()
         {
             var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDoubleProperty == 1.0).ToArray();
@@ -295,7 +295,7 @@ namespace Realms.Tests.Database
             Assert.That(doubleQuery[0].NullableDoubleProperty, Is.EqualTo(1.0));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Decimal()
         {
             var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty == DecimalOne).ToArray();
@@ -315,7 +315,7 @@ namespace Realms.Tests.Database
             Assert.That(decimalQuery[0].NullableDecimalProperty, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Decimal128()
         {
             var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == Decimal128One).ToArray();
@@ -335,7 +335,7 @@ namespace Realms.Tests.Database
             Assert.That(decimalQuery[0].NullableDecimal128Property, Is.EqualTo(Decimal128One));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int16()
         {
             var shortQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt16Property == ShortOne).ToArray();
@@ -347,7 +347,7 @@ namespace Realms.Tests.Database
             Assert.That(shortQuery[0].NullableInt16Property, Is.EqualTo(ShortOne));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int32()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property == 1).ToArray();
@@ -359,7 +359,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int64()
         {
             var longQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt64Property == 1L).ToArray();
@@ -371,7 +371,7 @@ namespace Realms.Tests.Database
             Assert.That(longQuery[0].NullableInt64Property, Is.EqualTo(1L));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Float()
         {
             var floatQuery = _realm.All<AllTypesObject>().Where(o => o.NullableSingleProperty == 1f).ToArray();
@@ -383,7 +383,7 @@ namespace Realms.Tests.Database
             Assert.That(floatQuery[0].NullableSingleProperty, Is.EqualTo(1f));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_ByteInteger()
         {
             var byteIntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableByteProperty != null).ToArray();
@@ -395,7 +395,7 @@ namespace Realms.Tests.Database
             Assert.That(byteIntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int16Integer()
         {
             var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt16Property != null).ToArray();
@@ -407,7 +407,7 @@ namespace Realms.Tests.Database
             Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int32Integer()
         {
             var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt32Property != null).ToArray();
@@ -419,7 +419,7 @@ namespace Realms.Tests.Database
             Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenPropertyIsNullable_Int64Integer()
         {
             var int64IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt64Property != null).ToArray();
@@ -431,7 +431,7 @@ namespace Realms.Tests.Database
             Assert.That(int64IntegerQuery[0].Id, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Bool()
         {
             bool? boolValue = true;
@@ -440,7 +440,7 @@ namespace Realms.Tests.Database
             Assert.That(boolQuery[0].BooleanProperty, Is.EqualTo(true));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Byte()
         {
             byte? byteValue = 1;
@@ -449,7 +449,7 @@ namespace Realms.Tests.Database
             Assert.That(byteQuery[0].ByteProperty, Is.EqualTo(byteValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Char()
         {
             char? charValue = 'a';
@@ -458,7 +458,7 @@ namespace Realms.Tests.Database
             Assert.That(charQuery[0].CharProperty, Is.EqualTo('a'));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Date()
         {
             DateTimeOffset? dateValue = TwoThousandSeventeen;
@@ -467,7 +467,7 @@ namespace Realms.Tests.Database
             Assert.That(dateQuery[0].DateTimeOffsetProperty, Is.EqualTo(dateValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Double()
         {
             double? doubleValue = 1.0;
@@ -476,7 +476,7 @@ namespace Realms.Tests.Database
             Assert.That(doubleQuery[0].DoubleProperty, Is.EqualTo(doubleValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Decimal()
         {
             decimal? decimalValue = 1M;
@@ -485,7 +485,7 @@ namespace Realms.Tests.Database
             Assert.That(doubleQuery[0].DecimalProperty, Is.EqualTo(decimalValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Decimal128()
         {
             Decimal128? decimalValue = 1;
@@ -494,7 +494,7 @@ namespace Realms.Tests.Database
             Assert.That(doubleQuery[0].Decimal128Property, Is.EqualTo(decimalValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Int16()
         {
             short? shortValue = 1;
@@ -503,7 +503,7 @@ namespace Realms.Tests.Database
             Assert.That(shortQuery[0].Int16Property, Is.EqualTo(shortValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Int32()
         {
             int? intValue = 1;
@@ -512,7 +512,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Int64()
         {
             long? longValue = 1;
@@ -521,7 +521,7 @@ namespace Realms.Tests.Database
             Assert.That(longQuery[0].Int64Property, Is.EqualTo(longValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsNullable_Float()
         {
             float? floatValue = 1;
@@ -530,7 +530,7 @@ namespace Realms.Tests.Database
             Assert.That(floatQuery[0].SingleProperty, Is.EqualTo(floatValue));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsEnum()
         {
             var one = MyEnum.One;
@@ -543,7 +543,7 @@ namespace Realms.Tests.Database
             Assert.That(reverseCastEnumQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsInlineEnum()
         {
             var enumQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property == (int)MyEnum.One).ToArray();
@@ -555,14 +555,14 @@ namespace Realms.Tests.Database
             Assert.That(reverseCastEnumQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsClassWithImplicitOperator_Fails()
         {
             var one = new MyOneClass();
             Assert.Throws<InvalidCastException>(() => _realm.All<AllTypesObject>().Where(o => o.Int32Property == one).ToArray());
         }
 
-        [Test]
+        [Fact]
         public void Equal_WhenVariableIsClassWithImplicitOperator_WhenCastToCorrectType_Succeeds()
         {
             int one = new MyOneClass();
@@ -571,7 +571,7 @@ namespace Realms.Tests.Database
             Assert.That(classQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void GreaterThan_WhenPropertyIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property > 0).ToArray();
@@ -579,7 +579,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void GreaterThanOrEqual_WhenPropertyIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property >= 1).ToArray();
@@ -587,7 +587,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void LessThan_WhenPropertyIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property < 2).ToArray();
@@ -595,7 +595,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void LessThanOrEqual_WhenPropertyIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property <= 1).ToArray();
@@ -603,7 +603,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void NotEqual_WhenPropertyIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property != 1).ToArray();
@@ -611,7 +611,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(null));
         }
 
-        [Test]
+        [Fact]
         public void GreaterThan_WhenVariableIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property > NullableZero).ToArray();
@@ -619,7 +619,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void GreaterThanOrEqual_WhenVariableIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property >= NullableOne).ToArray();
@@ -627,7 +627,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void LessThan_WhenVariableIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property < NullableOne).ToArray();
@@ -635,7 +635,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].Int32Property, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void LessThanOrEqual_WhenVariableIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property <= NullableZero).ToArray();
@@ -643,7 +643,7 @@ namespace Realms.Tests.Database
             Assert.That(intQuery[0].Int32Property, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void NotEqual_WhenVariableIsNullable()
         {
             var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property != NullableZero).ToArray();

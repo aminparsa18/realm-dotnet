@@ -21,15 +21,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class EmbeddedObjectsTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenUnmanaged_CanGetAndSetProperties()
         {
             var obj = new ObjectWithEmbeddedProperties
@@ -81,7 +81,7 @@ namespace Realms.Tests.Database
             Assert.That(obj.RecursiveObject.Children[0].Children[0].String, Is.EqualTo("children in a list"));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_CanBeAddedToRealm()
         {
             var embedded = CreateEmbeddedAllTypesObject();
@@ -112,7 +112,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_CanBeAddedWhenPropertyIsNull()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -128,7 +128,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.ListOfAllTypesObjects, Is.Empty);
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_CanOverwriteEmbeddedProperty()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -145,8 +145,8 @@ namespace Realms.Tests.Database
             });
 
             var firstEmbedded = parent.AllTypesObject;
-            Assert.True(firstEmbedded.IsManaged);
-            Assert.True(firstEmbedded.IsValid);
+            Assert.That(firstEmbedded.IsManaged, Is.True);
+            Assert.That(firstEmbedded.IsValid, Is.True);
 
             _realm.Write(() =>
             {
@@ -158,11 +158,11 @@ namespace Realms.Tests.Database
 
             Assert.That(parent.AllTypesObject.DoubleProperty, Is.EqualTo(-987.654));
 
-            Assert.True(firstEmbedded.IsManaged);
-            Assert.False(firstEmbedded.IsValid);
+            Assert.That(firstEmbedded.IsManaged, Is.True);
+            Assert.That(firstEmbedded.IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_WithList_CanBeAddedToRealm()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -192,7 +192,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.ListOfAllTypesObjects[1].Int32Property, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_WithDictionary_CanBeAddedToRealm()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -224,7 +224,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.DictionaryOfAllTypesObjects["second"]!.Int32Property, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void ListOfEmbeddedObjects_CanAddItems()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -247,7 +247,7 @@ namespace Realms.Tests.Database
             Assert.That(list[0].DecimalProperty, Is.EqualTo(123.456M));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryOfEmbeddedObjects_CanAddItems()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -271,7 +271,7 @@ namespace Realms.Tests.Database
             Assert.That(dict["first"]!.DecimalProperty, Is.EqualTo(123.456M));
         }
 
-        [Test]
+        [Fact]
         public void ListOfEmbeddedObjects_CanInsertItems()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -318,7 +318,7 @@ namespace Realms.Tests.Database
             Assert.That(list[2].DecimalProperty, Is.EqualTo(123.456M));
         }
 
-        [Test]
+        [Fact]
         public void ListOfEmbeddedObjects_CanSetItems()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -354,7 +354,7 @@ namespace Realms.Tests.Database
             Assert.That(list[0].StringProperty, Is.EqualTo("updated"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryOfEmbeddedObjects_CanSetItems()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -390,7 +390,7 @@ namespace Realms.Tests.Database
             Assert.That(dict["a"]!.StringProperty, Is.EqualTo("updated"));
         }
 
-        [Test]
+        [Fact]
         public void ListOfEmbeddedObjects_WhenItemIsRemoved_GetsDeleted()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -433,7 +433,7 @@ namespace Realms.Tests.Database
             Assert.That(secondItem.IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void DictionaryOfEmbeddedObjects_WhenItemIsRemoved_GetsDeleted()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -476,7 +476,7 @@ namespace Realms.Tests.Database
             Assert.That(secondItem!.IsValid, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Embedded_AddingALinkToManaged_Fails()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -502,7 +502,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Can't link to an embedded object that is already managed."));
         }
 
-        [Test]
+        [Fact]
         public void RecursiveEmbeddedList_AddingALinkToItself_Fails()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -529,7 +529,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Is.EqualTo("Can't add to the collection an embedded object that is already managed."));
         }
 
-        [Test]
+        [Fact]
         public void RecursiveEmbedded_WhenDifferentReferences_Succeeds()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -567,7 +567,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.RecursiveObject.Child.Child.String, Is.EqualTo("c"));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_AddOrUpdate_DeletesOldChild()
         {
             var primaryKey = ObjectId.GenerateNewId();
@@ -606,7 +606,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.AllTypesObject.StringProperty, Is.EqualTo("B"));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenDeleted_IsRemovedFromParent()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -638,7 +638,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.ListOfAllTypesObjects[0].StringProperty, Is.EqualTo("this will survive"));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedParent_AddOrUpdate_DeletesOldChildren()
         {
             var primaryKey = ObjectId.GenerateNewId();
@@ -683,7 +683,7 @@ namespace Realms.Tests.Database
             Assert.That(updatingParent.ListOfAllTypesObjects.Single().StringProperty, Is.EqualTo("B"));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenDeleted_DeletesDependentTree()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -734,7 +734,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.AllEmbedded<EmbeddedLevel3>().Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenParentAccessed_ReturnsParent()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -762,7 +762,7 @@ namespace Realms.Tests.Database
             Assert.That(secondChild, Is.EqualTo(secondChild.Child.Parent));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenParentAccessedInList_ReturnsParent()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -776,7 +776,7 @@ namespace Realms.Tests.Database
             Assert.That(parent, Is.EqualTo(parent.ListOfAllTypesObjects.Single().Parent));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenParentAccessedInDictionary_ReturnsParent()
         {
             var parent = new ObjectWithEmbeddedProperties();
@@ -790,7 +790,7 @@ namespace Realms.Tests.Database
             Assert.That(parent, Is.EqualTo(parent.DictionaryOfAllTypesObjects["child"]!.Parent));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObjectUnmanaged_WhenParentAccessed_ReturnsNull()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -813,7 +813,7 @@ namespace Realms.Tests.Database
             Assert.That(secondChild.Child.Parent, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void NonEmbeddedObject_WhenParentAccessed_Throws()
         {
             var topLevel = new IntPropertyObject
@@ -832,7 +832,7 @@ namespace Realms.Tests.Database
             Assert.Throws<InvalidOperationException>(() => ((IRealmObjectBase)topLevel).Accessor.GetParent());
         }
 
-        [Test]
+        [Fact]
         public void StaticBacklinks()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -849,7 +849,7 @@ namespace Realms.Tests.Database
             Assert.That(parent.AllTypesObject.ContainersObjects.Single(), Is.EqualTo(parent));
         }
 
-        [Test]
+        [Fact]
         public void DynamicBacklinks()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -882,7 +882,7 @@ namespace Realms.Tests.Database
             Assert.That(secondLevelChildrenBacklinks.Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void DynamicBacklinks_NewAPI()
         {
             var parent = new ObjectWithEmbeddedProperties
@@ -929,7 +929,7 @@ namespace Realms.Tests.Database
             Assert.That(secondLevelChildrenBacklinks.Count(), Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_WhenReassignedToSameValue_IsNoOp()
         {
             var parent = _realm.Write(() =>

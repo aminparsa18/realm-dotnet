@@ -22,13 +22,13 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using NUnit.Framework;
 using NUnit.Framework.Constraints;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmDictionaryTests : RealmInstanceTest
     {
         #region Boolean
@@ -52,37 +52,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<bool?>(null, ("a", true), ("b", false), ("c", null));
         }
 
+        [Theory]
         [TestCaseSource(nameof(BoolTestValues))]
         public void Bool_Unmanaged(TestCaseData<bool> testData)
         {
             RunUnmanagedTests(o => o.BooleanDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBoolTestValues))]
         public void NullableBool_Unmanaged(TestCaseData<bool?> testData)
         {
             RunUnmanagedTests(o => o.NullableBooleanDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(BoolTestValues))]
         public void Bool_Managed(TestCaseData<bool> testData)
         {
             RunManagedTests(o => o.BooleanDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBoolTestValues))]
         public void NullableBool_Managed(TestCaseData<bool?> testData)
         {
             RunManagedTests(o => o.NullableBooleanDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Bool_Notifications()
         {
             RunManagedNotificationsTests(o => o.BooleanDictionary, BoolTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableBool_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableBooleanDictionary, NullableBoolTestValues().Last());
@@ -113,37 +117,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<byte?>(5, ("a", byte.MinValue), ("zero", 0), ("null", null), ("one", 1), ("z", byte.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void Byte_Unmanaged(TestCaseData<byte> testData)
         {
             RunUnmanagedTests(o => o.ByteDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void NullableByte_Unmanaged(TestCaseData<byte?> testData)
         {
             RunUnmanagedTests(o => o.NullableByteDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ByteTestValues))]
         public void Byte_Managed(TestCaseData<byte> testData)
         {
             RunManagedTests(o => o.ByteDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableByteTestValues))]
         public void NullableByte_Managed(TestCaseData<byte?> testData)
         {
             RunManagedTests(o => o.NullableByteDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Byte_Notifications()
         {
             RunManagedNotificationsTests(o => o.ByteDictionary, ByteTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableByte_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableByteDictionary, NullableByteTestValues().Last());
@@ -176,37 +184,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<short?>(7, ("a", short.MinValue), ("zero", 0), ("null", null), ("one", 1), ("z", short.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void Int16_Unmanaged(TestCaseData<short> testData)
         {
             RunUnmanagedTests(o => o.Int16Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void NullableInt16_Unmanaged(TestCaseData<short?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt16Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int16TestValues))]
         public void Int16_Managed(TestCaseData<short> testData)
         {
             RunManagedTests(o => o.Int16Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt16TestValues))]
         public void NullableInt16_Managed(TestCaseData<short?> testData)
         {
             RunManagedTests(o => o.NullableInt16Dictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Int16_Notifications()
         {
             RunManagedNotificationsTests(o => o.Int16Dictionary, Int16TestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableInt16_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableInt16Dictionary, NullableInt16TestValues().Last());
@@ -239,37 +251,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<int?>(777, ("a", int.MinValue), ("zero", 0), ("null", null), ("one", 1), ("z", int.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void Int32_Unmanaged(TestCaseData<int> testData)
         {
             RunUnmanagedTests(o => o.Int32Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void NullableInt32_Unmanaged(TestCaseData<int?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt32Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int32TestValues))]
         public void Int32_Managed(TestCaseData<int> testData)
         {
             RunManagedTests(o => o.Int32Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt32TestValues))]
         public void NullableInt32_Managed(TestCaseData<int?> testData)
         {
             RunManagedTests(o => o.NullableInt32Dictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Int32_Notifications()
         {
             RunManagedNotificationsTests(o => o.Int32Dictionary, Int32TestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableInt32_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableInt32Dictionary, NullableInt32TestValues().Last());
@@ -302,37 +318,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<long?>(1234, ("a", long.MinValue), ("zero", 0), ("null", null), ("one", 1), ("z", long.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void Int64_Unmanaged(TestCaseData<long> testData)
         {
             RunUnmanagedTests(o => o.Int64Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void NullableInt64_Unmanaged(TestCaseData<long?> testData)
         {
             RunUnmanagedTests(o => o.NullableInt64Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Int64TestValues))]
         public void Int64_Managed(TestCaseData<long> testData)
         {
             RunManagedTests(o => o.Int64Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableInt64TestValues))]
         public void NullableInt64_Managed(TestCaseData<long?> testData)
         {
             RunManagedTests(o => o.NullableInt64Dictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Int64_Notifications()
         {
             RunManagedNotificationsTests(o => o.Int64Dictionary, Int64TestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableInt64_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableInt64Dictionary, NullableInt64TestValues().Last());
@@ -364,37 +384,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<float?>(999.888f, ("a", float.MinValue), ("zero", 0), ("null", null), ("one", 1.1f), ("z", float.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(FloatTestValues))]
         public void Float_Unmanaged(TestCaseData<float> testData)
         {
             RunUnmanagedTests(o => o.SingleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableFloatTestValues))]
         public void NullableFloat_Unmanaged(TestCaseData<float?> testData)
         {
             RunUnmanagedTests(o => o.NullableSingleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(FloatTestValues))]
         public void Float_Managed(TestCaseData<float> testData)
         {
             RunManagedTests(o => o.SingleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableFloatTestValues))]
         public void NullableFloat_Managed(TestCaseData<float?> testData)
         {
             RunManagedTests(o => o.NullableSingleDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Float_Notifications()
         {
             RunManagedNotificationsTests(o => o.SingleDictionary, FloatTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableFloat_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableSingleDictionary, NullableFloatTestValues().Last());
@@ -429,37 +453,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<double?>(-123.789, ("a", double.MinValue), ("zero", 0), ("null", null), ("one", 1.1), ("z", double.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void Double_Unmanaged(TestCaseData<double> testData)
         {
             RunUnmanagedTests(o => o.DoubleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void NullableDouble_Unmanaged(TestCaseData<double?> testData)
         {
             RunUnmanagedTests(o => o.NullableDoubleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DoubleTestValues))]
         public void Double_Managed(TestCaseData<double> testData)
         {
             RunManagedTests(o => o.DoubleDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDoubleTestValues))]
         public void NullableDouble_Managed(TestCaseData<double?> testData)
         {
             RunManagedTests(o => o.NullableDoubleDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Double_Notifications()
         {
             RunManagedNotificationsTests(o => o.DoubleDictionary, DoubleTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableDouble_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableDoubleDictionary, NullableDoubleTestValues().Last());
@@ -494,37 +522,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<decimal?>(null, ("a", decimal.MinValue), ("zero", 0), ("null", null), ("one", 1.1m), ("z", decimal.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void Decimal_Unmanaged(TestCaseData<decimal> testData)
         {
             RunUnmanagedTests(o => o.DecimalDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void NullableDecimal_Unmanaged(TestCaseData<decimal?> testData)
         {
             RunUnmanagedTests(o => o.NullableDecimalDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestValues))]
         public void Decimal_Managed(TestCaseData<decimal> testData)
         {
             RunManagedTests(o => o.DecimalDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimalTestValues))]
         public void NullableDecimal_Managed(TestCaseData<decimal?> testData)
         {
             RunManagedTests(o => o.NullableDecimalDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Decimal_Notifications()
         {
             RunManagedNotificationsTests(o => o.DecimalDictionary, DecimalTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableDecimal_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableDecimalDictionary, NullableDecimalTestValues().Last());
@@ -559,37 +591,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<Decimal128?>(-9.7m, ("a", Decimal128.MinValue), ("zero", 0), ("null", null), ("one", 1.1m), ("z", Decimal128.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void Decimal128_Unmanaged(TestCaseData<Decimal128> testData)
         {
             RunUnmanagedTests(o => o.Decimal128Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void NullableDecimal128_Unmanaged(TestCaseData<Decimal128?> testData)
         {
             RunUnmanagedTests(o => o.NullableDecimal128Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestValues))]
         public void Decimal128_Managed(TestCaseData<Decimal128> testData)
         {
             RunManagedTests(o => o.Decimal128Dictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDecimal128TestValues))]
         public void NullableDecimal128_Managed(TestCaseData<Decimal128?> testData)
         {
             RunManagedTests(o => o.NullableDecimal128Dictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Decimal128_Notifications()
         {
             RunManagedNotificationsTests(o => o.Decimal128Dictionary, Decimal128TestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableDecimal128_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableDecimal128Dictionary, NullableDecimal128TestValues().Last());
@@ -628,37 +664,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<ObjectId?>(null, ("a", ObjectId0), ("zero", ObjectId1), ("null", null), ("one", ObjectId2), ("z", ObjectIdMax));
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void ObjectId_Unmanaged(TestCaseData<ObjectId> testData)
         {
             RunUnmanagedTests(o => o.ObjectIdDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void NullableObjectId_Unmanaged(TestCaseData<ObjectId?> testData)
         {
             RunUnmanagedTests(o => o.NullableObjectIdDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectIdTestValues))]
         public void ObjectId_Managed(TestCaseData<ObjectId> testData)
         {
             RunManagedTests(o => o.ObjectIdDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableObjectIdTestValues))]
         public void NullableObjectId_Managed(TestCaseData<ObjectId?> testData)
         {
             RunManagedTests(o => o.NullableObjectIdDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void ObjectId_Notifications()
         {
             RunManagedNotificationsTests(o => o.ObjectIdDictionary, ObjectIdTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableObjectId_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableObjectIdDictionary, NullableObjectIdTestValues().Last());
@@ -696,37 +736,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<DateTimeOffset?>(DateTimeOffset.UtcNow, ("a", DateTimeOffset.MinValue), ("zero", Date1), ("null", null), ("one", Date2), ("z", DateTimeOffset.MaxValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(DateTimeOffsetTestValues))]
         public void DateTimeOffset_Unmanaged(TestCaseData<DateTimeOffset> testData)
         {
             RunUnmanagedTests(o => o.DateTimeOffsetDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTimeOffsetTestValues))]
         public void NullableDateTimeOffset_Unmanaged(TestCaseData<DateTimeOffset?> testData)
         {
             RunUnmanagedTests(o => o.NullableDateTimeOffsetDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(DateTimeOffsetTestValues))]
         public void DateTimeOffset_Managed(TestCaseData<DateTimeOffset> testData)
         {
             RunManagedTests(o => o.DateTimeOffsetDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableDateTimeOffsetTestValues))]
         public void NullableDateTimeOffset_Managed(TestCaseData<DateTimeOffset?> testData)
         {
             RunManagedTests(o => o.NullableDateTimeOffsetDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void DateTimeOffset_Notifications()
         {
             RunManagedNotificationsTests(o => o.DateTimeOffsetDictionary, DateTimeOffsetTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableDateTimeOffset_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableDateTimeOffsetDictionary, NullableDateTimeOffsetTestValues().Last());
@@ -760,37 +804,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<string?>(string.Empty, ("a", string.Empty), ("zero", "lorem ipsum"), ("null", null), ("one", "-1234567890"), ("z", "lololo"));
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringTestValues))]
         public void String_Unmanaged(TestCaseData<string> testData)
         {
             RunUnmanagedTests(o => o.StringDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void NullableString_Unmanaged(TestCaseData<string?> testData)
         {
             RunUnmanagedTests(o => o.NullableStringDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(StringTestValues))]
         public void String_Managed(TestCaseData<string> testData)
         {
             RunManagedTests(o => o.StringDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableStringTestValues))]
         public void NullableString_Managed(TestCaseData<string?> testData)
         {
             RunManagedTests(o => o.NullableStringDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void String_Notifications()
         {
             RunManagedNotificationsTests(o => o.StringDictionary, StringTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableString_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableStringDictionary, NullableStringTestValues().Last());
@@ -824,37 +872,41 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<byte[]?>(Array.Empty<byte>(), ("a", Array.Empty<byte>()), ("zero", new byte[] { byte.MinValue }), ("null", null), ("one", new byte[] { byte.MaxValue }), ("z", new byte[] { 99, 77, 55, 33, 128 }));
         }
 
+        [Theory]
         [TestCaseSource(nameof(BinaryTestValues))]
         public void Binary_Unmanaged(TestCaseData<byte[]> testData)
         {
             RunUnmanagedTests(o => o.BinaryDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBinaryTestValues))]
         public void NullableBinary_Unmanaged(TestCaseData<byte[]?> testData)
         {
             RunUnmanagedTests(o => o.NullableBinaryDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(BinaryTestValues))]
         public void Binary_Managed(TestCaseData<byte[]> testData)
         {
             RunManagedTests(o => o.BinaryDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(NullableBinaryTestValues))]
         public void NullableBinary_Managed(TestCaseData<byte[]?> testData)
         {
             RunManagedTests(o => o.NullableBinaryDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Binary_Notifications()
         {
             RunManagedNotificationsTests(o => o.BinaryDictionary, BinaryTestValues().Last());
         }
 
-        [Test]
+        [Fact]
         public void NullableBinary_Notifications()
         {
             RunManagedNotificationsTests(o => o.NullableBinaryDictionary, NullableBinaryTestValues().Last());
@@ -876,19 +928,21 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<IntPropertyObject?>(obj => obj == null ? null : new IntPropertyObject { Int = obj.Int }, (x, y) => x?.Int == y?.Int, new IntPropertyObject(), ("a", sameObject), ("b", null), ("c", sameObject));
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectTestValues))]
         public void Object_Unmanaged(TestCaseData<IntPropertyObject?> testData)
         {
             RunUnmanagedTests(o => o.ObjectDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(ObjectTestValues))]
         public void Object_Managed(TestCaseData<IntPropertyObject?> testData)
         {
             RunManagedTests(o => o.ObjectDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void Object_Notifications()
         {
             RunManagedNotificationsTests(o => o.ObjectDictionary, ObjectTestValues().Last());
@@ -908,19 +962,21 @@ namespace Realms.Tests.Database
             yield return new TestCaseData<EmbeddedIntPropertyObject?>(obj => obj == null ? null : new EmbeddedIntPropertyObject { Int = obj.Int }, (x, y) => x?.Int == y?.Int, new EmbeddedIntPropertyObject(), ("a", new EmbeddedIntPropertyObject { Int = 1 }), ("b", null), ("c", new EmbeddedIntPropertyObject { Int = 2 }));
         }
 
+        [Theory]
         [TestCaseSource(nameof(EmbeddedObjectTestValues))]
         public void EmbeddedObject_Unmanaged(TestCaseData<EmbeddedIntPropertyObject?> testData)
         {
             RunUnmanagedTests(o => o.EmbeddedObjectDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(EmbeddedObjectTestValues))]
         public void EmbeddedObject_Managed(TestCaseData<EmbeddedIntPropertyObject?> testData)
         {
             RunManagedTests(o => o.EmbeddedObjectDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void EmbeddedObject_Notifications()
         {
             RunManagedNotificationsTests(o => o.EmbeddedObjectDictionary, EmbeddedObjectTestValues().Last());
@@ -948,19 +1004,21 @@ namespace Realms.Tests.Database
                 ("objectKey", RealmValue.Create(new IntPropertyObject { Int = 10 }, RealmValueType.Object)));
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmValueTestValues))]
         public void RealmValue_Unmanaged(TestCaseData<RealmValue> testData)
         {
             RunUnmanagedTests(o => o.RealmValueDictionary, testData);
         }
 
+        [Theory]
         [TestCaseSource(nameof(RealmValueTestValues))]
         public void RealmValue_Managed(TestCaseData<RealmValue> testData)
         {
             RunManagedTests(o => o.RealmValueDictionary, testData);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_Notifications()
         {
             RunManagedNotificationsTests(o => o.RealmValueDictionary, RealmValueTestValues().Last());
@@ -968,7 +1026,7 @@ namespace Realms.Tests.Database
 
         #endregion
 
-        [Test]
+        [Fact]
         public void CanBeQueried()
         {
             var first = new DictionariesObject();
@@ -994,11 +1052,12 @@ namespace Realms.Tests.Database
             Assert.That(startsWith, Is.Empty);
         }
 
-        [TestCase(".", "contains '.'")]
-        [TestCase("$", "starts with '$'")]
-        [TestCase("$foo", "starts with '$'")]
-        [TestCase("foo.bar", "contains '.'")]
-        [TestCase("foo.", "contains '.'")]
+        [Theory]
+        [InlineData(".", "contains '.'")]
+        [InlineData("$", "starts with '$'")]
+        [InlineData("$foo", "starts with '$'")]
+        [InlineData("foo.bar", "contains '.'")]
+        [InlineData("foo.", "contains '.'")]
         public void InvalidKeys_ThrowNotSupportedException(string key, string expectedErrorFragment)
         {
             _realm.Write(() =>
@@ -1015,7 +1074,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void NullKey_ThrowsArgumentNullException()
         {
             _realm.Write(() =>
@@ -1027,9 +1086,10 @@ namespace Realms.Tests.Database
             });
         }
 
-        [TestCase("a$")]
-        [TestCase("a$$$$$$$$$")]
-        [TestCase("_$_$_")]
+        [Theory]
+        [InlineData("a$")]
+        [InlineData("a$$$$$$$$$")]
+        [InlineData("_$_$_")]
         public void Key_MayContainDollarSign(string key)
         {
             _realm.Write(() =>
@@ -1045,7 +1105,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ObjectFromAnotherRealm_ThrowsRealmException()
         {
             var realm2 = GetRealm(CreateConfiguration(Guid.NewGuid().ToString()));
@@ -1073,7 +1133,7 @@ namespace Realms.Tests.Database
             Assert.That(() => realm2.Write(() => obj2.EmbeddedObjectDictionary["foo"] = embeddedItem), Throws.TypeOf<RealmException>().And.Message.Contains("embedded object that is already managed"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryAsRealmQueryable_RaisesNotifications()
         {
             var joe = _realm.Write(() =>
@@ -1136,7 +1196,7 @@ namespace Realms.Tests.Database
             Assert.That(oldDogs.ElementAt(changeSet.NewModifiedIndices[0])!.Name, Is.EqualTo("foo"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryAsRealmQueryable_WhenNotRealmDictionary_Throws()
         {
             var dict = new DictionariesObject().ObjectDictionary;
@@ -1146,7 +1206,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("dictionary must be an instance of RealmDictionary<IntPropertyObject>"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_ReturnsCorrectElementAtResult()
         {
             var joe = _realm.Write(() =>
@@ -1171,7 +1231,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_PassesArgumentsCorrectly()
         {
             var joe = _realm.Write(() =>
@@ -1194,7 +1254,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ToArray().Select(d => d!.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_CanSortResults()
         {
             var joe = _realm.Write(() =>
@@ -1217,7 +1277,7 @@ namespace Realms.Tests.Database
             Assert.That(fiDogs.ElementAt(1)!.Name, Is.EqualTo("Fido"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_CanBeFilteredWithLinq()
         {
             var joe = _realm.Write(() =>
@@ -1247,7 +1307,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2)!.Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_CanBeFilteredWithStringPredicate()
         {
             var joe = _realm.Write(() =>
@@ -1277,7 +1337,7 @@ namespace Realms.Tests.Database
             Assert.That(rDogs.ElementAt(2)!.Name, Is.EqualTo("Rick"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_WhenNotRealmList_Throws()
         {
             var dict = new Dictionary<string, Dog?>();
@@ -1287,7 +1347,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("dictionary must be an instance of RealmDictionary<Dog>"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_InvalidPredicate_Throws()
         {
             var joe = _realm.Write(() =>
@@ -1300,7 +1360,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_NoArguments_Throws()
         {
             var joe = _realm.Write(() =>
@@ -1313,7 +1373,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryFilter_SupportsCollectionIndexes()
         {
             var joe = new Owner

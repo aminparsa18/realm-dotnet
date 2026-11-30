@@ -17,15 +17,15 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System.Linq;
-using NUnit.Framework;
 using Realms;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmIntegerQueryTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void RealmInteger_OfByte_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -84,7 +84,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfInt16_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -143,7 +143,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfInt32_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -202,7 +202,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfInt64_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -261,7 +261,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfNullableByte_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -325,7 +325,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfNullableInt16_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -389,7 +389,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfNullableInt32_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);
@@ -453,7 +453,7 @@ namespace Realms.Tests.Database
             Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
         }
 
-        [Test]
+        [Fact]
         public void RealmInteger_OfNullableInt64_Tests()
         {
             AddCounterObjects(out var zeros, out var ones);

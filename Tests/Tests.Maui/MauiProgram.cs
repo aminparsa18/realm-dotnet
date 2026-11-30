@@ -24,11 +24,6 @@ public static class MauiProgram
 
     public static MauiApp CreateMauiApp(params string[] args)
     {
-        if (args.Length == 0)
-        {
-            args = new[] { "--labels=After" };
-        }
-
         Args = args;
 
         var builder = MauiApp.CreateBuilder();

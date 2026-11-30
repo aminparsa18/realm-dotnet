@@ -20,13 +20,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Schema;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ObjectSchemaTests
     {
         public static readonly PropertyType[] CollectionModifiers = new[]
@@ -50,7 +50,7 @@ namespace Realms.Tests.Database
 
         public static readonly bool?[] NullableBoolValues = new[] { true, false, (bool?)null };
 
-        [Test]
+        [Fact]
         public void Property_WhenRequired_ShouldBeNonNullable()
         {
             var schema = ObjectSchema.FromType(typeof(RequiredPropertyClass));
@@ -59,7 +59,7 @@ namespace Realms.Tests.Database
             Assert.That(prop.Type.HasFlag(PropertyType.Nullable), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Class_WhenExplicit_ShouldNotBeInDefaultSchema()
         {
             var isInSchema = RealmSchema.Default.TryFindObjectSchema(nameof(ExplicitClass), out var schema);
@@ -99,7 +99,8 @@ namespace Realms.Tests.Database
             new FromTypeTestData(typeof(Guid?), PropertyType.NullableGuid),
         };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_FromType_Tests(
             [ValueSource(nameof(FromTypeTestCases))] FromTypeTestData typeInfo,
             [ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier,
@@ -159,7 +160,8 @@ namespace Realms.Tests.Database
             new TypeInfoTestCase(typeof(RemappedTypeObject), "__RemappedTypeObject"),
         };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_FromType_Object(
             [ValueSource(nameof(ObjectTypeTestCases))] TypeInfoTestCase typeInfo,
             [ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier,
@@ -212,7 +214,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_FromType_Generic_String(
             [ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier,
             [ValueSource(nameof(BoolValues))] bool isPrimaryKey,
@@ -257,7 +260,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_FromTypeGeneric_Object(
             [ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier,
             [ValueSource(nameof(BoolValues))] bool isPrimaryKey,
@@ -309,7 +313,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_Primitive_Tests(
             [ValueSource(typeof(TestHelpers), nameof(TestHelpers.PrimitiveRealmValueTypes))] RealmValueType type,
             [ValueSource(nameof(BoolValues))] bool isPrimaryKey,
@@ -360,7 +365,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_PrimitiveCollection_Tests(
             [ValueSource(nameof(CollectionTypes))] PropertyType collectionType,
             [ValueSource(typeof(TestHelpers), nameof(TestHelpers.PrimitiveRealmValueTypes))] RealmValueType type,
@@ -392,7 +398,8 @@ namespace Realms.Tests.Database
             Assert.That(property.Type, Is.EqualTo(expectedType));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_Object_Tests([ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier)
         {
             Property getProperty() => collectionModifier switch
@@ -415,7 +422,7 @@ namespace Realms.Tests.Database
             Assert.That(property.Type, Is.EqualTo(expectedType));
         }
 
-        [Test]
+        [Fact]
         public void Property_Backlinks()
         {
             var property = Property.Backlinks("foo", "Bar", "OriginProperty");
@@ -427,7 +434,7 @@ namespace Realms.Tests.Database
             Assert.That(property.Type, Is.EqualTo(PropertyType.Array | PropertyType.LinkingObjects));
         }
 
-        [Test]
+        [Fact]
         public void Property_FromType_InvalidArguments()
         {
             var ex1 = Assert.Throws<ArgumentNullException>(() => Property.FromType(null!, typeof(string)))!;
@@ -443,7 +450,7 @@ namespace Realms.Tests.Database
             Assert.That(ex4.ParamName, Is.EqualTo("type"));
         }
 
-        [Test]
+        [Fact]
         public void Property_FromType_Generic_InvalidArguments()
         {
             var ex1 = Assert.Throws<ArgumentNullException>(() => Property.FromType<string>(null!))!;
@@ -456,7 +463,8 @@ namespace Realms.Tests.Database
             Assert.That(ex3.ParamName, Is.EqualTo("type"));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_Primitive_InvalidArguments([ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier)
         {
             Property getProperty(string name) => collectionModifier switch
@@ -474,7 +482,8 @@ namespace Realms.Tests.Database
             Assert.That(ex2.ParamName, Is.EqualTo("name"));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Property_Object_InvalidArguments([ValueSource(nameof(CollectionModifiers))] PropertyType collectionModifier)
         {
             Property getProperty(string name, string objectType) => collectionModifier switch
@@ -498,7 +507,7 @@ namespace Realms.Tests.Database
             Assert.That(ex4.ParamName, Is.EqualTo("objectType"));
         }
 
-        [Test]
+        [Fact]
         public void Property_Backlinks_InvalidArguments()
         {
             var ex1 = Assert.Throws<ArgumentNullException>(() => Property.Backlinks(null!, "Bar", "Origin"))!;
@@ -520,7 +529,7 @@ namespace Realms.Tests.Database
             Assert.That(ex6.ParamName, Is.EqualTo("originPropertyName"));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_FromType_AddsCorrectProperties()
         {
             var builder = new ObjectSchema.Builder(typeof(ClassWithUnqueryableMembers));
@@ -543,7 +552,7 @@ namespace Realms.Tests.Database
             Assert.That(builder.Build().Type, Is.EqualTo(typeof(ClassWithUnqueryableMembers)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_FromType_CanAddProperties()
         {
             var builder = new ObjectSchema.Builder(typeof(PrimaryKeyGuidObject));
@@ -560,14 +569,14 @@ namespace Realms.Tests.Database
             Assert.That(builder["Foo"].Type, Is.EqualTo(PropertyType.Int));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_FromType_InvalidCases()
         {
             Assert.Throws<ArgumentNullException>(() => new ObjectSchema.Builder(null!));
             Assert.Throws<ArgumentException>(() => new ObjectSchema.Builder(typeof(string)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_FromType_Indexes()
         {
             var builder = new ObjectSchema.Builder(typeof(IndexesClass));
@@ -586,7 +595,7 @@ namespace Realms.Tests.Database
             Assert.That(builder[nameof(IndexesClass.IntNone)].IndexType, Is.EqualTo(IndexType.None));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_CanBuildEmptySchema()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.EmbeddedObject);
@@ -597,14 +606,14 @@ namespace Realms.Tests.Database
             Assert.That(builder.RealmSchemaType, Is.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_InvalidArguments()
         {
             Assert.Throws<ArgumentNullException>(() => new ObjectSchema.Builder(null!, ObjectSchema.ObjectType.EmbeddedObject));
             Assert.Throws<ArgumentException>(() => new ObjectSchema.Builder(string.Empty, ObjectSchema.ObjectType.EmbeddedObject));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Indexer_InvalidArguments()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -622,7 +631,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Foo"));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Indexer_GetSet()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -640,7 +649,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyToSet);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Indexer_ReplaceExisting()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -661,7 +670,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyToReplace);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Add_AddsProperty()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -679,7 +688,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyFoo, propertyBar);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Add_WhenDuplicate_Throws()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -698,7 +707,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyFoo);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Add_ReturnsSameBuilderInstance()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
@@ -707,10 +716,10 @@ namespace Realms.Tests.Database
 
             var returnedBuilder = builder.Add(propertyFoo);
 
-            Assert.AreSame(builder, returnedBuilder);
+            Assert.That(returnedBuilder, Is.SameAs(builder));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_ContainsItem_ReturnsTrueForMatches()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject)
@@ -727,7 +736,7 @@ namespace Realms.Tests.Database
             Assert.That(builder.Contains(Property.Primitive("Foo", RealmValueType.String)), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_ContainsString_ReturnsTrueForMatches()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject)
@@ -741,7 +750,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentNullException>(() => builder.Contains(null!));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_RemoveItem()
         {
             var propertyToRemain = Property.Primitive("Foo", RealmValueType.Decimal128);
@@ -760,7 +769,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyToRemain);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_RemoveItem_WhenItemIsNotEquivalent_DoesntRemove()
         {
             var foo = Property.Primitive("Foo", RealmValueType.Decimal128);
@@ -781,7 +790,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, foo, bar);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_RemoveString()
         {
             var propertyToRemain = Property.Primitive("Foo", RealmValueType.Decimal128);
@@ -800,7 +809,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, propertyToRemain);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_RemoveString_WhenItemIsNotEquivalent_DoesntRemove()
         {
             var foo = Property.Primitive("Foo", RealmValueType.Decimal128);
@@ -820,7 +829,7 @@ namespace Realms.Tests.Database
             ValidateBuiltSchema(builder, foo, bar);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Build_WhenMultiplePKProperties_Throws()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject)
@@ -834,7 +843,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("PK2"));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Build_ResolvesPrimaryKey()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject)
@@ -849,7 +858,7 @@ namespace Realms.Tests.Database
             Assert.That(schema.PrimaryKeyProperty!.Value, Is.EqualTo(builder["PK"]));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchemaBuilder_Build_WhenNoPK()
         {
             var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject)
@@ -862,7 +871,8 @@ namespace Realms.Tests.Database
             Assert.That(schema.PrimaryKeyProperty, Is.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ObjectSchema_FromType_AssignsTypeInfo([Values(typeof(Person), typeof(EmbeddedAllTypesObject))] Type type)
         {
             var schema = ObjectSchema.FromType(type);
@@ -872,7 +882,7 @@ namespace Realms.Tests.Database
             Assert.That(schema.Type, Is.EqualTo(type));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_FromType_RemappedType()
         {
             var schema = ObjectSchema.FromType(typeof(RemappedTypeObject));
@@ -884,7 +894,7 @@ namespace Realms.Tests.Database
             Assert.That(remappedProp.ObjectType, Is.EqualTo("__RemappedTypeObject"));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_FromType_ResolvesPrimaryKey()
         {
             var schema = ObjectSchema.FromType(typeof(PrimaryKeyStringObject));
@@ -897,14 +907,14 @@ namespace Realms.Tests.Database
             Assert.That(schema.PrimaryKeyProperty.Value.Name, Is.EqualTo("_id"));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_FromType_InvalidCases()
         {
             Assert.Throws<ArgumentNullException>(() => ObjectSchema.FromType(null!));
             Assert.Throws<ArgumentException>(() => ObjectSchema.FromType(typeof(string)));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_TryFindProperty_InvalidCases()
         {
             var schema = ObjectSchema.FromType(typeof(AllTypesObject));
@@ -913,7 +923,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentException>(() => schema.TryFindProperty(string.Empty, out _));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_GetBuilder_Build_CreatesNewInstance()
         {
             var originalSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
@@ -922,7 +932,7 @@ namespace Realms.Tests.Database
             Assert.That(originalSchema, Is.Not.SameAs(newlyBuiltSchema));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_GetBuilder_ContainsAllProperties()
         {
             var originalSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
@@ -933,7 +943,7 @@ namespace Realms.Tests.Database
             Assert.That(originalSchema.BaseType, Is.EqualTo(builder.RealmSchemaType));
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_GetBuilder_PreservesTypeInfo()
         {
             var typedSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
@@ -951,7 +961,7 @@ namespace Realms.Tests.Database
             Assert.That(untypedBuilder.Type, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ObjectSchema_GetBuilder_DoesntModifyOriginal()
         {
             var schema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
@@ -962,7 +972,7 @@ namespace Realms.Tests.Database
             Assert.That(schema, Is.Not.EquivalentTo(builder.Build()));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_AddDefaultTypes_InvalidTestCases()
         {
             // Can't pass null for types
@@ -976,7 +986,7 @@ namespace Realms.Tests.Database
             Assert.Throws<NotSupportedException>(() => RealmSchema.AddDefaultTypes(new[] { typeof(ExplicitClass) }));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_AddDefaultTypes_WhenTypeIsAlreadyPresent_IsNoOp()
         {
             // Evaluate default schema, then try to add a class already in there
@@ -984,7 +994,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => RealmSchema.AddDefaultTypes(new[] { typeof(Person) }));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_TryFindProperty_InvalidCases()
         {
             var schema = RealmSchema.Empty;
@@ -993,7 +1003,8 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentException>(() => schema.TryFindObjectSchema(string.Empty, out _));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromObjectSchemas([Values(BclCollectionType.Array, BclCollectionType.List)] BclCollectionType collectionType)
         {
             var atoSchema = ObjectSchema.FromType(typeof(AllTypesObject));
@@ -1012,7 +1023,8 @@ namespace Realms.Tests.Database
             Assert.That(foundAtoSchema, Is.EqualTo(atoSchema));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromNullObjectSchemas([Values(BclCollectionType.Array, BclCollectionType.List)] BclCollectionType collectionType)
         {
             RealmSchema schema = collectionType switch
@@ -1025,7 +1037,8 @@ namespace Realms.Tests.Database
             Assert.That(schema, Is.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromObjectSchemas_WithDuplicates([Values(BclCollectionType.Array, BclCollectionType.List)] BclCollectionType collectionType)
         {
             var foo1 = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
@@ -1043,7 +1056,8 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Foo"));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromObjectSchemas_WithNulls([Values(BclCollectionType.Array, BclCollectionType.List)] BclCollectionType collectionType)
         {
             var foo = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
@@ -1058,7 +1072,8 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromTypes(
             [Values(BclCollectionType.Array, BclCollectionType.List, BclCollectionType.HashSet)] BclCollectionType collectionType)
         {
@@ -1083,7 +1098,8 @@ namespace Realms.Tests.Database
             Assert.That(foundPersonSchema!.Type, Is.EqualTo(personSchema));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromNullTypes(
             [Values(BclCollectionType.Array, BclCollectionType.List, BclCollectionType.HashSet)] BclCollectionType collectionType)
         {
@@ -1098,7 +1114,8 @@ namespace Realms.Tests.Database
             Assert.That(schema, Is.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromTypes_WithDuplicates(
             [Values(BclCollectionType.Array, BclCollectionType.List, BclCollectionType.HashSet)] BclCollectionType collectionType)
         {
@@ -1115,7 +1132,8 @@ namespace Realms.Tests.Database
             Assert.That(schema.Count, Is.EqualTo(1));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromTypes_WithDuplicatesFromDifferentNamespaces(
             [Values(BclCollectionType.Array, BclCollectionType.List, BclCollectionType.HashSet)] BclCollectionType collectionType)
         {
@@ -1135,7 +1153,8 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Foo"));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmSchema_ImplicitConversion_FromTypes_WithNulls(
             [Values(BclCollectionType.Array, BclCollectionType.List, BclCollectionType.HashSet)] BclCollectionType collectionType)
         {
@@ -1152,7 +1171,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_ImplicitConversion_FromNullBuilder()
         {
             RealmSchema.Builder builder = null!;
@@ -1166,7 +1185,7 @@ namespace Realms.Tests.Database
             Assert.That(nullableSchema, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_ImplicitConversion_FromBuilder()
         {
             var builder = new RealmSchema.Builder(new[] { typeof(Person) });
@@ -1177,7 +1196,7 @@ namespace Realms.Tests.Database
             Assert.That(personSchema!.Type, Is.EqualTo(typeof(Person)));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_GetBuilder_Build_CreatesNewInstance()
         {
             RealmSchema originalSchema = new[] { typeof(PrimaryKeyGuidObject) };
@@ -1186,7 +1205,7 @@ namespace Realms.Tests.Database
             Assert.That(originalSchema, Is.Not.SameAs(newlyBuiltSchema));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_GetBuilder_ContainsAllSchemas()
         {
             var types = new[] { typeof(Person), typeof(AllTypesObject), typeof(EmbeddedIntPropertyObject) };
@@ -1197,7 +1216,7 @@ namespace Realms.Tests.Database
             Assert.That(builder.Select(b => b.Name), Is.EquivalentTo(types.Select(t => t.Name)));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchema_GetBuilder_DoesntModifyOriginal()
         {
             RealmSchema schema = new[] { typeof(PrimaryKeyGuidObject) };
@@ -1208,7 +1227,7 @@ namespace Realms.Tests.Database
             Assert.That(schema.Select(t => t.Name), Is.Not.EquivalentTo(builder.Build().Select(t => t.Name)));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_CanBuildEmptySchema()
         {
             var builder = new RealmSchema.Builder();
@@ -1217,14 +1236,14 @@ namespace Realms.Tests.Database
             Assert.That(schema.Count, Is.Zero);
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_InvalidArguments()
         {
             Assert.Throws<ArgumentNullException>(() => new RealmSchema.Builder((IEnumerable<ObjectSchema>)null!));
             Assert.Throws<ArgumentNullException>(() => new RealmSchema.Builder((IEnumerable<Type>)null!));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_Indexer_InvalidArguments()
         {
             var builder = new RealmSchema.Builder();
@@ -1242,7 +1261,7 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("Foo"));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_Indexer_GetSet()
         {
             var builder = new RealmSchema.Builder();
@@ -1258,7 +1277,7 @@ namespace Realms.Tests.Database
             Assert.That(schemaFromGet, Is.EqualTo(schemaToSet));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_Indexer_ReplaceExisting()
         {
             var builder = new RealmSchema.Builder();
@@ -1279,7 +1298,7 @@ namespace Realms.Tests.Database
             Assert.That(builder[nameof(AllTypesObject)].Type, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchema()
         {
             var builder = new RealmSchema.Builder();
@@ -1295,7 +1314,7 @@ namespace Realms.Tests.Database
             Assert.That(builder[nameof(Person)], Is.EqualTo(personSchema));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchema_WhenDuplicate_Throws()
         {
             var builder = new RealmSchema.Builder();
@@ -1312,7 +1331,7 @@ namespace Realms.Tests.Database
             Assert.That(builder["Foo"], Is.EqualTo(schemaFoo));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchema_ReturnsSameBuilderInstance()
         {
             var builder = new RealmSchema.Builder();
@@ -1321,10 +1340,10 @@ namespace Realms.Tests.Database
 
             var returnedBuilder = builder.Add(schemaFoo);
 
-            Assert.AreSame(builder, returnedBuilder);
+            Assert.That(returnedBuilder, Is.SameAs(builder));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchemaBuilder()
         {
             var builder = new RealmSchema.Builder();
@@ -1347,7 +1366,7 @@ namespace Realms.Tests.Database
             Assert.That(builder["Bar"], Is.EquivalentTo(barBuilder));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchemaBuilder_WhenDuplicate_Throws()
         {
             var builder = new RealmSchema.Builder();
@@ -1368,7 +1387,7 @@ namespace Realms.Tests.Database
             Assert.That(builder["Foo"], Is.EquivalentTo(fooBuilder));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddObjectSchemaBuilder_ReturnsSameBuilderInstance()
         {
             var builder = new RealmSchema.Builder();
@@ -1377,10 +1396,10 @@ namespace Realms.Tests.Database
 
             var returnedBuilder = builder.Add(schemaFoo);
 
-            Assert.AreSame(builder, returnedBuilder);
+            Assert.That(returnedBuilder, Is.SameAs(builder));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddType()
         {
             var builder = new RealmSchema.Builder();
@@ -1396,7 +1415,7 @@ namespace Realms.Tests.Database
             Assert.That(builder[nameof(Person)].Type, Is.EqualTo(personType));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddType_WhenDuplicate_Throws()
         {
             var builder = new RealmSchema.Builder();
@@ -1416,17 +1435,17 @@ namespace Realms.Tests.Database
             Assert.That(builder[nameof(Foo.DuplicateClass)].Type, Is.EqualTo(fooDuplicate));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_AddType_ReturnsSameBuilderInstance()
         {
             var builder = new RealmSchema.Builder();
 
             var returnedBuilder = builder.Add(typeof(AllTypesObject));
 
-            Assert.AreSame(builder, returnedBuilder);
+            Assert.That(returnedBuilder, Is.SameAs(builder));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_Add_InvalidArguments()
         {
             var builder = new RealmSchema.Builder();
@@ -1436,7 +1455,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentNullException>(() => builder.Add((ObjectSchema.Builder)null!));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_ContainsItem_ReturnsTrueForMatches()
         {
             var fooBuilder = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject)
@@ -1459,7 +1478,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentNullException>(() => builder.Contains((ObjectSchema)null!));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_ContainsString_ReturnsTrueForMatches()
         {
             var builder = new RealmSchema.Builder
@@ -1473,7 +1492,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentNullException>(() => builder.Contains((null as string)!));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_RemoveItem()
         {
             var foo = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
@@ -1492,7 +1511,7 @@ namespace Realms.Tests.Database
             Assert.That(builder["Foo"], Is.EqualTo(foo));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_RemoveItem_WhenItemIsNotEqual_DoesntRemove()
         {
             var foo = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
@@ -1512,7 +1531,7 @@ namespace Realms.Tests.Database
             Assert.That(builder.Count, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_RemoveString()
         {
             var foo = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
@@ -1531,7 +1550,7 @@ namespace Realms.Tests.Database
             Assert.That(builder["Foo"], Is.EqualTo(foo));
         }
 
-        [Test]
+        [Fact]
         public void RealmSchemaBuilder_RemoveString_WhenItemIsNotEquivalent_DoesntRemove()
         {
             var foo = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();

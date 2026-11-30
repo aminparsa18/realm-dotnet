@@ -23,14 +23,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Nito.AsyncEx;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class AsyncTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void RefreshAsync_Tests()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -73,7 +73,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RefreshAsync_OnABackgroundThread_RunsSynchronously()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -111,7 +111,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWrite_WithActionCallback_PersistsChanges()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -130,7 +130,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncBeginWriteAndCommit()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -147,7 +147,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncBeginWrite_RollBack_DoesNotPersistData()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -163,7 +163,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncBeginWrite_CloseRealm_DoesNotPersistData()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -185,7 +185,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void WriteAsync_StartMultipleAsyncTransaction_NoDeadlock()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -214,7 +214,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void WriteAsync_CaptureObjectsInDelegate_DoesNotThrow()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -234,7 +234,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWrite_FuncRealmObj()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -253,7 +253,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncBeginWrite_ThrowsUserException()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -275,7 +275,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWrite_FifoOrderRespected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -298,7 +298,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWriteSyncWrite_Mixed_NoDeadlock()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -353,7 +353,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWrite_SyncCommit_Mixed()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -367,7 +367,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SyncWrite_AsyncCommit_Mixed()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -381,7 +381,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncBeginWrite_CancelToken_OnAwait()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -418,7 +418,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncWrite_CancelToken_OnAwait()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -457,7 +457,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AsyncCommitCancel_WhenRealmIsDisposed_IsNoOp()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -472,7 +472,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void WriteAsync_OnBackgroundThread_RunsSynchronously()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -498,7 +498,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void BeginWriteAsync_OnBackgroundThread_RunsSynchronously()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -525,7 +525,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void WriteAsync_CanceledInsideCallback()
         {
             TestHelpers.RunAsyncTest(async () =>

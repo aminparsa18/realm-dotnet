@@ -22,14 +22,14 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
 using Realms.Helpers;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
     // using classes from TestObjects.cs
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class PrimaryKeyTests : RealmInstanceTest
     {
         public enum PKType
@@ -102,6 +102,7 @@ namespace Realms.Tests.Database
 
         private readonly IEnumerable<object> _primaryKeyValues = new object[] { "42", 123L, ObjectId.GenerateNewId(), Guid.NewGuid() };
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void FindByPrimaryKeyDynamicTests(Type type, object primaryKeyValue, PKType pkType)
         {
@@ -117,6 +118,7 @@ namespace Realms.Tests.Database
             Assert.That(pkProperty.GetValue(foundObj), Is.EqualTo(primaryKeyValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void FailToFindByPrimaryKeyDynamicTests(Type type, object primaryKeyValue, PKType pkType)
         {
@@ -124,6 +126,7 @@ namespace Realms.Tests.Database
             Assert.That(foundObj, Is.Null);
         }
 
+        [Theory]
         [TestCaseSource(nameof(UpdatePKTestCases))]
         public void UpdatePrimaryKey_DynamicTests(Type type, object firstValue, object secondValue)
         {
@@ -204,6 +207,7 @@ namespace Realms.Tests.Database
             }
         }
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void CreateObject_WhenPKExists_ShouldFail(Type type, object primaryKeyValue, PKType pkType)
         {
@@ -215,6 +219,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
         }
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void ManageObject_WhenPKExists_ShouldFail(Type type, object primaryKeyValue, PKType _)
         {
@@ -276,6 +281,7 @@ namespace Realms.Tests.Database
             }
         }
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void FindByPrimaryKeyGenericTests(Type type, object? primaryKeyValue, PKType pkType)
         {
@@ -291,6 +297,7 @@ namespace Realms.Tests.Database
             Assert.That(pkProperty.GetValue(foundObj), Is.EqualTo(primaryKeyValue));
         }
 
+        [Theory]
         [TestCaseSource(nameof(PKTestCases))]
         public void FailToFindByPrimaryKeyGenericTests(Type type, object? primaryKeyValue, PKType pkType)
         {
@@ -298,6 +305,7 @@ namespace Realms.Tests.Database
             Assert.That(foundObj, Is.Null);
         }
 
+        [Theory]
         [TestCaseSource(nameof(UpdatePKTestCases))]
         public void UpdatePrimaryKey_ReflectionTests(Type type, object? firstValue, object? secondValue)
         {
@@ -369,31 +377,31 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsIntAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<IntPrimaryKeyWithValueObject>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsCharAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyCharObject>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsByteAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyByteObject>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsInt16AndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyInt16Object>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsInt32AndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyInt32Object>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsInt64AndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyInt64Object>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsStringAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyStringObject>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsGuidAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyGuidObject>();
 
-        [Test]
+        [Fact]
         public void RealmFind_WhenPKIsObjectIdAndArgumentIsNot_Throws() => RealmFind_IncorrectPKArgument_Throws<PrimaryKeyObjectIdObject>();
 
         /// <summary>
@@ -423,7 +431,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void ExceptionIfNoPrimaryKeyDeclared()
         {
             Assert.That(() => _realm.Find<Person>("Zaphod"), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
@@ -432,7 +440,7 @@ namespace Realms.Tests.Database
             Assert.That(() => _realm.Find<Person>(Guid.NewGuid()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
         }
 
-        [Test]
+        [Fact]
         public void ExceptionIfNoDynamicPrimaryKeyDeclared()
         {
             Assert.That(() => _realm.DynamicApi.Find("Person", "Zaphod"), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
@@ -441,7 +449,7 @@ namespace Realms.Tests.Database
             Assert.That(() => _realm.DynamicApi.Find("Person", Guid.NewGuid()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
         }
 
-        [Test]
+        [Fact]
         public void GetByPrimaryKeyDifferentThreads()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -465,7 +473,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void PrimaryKeyStringObjectIsUnique()
         {
             _realm.Write(() =>
@@ -482,7 +490,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
         }
 
-        [Test]
+        [Fact]
         public void NullAndNotNullIntPKsWorkTogether()
         {
             _realm.Write(() =>
@@ -502,7 +510,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<PrimaryKeyStringObject>().Count, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void PrimaryKeyFailsIfClassNotInRealm()
         {
             var conf = ((RealmConfiguration)RealmConfiguration.DefaultConfiguration).ConfigWithPath(Guid.NewGuid().ToString());
@@ -512,7 +520,7 @@ namespace Realms.Tests.Database
             Assert.That(() => skinny.Find<PrimaryKeyInt64Object>(42), Throws.TypeOf<KeyNotFoundException>());
         }
 
-        [Test]
+        [Fact]
         public void StringPrimaryKey_WhenRequiredDoesntAllowNull()
         {
             Assert.That(() => _realm.Write(() => _realm.Add(new RequiredPrimaryKeyStringObject())), Throws.TypeOf<ArgumentException>());

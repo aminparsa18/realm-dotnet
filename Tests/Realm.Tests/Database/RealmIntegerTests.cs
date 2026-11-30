@@ -17,18 +17,19 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmIntegerTests : RealmInstanceTest
     {
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(255)]
-        [TestCase(-1)]
-        [TestCase(-100)]
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(255)]
+        [InlineData(-1)]
+        [InlineData(-100)]
         public void RealmInteger_HasDefaultValue(int defaultValue)
         {
             var byteValue = (byte)Math.Max(defaultValue, 0);
@@ -57,12 +58,13 @@ namespace Realms.Tests.Database
             Assert.That(counter.Int64Property == defaultValue);
         }
 
-        [TestCase(null)]
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(255)]
-        [TestCase(-1)]
-        [TestCase(-100)]
+        [Theory]
+        [InlineData(null)]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(255)]
+        [InlineData(-1)]
+        [InlineData(-100)]
         public void NullableRealmInteger_HasDefaultValue(int? defaultValue)
         {
             var byteValue = defaultValue.HasValue ? (byte?)Math.Max(defaultValue.Value, 0) : null;
@@ -93,7 +95,8 @@ namespace Realms.Tests.Database
 
         public static byte[] ByteValues = new[] { (byte)0, (byte)1, byte.MaxValue };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmInteger_WhenByte_IncrementTests(
            [ValueSource(nameof(ByteValues))] byte original,
            [ValueSource(nameof(ByteValues))] byte value)
@@ -108,7 +111,8 @@ namespace Realms.Tests.Database
 
         public static short[] ShortValues = new[] { (short)0, (short)1, (short)-1, short.MinValue, short.MaxValue };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmInteger_WhenShort_IncrementTests(
            [ValueSource(nameof(ShortValues))] short original,
            [ValueSource(nameof(ShortValues))] short value)
@@ -123,7 +127,8 @@ namespace Realms.Tests.Database
 
         public static int[] IntValues = new[] { 0, 1, -1, int.MinValue, int.MaxValue };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmInteger_WhenInt_IncrementTests(
            [ValueSource(nameof(IntValues))] int original,
            [ValueSource(nameof(IntValues))] int value)
@@ -138,7 +143,8 @@ namespace Realms.Tests.Database
 
         public static long[] LongValues = new[] { 0L, 1L, -1L, long.MaxValue, long.MinValue };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmInteger_WhenLong_IncrementTests(
             [ValueSource(nameof(LongValues))] long original,
             [ValueSource(nameof(LongValues))] long value)

@@ -19,14 +19,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 // NOTE some of the following data comes from Tim's data used in the Browser screenshot in the Mac app store
 // unlike the Cocoa definitions, we use Pascal casing for properties
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RelationshipTests : RealmInstanceTest
     {
         protected override void CustomSetUp()
@@ -67,14 +67,14 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TimHasATopDog()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
             Assert.That(tim.TopDog!.Name, Is.EqualTo("Bilbo Fleabaggins"));
         }
 
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogs()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
@@ -92,7 +92,7 @@ namespace Realms.Tests.Database
         /// <summary>
         /// Check if ToList can be invoked on a related RealmResults.
         /// </summary>
-        [Test]
+        [Fact]
         public void TimHasTwoIterableDogsListed()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
@@ -106,7 +106,7 @@ namespace Realms.Tests.Database
             Assert.That(dogNames, Is.EquivalentTo(new[] { "Bilbo Fleabaggins", "Earl Yippington III" }));
         }
 
-        [Test]
+        [Fact]
         public void TimsIterableDogsThrowExceptions()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
@@ -116,7 +116,7 @@ namespace Realms.Tests.Database
             Assert.That(() => tim.ListOfDogs.CopyTo(copiedDogs, 1), Throws.TypeOf<ArgumentException>()); // insufficient room
         }
 
-        [Test]
+        [Fact]
         public void TimRetiredHisTopDog()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
@@ -130,7 +130,7 @@ namespace Realms.Tests.Database
             Assert.That(tim2.TopDog, Is.Null);  // the dog departure was saved
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogLater()
         {
             var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
@@ -147,7 +147,7 @@ namespace Realms.Tests.Database
             Assert.That(tim2.ListOfDogs[2].Name, Is.EqualTo("Maggie Mongrel"));
         }
 
-        [Test]
+        [Fact]
         public void TimAddsADogByInsert()
         {
             var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");  // use Single for a change
@@ -165,7 +165,7 @@ namespace Realms.Tests.Database
             Assert.That(tim2.ListOfDogs[2].Name, Is.EqualTo("Earl Yippington III"));
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsByOrder()
         {
             var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
@@ -190,7 +190,7 @@ namespace Realms.Tests.Database
             Assert.That(tim3.ListOfDogs.Count, Is.EqualTo(0)); // reloaded object has same empty related set
         }
 
-        [Test]
+        [Fact]
         public void TimLosesHisDogsInOneClear()
         {
             var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
@@ -205,7 +205,7 @@ namespace Realms.Tests.Database
             Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void TimLosesBilbo()
         {
             var bilbo = _realm.All<Dog>().First(p => p.Name == "Bilbo Fleabaggins");
@@ -222,14 +222,14 @@ namespace Realms.Tests.Database
             Assert.That(tim2.ListOfDogs[0].Name, Is.EqualTo("Earl Yippington III"));
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoTopDog()
         {
             var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").First();
             Assert.That(dani.TopDog, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void DaniHasNoDogs()
         {
             var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").Single();
@@ -243,7 +243,7 @@ namespace Realms.Tests.Database
             Assert.That(dogsIterated, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromEmptyListOutOfRange()
         {
             var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").First();
@@ -255,19 +255,19 @@ namespace Realms.Tests.Database
             Assert.That(() => scratch = dani.ListOfDogs[0], Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromIteratingEmptyList()
         {
             var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").Single();
             var iter = dani.ListOfDogs.GetEnumerator();
-            Assert.IsNotNull(iter);
+            Assert.That(iter, Is.Not.Null);
             var movedOnToFirstItem = iter.MoveNext();
             Assert.That(movedOnToFirstItem, Is.False);
             Dog currentDog;
             Assert.That(() => currentDog = iter.Current, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionsFromTimsDogsOutOfRange()
         {
             var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
@@ -279,7 +279,7 @@ namespace Realms.Tests.Database
             Assert.That(() => scratch = tim.ListOfDogs[99], Throws.TypeOf<ArgumentOutOfRangeException>());
         }
 
-        [Test]
+        [Fact]
         public void TestSettingStandAloneObjectToRelationship()
         {
             var owner = _realm.All<Owner>().First();
@@ -296,7 +296,7 @@ namespace Realms.Tests.Database
             Assert.That(dog.IsManaged);
         }
 
-        [Test]
+        [Fact]
         public void TestAddingStandAloneObjectToToManyRelationship()
         {
             var owner = _realm.All<Owner>().First();
@@ -313,7 +313,7 @@ namespace Realms.Tests.Database
             Assert.That(dog.IsManaged);
         }
 
-        [Test]
+        [Fact]
         public void TestManagingStandaloneTwoLevelRelationship()
         {
             var person = new Person
@@ -339,7 +339,7 @@ namespace Realms.Tests.Database
                         Is.EquivalentTo(new[] { "Jack", "Christian", "Frederick" }));
         }
 
-        [Test]
+        [Fact]
         public void TestManagingStandaloneThreeLevelRelationship()
         {
             var sally = new Person
@@ -373,7 +373,7 @@ namespace Realms.Tests.Database
                         Is.EquivalentTo(new[] { "Alice", "Joan", "Krystal", "Sally", "Sally" }));
         }
 
-        [Test]
+        [Fact]
         public void TestCircularRelationshipsFromStandaloneTwoStage()
         {
             var sally = new Person
@@ -403,7 +403,7 @@ namespace Realms.Tests.Database
                         Is.EquivalentTo(new[] { "Alice", "Joan", "Krystal", "Sally" }));
         }
 
-        [Test]
+        [Fact]
         public void Backlinks_SanityCheck()
         {
             var tim = _realm.All<Owner>().Single(o => o.Name == "Tim");
@@ -420,7 +420,7 @@ namespace Realms.Tests.Database
             Assert.That(maggie.Owners, Is.EquivalentTo(new[] { dani }));
         }
 
-        [Test]
+        [Fact]
         public void Backlinks_WhenTargetsDifferentClass_ShouldReturnOnlyRelatedData()
         {
             var john = new Owner
@@ -475,7 +475,7 @@ namespace Realms.Tests.Database
             Assert.That(alphabeticalOwners.ElementAt(1), Is.EqualTo(sally));
         }
 
-        [Test]
+        [Fact]
         public void Backlinks_WhenTargetsSameClass_ShouldReturnOnlyRelatedData()
         {
             var child1 = new RecursiveBacklinksObject
@@ -527,7 +527,7 @@ namespace Realms.Tests.Database
             Assert.That(orderedChildren.ElementAt(1), Is.EqualTo(child2));
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinkCount_WhenUnmanaged_ReturnsZero()
         {
             var owner = new Owner
@@ -541,7 +541,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.ListOfDogs[0].BacklinksCount, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinkCount_WhenReferredByList()
         {
             var doggo = new Dog();
@@ -575,7 +575,7 @@ namespace Realms.Tests.Database
             Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinkCount_WhenReferredByObject()
         {
             var doggo = new Dog();
@@ -613,7 +613,7 @@ namespace Realms.Tests.Database
             Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinkCount_WhenReferredByObjectAndList()
         {
             var doggo = new Dog();
@@ -663,7 +663,7 @@ namespace Realms.Tests.Database
             Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinkCount_WhenReferredByDifferentObjectTypes()
         {
             var doggo = new Dog();
@@ -717,7 +717,7 @@ namespace Realms.Tests.Database
 
         // from http://stackoverflow.com/questions/37819634/best-method-to-remove-managed-child-lists-one-to-many-parent-child-relationsh
         // shows a workaround for our lack of cascading delete
-        [Test]
+        [Fact]
         public void TestDeleteChildren()
         {
             // Arrange - setup some hierarchies
@@ -746,7 +746,7 @@ namespace Realms.Tests.Database
 
             var delId = 1;
             var delP = _realm.All<Product>().First(p => p.Id == delId);
-            Assert.IsNotNull(delP);
+            Assert.That(delP, Is.Not.Null);
             Assert.That(delP.Reports.Count, Is.EqualTo(5));
 
             _realm.Write(() =>

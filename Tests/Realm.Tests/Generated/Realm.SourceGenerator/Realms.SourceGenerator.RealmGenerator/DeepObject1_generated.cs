@@ -2,7 +2,6 @@
 #nullable enable
 
 using MongoDB.Bson.Serialization;
-using NUnit.Framework;
 using Realms;
 using Realms.Logging;
 using Realms.Schema;
@@ -20,6 +19,7 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using TestRealmObject = Realms.IRealmObject;
+using Xunit;
 
 namespace Realms.Tests.Database
 {

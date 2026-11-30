@@ -21,15 +21,15 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using Realms.Logging;
+using Xunit;
 
 using static Realms.Tests.TestHelpers;
 
 namespace Realms.Tests
 {
     [Preserve(AllMembers = true)]
-    public abstract class RealmTest
+    public abstract class RealmTest : IAsyncLifetime
     {
         private readonly ConcurrentQueue<StrongBox<Realm>> _realms = new();
         private readonly LogCategory _originalLogCategory = LogCategory.Realm;
@@ -51,7 +51,20 @@ namespace Realms.Tests
             Directory.CreateDirectory(InteropConfig.GetDefaultStorageFolder("No error expected here"));
         }
 
-        [SetUp]
+        // xUnit creates a new instance per test and calls InitializeAsync after the constructor, so this runs at the
+        // same point as NUnit's [SetUp] did.
+        ValueTask IAsyncLifetime.InitializeAsync()
+        {
+            SetUp();
+            return default;
+        }
+
+        ValueTask IAsyncDisposable.DisposeAsync()
+        {
+            TearDown();
+            return default;
+        }
+
         public void SetUp()
         {
             if (!_isSetup)
@@ -77,7 +90,6 @@ namespace Realms.Tests
             _realms.Enqueue(realm);
         }
 
-        [TearDown]
         public void TearDown()
         {
             if (_isSetup)

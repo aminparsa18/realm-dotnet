@@ -17,18 +17,18 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System.Reflection;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ReflectableTypeTests : RealmInstanceTest
     {
         private const string DogName = "Sharo";
         private const string OwnerName = "Peter";
 
-        [Test]
+        [Fact]
         public void ReflectableGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
         {
             var owner = AddDogAndOwner();
@@ -42,7 +42,7 @@ namespace Realms.Tests.Database
             Assert.That(topDog!.Name, Is.EqualTo(DogName));
         }
 
-        [Test]
+        [Fact]
         public void ReflectablePropertyGetValue_WhenObjectIsValid_ShouldReturnObject()
         {
             var owner = AddDogAndOwner();
@@ -55,7 +55,7 @@ namespace Realms.Tests.Database
             Assert.That(topDog!.Name, Is.EqualTo(DogName));
         }
 
-        [Test]
+        [Fact]
         public void RegularGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
         {
             var owner = AddDogAndOwner();
@@ -64,7 +64,7 @@ namespace Realms.Tests.Database
             Assert.That(topDog!.Name, Is.EqualTo(DogName));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableGetRelatedObject_WhenObjectIsRemoved_ShouldReturnNull()
         {
             var owner = AddDogAndOwner();
@@ -82,7 +82,7 @@ namespace Realms.Tests.Database
             Assert.That(topDog, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ReflectablePropertyGetValue_WhenObjectIsRemoved_ShouldReturnNull()
         {
             var owner = AddDogAndOwner();
@@ -99,7 +99,7 @@ namespace Realms.Tests.Database
             Assert.That(topDog, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void RegularGetRelatedObject_WhenObjectIsRemoved_ShouldThrow()
         {
             var owner = AddDogAndOwner();
@@ -114,7 +114,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ReflectableGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
         {
             var owner = AddDogAndOwner();
@@ -126,14 +126,14 @@ namespace Realms.Tests.Database
             Assert.That(name, Is.EqualTo(OwnerName));
         }
 
-        [Test]
+        [Fact]
         public void RegularGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
         {
             var owner = AddDogAndOwner();
             Assert.That(owner.Name, Is.EqualTo(OwnerName));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
         {
             var owner = AddDogAndOwner();
@@ -149,7 +149,7 @@ namespace Realms.Tests.Database
             Assert.That(name, Is.EqualTo(default(string)));
         }
 
-        [Test]
+        [Fact]
         public void RegularGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
         {
             var owner = AddDogAndOwner();
@@ -164,7 +164,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetter_WhenObjectIsValid_ShouldSetValue()
         {
             var owner = AddDogAndOwner();
@@ -179,7 +179,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetter_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
         {
             var owner = AddDogAndOwner();
@@ -191,7 +191,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetValue_WhenObjectIsValid_ShouldSetValue()
         {
             var owner = AddDogAndOwner();
@@ -206,7 +206,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetValue_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
         {
             var owner = AddDogAndOwner();
@@ -218,7 +218,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetValue_IfSameValue_ShouldDoNothing()
         {
             var owner = AddDogAndOwner();
@@ -245,7 +245,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyChanged, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetValue_IfSameNullValue_ShouldDoNothing()
         {
             var owner = new Owner();
@@ -277,7 +277,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyChanged, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void Setter_WhenNotInTransaction_ShouldThrow()
         {
             var owner = AddDogAndOwner();
@@ -289,7 +289,7 @@ namespace Realms.Tests.Database
             }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void Setter_WhenInTransaction_ShouldSetValue()
         {
             var owner = AddDogAndOwner();
@@ -303,7 +303,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void SetValue_WhenNotInTransaction_ShouldThrow()
         {
             var owner = AddDogAndOwner();
@@ -315,7 +315,7 @@ namespace Realms.Tests.Database
             }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void SetValue_WhenInTransaction_ShouldSetValue()
         {
             var owner = AddDogAndOwner();
@@ -329,7 +329,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetter_WhenObjectIsInvalid_ShouldThrow()
         {
             var owner = AddDogAndOwner();
@@ -350,7 +350,7 @@ namespace Realms.Tests.Database
             }, Throws.InnerException.TypeOf<RealmInvalidObjectException>());
         }
 
-        [Test]
+        [Fact]
         public void ReflectableSetter_WhenObjectIsStandalone_ShouldSetValue()
         {
             var owner = AddDogAndOwner(add: false);
@@ -363,7 +363,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.Name, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableGetter_WhenObjectIsStandalone_ShouldGetValue()
         {
             var owner = AddDogAndOwner(add: false);
@@ -376,7 +376,7 @@ namespace Realms.Tests.Database
             Assert.That(name, Is.EqualTo(OwnerName));
         }
 
-        [Test]
+        [Fact]
         public void ReflectableGetProperty_ShouldReturnSameAsDeclaredProperty()
         {
             var owner = AddDogAndOwner();

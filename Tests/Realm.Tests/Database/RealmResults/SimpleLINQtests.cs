@@ -18,13 +18,13 @@
 
 using System;
 using System.Linq;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 // ReSharper disable NegativeEqualityExpression ReplaceWithSingleCallToCount ReturnValueOfPureMethodIsNotUsed ReplaceWithSingleCallToAny ReplaceWithSingleCallToSingle ReplaceWithSingleCallToSingleOrDefault ReplaceWithSingleCallToFirst ReplaceWithSingleCallToFirstOrDefault ReplaceWithSingleCallToLast ReplaceWithSingleCallToLastOrDefault
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     internal class SimpleLINQtests : PeopleTestsBase
     {
         protected override void CustomSetUp()
@@ -33,7 +33,7 @@ namespace Realms.Tests.Database
             MakeThreePeople();
         }
 
-        [Test]
+        [Fact]
         public void CreateList()
         {
             var s0 = _realm.All<Person>().Where(p => p.Score == 42.42f).ToList();
@@ -52,7 +52,7 @@ namespace Realms.Tests.Database
             Assert.That(s3.Count(), Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void CountWithNot()
         {
             var countSimpleNot = _realm.All<Person>().Where(p => !p.IsInteresting).Count();
@@ -68,7 +68,7 @@ namespace Realms.Tests.Database
             Assert.That(countNotComplex, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void CountFoundItems()
         {
             var r0 = _realm.All<Person>().Where(p => p.Score == 42.42f);
@@ -88,7 +88,7 @@ namespace Realms.Tests.Database
             Assert.That(c4, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void CountFails()
         {
             var c0 = _realm.All<Person>().Where(p => p.Score == 3.14159f).Count();
@@ -103,7 +103,7 @@ namespace Realms.Tests.Database
 
         // Extension method rather than SQL-style LINQ
         // Also tests the Count on results, ElementOf, First and Single methods
-        [Test]
+        [Fact]
         public void SearchComparingFloat()
         {
             var s0 = _realm.All<Person>().Where(p => p.Score == 42.42f);
@@ -134,7 +134,7 @@ namespace Realms.Tests.Database
             Assert.That(s5[0].Score, Is.EqualTo(100.0f));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingDouble()
         {
             var s0 = _realm.All<Person>().Where(p => p.Latitude == 40.7637286);
@@ -164,7 +164,7 @@ namespace Realms.Tests.Database
             Assert.That(s5[0].Latitude, Is.EqualTo(51.508530));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingLong()
         {
             var equality = _realm.All<Person>().Where(p => p.Salary == 60000).ToArray();
@@ -192,7 +192,7 @@ namespace Realms.Tests.Database
             Assert.That(between[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingString()
         {
             var equality = _realm.All<Person>().Where(p => p.LastName == "Smith").ToArray();
@@ -221,7 +221,7 @@ namespace Realms.Tests.Database
             Assert.That(null_or_empty.Count(), Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingDateTimeOffset()
         {
             var d1960 = new DateTimeOffset(1960, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -254,7 +254,7 @@ namespace Realms.Tests.Database
             Assert.That(between[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingNullable()
         {
             var @null = _realm.All<Person>().Where(p => p.IsAmbivalent == null);
@@ -270,7 +270,7 @@ namespace Realms.Tests.Database
             Assert.That(@false.Single().FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingByteArrays()
         {
             var deadbeef = new byte[] { 0xde, 0xad, 0xbe, 0xef };
@@ -291,7 +291,7 @@ namespace Realms.Tests.Database
             // Assert.That(@null.Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingChar()
         {
             _realm.Write(() =>
@@ -350,7 +350,7 @@ namespace Realms.Tests.Database
             Assert.That(varMissing.Length, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingShort()
         {
             _realm.Write(() =>
@@ -400,7 +400,7 @@ namespace Realms.Tests.Database
             Assert.That(varBetween, Is.EquivalentTo(new short[] { 1 }));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingByte()
         {
             _realm.Write(() =>
@@ -450,7 +450,7 @@ namespace Realms.Tests.Database
             Assert.That(varBetween, Is.EquivalentTo(new byte[] { 1 }));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingConstants()
         {
             // Verify that constants in LINQ work
@@ -459,7 +459,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingStaticFields()
         {
             // Verify that static field in LINQ work
@@ -468,7 +468,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingStaticProperties()
         {
             // Verify that static properties in LINQ work
@@ -477,7 +477,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingInstanceFields()
         {
             var constants = new InstanceConstants();
@@ -488,7 +488,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingInstanceProperties()
         {
             var constants = new InstanceConstants();
@@ -499,7 +499,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingNestedInstanceFields()
         {
             var constants = new NestedConstants();
@@ -510,7 +510,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingNestedInstanceProperties()
         {
             var constants = new NestedConstants();
@@ -521,7 +521,7 @@ namespace Realms.Tests.Database
             Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingObjects()
         {
             var rex = new Dog
@@ -567,7 +567,7 @@ namespace Realms.Tests.Database
             Assert.That(sharoOwners.Single().Name, Is.EqualTo("Ivan"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingObjects_WhenObjectIsUnmanaged_ShouldFail()
         {
             var rex = new Dog { Name = "Rex" };
@@ -576,7 +576,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<NotSupportedException>().And.Message.Contains("should be a managed RealmObjectBase"));
         }
 
-        [Test]
+        [Fact]
         public void SearchComparingObjects_WhenObjectIsDeleted_ShouldFail()
         {
             var rex = new Dog { Name = "Rex" };
@@ -599,7 +599,7 @@ namespace Realms.Tests.Database
                 Throws.TypeOf<NotSupportedException>().And.Message.Contains("should be a managed RealmObjectBase"));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_Equals_CaseSensitivityTests()
         {
             MakeThreePatricks();
@@ -645,7 +645,7 @@ namespace Realms.Tests.Database
             Assert.That(notequals_ordinal_patrick, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_StartsWith_CaseSensitivityTests()
         {
             MakeThreePatricks();
@@ -663,7 +663,7 @@ namespace Realms.Tests.Database
             Assert.That(startswith_ignorecase_patr, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_EndsWith_CaseSensitivityTests()
         {
             MakeThreePatricks();
@@ -681,7 +681,7 @@ namespace Realms.Tests.Database
             Assert.That(endswith_ignorecase_rick, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_Contains_CaseSensitivityTests()
         {
             MakeThreePatricks();
@@ -699,7 +699,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.OrdinalIgnoreCase)).ToArray().Length, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_Contains_NonLiteral_CaseSensitivityTests()
         {
             MakeThreePatricks();
@@ -719,7 +719,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.OrdinalIgnoreCase)).ToArray().Length, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void StringSearch_InvalidStringComparisonTests()
         {
             MakeThreePatricks();
@@ -760,6 +760,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<NotSupportedException>());
         }
 
+        [Theory]
         [TestCaseSource(nameof(LikeTestValues))]
         public void StringSearch_LikeTests(string str, string pattern, bool caseSensitive, bool expected)
         {
@@ -828,7 +829,7 @@ namespace Realms.Tests.Database
             new object?[] { "abc", "*C*", false, true },
         };
 
-        [Test]
+        [Fact]
         public void AnySucceeds()
         {
             Assert.That(_realm.All<Person>().Where(p => p.Latitude > 50).Any());
@@ -837,15 +838,15 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Where(p => p.FirstName == "John").Any());
         }
 
-        [Test]
+        [Fact]
         public void AnyFails()
         {
-            Assert.False(_realm.All<Person>().Where(p => p.Latitude > 100).Any());
-            Assert.False(_realm.All<Person>().Where(p => p.Score > 50000).Any());
-            Assert.False(_realm.All<Person>().Where(p => p.FirstName == "Samantha").Any());
+            Assert.That(_realm.All<Person>().Where(p => p.Latitude > 100).Any(), Is.False);
+            Assert.That(_realm.All<Person>().Where(p => p.Score > 50000).Any(), Is.False);
+            Assert.That(_realm.All<Person>().Where(p => p.FirstName == "Samantha").Any(), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void SingleFailsToFind()
         {
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Single(p => p.Latitude > 100));
@@ -854,7 +855,7 @@ namespace Realms.Tests.Database
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Single(p => p.FirstName == "Samantha"));
         }
 
-        [Test]
+        [Fact]
         public void SingleFindsTooMany()
         {
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Where(p => p.Latitude == 50).Single());
@@ -862,7 +863,7 @@ namespace Realms.Tests.Database
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Single(p => p.FirstName == "John"));
         }
 
-        [Test]
+        [Fact]
         public void SingleWorks()
         {
             var s0 = _realm.All<Person>().Single(p => p.Longitude < -70.0 && p.Longitude > -90.0);
@@ -875,7 +876,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void SingleOrDefaultWorks()
         {
             var s0 = _realm.All<Person>().SingleOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
@@ -888,7 +889,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void SingleOrDefaultReturnsDefault()
         {
             var expectedDef = _realm.All<Person>().SingleOrDefault(p => p.FirstName == "Zaphod");
@@ -898,7 +899,7 @@ namespace Realms.Tests.Database
             Assert.That(expectedDef, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void FirstFailsToFind()
         {
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().First(p => p.Latitude > 100));
@@ -906,7 +907,7 @@ namespace Realms.Tests.Database
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().First(p => p.FirstName == "Samantha"));
         }
 
-        [Test]
+        [Fact]
         public void FirstWorks()
         {
             var s0 = _realm.All<Person>().First(p => p.Longitude < -70.0 && p.Longitude > -90.0);
@@ -919,7 +920,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void FirstOrDefaultWorks()
         {
             var s0 = _realm.All<Person>().FirstOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
@@ -932,7 +933,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("John"));
         }
 
-        [Test]
+        [Fact]
         public void FirstOrDefaultReturnsDefault()
         {
             var expectedDef = _realm.All<Person>().FirstOrDefault(p => p.FirstName == "Zaphod");
@@ -949,7 +950,7 @@ namespace Realms.Tests.Database
             Assert.That(expectedDef, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void LastFailsToFind()
         {
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Last(p => p.Latitude > 100));
@@ -957,7 +958,7 @@ namespace Realms.Tests.Database
             Assert.Throws<InvalidOperationException>(() => _realm.All<Person>().Last(p => p.LastName == "Samantha"));
         }
 
-        [Test]
+        [Fact]
         public void LastWorks()
         {
             var s0 = _realm.All<Person>().Last(p => p.Longitude < -70.0 && p.Longitude > -90.0);
@@ -970,7 +971,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("John"));  // order not guaranteed in two items but know they match this
         }
 
-        [Test]
+        [Fact]
         public void LastOrDefaultWorks()
         {
             var s0 = _realm.All<Person>().LastOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
@@ -983,7 +984,7 @@ namespace Realms.Tests.Database
             Assert.That(s2.FirstName, Is.EqualTo("John"));  // order not guaranteed in two items but know they match this
         }
 
-        [Test]
+        [Fact]
         public void LastOrDefaultReturnsDefault()
         {
             var expectedDef = _realm.All<Person>().LastOrDefault(p => p.FirstName == "Zaphod");
@@ -993,7 +994,7 @@ namespace Realms.Tests.Database
             Assert.That(expectedDef, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ElementAtOutOfRange()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => _realm.All<Person>().Where(p => p.Latitude > 140).ElementAt(0));
@@ -1003,7 +1004,7 @@ namespace Realms.Tests.Database
             Assert.Throws<ArgumentOutOfRangeException>(() => _realm.All<Person>().ElementAt(-1));
         }
 
-        [Test]
+        [Fact]
         public void ElementAtInRange()
         {
             var s0 = _realm.All<Person>().Where(p => p.Longitude < -70.0 && p.Longitude > -90.0).ElementAt(0);
@@ -1019,7 +1020,7 @@ namespace Realms.Tests.Database
             Assert.That(s3.FirstName, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void ElementAtOrDefaultInRange()
         {
             var s0 = _realm.All<Person>().Where(p => p.Longitude < -70.0 && p.Longitude > -90.0).ElementAtOrDefault(0)!;
@@ -1035,14 +1036,14 @@ namespace Realms.Tests.Database
             Assert.That(s3.FirstName, Is.EqualTo("Peter"));
         }
 
-        [Test]
+        [Fact]
         public void ElementAtOrDefaultReturnsDefault()
         {
             var expectedDef = _realm.All<Person>().Where(p => p.FirstName == "Just Some Guy").ElementAtOrDefault(0);
             Assert.That(expectedDef, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ElementAt_SortedViaLINQ()
         {
             var query = _realm.All<Person>().OrderByDescending(p => p.FirstName).ThenBy(p => p.LastName);
@@ -1052,7 +1053,7 @@ namespace Realms.Tests.Database
             Assert.That(query.ElementAt(2).FullName, Is.EqualTo(arr[2].FullName));
         }
 
-        [Test]
+        [Fact]
         public void ElementAt_SortedViaStringQuery()
         {
             var query = _realm.All<Person>().Filter("TRUEPREDICATE SORT(FirstName DESC, LastName ASC)");
@@ -1062,7 +1063,7 @@ namespace Realms.Tests.Database
             Assert.That(query.ElementAt(2).FullName, Is.EqualTo(arr[2].FullName));
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereFirst()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1072,7 +1073,7 @@ namespace Realms.Tests.Database
             Assert.That(johnScorer.FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereFirstWithPredicate()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1082,7 +1083,7 @@ namespace Realms.Tests.Database
             Assert.That(johnScorer.FullName, Is.EqualTo("John Doe"));
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereAnyTrue()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1090,7 +1091,7 @@ namespace Realms.Tests.Database
             Assert.That(hasJohn, Is.True);
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereAnyFalse()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1098,7 +1099,7 @@ namespace Realms.Tests.Database
             Assert.That(hasJohnSmith, Is.False);
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereAnyWithPredicateTrue()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1106,7 +1107,7 @@ namespace Realms.Tests.Database
             Assert.That(hasJohn, Is.True);
         }
 
-        [Test]
+        [Fact]
         public void ChainedWhereAnyWithPredicateFalse()
         {
             var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
@@ -1116,7 +1117,7 @@ namespace Realms.Tests.Database
 
         #region [MapTo] Test cases
 
-        [Test]
+        [Fact]
         public void Where_WhenPropertyIsMappedTo_FiltersCorrectly()
         {
             var objs = MakeThreeMappedObjects();
@@ -1125,7 +1126,7 @@ namespace Realms.Tests.Database
             Assert.That(objs.Count(o => o.Id > 2), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void OrderBy_WhenPropertyIsMappedTo_OrderdsCorrectly()
         {
             var objs = MakeThreeMappedObjects();
@@ -1139,7 +1140,7 @@ namespace Realms.Tests.Database
             Assert.That(objsByName, Is.EqualTo(new[] { 3, 2, 1 }));
         }
 
-        [Test]
+        [Fact]
         public void Where_WhenTypeIsMappedTo_FiltersCorrectly()
         {
             var first = _realm.Write(() =>
@@ -1202,7 +1203,7 @@ namespace Realms.Tests.Database
 
         #endregion
 
-        [Test]
+        [Fact]
         public void ObjectComparison_WhenUsingNull_ShouldWork()
         {
             var ivar = new Owner
@@ -1238,7 +1239,7 @@ namespace Realms.Tests.Database
             Assert.That(notNullTopDogs.Single(), Is.Not.EqualTo(ivar));
         }
 
-        [Test]
+        [Fact]
         public void Queryable_IndexOf_ShouldWork()
         {
             var item1 = new IntPrimaryKeyWithValueObject { Id = 1, StringValue = "BBB" };
@@ -1260,7 +1261,7 @@ namespace Realms.Tests.Database
             Assert.That(sortedQuery.IndexOf(item1), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Queryable_IndexOf_WhenObjectIsNotManaged_ShouldThrow()
         {
             var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
@@ -1268,7 +1269,7 @@ namespace Realms.Tests.Database
             Assert.That(query.IndexOf(nonManagedItem), Is.EqualTo(-1));
         }
 
-        [Test]
+        [Fact]
         public void Queryable_IndexOf_WhenObjectBelongsToADifferentRealm_ShouldThrow()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -1283,21 +1284,21 @@ namespace Realms.Tests.Database
             Assert.That(() => query.IndexOf(otherRealmItem), Throws.InstanceOf<RealmObjectManagedByAnotherRealmException>());
         }
 
-        [Test]
+        [Fact]
         public void Queryable_IndexOf_WhenNull_ShouldNotThrow()
         {
             var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
             Assert.That(query.IndexOf(null), Is.EqualTo(-1));
         }
 
-        [Test]
+        [Fact]
         public void Queryable_IndexOf_WhenDifferentType_ShouldThrow()
         {
             var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
             Assert.That(() => query.IndexOf(123), Throws.InstanceOf<ArgumentException>());
         }
 
-        [Test]
+        [Fact]
         public void Queryable_ToString_SerializesTheQuery()
         {
             var query = _realm.All<IntPrimaryKeyWithValueObject>().Where(o => QueryMethods.Contains(o.StringValue, "foo", StringComparison.OrdinalIgnoreCase));

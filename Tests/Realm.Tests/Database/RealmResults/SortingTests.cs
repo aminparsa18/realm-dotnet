@@ -19,7 +19,7 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
@@ -29,7 +29,7 @@ namespace Realms.Tests.Database
         public string? Name { get; set; }
     }
 
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     internal class SortingTests : PeopleTestsBase
     {
         protected override void CustomSetUp()
@@ -51,7 +51,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void AllSortOneLevel()
         {
             var s0 = _realm.All<Person>().OrderBy(p => p.Score).ToList().Select(p => p.Score);
@@ -61,7 +61,7 @@ namespace Realms.Tests.Database
             Assert.That(s1, Is.EqualTo(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }));
         }
 
-        [Test]
+        [Fact]
         public void AllSortUpUp()
         {
             var sortAA = _realm.All<Person>()
@@ -73,7 +73,7 @@ namespace Realms.Tests.Database
             Assert.That(sortAAlat, Is.EqualTo(new[] { 40.7637286, 40.7637286, 51.508530, 37.7798657 }));
         }
 
-        [Test]
+        [Fact]
         public void AllSortDownUp()
         {
             var sortDA = _realm.All<Person>()
@@ -85,7 +85,7 @@ namespace Realms.Tests.Database
             Assert.That(sortDAlat, Is.EqualTo(new[] { 37.7798657, 40.7637286, 40.7637286, 51.508530 }));
         }
 
-        [Test]
+        [Fact]
         public void AllSortUpDown()
         {
             var sortAD = _realm.All<Person>()
@@ -97,7 +97,7 @@ namespace Realms.Tests.Database
             Assert.That(sortADlat, Is.EqualTo(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }));
         }
 
-        [Test]
+        [Fact]
         public void AllSortDownDown()
         {
             var sortDD = _realm.All<Person>()
@@ -109,7 +109,7 @@ namespace Realms.Tests.Database
             Assert.That(sortDDlat, Is.EqualTo(new[] { 37.7798657, 51.508530, 40.7637286, 40.7637286 }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortOneLevelNumbers()
         {
             // use OrderByDescending because standard sample numbers happen to be created ascending
@@ -121,14 +121,14 @@ namespace Realms.Tests.Database
             Assert.That(s1, Is.EqualTo(new[] { 37.7798657, 40.7637286, 51.508530 }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortOneLevelStrings()
         {
             var s0 = _realm.All<Person>().Where(p => p.IsInteresting).OrderBy(p => p.LastName).ToList().Select(p => p.LastName).ToList();
             Assert.That(s0, Is.EqualTo(new[] { "Jameson", "Jamez", "Smith" }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortUpUp()
         {
             var sortAA = _realm.All<Person>().Where(p => p.IsInteresting)
@@ -140,7 +140,7 @@ namespace Realms.Tests.Database
             Assert.That(sortAAlat, Is.EqualTo(new[] { 40.7637286, 51.508530, 37.7798657 }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortDownUp()
         {
             var sortDA = _realm.All<Person>().Where(p => p.IsInteresting)
@@ -152,7 +152,7 @@ namespace Realms.Tests.Database
             Assert.That(sortDAlat, Is.EqualTo(new[] { 37.7798657, 40.7637286, 51.508530 }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortUpDown()
         {
             var sortAD = _realm.All<Person>().Where(p => p.IsInteresting)
@@ -164,7 +164,7 @@ namespace Realms.Tests.Database
             Assert.That(sortADlat, Is.EqualTo(new[] { 51.508530, 40.7637286, 37.7798657 }));
         }
 
-        [Test]
+        [Fact]
         public void QuerySortDownDown()
         {
             var sortDD = _realm.All<Person>().Where(p => p.IsInteresting)
@@ -176,14 +176,14 @@ namespace Realms.Tests.Database
             Assert.That(sortDDlat, Is.EqualTo(new[] { 37.7798657, 51.508530, 40.7637286 }));
         }
 
-        [Test]
+        [Fact]
         public void OrderBy_OverAComplexExpression_Throws()
         {
             Assert.Throws<NotSupportedException>(() => _realm.All<Person>().OrderBy(p => p.Latitude > 100).ToList(),
                 "If you use an expression other than simple property specifier it throws.");
         }
 
-        [Test]
+        [Fact]
         public void OrderBy_WhenCalledConsequently_ReplacesOrdering()
         {
             var queryOrder = _realm.All<Person>()
@@ -211,7 +211,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void All_OrderBy_OverLinks()
         {
             MakeThreeLinkingObjects("B", 3, 10000, "A", 1, 5000, "C", 2, 1000);
@@ -238,7 +238,7 @@ namespace Realms.Tests.Database
             Assert.That(level3.Select(l => l.Level2!.Level3!.DateValue), Is.EqualTo(new[] { Date(1000), Date(5000), Date(10000) }));
         }
 
-        [Test]
+        [Fact]
         public void All_OrderByDescending_OverLinks()
         {
             MakeThreeLinkingObjects("B", 3, 10000, "A", 1, 5000, "C", 2, 1000);
@@ -265,7 +265,7 @@ namespace Realms.Tests.Database
             Assert.That(level3.Select(l => l.Level2!.Level3!.DateValue), Is.EqualTo(new[] { Date(10000), Date(5000), Date(1000) }));
         }
 
-        [Test]
+        [Fact]
         public void All_OrderByThenByDescending_OverLinks()
         {
             MakeThreeLinkingObjects("A", 2, 10000, "B", 2, 5000, "C", 1, 10000);
@@ -278,7 +278,7 @@ namespace Realms.Tests.Database
             Assert.That(items.Select(l => l.StringValue), Is.EqualTo(new[] { "C", "A", "B" }));
         }
 
-        [Test]
+        [Fact]
         public void All_OrderByDescendingThenBy_OverLinks()
         {
             MakeThreeLinkingObjects("A", 2, 10000, "B", 2, 5000, "C", 1, 10000);
@@ -291,7 +291,7 @@ namespace Realms.Tests.Database
             Assert.That(items.Select(l => l.StringValue), Is.EqualTo(new[] { "B", "A", "C" }));
         }
 
-        [Test]
+        [Fact]
         public void FirstIsDifferentSorted()
         {
             var highestScore = _realm.All<Person>().OrderByDescending(p => p.Score).First();
@@ -307,7 +307,7 @@ namespace Realms.Tests.Database
             Assert.That(sortedFirst.Email, Is.EqualTo("john@doe.com"));
         }
 
-        [Test]
+        [Fact]
         public void LastIsDifferentSorted()
         {
             var lowestScore = _realm.All<Person>().OrderByDescending(p => p.Score).Last();
@@ -323,7 +323,7 @@ namespace Realms.Tests.Database
             Assert.That(sortedLast.Email, Is.EqualTo("john@doe.com"));
         }
 
-        [Test]
+        [Fact]
         public void ElementAtSorted()
         {
             var lowestScore = _realm.All<Person>().OrderByDescending(p => p.Score).ElementAt(3);
@@ -333,7 +333,7 @@ namespace Realms.Tests.Database
             Assert.That(sortedFirstInteresting.Email, Is.EqualTo("peter@jameson.net"));
         }
 
-        [Test]
+        [Fact]
         public void SortsByAcceptedOrder()
         {
             _realm.Write(() =>
@@ -347,8 +347,9 @@ namespace Realms.Tests.Database
             Assert.That(sortedCities, Is.EqualTo(new[] { "A Place", "A-Place", "Santo Domingo", "Shanghai", "Sydney", "São Paulo", "Åby" }));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
         public void SortsByDecimal(bool ascending)
         {
             var data = new[] { 1.23M, 9.123M, 5.323423M, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
@@ -372,8 +373,9 @@ namespace Realms.Tests.Database
             }
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
         public void SortsByDecimal128(bool ascending)
         {
             var data = new Decimal128[] { 1.23M, 1, 94, 9.123M, 5.323423M, Decimal128.MinValue, Decimal128.MaxValue, Decimal128.Zero, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
@@ -397,8 +399,9 @@ namespace Realms.Tests.Database
             }
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
         public void SortsByObjectId(bool ascending)
         {
             var data = Enumerable.Range(0, 10).Select(_ => ObjectId.GenerateNewId()).ToArray();
@@ -422,8 +425,9 @@ namespace Realms.Tests.Database
             }
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
         public void SortsByNullableObjectId(bool ascending)
         {
             var data = Enumerable.Range(0, 10).Select(_ => (ObjectId?)ObjectId.GenerateNewId()).ToArray();

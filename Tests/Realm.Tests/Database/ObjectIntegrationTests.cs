@@ -18,16 +18,16 @@
 
 using System;
 using System.Linq;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class ObjectIntegrationTests : PeopleTestsBase
     {
         // Test added to ensure there were no side-effects immedately after a Rollback
-        [Test]
+        [Fact]
         public void CreateObjectAfterRollbackTest()
         {
             using (var transaction = _realm.BeginWrite())
@@ -43,7 +43,7 @@ namespace Realms.Tests.Database
             Assert.That(_realm.All<Person>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void AccessObjectAfterDeleteRollback()
         {
             var person = new Person { FirstName = "Mike" };
@@ -58,7 +58,7 @@ namespace Realms.Tests.Database
             Assert.That(person.FirstName, Is.EqualTo("Mike"));
         }
 
-        [Test]
+        [Fact]
         public void ReadAndWriteEqualityTest()
         {
             // Arrange
@@ -80,7 +80,7 @@ namespace Realms.Tests.Database
             Assert.That(p1.Equals(p2));  // identity-based comparison holds
         }
 
-        [Test]
+        [Fact]
         public void SetAndGetPropertyTest()
         {
             // Arrange
@@ -110,7 +110,7 @@ namespace Realms.Tests.Database
             Assert.That(receivedLatitude, Is.EqualTo(51.508530));
         }
 
-        [Test]
+        [Fact]
         public void SetRemappedPropertyTest()
         {
             // Arrange
@@ -130,27 +130,27 @@ namespace Realms.Tests.Database
             Assert.That(receivedEmail, Is.EqualTo("John@a.com"));
         }
 
-        [Test]
+        [Fact]
         public void CreateObjectOutsideTransactionShouldFail()
         {
             // Arrange, act and assert
             Assert.That(() => _realm.Add(new Person()), Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void AddOutsideTransactionShouldFail()
         {
             var obj = new Person();
             Assert.That(() => _realm.Add(obj), Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void AddNullObjectShouldFail()
         {
             Assert.That(() => _realm.Add((null as Person)!), Throws.TypeOf<ArgumentNullException>());
         }
 
-        [Test]
+        [Fact]
         public void AddAnObjectFromAnotherRealmShouldFail()
         {
             var p = _realm.Write(() => _realm.Add(new Person()));
@@ -160,7 +160,7 @@ namespace Realms.Tests.Database
             Assert.That(() => otherRealm.Add(p), Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
         }
 
-        [Test]
+        [Fact]
         public void AddAnObject_WhenRealmIsDifferentInstanceOnSameThread_ShouldSucceed()
         {
             var firstObject = new IntPrimaryKeyWithValueObject();
@@ -172,7 +172,7 @@ namespace Realms.Tests.Database
             realm2.Write(() => realm2.Add(firstObject));
         }
 
-        [Test]
+        [Fact]
         public void SetPropertyOutsideTransactionShouldFail()
         {
             // Arrange
@@ -182,13 +182,13 @@ namespace Realms.Tests.Database
             Assert.That(() => p.FirstName = "John", Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void NonAutomaticPropertiesShouldNotBeWoven()
         {
             Assert.That(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false), Is.Empty);
         }
 
-        [Test]
+        [Fact]
         public void NonAutomaticPropertiesShouldBeIgnored()
         {
             _realm.Write(() =>
@@ -206,14 +206,14 @@ namespace Realms.Tests.Database
             Assert.That(string.IsNullOrEmpty(vinnie.Nickname));
         }
 
-        [Test]
+        [Fact]
         public void CanSimplyCountAll()
         {
             MakeThreePeople();
             Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void IteratePeople()
         {
             MakeThreePeople();
@@ -230,7 +230,7 @@ namespace Realms.Tests.Database
             Assert.That(iterCount, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void IsValidReturnsTrueWhenObjectIsAttached()
         {
             _realm.Write(() =>

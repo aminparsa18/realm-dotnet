@@ -20,11 +20,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     internal class RealmValueWithCollections : RealmInstanceTest
     {
         private readonly RealmValueComparer _rvComparer = new();
@@ -50,7 +50,8 @@ namespace Realms.Tests.Database
 
         #region List
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_WhenRetrieved_WorksWithAllTypes([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -89,7 +90,8 @@ namespace Realms.Tests.Database
             Assert.That(rv.As<IList<RealmValue>>(), Is.EqualTo(originalList).Using(_rvComparer));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_InRealmValue_Equality([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -154,7 +156,8 @@ namespace Realms.Tests.Database
             Assert.That(rv.Equals(originalList), isManaged ? Is.False : Is.True);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_WhenUsingIndexAccessWithCollections_WorkAsExpected([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -180,7 +183,8 @@ namespace Realms.Tests.Database
             Assert.That(retrievedDict.AsDictionary(), Is.EquivalentTo(innerDict));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_CanBeCopiedFromManagedList([Values(true, false)] bool isManaged)
         {
             var originalList = ListGenerator(1);
@@ -201,7 +205,8 @@ namespace Realms.Tests.Database
             Assert.That(rv2.AsList(), Is.EqualTo(originalList));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_BuiltWithConstructorMethodOrOperatorOrCreateOrArray_WorksTheSame([Values(true, false)] bool isManaged)
         {
             var originalList = ListGenerator(1);
@@ -225,7 +230,7 @@ namespace Realms.Tests.Database
             Assert.That(rvArray.AsList(), Is.EqualTo(originalList));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenManaged_IsNotSameReferenceAsOriginalList()
         {
             var originalList = ListGenerator(1);
@@ -237,7 +242,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(originalList, retrievedList), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void List_WhenUnmanaged_IsSameReferenceAsOriginalList()
         {
             var originalList = ListGenerator(1);
@@ -248,7 +253,8 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(originalList, retrievedList), Is.True);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_AfterCreation_CanBeAssigned([Values(true, false)] bool isManaged)
         {
             var stringVal = "Mario";
@@ -283,7 +289,8 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty == newStringVal);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_AfterCreation_CanBeReassigned([Values(true, false)] bool isManaged)
         {
             var initialList = (RealmValue)new List<RealmValue> { 1, 2, 3 };
@@ -310,7 +317,8 @@ namespace Realms.Tests.Database
             Assert.That(updatedList, Is.EqualTo(actualList).Using(_rvComparer));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_AfterCreation_EmbeddedListCanBeReassigned([Values(true, false)] bool isManaged)
         {
             var initialList = (RealmValue)new List<RealmValue> { new List<RealmValue> { 1, 2, 3 } };
@@ -337,7 +345,8 @@ namespace Realms.Tests.Database
             Assert.That(updatedList, Is.EqualTo(actualEmbeddedList).Using(_rvComparer));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void List_AfterCreation_EmbeddedDictionaryCanBeReassigned([Values(true, false)] bool isManaged)
         {
             var initialDictionary = (RealmValue)new Dictionary<string, RealmValue> { { "key1", 1 } };
@@ -364,7 +373,7 @@ namespace Realms.Tests.Database
             Assert.That(updatedDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenManaged_CanBeModified()
         {
             var listVal = new List<RealmValue> { 1, "string", true };
@@ -396,6 +405,7 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
         }
 
+        [Theory]
         [TestCaseSource(nameof(CollectionGenerators))]
         public void List_AddSetInsertMoveRemoveCollection_WorksAsIntended(Func<int, RealmValue> collectionGenerator)
         {
@@ -455,7 +465,7 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
         }
 
-        [Test]
+        [Fact]
         public void List_RemoveWithCollectionArgument_ReturnsFalse()
         {
             var innerList = new List<RealmValue> { "inner2", true, 2.0 };
@@ -477,7 +487,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void List_WhenManaged_WorksWithDynamicLikeApi()
         {
             var originalList = ListGenerator(1);
@@ -494,7 +504,7 @@ namespace Realms.Tests.Database
             Assert.That(rvp.AsList(), Is.EqualTo(originalList));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenManaged_WorksWithDynamic()
         {
             var originalList = ListGenerator(1);
@@ -511,7 +521,7 @@ namespace Realms.Tests.Database
             Assert.That(rvp.AsList(), Is.EqualTo(originalList));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenManaged_WorksWithNotifications()
         {
             var originalList = new List<RealmValue> { 1, ListGenerator(1), DictGenerator(1) };
@@ -565,7 +575,8 @@ namespace Realms.Tests.Database
 
         #region Dictionary
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_WhenRetrieved_WorksWithAllTypes([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -604,7 +615,8 @@ namespace Realms.Tests.Database
             Assert.That(rv.As<IDictionary<string, RealmValue>>(), Is.EquivalentTo(originalDict).Using(_rvComparer));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_InRealmValue_Equality([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -647,7 +659,8 @@ namespace Realms.Tests.Database
             Assert.That(rv.Equals(originalDict), isManaged ? Is.False : Is.True);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_WhenUsingIndexAccessWithCollections_WorkAsExpected([Values(true, false)] bool isManaged)
         {
             var innerList = ListGenerator(1);
@@ -679,7 +692,8 @@ namespace Realms.Tests.Database
             Assert.That(retrievedDict2.AsDictionary(), Is.EquivalentTo(innerDict));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_CanBeCopiedFromManagedDictionary([Values(true, false)] bool isManaged)
         {
             var originalDict = DictGenerator(1);
@@ -700,7 +714,8 @@ namespace Realms.Tests.Database
             Assert.That(rv2.AsDictionary(), Is.EqualTo(originalDict));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_BuiltWithConstructorMethodOrOperatorOrCreate_WorksTheSame([Values(true, false)] bool isManaged)
         {
             var originalDict = DictGenerator(1);
@@ -721,7 +736,7 @@ namespace Realms.Tests.Database
             Assert.That(rvCreate.AsDictionary(), Is.EqualTo(originalDict));
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenManaged_IsNotSameReferenceAsOriginalList()
         {
             var originalDict = DictGenerator(1);
@@ -733,7 +748,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(originalDict, retrievedDict), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenUnmanaged_IsSameReferenceAsOriginalList()
         {
             var originalDict = DictGenerator(1);
@@ -744,7 +759,8 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(originalDict, retrievedDict), Is.True);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_AfterCreation_CanBeAssigned([Values(true, false)] bool isManaged)
         {
             var stringVal = "Mario";
@@ -779,7 +795,8 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty == newStringVal);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_AfterCreation_CanBeReassigned([Values(true, false)] bool isManaged)
         {
             var initialDictionary = (RealmValue)new Dictionary<string, RealmValue> { { "key1", 1 } };
@@ -806,7 +823,8 @@ namespace Realms.Tests.Database
             Assert.That(updatedDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dictionary_AfterCreation_EmbeddedListCanBeReassigned([Values(true, false)] bool isManaged)
         {
             var initialList = new List<RealmValue> { new List<RealmValue> { 1, 2, 3 } };
@@ -833,10 +851,11 @@ namespace Realms.Tests.Database
             });
 
             actualEmbeddedList = rvo.RealmValueProperty.AsDictionary()["key"].AsList();
-            Assert.AreEqual(updatedList.AsList().Count, actualEmbeddedList.Count);
+            Assert.That(actualEmbeddedList.Count, Is.EqualTo(updatedList.AsList().Count));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Dict_AfterCreation_EmbeddedDictionaryCanBeReassigned([Values(true, false)] bool isManaged)
         {
             var embeddedDictionary = new Dictionary<string, RealmValue> { { "key1", 1 } };
@@ -866,7 +885,7 @@ namespace Realms.Tests.Database
             Assert.That(updatedDictionary, Is.EqualTo(actualEmbedded).Using(_rvComparer));
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenManaged_CanBeModified()
         {
             var dictVal = DictGenerator(1);
@@ -898,6 +917,7 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal));
         }
 
+        [Theory]
         [TestCaseSource(nameof(CollectionGenerators))]
         public void Dictionary_AddSetInsertMoveRemoveCollection_WorksAsIntended(Func<int, RealmValue> collectionGenerator)
         {
@@ -937,7 +957,7 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal).Using(_rvComparer));
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_RemoveWithCollectionArgument_ReturnsFalse()
         {
             var innerList = ListGenerator(1);
@@ -959,7 +979,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenManaged_WorksWithDynamicLikeApi()
         {
             var dictVal = DictGenerator(1);
@@ -976,7 +996,7 @@ namespace Realms.Tests.Database
             Assert.That(rvp.AsDictionary(), Is.EqualTo(dictVal));
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenManaged_WorksWithDynamic()
         {
             var dictVal = DictGenerator(1);
@@ -993,7 +1013,7 @@ namespace Realms.Tests.Database
             Assert.That(rvp.AsDictionary(), Is.EqualTo(dictVal));
         }
 
-        [Test]
+        [Fact]
         public void Dictionary_WhenManaged_WorksWithNotifications()
         {
             var dictVal = new Dictionary<string, RealmValue> { { "s1", 1 }, { "s2", ListGenerator(1) }, { "s3", DictGenerator(1) } };
@@ -1040,7 +1060,7 @@ namespace Realms.Tests.Database
             callbacks.Clear();
         }
 
-        [Test]
+        [Fact]
         public void MixedCollection_Filter_CountSizeType()
         {
             var ob1 = new RealmValueObject { RealmValueProperty = 2 };
@@ -1074,7 +1094,7 @@ namespace Realms.Tests.Database
             Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob3.Id, ob4.Id }));
         }
 
-        [Test]
+        [Fact]
         public void MixedCollection_Filter_AnyAllNone()
         {
             var ob1 = new RealmValueObject { RealmValueProperty = 2 };
@@ -1103,7 +1123,7 @@ namespace Realms.Tests.Database
             Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob1.Id }));
         }
 
-        [Test]
+        [Fact]
         public void IndexedRealmValue_WithCollection_BasicTest()
         {
             var innerList = ListGenerator(1);

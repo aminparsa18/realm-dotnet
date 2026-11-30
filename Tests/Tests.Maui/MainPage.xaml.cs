@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using System.Diagnostics;
 using System.Text;
-using NUnit.Common;
-using NUnitLite;
 using Realms.Tests;
 
 namespace Tests.Maui;
 
 public partial class MainPage : ContentPage
 {
+    private const int MaxLogLines = 500;
+
     public MainPage()
     {
         InitializeComponent();
@@ -64,43 +63,19 @@ public partial class MainPage : ContentPage
             ResultsLabel.Text = "Running tests...";
             LogsStack.Children.Clear();
 
-            var result = await Task.Run(() =>
-            {
-                var autorun = new AutoRun(typeof(TestHelpers).Assembly);
-                var arguments = MauiProgram.Args;
+            var arguments = GetRunnerArguments(MauiProgram.Args);
+            Console.WriteLine($"[test-runner] xunit args: {string.Join(" ", arguments)}");
 
-                using var reader = new StringReader(string.Empty);
-                using var writer = new DebugWriter((msg, style, newLine) =>
-                {
-                    Dispatcher.Dispatch(() =>
-                    {
-                        var span = GetSpan(msg, style);
-                        var label = LogsStack.Children.LastOrDefault() as Label;
-                        if (label == null)
-                        {
-                            label = new Label { FormattedText = new FormattedString() };
-                            LogsStack.Children.Add(label);
-                        }
-                        label.FormattedText.Spans.Add(span);
-                        if (newLine)
-                        {
-                            LogsStack.Children.Add(new Label { FormattedText = new FormattedString() });
-                        }
+            using var writer = new LineWriter(line => Dispatcher.Dispatch(() => AppendLogLine(line)));
+            var exitCode = await Task.Run(() => TestRunner.RunAsync(arguments, writer));
 
-                        if (ScrollLogsToggle.IsToggled)
-                        {
-                            _ = LogsScrollView.ScrollToAsync(0, 999999, false);
-                        }
-                    });
-                });
-                return autorun.Execute(arguments.Where(a => a != "--headless").ToArray(), writer, reader);
-            });
-
-            ResultsLabel.Text = $"Test run complete. Failed: {result}";
+            Console.WriteLine($"[test-runner] exit code: {exitCode}");
+            ResultsLabel.Text = exitCode == 0 ? "Test run complete: all passed." : $"Test run complete: failures (exit code {exitCode}).";
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.ToString());
+            Console.WriteLine($"[test-runner] runner failed: {e}");
+            ResultsLabel.Text = $"Test runner failed: {e.Message}";
         }
         finally
         {
@@ -109,101 +84,121 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private static Span GetSpan(string message, ColorStyle style)
+    /// <summary>
+    /// Translates the app's arguments into xUnit v3 console runner arguments (e.g. -class, -method, -filter).
+    /// </summary>
+    private static string[] GetRunnerArguments(string[] args)
     {
-        var span = new Span { Text = message, FontSize = 12 };
-        switch (style)
+        const string resultPrefix = "--result=";
+
+        var result = args.Where(a => a != "--headless" && !a.StartsWith(resultPrefix, StringComparison.Ordinal)).ToList();
+
+        // Result files aren't supported by the in-app runner (see Realms.Tests.TestRunner); results go to the console.
+        if (args.Any(a => a.StartsWith(resultPrefix, StringComparison.Ordinal)))
         {
-            case ColorStyle.Header:
-                span.FontSize = 18;
-                break;
-            case ColorStyle.SubHeader:
-                span.FontSize = 16;
-                break;
-            case ColorStyle.SectionHeader:
-                span.FontSize = 14;
-                break;
-            case ColorStyle.Output:
-                span.FontAttributes = FontAttributes.Bold;
-                span.TextColor = Colors.DarkGray;
-                break;
-            case ColorStyle.Default:
-            case ColorStyle.Value:
-                break;
-            case ColorStyle.Label:
-                span.FontAttributes = FontAttributes.Italic;
-                break;
-            case ColorStyle.Help:
-                span.TextColor = Colors.LightGray;
-                break;
-            case ColorStyle.Pass:
-                span.FontAttributes = FontAttributes.Bold;
-                span.TextColor = Colors.DarkGreen;
-                break;
-            case ColorStyle.Failure:
-            case ColorStyle.Error:
-                span.FontAttributes = FontAttributes.Bold;
-                span.TextColor = Colors.DarkRed;
-                break;
-            case ColorStyle.Warning:
-                span.FontAttributes = FontAttributes.Italic;
-                span.TextColor = Colors.DarkOrange;
-                break;
+            Console.WriteLine($"[test-runner] ignoring {resultPrefix}: result files are not supported, see the console output");
         }
 
-        return span;
+        // One line per test, so a native crash in the middle of a run can be attributed to a test.
+        if (!result.Contains("-reporter"))
+        {
+            result.AddRange(new[] { "-reporter", "verbose" });
+        }
+
+        // Console output goes to logcat, which doesn't render ANSI colors.
+        result.Add("-noColor");
+
+        return result.ToArray();
     }
 
-    private class DebugWriter : ExtendedTextWriter
+    private void AppendLogLine(string line)
     {
-        private readonly Action<string, ColorStyle, bool> _logAction;
-
-        public DebugWriter(Action<string, ColorStyle, bool> logAction)
+        LogsStack.Children.Add(new Label { Text = line, FontSize = 12 });
+        while (LogsStack.Children.Count > MaxLogLines)
         {
-            _logAction = logAction;
+            LogsStack.Children.RemoveAt(0);
         }
 
-        public override Encoding Encoding => Encoding.Unicode;
-
-        public override void Write(ColorStyle style, string value) => WriteImpl(value, style);
-
-        public override void WriteLabel(string label, object option) => WriteImpl($"{label}{option}", ColorStyle.Label);
-
-        public override void WriteLabel(string label, object option, ColorStyle valueStyle) => WriteImpl($"{label}{option}", ColorStyle.Default);
-
-        public override void WriteLabelLine(string label, object option) => WriteImpl($"{label}{option}", ColorStyle.Label, newLine: true);
-
-        public override void WriteLabelLine(string label, object option, ColorStyle valueStyle) => WriteImpl($"{label}{option}", valueStyle, newLine: true);
-
-        public override void WriteLine(ColorStyle style, string value) => WriteImpl(value, style, newLine: true);
-
-        private void WriteImpl(string value, ColorStyle style, bool newLine = false)
+        if (ScrollLogsToggle.IsToggled)
         {
-            if (Debugger.IsAttached)
+            _ = LogsScrollView.ScrollToAsync(0, 999999, false);
+        }
+    }
+
+    /// <summary>
+    /// Forwards the runner's output line by line to the console (logcat on Android) and to <c>onLine</c>.
+    /// </summary>
+    private sealed class LineWriter : TextWriter
+    {
+        private readonly Action<string> _onLine;
+        private readonly StringBuilder _buffer = new();
+
+        public LineWriter(Action<string> onLine)
+        {
+            _onLine = onLine;
+        }
+
+        public override Encoding Encoding => Encoding.UTF8;
+
+        public override void Write(char value)
+        {
+            lock (_buffer)
             {
-                if (newLine)
+                if (value == '\n')
                 {
-                    Debug.WriteLine(value);
+                    FlushLine();
                 }
-                else
+                else if (value != '\r')
                 {
-                    Debug.Write(value);
+                    _buffer.Append(value);
                 }
             }
-            else
+        }
+
+        public override void Write(string? value)
+        {
+            if (value == null)
             {
-                if (newLine)
+                return;
+            }
+
+            lock (_buffer)
+            {
+                foreach (var c in value)
                 {
-                    Console.WriteLine(value);
+                    Write(c);
                 }
-                else
+            }
+        }
+
+        public override void WriteLine(string? value)
+        {
+            lock (_buffer)
+            {
+                Write(value);
+                FlushLine();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            lock (_buffer)
+            {
+                if (_buffer.Length > 0)
                 {
-                    Console.Write(value);
+                    FlushLine();
                 }
             }
 
-            _logAction(value, style, newLine);
+            base.Dispose(disposing);
+        }
+
+        private void FlushLine()
+        {
+            var line = _buffer.ToString();
+            _buffer.Clear();
+            Console.WriteLine(line);
+            _onLine(line);
         }
     }
 }
-

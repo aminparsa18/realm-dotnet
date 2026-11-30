@@ -19,14 +19,14 @@
 using System;
 using System.Linq;
 using System.Linq.Expressions;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class QueryableAPITests : PeopleTestsBase
     {
-        [Test]
+        [Fact]
         public void ProviderCreateQuery_WhenGeneric_ReturnsResults()
         {
             MakeThreePeople();
@@ -41,7 +41,7 @@ namespace Realms.Tests.Database
             Assert.That(result.All(r => r.IsInteresting), "All items in the result are interesting");
         }
 
-        [Test]
+        [Fact]
         public void ProviderCreateQuery_WhenNonGeneric_ReturnsResults()
         {
             MakeThreePeople();
@@ -62,7 +62,7 @@ namespace Realms.Tests.Database
             Assert.That(count, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void ProviderExecute_WhenGeneric_ReturnsResult()
         {
             MakeThreePeople();
@@ -77,7 +77,7 @@ namespace Realms.Tests.Database
             Assert.That(result.IsInteresting);
         }
 
-        [Test]
+        [Fact]
         public void ProviderExecute_WhenNonGeneric_ReturnsResult()
         {
             MakeThreePeople();
@@ -93,7 +93,7 @@ namespace Realms.Tests.Database
             Assert.That(((Person)result!).IsInteresting);
         }
 
-        [Test]
+        [Fact]
         public void ProviderExecute_WhenGenericAndNoMatch_ReturnsNull()
         {
             MakeThreePeople();
@@ -107,7 +107,7 @@ namespace Realms.Tests.Database
             Assert.That(result, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void ProviderExecute_WhenNonGenericAndNoMatch_ReturnsNull()
         {
             MakeThreePeople();

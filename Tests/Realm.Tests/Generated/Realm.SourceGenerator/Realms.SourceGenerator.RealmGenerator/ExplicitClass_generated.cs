@@ -3,7 +3,6 @@
 
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using NUnit.Framework;
 using Realms;
 using Realms.Schema;
 using Realms.Tests.Database;
@@ -17,6 +16,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
 using System.Xml.Serialization;
 using TestRealmObject = Realms.IRealmObject;
+using Xunit;
 
 namespace Realms.Tests.Database
 {

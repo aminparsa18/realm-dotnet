@@ -17,14 +17,14 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System.Linq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class WriteOverloads : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void Write_ShouldReturnPrimitive()
         {
             var primitive = _realm.Write(() =>
@@ -35,7 +35,7 @@ namespace Realms.Tests.Database
             Assert.That(primitive, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void Write_ShouldReturnRealmObject()
         {
             var pko = _realm.Write(() =>
@@ -51,7 +51,7 @@ namespace Realms.Tests.Database
             Assert.That(queried, Is.EqualTo(pko));
         }
 
-        [Test]
+        [Fact]
         public void Write_ShouldReturnQueryable()
         {
             var queryable = _realm.Write(() =>
@@ -75,7 +75,7 @@ namespace Realms.Tests.Database
             Assert.That(queried, Is.EqualTo(queryable));
         }
 
-        [Test]
+        [Fact]
         public void Write_ShouldReturnCollection()
         {
             var dogs = _realm.Write(() =>

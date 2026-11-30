@@ -22,17 +22,17 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using Realms.Logging;
+using Xunit;
 using static Realms.ChangeSet;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class NotificationTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void ShouldTriggerRealmChangedEvent()
         {
             // Arrange
@@ -46,7 +46,7 @@ namespace Realms.Tests.Database
             Assert.That(wasNotified, "RealmChanged notification was not triggered");
         }
 
-        [Test]
+        [Fact]
         public void RealmError_WhenNoSubscribers_OutputsMessageInConsole()
         {
             var logger = new RealmLogger.InMemoryLogger();
@@ -56,7 +56,7 @@ namespace Realms.Tests.Database
             Assert.That(logger.GetLog(), Does.Contain("exception").And.Contains("Realm.Error"));
         }
 
-        [Test]
+        [Fact]
         public void ResultsShouldSendNotifications()
         {
             var query = _realm.All<Person>();
@@ -73,7 +73,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Results_WhenEmbeddedObjectIsModified_Notifies()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -120,7 +120,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void ListShouldSendNotifications()
         {
             var container = new OrderedContainer();
@@ -138,7 +138,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void UnsubscribeInNotificationCallback()
         {
             var query = _realm.All<Person>();
@@ -159,7 +159,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void DictionaryUnsubscribeInNotificationCallback()
         {
             var container = _realm.Write(() =>
@@ -184,7 +184,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void DictionarySubscribeInTransaction()
         {
             var notificationsCount = 0;
@@ -211,7 +211,7 @@ namespace Realms.Tests.Database
             Assert.That(notificationsCount, Is.EqualTo(2));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryNotificationToken_KeepsCollectionAlive()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -231,7 +231,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void PrimitivePropertyInObjectShouldFireNotificationOnChange()
         {
             var testObject = new TestNotificationObject();
@@ -249,7 +249,7 @@ namespace Realms.Tests.Database
             Assert.That(notificationCount, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void BackLinkInObjectShouldNotFireNotificationOnChange()
         {
             var testObject = new TestNotificationObject();
@@ -281,7 +281,7 @@ namespace Realms.Tests.Database
             Assert.That(testObject.BacklinksCount, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void CollectionPropertiesOfDifferentTypeShouldNotFireNotificationsOnChange()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -341,7 +341,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void CollectionPropertiesOfSameTypeShouldNotFireNotificationsOnChange()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -400,7 +400,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
         }
 
-        [Test]
+        [Fact]
         public void Link_ShouldOnlyFireNotificationForReassignment()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject
@@ -437,7 +437,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "LinkDifferentType", "LinkSameType" }));
         }
 
-        [Test]
+        [Fact]
         public void ListOnCollectionChangedShouldFireOnAddMoveReplaceRemove()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -496,7 +496,7 @@ namespace Realms.Tests.Database
             Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void ResultOnCollectionChangedShouldFireOnAddRemove()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -563,7 +563,7 @@ namespace Realms.Tests.Database
             Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(3));
         }
 
-        [Test]
+        [Fact]
         public void DictionaryOnCollectionChangedShouldFireOnAddRemove()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -603,7 +603,7 @@ namespace Realms.Tests.Database
             Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void SetOnCollectionChangedShouldFireOnAddRemove()
         {
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
@@ -642,7 +642,7 @@ namespace Realms.Tests.Database
             Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Results_WhenUnsubscribed_ShouldStopReceivingNotifications()
         {
             _realm.Write(() =>
@@ -728,7 +728,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]", "Count", "Item[]" }));
         }
 
-        [Test]
+        [Fact]
         public void Results_WhenTransactionHasBothAddAndRemove_ShouldReset()
         {
             // The INotifyCollectionChanged API doesn't have a mechanism to report both added and removed items,
@@ -780,7 +780,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenUnsubscribed_ShouldStopReceivingNotifications()
         {
             var container = new OrderedContainer();
@@ -827,7 +827,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
         }
 
-        [Test]
+        [Fact]
         public void List_WhenTransactionHasBothAddAndRemove_ShouldReset()
         {
             // The INotifyCollectionChanged API doesn't have a mechanism to report both added and removed items,
@@ -858,12 +858,13 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
         }
 
-        [TestCase(0, 3, 1, 3, NotifyCollectionChangedAction.Reset)] // a b c d e -> b d a c e
-        [TestCase(0, 3, 0, 2, NotifyCollectionChangedAction.Reset)] // a b c d e -> c d b a e
-        [TestCase(0, 3, 4, 0, NotifyCollectionChangedAction.Reset)] // a b c d e -> e b c d a
-        [TestCase(0, 2, 0, 2, NotifyCollectionChangedAction.Move)] // a b c d e -> c a b d e
-        [TestCase(4, 2, 4, 2, NotifyCollectionChangedAction.Move)] // a b c d e -> a b d e c
-        [TestCase(1, 3, 1, 3, NotifyCollectionChangedAction.Move)] // a b c d e -> c d a b e
+        [Theory]
+        [InlineData(0, 3, 1, 3, NotifyCollectionChangedAction.Reset)] // a b c d e -> b d a c e
+        [InlineData(0, 3, 0, 2, NotifyCollectionChangedAction.Reset)] // a b c d e -> c d b a e
+        [InlineData(0, 3, 4, 0, NotifyCollectionChangedAction.Reset)] // a b c d e -> e b c d a
+        [InlineData(0, 2, 0, 2, NotifyCollectionChangedAction.Move)] // a b c d e -> c a b d e
+        [InlineData(4, 2, 4, 2, NotifyCollectionChangedAction.Move)] // a b c d e -> a b d e c
+        [InlineData(1, 3, 1, 3, NotifyCollectionChangedAction.Move)] // a b c d e -> c d a b e
         public void ListMove_MultipleMovedItemssTests(int oldIndex1, int newIndex1, int oldIndex2, int newIndex2, NotifyCollectionChangedAction expectedAction)
         {
             OrderedObject object1 = null!;
@@ -899,12 +900,13 @@ namespace Realms.Tests.Database
             }
         }
 
-        [TestCase(0, 4)]
-        [TestCase(4, 0)]
-        [TestCase(0, 2)]
-        [TestCase(2, 0)]
-        [TestCase(1, 2)]
-        [TestCase(2, 1)]
+        [Theory]
+        [InlineData(0, 4)]
+        [InlineData(4, 0)]
+        [InlineData(0, 2)]
+        [InlineData(2, 0)]
+        [InlineData(1, 2)]
+        [InlineData(2, 1)]
         public void ListMove_SingleMovedItemTests(int oldIndex, int newIndex)
         {
             OrderedObject movedObject = null!;
@@ -920,7 +922,7 @@ namespace Realms.Tests.Database
             Assert.That(args.NewItems, Is.EquivalentTo(new[] { movedObject }));
         }
 
-        [Test]
+        [Fact]
         public void ListReplace_RaisesReplaceNotifications()
         {
             var container = new OrderedContainer();
@@ -997,6 +999,7 @@ namespace Realms.Tests.Database
             return eventArgs[0];
         }
 
+        [Theory]
         [TestCaseSource(nameof(CollectionChangedTestCases))]
         public void TestRealmListNotifications(int[] initial, NotifyCollectionChangedAction action, int[] change, int startIndex)
         {
@@ -1081,6 +1084,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
         }
 
+        [Theory]
         [TestCaseSource(nameof(CollectionChangedTestCases))]
         public void TestCollectionChangedAdapter(int[] initial, NotifyCollectionChangedAction action, int[] change, int startIndex)
         {
@@ -1173,7 +1177,7 @@ namespace Realms.Tests.Database
             Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
         }
 
-        [Test]
+        [Fact]
         public void WhenSynchronizationContextExists_ShouldAutoRefresh()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1200,7 +1204,8 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test(Description = "A test to verify https://github.com/realm/realm-dotnet/issues/1689 is fixed")]
+        // A test to verify https://github.com/realm/realm-dotnet/issues/1689 is fixed
+        [Fact]
         public void SubscribeForNotifications_InvokedWithInitialCallback()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1244,7 +1249,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void ModifiedIndices_ReportCorrectlyForOldAndNewVersions()
         {
             ChangeSet? changes = null;
@@ -1284,7 +1289,8 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test(Description = "A test to verify https://github.com/realm/realm-dotnet/issues/1971 is fixed")]
+        // A test to verify https://github.com/realm/realm-dotnet/issues/1971 is fixed
+        [Fact]
         public void List_WhenParentIsDeleted_RaisesReset()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1336,7 +1342,8 @@ namespace Realms.Tests.Database
             new object[] { new int[] { 1, 2, 3, 4, 5 }, NotifyCollectionChangedAction.Remove, new int[] { 2, 4 }, -1 },
         };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ResultsOfObjects_SubscribeForNotifications_DoesntReceiveModifications([Values(true, false)] bool shallow)
         {
             var changesets = new List<ChangeSet>();
@@ -1376,7 +1383,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 });
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ListOfObjects_SubscribeForNotifications_DoesntReceiveModifications([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1439,7 +1447,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 }, expectedCleared: true);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ListOfPrimitives_SubscribeForNotifications_ShallowHasNoEffect([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1495,7 +1504,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 }, expectedCleared: true);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void SetOfObjects_SubscribeForNotifications_DoesntReceiveModifications([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1543,7 +1553,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 }, expectedCleared: true);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void SetOfPrimitives_SubscribeForNotifications_ShallowHasNoEffect([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1584,7 +1595,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 }, expectedCleared: true);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DictionaryOfObjects_SubscribeForNotifications_DoesntReceiveModifications([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1639,7 +1651,8 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedDeleted: new[] { 0 }, expectedCleared: true);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DictionaryOfPrimitives_SubscribeForNotifications_ShallowHasNoEffect([Values(true, false)] bool shallow)
         {
             var kpCollection = shallow ? KeyPathsCollection.Shallow : KeyPathsCollection.Full;
@@ -1689,7 +1702,7 @@ namespace Realms.Tests.Database
 
         #region Keypath filtering
 
-        [Test]
+        [Fact]
         public void KeyPath_ImplicitOperator_CorrectlyConvertsFromString()
         {
             KeyPath keyPath = "test";
@@ -1697,7 +1710,7 @@ namespace Realms.Tests.Database
             Assert.That(keyPath.Path, Is.EqualTo("test"));
         }
 
-        [Test]
+        [Fact]
         public void KeyPath_CanBeBuiltFromExpressions()
         {
             KeyPath keyPath;
@@ -1709,7 +1722,7 @@ namespace Realms.Tests.Database
             Assert.That(keyPath.Path, Is.EqualTo("LinkAnotherType.DictOfDogs"));
         }
 
-        [Test]
+        [Fact]
         public void KeyPath_WithInvalidExpressions_ThrowsException()
         {
             Assert.That(() => KeyPath.ForExpression<TestNotificationObject>(t => t.Equals(this)),
@@ -1719,7 +1732,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression cannot be null"));
         }
 
-        [Test]
+        [Fact]
         public void KeyPathsCollection_CanBeBuiltInDifferentWays()
         {
             var kpString1 = "test1";
@@ -1775,7 +1788,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void KeyPathsCollection_CanBeBuiltFromExpressions()
         {
             var expected = new List<string> { "ListSameType", "LinkAnotherType.DictOfDogs" };
@@ -1794,7 +1807,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void KeyPathsCollection_WithInvalidExpressions_ThrowsExceptions()
         {
             Assert.That(() => KeyPathsCollection.Of<TestNotificationObject>(t => t.ListSameType, null!),
@@ -1804,7 +1817,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression is not a path to a property"));
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_AnyKeypath_RaisesNotificationsForResults()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -1833,7 +1846,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_ShallowKeypath_RaisesOnlyCollectionNotifications()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -1862,7 +1875,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_FullKeyPath_SameAsFourLevelsDepth()
         {
             var query = _realm.All<DeepObject1>();
@@ -1907,7 +1920,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_TopLevelProperties_WorksWithScalar()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -1943,7 +1956,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_TopLevelProperties_WorksWithCollection()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -1982,7 +1995,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_NestedProperties_WorksWithScalar()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2021,7 +2034,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_NestedProperties_WorksWithCollections()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2056,7 +2069,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_WorksWithTopLevel()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2099,7 +2112,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_WorksWithMultipleLevels()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2159,7 +2172,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_WorksAfterLinkProperty()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2198,7 +2211,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_WorksAfterCollectionProperty()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2237,7 +2250,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_WorksWithPropertyAfterward()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2275,7 +2288,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WildCard_CanGetDeeperThanFourLevels()
         {
             var query = _realm.All<DeepObject1>();
@@ -2310,7 +2323,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_Backlinks()
         {
             var query = _realm.All<Dog>();
@@ -2342,7 +2355,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_MultipleKeypaths()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2375,7 +2388,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_DisposingToken_CancelNotifications()
         {
             var query = _realm.All<TestNotificationObject>();
@@ -2403,7 +2416,7 @@ namespace Realms.Tests.Database
             VerifyNotifications(changesets, expectedNotifications: false);
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_MappedProperty_UsesOriginalName()
         {
             var query = _realm.All<Person>();
@@ -2428,7 +2441,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_MappedClass_WorksCorrectly()
         {
             var query = _realm.All<RemappedTypeObject>();
@@ -2453,7 +2466,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WithRepeatedKeypath_IgnoresRepeated()
         {
             var query = _realm.All<Person>();
@@ -2483,7 +2496,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test, Ignore("Failing because of https://github.com/realm/realm-core/issues/7269")]
+        [Fact(Skip = "Failing because of https://github.com/realm/realm-core/issues/7269")]
         public void SubscribeWithKeypaths_WildcardOnScalarProperty_Throws()
         {
             var query = _realm.All<Person>();
@@ -2499,7 +2512,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WithUnknownProperty_Throws()
         {
             var query = _realm.All<Person>();
@@ -2519,7 +2532,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<ArgumentException>().With.Message.Contain(exMessage));
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WithEmptyOrWhiteSpaceKeypaths_Throws()
         {
             var query = _realm.All<Person>();
@@ -2538,7 +2551,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_WithNonRealmObjectType_Throws()
         {
             var collectionObject = _realm.Write(() => _realm.Add(new CollectionsObject
@@ -2558,7 +2571,7 @@ namespace Realms.Tests.Database
                 Throws.Exception.TypeOf<InvalidOperationException>().With.Message.EqualTo(exMessage));
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_List()
         {
             var obj1 = _realm.Write(() =>
@@ -2589,7 +2602,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_ListRemapped()
         {
             var obj1 = _realm.Write(() =>
@@ -2611,7 +2624,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_Set()
         {
             var obj1 = _realm.Write(() =>
@@ -2642,7 +2655,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_SetRemapped()
         {
             var obj1 = _realm.Write(() =>
@@ -2664,7 +2677,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_Dictionary()
         {
             var obj1 = _realm.Write(() =>
@@ -2695,7 +2708,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SubscribeWithKeypaths_OnCollection_DictionaryRemapped()
         {
             var obj1 = _realm.Write(() =>

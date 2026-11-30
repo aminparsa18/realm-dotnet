@@ -22,11 +22,11 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RealmValueTests : RealmInstanceTest
     {
         #region Primitive values
@@ -50,7 +50,8 @@ namespace Realms.Tests.Database
         public static byte[][] DataValues = { new byte[] { 0, 1, 2 }, Array.Empty<byte>() };
         public static IRealmObject[] ObjectValues = { new InternalObject { IntProperty = 10, StringProperty = "brown" } };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void CharTests(
             [ValueSource(nameof(CharValues))] char value,
             [Values(true, false)] bool isManaged)
@@ -58,7 +59,8 @@ namespace Realms.Tests.Database
             RunNumericTests(value, value, isManaged);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ByteTests(
             [ValueSource(nameof(ByteValues))] byte value,
             [Values(true, false)] bool isManaged)
@@ -66,14 +68,16 @@ namespace Realms.Tests.Database
             RunNumericTests(value, value, isManaged);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void IntTests([ValueSource(nameof(ByteValues))] int value,
             [Values(true, false)] bool isManaged)
         {
             RunNumericTests(value, value, isManaged);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ShortTests(
             [ValueSource(nameof(ShortValues))] short value,
             [Values(true, false)] bool isManaged)
@@ -81,7 +85,8 @@ namespace Realms.Tests.Database
             RunNumericTests(value, value, isManaged);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void LongTests(
             [ValueSource(nameof(LongValues))] long value,
             [Values(true, false)] bool isManaged)
@@ -145,7 +150,8 @@ namespace Realms.Tests.Database
             Assert.That(rv.AsNullableInt64RealmInteger() == value);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void FloatTests(
             [ValueSource(nameof(FloatValues))] float value,
             [Values(true, false)] bool isManaged)
@@ -170,7 +176,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DoubleTests(
             [ValueSource(nameof(DoubleValues))] double value,
             [Values(true, false)] bool isManaged)
@@ -195,7 +202,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void Decimal128Tests(
             [ValueSource(nameof(Decimal128Values))] Decimal128 value,
             [Values(true, false)] bool isManaged)
@@ -220,7 +228,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DecimalTests(
             [ValueSource(nameof(DecimalValues))] decimal value,
             [Values(true, false)] bool isManaged)
@@ -245,7 +254,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void BoolTests(
             [ValueSource(nameof(BoolValues))] bool value,
             [Values(true, false)] bool isManaged)
@@ -270,7 +280,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DateTests(
             [ValueSource(nameof(DateValues))] DateTimeOffset value,
             [Values(true, false)] bool isManaged)
@@ -295,7 +306,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ObjectIdTests(
             [ValueSource(nameof(ObjectIdValues))] ObjectId value,
             [Values(true, false)] bool isManaged)
@@ -320,7 +332,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void GuidTests(
             [ValueSource(nameof(GuidValues))] Guid value,
             [Values(true, false)] bool isManaged)
@@ -345,7 +358,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void StringTests(
             [ValueSource(nameof(StringValues))] string value,
             [Values(true, false)] bool isManaged)
@@ -369,7 +383,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void DataTests(
             [ValueSource(nameof(DataValues))] byte[] value,
             [Values(true, false)] bool isManaged)
@@ -392,7 +407,8 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void ObjectTests(
             [ValueSource(nameof(ObjectValues))] IRealmObjectBase value,
             [Values(true, false)] bool isManaged)
@@ -413,7 +429,7 @@ namespace Realms.Tests.Database
             Assert.That(rv != RealmValue.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmValuePropertyWithEmbeddedObject_WhenAddedToRealm_Throws()
         {
             _realm.Write(() =>
@@ -427,7 +443,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueListWithEmbeddedObject_WhenAddedToRealm_Throws()
         {
             _realm.Write(() =>
@@ -441,7 +457,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueSetWithEmbeddedObject_WhenAddedToRealm_Throws()
         {
             _realm.Write(() =>
@@ -455,7 +471,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueDictionaryWithEmbeddedObject_WhenAddedToRealm_Throws()
         {
             _realm.Write(() =>
@@ -469,7 +485,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValuePropertyWithEmbeddedObject_WhenModifiedInRealm_Throws()
         {
             _realm.Write(() =>
@@ -481,7 +497,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueListWithEmbeddedObject_WhenModifiedInRealm_Throws()
         {
             _realm.Write(() =>
@@ -495,7 +511,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueSetWithEmbeddedObject_WhenModifiedInRealm_Throws()
         {
             _realm.Write(() =>
@@ -507,7 +523,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueDictionaryWithEmbeddedObject_WhenModifiedInRealm_Throws()
         {
             _realm.Write(() =>
@@ -520,7 +536,8 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void NullTests([Values(true, false)] bool isManaged)
         {
             var rv = RealmValue.Null;
@@ -577,7 +594,7 @@ namespace Realms.Tests.Database
             Assert.That((RealmObjectBase?)rv == null);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenManaged_ObjectType()
         {
             RealmValue rv = new InternalObject { IntProperty = 10, StringProperty = "brown" };
@@ -593,7 +610,7 @@ namespace Realms.Tests.Database
             Assert.That(managedObject.RealmValueProperty.ObjectType, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenUnmanaged_ObjectType()
         {
             RealmValue rv = new InternalObject { IntProperty = 10, StringProperty = "brown" };
@@ -606,7 +623,7 @@ namespace Realms.Tests.Database
             Assert.That(managedObject.RealmValueProperty.ObjectType, Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenRealmInteger_Increments()
         {
             RealmValue rv = 10;
@@ -629,7 +646,7 @@ namespace Realms.Tests.Database
             Assert.That(retrievedObject.RealmValueProperty.AsInt32() == 10);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenCastingIsWrong_ThrowsException()
         {
             RealmValue rv = 10;
@@ -647,7 +664,7 @@ namespace Realms.Tests.Database
             Assert.That(() => rv.AsInt16(), Throws.Exception.TypeOf<InvalidCastException>());
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_Reference_IsChangedCorrectly()
         {
             var rvo = new RealmValueObject
@@ -671,7 +688,7 @@ namespace Realms.Tests.Database
             Assert.That(savedValue == 10);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenManaged_CanChangeType()
         {
             var rvo = new RealmValueObject
@@ -710,7 +727,7 @@ namespace Realms.Tests.Database
             Assert.That(rvo.RealmValueProperty == RealmValue.Null);
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenManaged_NotificationTests()
         {
             var notifiedPropertyNames = new List<string?>();
@@ -752,7 +769,8 @@ namespace Realms.Tests.Database
             }));
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmValue_WhenManaged_BoolNotificationTests([Values(0, 1)] int intValue, [Values(true, false)] bool boolValue)
         {
             var notifiedPropertyNames = new List<string?>();
@@ -808,7 +826,7 @@ namespace Realms.Tests.Database
             }));
         }
 
-        [Test]
+        [Fact]
         public void RealmValue_WhenManaged_ObjectGetsPersisted()
         {
             var value = new InternalObject { IntProperty = 10, StringProperty = "brown" };
@@ -825,7 +843,7 @@ namespace Realms.Tests.Database
             Assert.That(objs[0], Is.EqualTo(value));
         }
 
-        [Test]
+        [Fact]
         public void RealmValueProperty_WhenObjectIsNotInSchema_ReturnsDynamic()
         {
             _realm.Write(() =>
@@ -850,7 +868,7 @@ namespace Realms.Tests.Database
             Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
         }
 
-        [Test]
+        [Fact]
         public void RealmValueList_WhenObjectIsNotInSchema_ReturnsDynamic()
         {
             _realm.Write(() =>
@@ -876,7 +894,7 @@ namespace Realms.Tests.Database
             Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
         }
 
-        [Test]
+        [Fact]
         public void RealmValueSet_WhenObjectIsNotInSchema_ReturnsDynamic()
         {
             _realm.Write(() =>
@@ -902,7 +920,7 @@ namespace Realms.Tests.Database
             Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
         }
 
-        [Test]
+        [Fact]
         public void RealmValueDictionary_WhenObjectIsNotInSchema_ReturnsDynamic()
         {
             _realm.Write(() =>
@@ -928,7 +946,7 @@ namespace Realms.Tests.Database
             Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
         }
 
-        [Test]
+        [Fact]
         public void RealmValueResults_WhenObjectIsNotInSchema_ReturnsDynamic()
         {
             _realm.Write(() =>
@@ -961,7 +979,7 @@ namespace Realms.Tests.Database
 
         #region Queries
 
-        [Test]
+        [Fact]
         public void Query_Generic()
         {
             var realmValues = new[]
@@ -1030,7 +1048,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Query_Numeric()
         {
             var rvo1 = new RealmValueObject { Id = 1, RealmValueProperty = 1 };
@@ -1098,7 +1116,7 @@ namespace Realms.Tests.Database
             Assert.That(f6, Is.EquivalentTo(t6));
         }
 
-        [Test]
+        [Fact]
         public void Query_Filter()
         {
             var rvo1 = new RealmValueObject { Id = 1, RealmValueProperty = 11 };

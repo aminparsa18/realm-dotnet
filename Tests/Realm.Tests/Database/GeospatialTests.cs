@@ -20,15 +20,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
 using Realms.Exceptions;
+using Xunit;
 
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public partial class GeospatialTests : RealmInstanceTest
     {
         public static object[] GeospatialTestCases =
@@ -45,6 +45,7 @@ namespace Realms.Tests.Database
             new object[] { new GeoPolygon(new GeoPoint(40.0096192, -75.5175781), (60, 20), (20, 20), (40.0096192, -75.5175781)), new[] { "MongoDB", "Realm", "Ragnarock" } },
         };
 
+        [Theory]
         [TestCaseSource(nameof(GeospatialTestCases))]
         public void FilterTests(GeoShapeBase shape, string[] expectedMatches)
         {
@@ -54,6 +55,7 @@ namespace Realms.Tests.Database
             Assert.That(matches.ToArray().Select(m => m.Name), Is.EquivalentTo(expectedMatches));
         }
 
+        [Theory]
         [TestCaseSource(nameof(GeospatialTestCases))]
         public void LinqTests(GeoShapeBase shape, string[] expectedMatches)
         {
@@ -63,7 +65,7 @@ namespace Realms.Tests.Database
             Assert.That(matches.ToArray().Select(m => m.Name), Is.EquivalentTo(expectedMatches));
         }
 
-        [Test]
+        [Fact]
         public void Filter_InvalidPropertyType_Throws()
         {
             _realm.Write(() =>
@@ -115,6 +117,7 @@ namespace Realms.Tests.Database
             new object?[] { 0, 12.3456789, null },
         };
 
+        [Theory]
         [TestCaseSource(nameof(GeoPointTests))]
         public void GeoPoint_ArgumentValidation(double latitude, double longitude, string? expectedParamError)
         {
@@ -129,7 +132,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void GeoCircle_ArgumentValidation()
         {
             var ex = Assert.Throws<ArgumentException>(() => new GeoCircle((10, 10), -1))!;
@@ -158,6 +161,7 @@ namespace Realms.Tests.Database
             new object?[] { new GeoPolygonValidationData(new GeoPoint[] { (0, 0), (0, 1), (1, 1), (1, 0), (0, 0) }, new[] { new GeoPoint[] { (0.25, 0.5), (0.75, 0.5), (0.75, 1.5), (0.25, 1.5), (0.25, 0.5) } }) },
         };
 
+        [Theory]
         [TestCaseSource(nameof(GeoPolygonTests))]
         public void GeoPolygon_ArgumentValidation(GeoPolygonValidationData testData)
         {
@@ -171,6 +175,7 @@ namespace Realms.Tests.Database
             new object[] { new GeoPoint(3, 3), new[] { "2,3" } },
         };
 
+        [Theory]
         [TestCaseSource(nameof(GeospatialCollectionTestCases))]
         public void Filter_ListOfPoints(GeoPoint point, string[] expectedMatches)
         {
@@ -202,7 +207,7 @@ namespace Realms.Tests.Database
             Assert.That(query.ToArray().Select(c => c.Name), Is.EquivalentTo(expectedMatches));
         }
 
-        [Test]
+        [Fact]
         public void Distance_FromKilometers_Test()
         {
             const double EarthCircumferenceKM = 40075;
@@ -216,7 +221,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Distance.FromKilometers(0));
         }
 
-        [Test]
+        [Fact]
         public void Distance_FromMiles_Test()
         {
             const double EarthCircumferenceMi = 24901;
@@ -230,7 +235,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Distance.FromMiles(0));
         }
 
-        [Test]
+        [Fact]
         public void Distance_FromRadians_Test()
         {
             var distance = Distance.FromRadians(Math.PI);
@@ -242,7 +247,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Distance.FromRadians(0));
         }
 
-        [Test]
+        [Fact]
         public void GeoPoint_Equality()
         {
             var point1 = new GeoPoint(1.234, 5.678);
@@ -277,7 +282,7 @@ namespace Realms.Tests.Database
             Assert.That(point1.Equals(tuple), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void GeoPoint_HashCode()
         {
             var point1 = new GeoPoint(1.234, 5.678);
@@ -290,14 +295,14 @@ namespace Realms.Tests.Database
             Assert.That(point1.GetHashCode(), Is.Not.EqualTo(unequalPoint.GetHashCode()));
         }
 
-        [Test]
+        [Fact]
         public void NativeGeoPoint_ToString()
         {
             var point = new GeoPoint(1, 2);
             Assert.That(point.ToNative().ToString(), Is.EqualTo("[1, 2]"));
         }
 
-        [Test]
+        [Fact]
         public void NativeGeoBox_ToString()
         {
             var box = new GeoBox((1, 2), (3, 4));
@@ -311,7 +316,7 @@ namespace Realms.Tests.Database
             argHandles?.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void NativeGeoCircle_ToString()
         {
             var circle = new GeoCircle((1, 2), 5);
@@ -325,7 +330,7 @@ namespace Realms.Tests.Database
             argHandles?.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void NativeGeoPolygon_ToString()
         {
             var outerRing = new GeoPoint[] { (0, 0), (5, 10), (20, 0), (0, 0) };

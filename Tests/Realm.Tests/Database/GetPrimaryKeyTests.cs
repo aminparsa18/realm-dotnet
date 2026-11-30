@@ -19,16 +19,16 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using NUnit.Framework;
 using Realms.Extensions;
 using Realms.Weaving;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class GetPrimaryKeyTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void GetPrimaryKey_WhenManagedAndDoesNotHavePK_ShouldReturnFalse()
         {
             var obj = new AllTypesObject
@@ -47,7 +47,7 @@ namespace Realms.Tests.Database
             Assert.That(pk.AsAny(), Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void GetPrimaryKey_WhenNotManagedAndDoesNotHavePK_ShouldReturnFalse()
         {
             var obj = new AllTypesObject
@@ -61,12 +61,13 @@ namespace Realms.Tests.Database
             Assert.That(pk.AsAny(), Is.Null);
         }
 
-        [TestCase(typeof(PrimaryKeyCharObject), 'a')]
-        [TestCase(typeof(PrimaryKeyByteObject), (byte)5)]
-        [TestCase(typeof(PrimaryKeyInt16Object), (short)13)]
-        [TestCase(typeof(PrimaryKeyInt32Object), 42)]
-        [TestCase(typeof(PrimaryKeyInt64Object), 76L)]
-        [TestCase(typeof(PrimaryKeyStringObject), "lorem ipsum")]
+        [Theory]
+        [InlineData(typeof(PrimaryKeyCharObject), 'a')]
+        [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
+        [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
+        [InlineData(typeof(PrimaryKeyInt32Object), 42)]
+        [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
+        [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
         public void GetPrimaryKey_WhenClassManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
         {
             var obj = (IRealmObject)Activator.CreateInstance(objectType)!;
@@ -84,12 +85,13 @@ namespace Realms.Tests.Database
             Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
         }
 
-        [TestCase(typeof(PrimaryKeyCharObject), 'a')]
-        [TestCase(typeof(PrimaryKeyByteObject), (byte)5)]
-        [TestCase(typeof(PrimaryKeyInt16Object), (short)13)]
-        [TestCase(typeof(PrimaryKeyInt32Object), 42)]
-        [TestCase(typeof(PrimaryKeyInt64Object), 76L)]
-        [TestCase(typeof(PrimaryKeyStringObject), "lorem ipsum")]
+        [Theory]
+        [InlineData(typeof(PrimaryKeyCharObject), 'a')]
+        [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
+        [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
+        [InlineData(typeof(PrimaryKeyInt32Object), 42)]
+        [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
+        [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
         public void GetPrimaryKey_WhenClassNotManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
         {
             var obj = (IRealmObject)Activator.CreateInstance(objectType)!;

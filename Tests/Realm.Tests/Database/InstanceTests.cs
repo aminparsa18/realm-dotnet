@@ -26,24 +26,24 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using Realms.Exceptions;
 using Realms.Logging;
 using Realms.Schema;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class InstanceTests : RealmTest
     {
-        [Test]
+        [Fact]
         public void GetInstanceTest()
         {
             // Arrange, act and "assert" that no exception is thrown, using default location
             GetRealm().Dispose();
         }
 
-        [Test]
+        [Fact]
         public void ReadOnlyInstance_ThrowsOnRefresh()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -56,7 +56,7 @@ namespace Realms.Tests.Database
             Assert.That(() => realm.Refresh(), Throws.TypeOf<RealmInvalidTransactionException>().And.Message.Contains("Can't refresh an immutable Realm."));
         }
 
-        [Test]
+        [Fact]
         public void GetTwice_ReadOnlyInstance_DoesNotThrow()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -69,7 +69,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => GetRealm(config));
         }
 
-        [Test]
+        [Fact]
         public void InstanceIsClosedByDispose()
         {
             Realm temp;
@@ -81,7 +81,7 @@ namespace Realms.Tests.Database
             Assert.That(temp.IsClosed);
         }
 
-        [Test]
+        [Fact]
         public void GetInstanceWithJustFilenameTest()
         {
             var filename = Guid.NewGuid().ToString();
@@ -91,7 +91,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void DeleteRealmWorksIfClosed()
         {
             // Arrange
@@ -107,7 +107,7 @@ namespace Realms.Tests.Database
             Assert.That(File.Exists(config.DatabasePath), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void DeleteRealmWorksIfCalledMultipleTimes()
         {
             // Arrange
@@ -124,7 +124,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
         }
 
-        [Test]
+        [Fact]
         public void DeleteRealmWorksIfFolderDoesntExist()
         {
             var config = RealmConfiguration.DefaultConfiguration;
@@ -135,7 +135,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Realm.DeleteRealm(newConfig));
         }
 
-        [Test]
+        [Fact]
         public void GetUniqueInstancesDifferentThreads()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -166,7 +166,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetCachedInstancesSameThread()
         {
             // Arrange
@@ -180,7 +180,7 @@ namespace Realms.Tests.Database
             Assert.That(realm1, Is.EqualTo(realm2));
         }
 
-        [Test]
+        [Fact]
         public void InstancesHaveDifferentHashes()
         {
             // Arrange
@@ -193,7 +193,7 @@ namespace Realms.Tests.Database
             Assert.That(realm1.GetHashCode(), Is.Not.EqualTo(realm2.GetHashCode()));
         }
 
-        [Test]
+        [Fact]
         public void TransactionStateIsCorrect()
         {
             // Arrange
@@ -209,7 +209,7 @@ namespace Realms.Tests.Database
             Assert.That(ts2.State, Is.EqualTo(TransactionState.RolledBack));
         }
 
-        [Test]
+        [Fact]
         public void Transaction_PerformAction_WhenDisposed_Throws()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -233,7 +233,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TransactionStateIsCorrectAsync()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -249,7 +249,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DeleteRealmFailsIfOpenSameThread()
         {
             // Arrange
@@ -259,7 +259,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmInUseException>(() => Realm.DeleteRealm(RealmConfiguration.DefaultConfiguration));
         }
 
-        [Test]
+        [Fact]
         public void GetInstanceShouldThrowWithBadPath()
         {
             var path = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "C:\\Windows" : "/";
@@ -268,7 +268,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmPermissionDeniedException>(() => GetRealm(path));
         }
 
-        [Test]
+        [Fact]
         public void RealmWithOneClassWritesDesiredClass()
         {
             // Arrange
@@ -288,7 +288,7 @@ namespace Realms.Tests.Database
             Assert.That(lonelyRealm.All<LoneClass>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void RealmWithOneClassThrowsIfUseOther()
         {
             // Arrange
@@ -304,7 +304,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmObjectClassesOnlyAllowRealmObjects()
         {
             // Can't have classes in the list which are not RealmObjects
@@ -317,10 +317,11 @@ namespace Realms.Tests.Database
             Assert.That(ex.Message, Does.Contain("must descend directly from either RealmObject or EmbeddedObject"));
         }
 
-        [TestCase(false, true)]
-        [TestCase(false, false)]
-        [TestCase(true, true)]
-        [TestCase(true, false)]
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        [InlineData(true, false)]
         public void Compact_ShouldReduceSize(bool encrypt, bool populate)
         {
             var config = RealmConfiguration.DefaultConfiguration;
@@ -349,7 +350,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void Compact_WhenInTransaction_ShouldThrow()
         {
             using var realm = GetRealm();
@@ -362,7 +363,7 @@ namespace Realms.Tests.Database
             }, Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void Compact_WhenOpenOnDifferentThread_ShouldReturnFalse()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -384,7 +385,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Compact_WhenOpenOnSameThread_ShouldReturnTrue()
         {
             using var realm = GetRealm();
@@ -401,7 +402,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Compact_WhenResultsAreOpen_ShouldReturnFalse()
         {
             using var realm = GetRealm();
@@ -415,7 +416,7 @@ namespace Realms.Tests.Database
             token.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void Compact_WhenShouldDeleteIfMigrationNeeded_PreservesObjects()
         {
             var config = (RealmConfiguration)RealmConfiguration.DefaultConfiguration;
@@ -441,7 +442,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void RealmChangedShouldFireForEveryInstance()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -489,7 +490,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Dispose_WhenOnTheSameThread_ShouldNotInvalidateOtherInstances()
         {
             Realm.DeleteRealm(RealmConfiguration.DefaultConfiguration);
@@ -507,7 +508,7 @@ namespace Realms.Tests.Database
             realm2.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void Dispose_WhenCalledMultipletimes_ShouldNotInvalidateOtherInstances()
         {
             Realm.DeleteRealm(RealmConfiguration.DefaultConfiguration);
@@ -528,7 +529,7 @@ namespace Realms.Tests.Database
             realm2.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void Dispose_WhenOnDifferentThread_ShouldNotInvalidateOtherInstances()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -554,7 +555,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void UsingDisposedRealm_ShouldThrowObjectDisposedException()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -587,7 +588,7 @@ namespace Realms.Tests.Database
         }
 
 
-        [Test]
+        [Fact]
         public void GetInstanceAsync_ExecutesMigrationsInBackground()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -627,7 +628,8 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void WriteEncryptedCopy_WhenEncryptionKeyProvided_WritesACopy([Values(true, false)] bool originalEncrypted,
                                                                              [Values(true, false)] bool copyEncrypted)
         {
@@ -675,8 +677,9 @@ namespace Realms.Tests.Database
             });
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
         public void GetInstance_WhenCacheEnabled_ReturnsSameStates(bool enableCache)
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -691,7 +694,7 @@ namespace Realms.Tests.Database
             Assert.That(enableCache == ReferenceEquals(stateAccessor.GetValue(first), stateAccessor.GetValue(second)));
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WhenDynamic_ReadsSchemaFromDisk()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -752,7 +755,7 @@ namespace Realms.Tests.Database
             Assert.That(dynamicEmbeddedParent.AllTypesObject.StringProperty, Is.EqualTo("This is not required!"));
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WhenIsDynamic_AndOSSchemaHasEmptyTable_DoesntThrow()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -768,7 +771,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WhenDynamicAndDoesntExist_ReturnsEmptySchema()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -780,13 +783,14 @@ namespace Realms.Tests.Database
             Assert.That(realm.Schema, Is.Empty);
         }
 
-        [TestCase("фоо-бар")]
-        [TestCase("Λορεμ")]
-        [TestCase("ლორემ")]
-        [TestCase("植物")]
-        [TestCase("החלל")]
-        [TestCase("جمعت")]
-        [TestCase("søren")]
+        [Theory]
+        [InlineData("фоо-бар")]
+        [InlineData("Λορεμ")]
+        [InlineData("ლორემ")]
+        [InlineData("植物")]
+        [InlineData("החלל")]
+        [InlineData("جمعت")]
+        [InlineData("søren")]
         public void GetInstance_WhenPathContainsNonASCIICharacters_ShouldWork(string path)
         {
             var folder = Path.Combine(InteropConfig.GetDefaultStorageFolder("No error expected here"), path);
@@ -796,10 +800,10 @@ namespace Realms.Tests.Database
 
             using var realm = GetRealm(config);
             realm.Write(() => realm.Add(new Person()));
-            Assert.AreEqual(1, realm.All<Person>().Count());
+            Assert.That(realm.All<Person>().Count(), Is.EqualTo(1));
         }
 
-        [Test]
+        [Fact]
         public void Freeze_FreezesTheRealm()
         {
             using var realm = GetRealm();
@@ -831,7 +835,7 @@ namespace Realms.Tests.Database
             Assert.That(owner.ListOfDogs[0].IsFrozen);
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealm_DoesntUpdate()
         {
             using var realm = GetRealm();
@@ -868,7 +872,7 @@ namespace Realms.Tests.Database
             Assert.That(frozenGeorge.Name, Is.EqualTo("George"));
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealm_CannotWrite()
         {
             using var realm = GetRealm();
@@ -878,7 +882,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmFrozenException>(() => frozenRealm.BeginWrite());
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealm_CannotSubscribeForNotifications()
         {
             using var realm = GetRealm();
@@ -887,7 +891,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmFrozenException>(() => frozenRealm.RealmChanged += (_, _) => { });
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealms_CanBeUsedAcrossThreads()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -926,7 +930,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealms_ReuseParentSchemaAndMetadata()
         {
             using var realm = GetRealm();
@@ -936,7 +940,7 @@ namespace Realms.Tests.Database
             Assert.That(realm.Metadata, Is.SameAs(frozenRealm.Metadata));
         }
 
-        [Test]
+        [Fact]
         public void FrozenRealms_GetGarbageCollected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -952,7 +956,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void Realm_Freeze_WhenFrozen_ReturnsSameInstance()
         {
             var realm = GetRealm();
@@ -970,7 +974,7 @@ namespace Realms.Tests.Database
             Assert.That(ReferenceEquals(frozenRealm, anotherFrozenRealm), Is.False);
         }
 
-        [Test]
+        [Fact]
         public void Realm_Freeze_ReadOnly()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -985,7 +989,7 @@ namespace Realms.Tests.Database
             frozenRealm.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void Realm_HittingMaxNumberOfVersions_Throws()
         {
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -1003,7 +1007,7 @@ namespace Realms.Tests.Database
             Assert.Throws<RealmInvalidTransactionException>(() => realm.Write(() => { }), "Number of active versions (2) in the Realm exceeded the limit of 1");
         }
 
-        [Test]
+        [Fact]
         public void RealmState_GetsGarbageCollected()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1020,7 +1024,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WhenReadonly_TreatsAdditionalTablesAsEmpty()
         {
             var id = Guid.NewGuid().ToString();
@@ -1055,7 +1059,7 @@ namespace Realms.Tests.Database
             Assert.That(readonlyRealm.Find<IntPrimaryKeyWithValueObject>(123), Is.Null);
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WithManualSchema_CanReadAndWrite()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -1119,7 +1123,7 @@ namespace Realms.Tests.Database
             Assert.That(backlinks.ToArray().Select(o => o.DynamicApi.Get<int>("IntValue")), Is.EquivalentTo(new[] { 123, 456 }));
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WithMixOfManualAndTypedSchema_CanReadAndWrite()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -1186,7 +1190,7 @@ namespace Realms.Tests.Database
             Assert.That(embedded.DynamicApi.Get<DateTimeOffset>("LastModified"), Is.GreaterThan(oldLastModified));
         }
 
-        [Test]
+        [Fact]
         public void GetInstance_WithTypedSchemaWithMissingProperties_ThrowsException()
         {
             var personSchema = new ObjectSchema.Builder(typeof(Person));
@@ -1216,7 +1220,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmWithFrozenObjects_WhenDeleted_DoesNotThrow()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());
@@ -1234,7 +1238,7 @@ namespace Realms.Tests.Database
             Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
         }
 
-        [Test]
+        [Fact]
         public void BeginWrite_CalledMultipleTimes_Throws()
         {
             using var realm = GetRealm();
@@ -1243,7 +1247,7 @@ namespace Realms.Tests.Database
             Assert.That(() => realm.BeginWrite(), Throws.TypeOf<RealmInvalidTransactionException>());
         }
 
-        [Test]
+        [Fact]
         public void RealmDispose_DisposesActiveTransaction()
         {
             var realm = GetRealm();
@@ -1256,7 +1260,7 @@ namespace Realms.Tests.Database
             Assert.That(ts.State, Is.EqualTo(TransactionState.RolledBack));
         }
 
-        [Test]
+        [Fact]
         public void Logger_ChangeLevel_ReflectedImmediately()
         {
             var logger = new RealmLogger.InMemoryLogger();
@@ -1299,7 +1303,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void ParallelOpen_DoesNotThrow()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -1318,7 +1322,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void IsInTransaction_WhenInvokedOnADifferentThread_Throws()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString());

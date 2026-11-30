@@ -32,9 +32,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using Nito.AsyncEx;
-using NUnit.Framework;
 using Realms.Helpers;
 using Realms.Schema;
+using Xunit;
 
 namespace Realms.Tests
 {
@@ -171,7 +171,7 @@ namespace Realms.Tests
         {
             if (IsAOTTarget)
             {
-                Assert.Ignore(message);
+                Xunit.Assert.Skip(message);
             }
         }
 
@@ -288,12 +288,6 @@ namespace Realms.Tests
 
             Assert.Fail($"Exception of type {typeof(T)} expected but method didn't throw.");
             return null!;
-        }
-
-        public static void TransformTestResults(string resultPath)
-        {
-            var transformFile = CopyBundledFileToDocuments("nunit3-junit.xslt", $"{Guid.NewGuid()}.xslt");
-            TransformHelpers.TransformTestResults(resultPath, transformFile);
         }
 
         public static string ByteArrayToTestDescription<T>(T arr)

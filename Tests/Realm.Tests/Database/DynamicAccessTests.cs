@@ -21,15 +21,14 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Microsoft.CSharp.RuntimeBinder;
 using MongoDB.Bson;
-using NUnit.Framework;
 using NUnit.Framework.Constraints;
 using Realms.Dynamic;
 using Realms.Exceptions;
 using Realms.Helpers;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture]
     [Preserve(AllMembers = true)]
     public class DynamicAccessTests : RealmInstanceTest
     {
@@ -55,7 +54,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        [Test]
+        [Fact]
         public void SimpleTest()
         {
             RunTestInAllModes((realm, isDynamic) =>
@@ -94,13 +93,14 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void DynamicApi_WhenObjectIsUnmanaged_Throws()
         {
             var ato = new AllTypesObject();
             Assert.That(() => _ = ato.DynamicApi, Throws.TypeOf<NotSupportedException>());
         }
 
+        [Theory]
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndGetValueCases))]
         public void SetAndGetValue<T>(string propertyName, T propertyValue)
         {
@@ -119,6 +119,7 @@ namespace Realms.Tests.Database
             });
         }
 
+        [Theory]
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndGetValueCases))]
         public void SetAndGetValue_NewAPI(string propertyName, object propertyValue)
         {
@@ -139,6 +140,7 @@ namespace Realms.Tests.Database
             });
         }
 
+        [Theory]
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndReplaceWithNullCases))]
         public void SetValueAndReplaceWithNull<T>(string propertyName, T propertyValue)
         {
@@ -164,6 +166,7 @@ namespace Realms.Tests.Database
             });
         }
 
+        [Theory]
         [TestCaseSource(typeof(AccessTests), nameof(AccessTests.SetAndReplaceWithNullCases))]
         public void SetValueAndReplaceWithNull_NewAPI(string propertyName, object propertyValue)
         {
@@ -206,7 +209,8 @@ namespace Realms.Tests.Database
             RealmValue.Create(new Guid("{F2952191-A847-41C3-8362-497F92CB7D24}"), RealmValueType.Guid),
         };
 
-        [Test]
+        [Theory]
+        [Combinatorial]
         public void RealmValueTests([ValueSource(nameof(RealmValues))] RealmValue rv)
         {
             RunTestInAllModes((realm, _) =>
@@ -235,7 +239,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RealmValueTests_WithObject()
         {
             RunTestInAllModes((realm, _) =>
@@ -269,7 +273,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.Get<T>
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenIncorrectType_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -280,7 +284,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenUsingRealmValue_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -299,7 +303,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenUsingSystemObject_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -317,7 +321,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenUsingConvertibleType_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -337,7 +341,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetRealmObjectProperty_WhenCastToRealmObject_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -360,7 +364,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetRealmObjectProperty_WhenCastToRealmObjectBase_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -383,7 +387,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetRealmObjectProperty_WhenCastToEmbeddedObject_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -403,7 +407,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetEmbeddedObjectProperty_WhenCastToEmbeddedObject_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -424,7 +428,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetEmbeddedObjectProperty_WhenCastToRealmObjectBase_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -445,7 +449,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetEmbeddedObjectProperty_WhenCastToRealmObject_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -463,7 +467,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -474,7 +478,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenPropertyIsBacklinks_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -486,7 +490,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenPropertyIsList_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -498,7 +502,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenPropertyIsSet_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -510,7 +514,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetProperty_WhenPropertyIsDictionary_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -526,7 +530,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.Set
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenIncorrectType_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -539,7 +543,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenUsingConvertibleType_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -554,7 +558,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -568,7 +572,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenPropertyIsBacklinks_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -582,7 +586,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenPropertyIsList_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -597,7 +601,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenPropertyIsSet_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -611,7 +615,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetProperty_WhenPropertyIsDictionary_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -625,7 +629,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void SetPropertyToNull_WhenPropertyIsNotNullable_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -644,7 +648,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.GetBacklinks
 
-        [Test]
+        [Fact]
         public void GetBacklinks_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -655,7 +659,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinks_WhenPropertyIsWrongType_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -667,7 +671,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinks_WhenPropertyExists_ReturnsBacklinks()
         {
             RunTestInAllModes((realm, _) =>
@@ -693,7 +697,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinksFromType_WhenFromTypeIsInvalid_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -705,7 +709,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinksFromType_WhenFromPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -717,7 +721,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetBacklinksFromType_WhenFromPropertyExists_Succeeds()
         {
             RunTestInAllModes((realm, _) =>
@@ -746,7 +750,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.GetList
 
-        [Test]
+        [Fact]
         public void GetList_WhenPropertyIsNull_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -758,7 +762,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetList_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -770,7 +774,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetList_WhenPropertyIsNotList_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -782,7 +786,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetList_WhenCastToRealmValue_Works()
         {
             RunTestInAllModes((realm, _) =>
@@ -808,7 +812,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetList_WhenCastToWrongValue_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -829,7 +833,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.GetSet
 
-        [Test]
+        [Fact]
         public void GetSet_WhenPropertyIsNull_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -841,7 +845,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetSet_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -853,7 +857,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetSet_WhenPropertyIsNotSet_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -865,7 +869,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetSet_WhenCastToRealmValue_Works()
         {
             RunTestInAllModes((realm, _) =>
@@ -891,7 +895,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetSet_WhenCastToWrongValue_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -912,7 +916,7 @@ namespace Realms.Tests.Database
 
         #region Dynamic.GetDictionary
 
-        [Test]
+        [Fact]
         public void GetDictionary_WhenPropertyIsNull_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -924,7 +928,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetDictionary_WhenPropertyIsMissing_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -936,7 +940,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetDictionary_WhenPropertyIsNotDictionary_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -948,7 +952,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetDictionary_WhenCastToRealmValue_Works()
         {
             RunTestInAllModes((realm, _) =>
@@ -975,7 +979,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void GetDictionary_WhenCastToWrongValue_Throws()
         {
             RunTestInAllModes((realm, _) =>
@@ -994,7 +998,7 @@ namespace Realms.Tests.Database
 
         #endregion
 
-        [Test]
+        [Fact]
         public void GetPrimaryKey_WhenPrivate_Works()
         {
             var config = new RealmConfiguration(Guid.NewGuid().ToString())

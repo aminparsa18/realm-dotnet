@@ -18,13 +18,13 @@
 
 using System;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
     public class TestHelpersTests
     {
-        [Test]
+        [Fact]
         public void RunAsyncTest_ContinuesOnSameThread()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -37,7 +37,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void RunAsyncTest_Timeouts()
         {
             Assert.Throws<TimeoutException>(() => TestHelpers.RunAsyncTest(async () => await Task.Delay(1000), timeout: 50));

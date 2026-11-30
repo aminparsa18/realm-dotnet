@@ -20,23 +20,24 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class APITests
     {
-        [TestCase(typeof(IRealmCollection<Person>))]
-        [TestCase(typeof(RealmResults<Person>))]
-        [TestCase(typeof(RealmList<Person>))]
-        [TestCase(typeof(RealmSet<Person>))]
+        [Theory]
+        [InlineData(typeof(IRealmCollection<Person>))]
+        [InlineData(typeof(RealmResults<Person>))]
+        [InlineData(typeof(RealmList<Person>))]
+        [InlineData(typeof(RealmSet<Person>))]
         public void RealmCollectionContravariance(Type type)
         {
             Assert.That(typeof(IRealmCollection<IRealmObjectBase>).IsAssignableFrom(type));
         }
 
-        [Test]
+        [Fact]
         public void RealmIntegerApi()
         {
             var five = new RealmInteger<long>(5);
@@ -87,7 +88,7 @@ namespace Realms.Tests.Database
             Assert.That(integers.OrderByDescending(i => i), Is.EqualTo(new[] { fifteen, ten, five }));
         }
 
-        [Test]
+        [Fact]
         public void TestTaskTimeout()
         {
             TestHelpers.RunAsyncTest(async () =>
@@ -125,7 +126,7 @@ namespace Realms.Tests.Database
             });
         }
 
-        [Test]
+        [Fact]
         public void TestQueryMethods()
         {
             Assert.Throws<NotSupportedException>(() => QueryMethods.Contains("foo", "bar", StringComparison.Ordinal));

@@ -19,11 +19,11 @@
 using System;
 using System.Linq;
 using MongoDB.Bson;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class LINQvariableTests : PeopleTestsBase
     {
         protected override void CustomSetUp()
@@ -32,9 +32,10 @@ namespace Realms.Tests.Database
             MakeThreePeople();
         }
 
-        [TestCase("Peter", 1)]
-        [TestCase("Zach", 0)]
-        [TestCase("John", 2)]
+        [Theory]
+        [InlineData("Peter", 1)]
+        [InlineData("Zach", 0)]
+        [InlineData("John", 2)]
         public void FirstNamesEqual(string matchName, int expectFound)
         {
             var c0 = _realm.All<Person>().Count(p => p.FirstName == matchName);
@@ -50,9 +51,10 @@ namespace Realms.Tests.Database
             Assert.That(c3, Is.EqualTo(expectFound));
         }
 
-        [TestCase("P", 1)]
-        [TestCase("Z", 0)]
-        [TestCase("J", 2)]
+        [Theory]
+        [InlineData("P", 1)]
+        [InlineData("Z", 0)]
+        [InlineData("J", 2)]
         public void SingleLetterStartSearch(string matchName, int expectFound)
         {
             var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith(matchName));
@@ -62,9 +64,10 @@ namespace Realms.Tests.Database
             Assert.That(c2, Is.EqualTo(expectFound));
         }
 
-        [TestCase("r", 1)]
-        [TestCase("z", 0)]
-        [TestCase("n", 2)]
+        [Theory]
+        [InlineData("r", 1)]
+        [InlineData("z", 0)]
+        [InlineData("n", 2)]
         public void SingleLetterEndSearch(string matchName, int expectFound)
         {
             var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains(matchName));
@@ -74,16 +77,18 @@ namespace Realms.Tests.Database
             Assert.That(c3, Is.EqualTo(expectFound));
         }
 
-        [TestCase(0.0f, 200.0f, 2)]
-        [TestCase(0.0f, 90.0f, 1)]
-        [TestCase(0.0f, 30.0f, 0)]
-        [TestCase(-1.0f, 0.0f, 1)]
+        [Theory]
+        [InlineData(0.0f, 200.0f, 2)]
+        [InlineData(0.0f, 90.0f, 1)]
+        [InlineData(0.0f, 30.0f, 0)]
+        [InlineData(-1.0f, 0.0f, 1)]
         public void ScoreWithinRange(float minScore, float maxScore, int expectFound)
         {
             var c0 = _realm.All<Person>().Count(p => p.Score > minScore && p.Score <= maxScore);
             Assert.That(c0, Is.EqualTo(expectFound));
         }
 
+        [Theory]
         [TestCaseSource(nameof(DecimalTestData))]
         public void DecimalTests(decimal value, int expectGreater, int expectGreaterEqual, int expectLess, int expectLessEqual)
         {
@@ -102,6 +107,7 @@ namespace Realms.Tests.Database
             Assert.That(lessEqual, Is.EqualTo(expectLessEqual));
         }
 
+        [Theory]
         [TestCaseSource(nameof(Decimal128TestData))]
         public void Decimal128Tests(Decimal128 value, int expectGreater, int expectGreaterEqual, int expectLess, int expectLessEqual)
         {
@@ -120,7 +126,7 @@ namespace Realms.Tests.Database
             Assert.That(lessEqual, Is.EqualTo(expectLessEqual));
         }
 
-        [Test]
+        [Fact]
         public void ObjectId_Equals()
         {
             var id = ObjectId.GenerateNewId();
@@ -141,7 +147,7 @@ namespace Realms.Tests.Database
             Assert.That(nonMatches.ElementAt(1).ObjectIdProperty, Is.Not.EqualTo(id));
         }
 
-        [Test]
+        [Fact]
         public void NullableObjectId_Equals()
         {
             var id = ObjectId.GenerateNewId();
@@ -171,7 +177,7 @@ namespace Realms.Tests.Database
             Assert.That(nullNonMatches.ElementAt(1).NullableObjectIdProperty, Is.Not.Null);
         }
 
-        [Test]
+        [Fact]
         public void Guid_Equals()
         {
             var id = Guid.NewGuid();
@@ -192,7 +198,7 @@ namespace Realms.Tests.Database
             Assert.That(nonMatches.ElementAt(1).GuidProperty, Is.Not.EqualTo(id));
         }
 
-        [Test]
+        [Fact]
         public void NullableGuid_Equals()
         {
             var id = Guid.NewGuid();
@@ -223,9 +229,10 @@ namespace Realms.Tests.Database
         }
 
         // The following test cases exercise both Convert and Member RHS expressions
-        [TestCase("Peter", 1)]
-        [TestCase("Zach", 0)]
-        [TestCase("John", 2)]
+        [Theory]
+        [InlineData("Peter", 1)]
+        [InlineData("Zach", 0)]
+        [InlineData("John", 2)]
         public void FirstNamesEqual_TestCaseData(string matchName, int expectFound)
         {
             var data = new TestCaseData(matchName, expectFound);
@@ -243,9 +250,10 @@ namespace Realms.Tests.Database
             Assert.That(c3, Is.EqualTo(data.Arguments[1]));
         }
 
-        [TestCase("P", 1)]
-        [TestCase("Z", 0)]
-        [TestCase("J", 2)]
+        [Theory]
+        [InlineData("P", 1)]
+        [InlineData("Z", 0)]
+        [InlineData("J", 2)]
         public void SingleLetterStartSearch_TestCaseData(string matchName, int expectFound)
         {
             var data = new TestCaseData(matchName, expectFound);
@@ -257,9 +265,10 @@ namespace Realms.Tests.Database
             Assert.That(c2, Is.EqualTo(data.Arguments[1]));
         }
 
-        [TestCase("r", 1)]
-        [TestCase("z", 0)]
-        [TestCase("n", 2)]
+        [Theory]
+        [InlineData("r", 1)]
+        [InlineData("z", 0)]
+        [InlineData("n", 2)]
         public void SingleLetterEndSearch_TestCaseData(string matchName, int expectFound)
         {
             var data = new TestCaseData(matchName, expectFound);
@@ -271,10 +280,11 @@ namespace Realms.Tests.Database
             Assert.That(c3, Is.EqualTo(data.Arguments[1]));
         }
 
-        [TestCase(0.0f, 200.0f, 2)]
-        [TestCase(0.0f, 90.0f, 1)]
-        [TestCase(0.0f, 30.0f, 0)]
-        [TestCase(-1.0f, 0.0f, 1)]
+        [Theory]
+        [InlineData(0.0f, 200.0f, 2)]
+        [InlineData(0.0f, 90.0f, 1)]
+        [InlineData(0.0f, 30.0f, 0)]
+        [InlineData(-1.0f, 0.0f, 1)]
         public void ScoreWithinRange_TestCaseData(float minScore, float maxScore, int expectFound)
         {
             var data = new TestCaseData(minScore, maxScore, expectFound);

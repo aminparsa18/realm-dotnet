@@ -18,14 +18,14 @@
 
 using System.Linq;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 
 namespace Realms.Tests.Database
 {
-    [TestFixture, Preserve(AllMembers = true)]
+    [Preserve(AllMembers = true)]
     public class RefreshTests : RealmInstanceTest
     {
-        [Test]
+        [Fact]
         public void CommittingAWriteTransactionShouldRefreshQueries()
         {
             Person p1 = null!;
@@ -50,7 +50,7 @@ namespace Realms.Tests.Database
             Assert.That(ql2, Is.EquivalentTo(new[] { "Modified Person", "Person 2", "Person 3" }));
         }
 
-        [Test]
+        [Fact]
         public void CallingRefreshShouldRefreshQueriesAfterModificationsOnDifferentThreads()
         {
             TestHelpers.RunAsyncTest(async () =>
