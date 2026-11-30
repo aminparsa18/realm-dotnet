@@ -22,7 +22,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using MongoDB.Bson;
 using Realms.Exceptions;
 using Xunit;
 
@@ -632,76 +631,76 @@ public class RealmSetTests : RealmInstanceTest
 
     #endregion
 
-    #region Decimal128
+    #region decimal
 
     public static readonly object[] Decimal128TestValues = new[]
     {
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1.1m, 2.2m, 3.3m }, new Decimal128[] { 4.4m, 5.5m, 6.6m }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 2.3m, 3 }, new Decimal128[] { 1, 2.3m, 3 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { Decimal128.MinValue, Decimal128.MaxValue }, new Decimal128[] { 0 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { -1, 0, 1.5m }, Array.Empty<Decimal128>()) },
-        new object[] { new TestCaseData<Decimal128>(Array.Empty<Decimal128>(), new Decimal128[] { 0 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 4, 6.6m, 8 }, new Decimal128[] { 12, 43, 2.2m, 5, 6.6m, 4, 8 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1.1m, 2.2m, 3.3m }, new decimal[] { 4.4m, 5.5m, 6.6m }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1, 2.3m, 3 }, new decimal[] { 1, 2.3m, 3 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { decimal.MinValue, decimal.MaxValue }, new decimal[] { 0 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { -1, 0, 1.5m }, Array.Empty<decimal>()) },
+        new object[] { new TestCaseData<decimal>(Array.Empty<decimal>(), new decimal[] { 0 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 4, 6.6m, 8 }, new decimal[] { 12, 43, 2.2m, 5, 6.6m, 4, 8 }) },
 
-        // There is a bug in the Decimal128 implementation of GetHashCode, so we can't use the tests below. https://jira.mongodb.org/browse/CSHARP-3288
+        // There is a bug in the decimal implementation of GetHashCode, so we can't use the tests below. https://jira.mongodb.org/browse/CSHARP-3288
         // Once fixed, we should uncomment.
-        // new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 1, 1, 1, 1, 1, 1.0m }, new Decimal128[] { 1, 1, 1 }) },
-        // new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128[] { 1.0m, 2, 1.0m }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128[] { 1, 1, 1 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128[] { 1, 2, 1 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1, 2, 2, 1, 1, 1, 1 }, new Decimal128[] { 1, 1, 1 }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1.9357683758257382523m }, new Decimal128[] { 1.9357683758257382524m, 1.9357683758257382522m }) },
-        new object[] { new TestCaseData<Decimal128>(new Decimal128[] { 1.9357683758257382523m, 3.5743857348m, 8.75878832943928m }, new Decimal128[] { 1.9357683758257382523m, 8.75878832943928m }) },
+        // new object[] { new TestCaseData<decimal>(new decimal[] { 1, 1, 1, 1, 1, 1, 1.0m }, new decimal[] { 1, 1, 1 }) },
+        // new object[] { new TestCaseData<decimal>(new decimal[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal[] { 1.0m, 2, 1.0m }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal[] { 1, 1, 1 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal[] { 1, 2, 1 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1, 2, 2, 1, 1, 1, 1 }, new decimal[] { 1, 1, 1 }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1.9357683758257382523m }, new decimal[] { 1.9357683758257382524m, 1.9357683758257382522m }) },
+        new object[] { new TestCaseData<decimal>(new decimal[] { 1.9357683758257382523m, 3.5743857348m, 8.75878832943928m }, new decimal[] { 1.9357683758257382523m, 8.75878832943928m }) },
     };
 
     public static readonly object[] NullableDecimal128TestValues = new[]
     {
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1.1m, 2.2m, 3.3m }, new Decimal128?[] { 4.4m, 5.5m, 6.6m }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 2.3m, 3, null }, new Decimal128?[] { 1, 2.3m, 3, null }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { Decimal128.MinValue, Decimal128.MaxValue }, new Decimal128?[] { 0 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { -1, 0, 1.5m }, Array.Empty<Decimal128?>()) },
-        new object[] { new TestCaseData<Decimal128?>(Array.Empty<Decimal128?>(), new Decimal128?[] { 0 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 4, 6.6m, 8 }, new Decimal128?[] { 12, 43, 2.2m, 5, 6.6m, 4, 8 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1.1m, 2.2m, 3.3m }, new decimal?[] { 4.4m, 5.5m, 6.6m }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 2.3m, 3, null }, new decimal?[] { 1, 2.3m, 3, null }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { decimal.MinValue, decimal.MaxValue }, new decimal?[] { 0 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { -1, 0, 1.5m }, Array.Empty<decimal?>()) },
+        new object[] { new TestCaseData<decimal?>(Array.Empty<decimal?>(), new decimal?[] { 0 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 4, 6.6m, 8 }, new decimal?[] { 12, 43, 2.2m, 5, 6.6m, 4, 8 }) },
 
-        // There is a bug in the Decimal128 implementation of GetHashCode, so we can't use the tests below. https://jira.mongodb.org/browse/CSHARP-3288
+        // There is a bug in the decimal implementation of GetHashCode, so we can't use the tests below. https://jira.mongodb.org/browse/CSHARP-3288
         // Once fixed, we should uncomment.
-        // new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 1, 1, 1, 1, 1, 1.0m }, new Decimal128?[] { 1, 1, 1 }) },
-        // new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128?[] { 1.0m, 2, 1.0m }) },
-        // new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 2, 2, 1, null, null, null }, new Decimal128?[] { 1.0m, 1.0m, 1.0m, null }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128?[] { 1, 1, 1 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 1, 1, 1, 1, 1, 1 }, new Decimal128?[] { 1, 2, 1 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 2, 2, 1, null, null, null }, new Decimal128?[] { 1, 1, 1, null }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1, 2, 2, 1, 1, 1, 1 }, new Decimal128?[] { 1, 1, 1 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { null }, new Decimal128?[] { null, null }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { null, null }, new Decimal128?[] { null, 6 }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1.9357683758257382523m }, new Decimal128?[] { 1.9357683758257382524m, 1.9357683758257382522m }) },
-        new object[] { new TestCaseData<Decimal128?>(new Decimal128?[] { 1.9357683758257382523m, null, 8.75878832943928m }, new Decimal128?[] { 1.9357683758257382523m, 8.75878832943928m }) },
+        // new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 1, 1, 1, 1, 1, 1.0m }, new decimal?[] { 1, 1, 1 }) },
+        // new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal?[] { 1.0m, 2, 1.0m }) },
+        // new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 2, 2, 1, null, null, null }, new decimal?[] { 1.0m, 1.0m, 1.0m, null }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal?[] { 1, 1, 1 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 1, 1, 1, 1, 1, 1 }, new decimal?[] { 1, 2, 1 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 2, 2, 1, null, null, null }, new decimal?[] { 1, 1, 1, null }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1, 2, 2, 1, 1, 1, 1 }, new decimal?[] { 1, 1, 1 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { null }, new decimal?[] { null, null }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { null, null }, new decimal?[] { null, 6 }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1.9357683758257382523m }, new decimal?[] { 1.9357683758257382524m, 1.9357683758257382522m }) },
+        new object[] { new TestCaseData<decimal?>(new decimal?[] { 1.9357683758257382523m, null, 8.75878832943928m }, new decimal?[] { 1.9357683758257382523m, 8.75878832943928m }) },
     };
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void RealmSet_WhenUnmanaged_Decimal128(TestCaseData<Decimal128> testData)
+    public void RealmSet_WhenUnmanaged_Decimal128(TestCaseData<decimal> testData)
     {
         RunUnmanagedTests(o => o.Decimal128Set, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void RealmSet_WhenUnmanaged_NullableDecimal128(TestCaseData<Decimal128?> testData)
+    public void RealmSet_WhenUnmanaged_NullableDecimal128(TestCaseData<decimal?> testData)
     {
         RunUnmanagedTests(o => o.NullableDecimal128Set, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void RealmSet_WhenManaged_Decimal128(TestCaseData<Decimal128> testData)
+    public void RealmSet_WhenManaged_Decimal128(TestCaseData<decimal> testData)
     {
         RunManagedTests(o => o.Decimal128Set, o => o.Decimal128List, o => o.Decimal128Dict, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void RealmSet_WhenManaged_NullableDecimal128(TestCaseData<Decimal128?> testData)
+    public void RealmSet_WhenManaged_NullableDecimal128(TestCaseData<decimal?> testData)
     {
         RunManagedTests(o => o.NullableDecimal128Set, o => o.NullableDecimal128List, o => o.NullableDecimal128Dict, testData);
     }
@@ -709,15 +708,15 @@ public class RealmSetTests : RealmInstanceTest
     [Fact]
     public void RealmSet_WhenManaged_Decimal128_Notifications()
     {
-        var testData = new TestCaseData<Decimal128>(123.9999999999m, 99);
-        RunManagedNotificationsTests(o => o.Decimal128Set, testData, newValue: Decimal128.MinValue);
+        var testData = new TestCaseData<decimal>(123.9999999999m, 99);
+        RunManagedNotificationsTests(o => o.Decimal128Set, testData, newValue: decimal.MinValue);
     }
 
     [Fact]
     public void RealmSet_WhenManaged_NullableDecimal128_Notifications()
     {
-        var testData = new TestCaseData<Decimal128?>(123, null, 99.123456789m);
-        RunManagedNotificationsTests(o => o.NullableDecimal128Set, testData, newValue: Decimal128.MaxValue);
+        var testData = new TestCaseData<decimal?>(123, null, 99.123456789m);
+        RunManagedNotificationsTests(o => o.NullableDecimal128Set, testData, newValue: decimal.MaxValue);
     }
 
     #endregion

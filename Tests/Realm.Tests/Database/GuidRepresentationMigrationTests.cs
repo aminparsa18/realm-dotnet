@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Logging;
 using Xunit;
 using TestEmbeddedObject = Realms.IEmbeddedObject;
@@ -36,7 +35,7 @@ public class GuidRepresentationMigrationTests : RealmTest
     public void Migration_FlipGuid_ShouldProduceCorrectRepresentation()
     {
         var guid = Guid.NewGuid();
-        var expected = GuidConverter.ToBytes(guid, GuidRepresentation.Standard);
+        var expected = guid.ToByteArray(bigEndian: true);
         var actual = guid.ToByteArray();
 
         NativeCommon.Initialize(); // ensure we can find the wrappers binary
@@ -524,7 +523,7 @@ public class GuidRepresentationMigrationTests : RealmTest
         };
     }
 
-    private static Guid FlipGuid(Guid guid) => GuidConverter.FromBytes(guid.ToByteArray(), GuidRepresentation.Standard);
+    private static Guid FlipGuid(Guid guid) => new(guid.ToByteArray(), bigEndian: true);
 }
 
 [Explicit]

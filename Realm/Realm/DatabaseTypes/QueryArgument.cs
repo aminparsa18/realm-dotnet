@@ -18,7 +18,6 @@
 
 using System;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Native;
 
 namespace Realms;
@@ -110,13 +109,6 @@ public readonly struct QueryArgument
     public static implicit operator QueryArgument(decimal value) => new(value);
 
     /// <summary>
-    /// Implicitly constructs a <see cref="QueryArgument"/> from <see cref="Decimal128"/>.
-    /// </summary>
-    /// <param name="value">The value to store in the <see cref="QueryArgument"/>.</param>
-    /// <returns>A <see cref="QueryArgument"/> containing the supplied <paramref name="value"/>.</returns>
-    public static implicit operator QueryArgument(Decimal128 value) => new(value);
-
-    /// <summary>
     /// Implicitly constructs a <see cref="QueryArgument"/> from <see cref="ObjectId"/>.
     /// </summary>
     /// <param name="value">The value to store in the <see cref="QueryArgument"/>.</param>
@@ -199,13 +191,6 @@ public readonly struct QueryArgument
     /// <param name="value">The value to store in the <see cref="QueryArgument"/>.</param>
     /// <returns>A <see cref="QueryArgument"/> containing the supplied <paramref name="value"/>.</returns>
     public static implicit operator QueryArgument(decimal? value) => new(value);
-
-    /// <summary>
-    /// Implicitly constructs a <see cref="QueryArgument"/> from <see cref="Decimal128">Decimal128?</see>.
-    /// </summary>
-    /// <param name="value">The value to store in the <see cref="QueryArgument"/>.</param>
-    /// <returns>A <see cref="QueryArgument"/> containing the supplied <paramref name="value"/>.</returns>
-    public static implicit operator QueryArgument(Decimal128? value) => new(value);
 
     /// <summary>
     /// Implicitly constructs a <see cref="QueryArgument"/> from <see cref="ObjectId">ObjectId?</see>.

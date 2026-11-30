@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using MongoDB.Bson;
 using Realms.Helpers;
 
 namespace Realms.Tests;
@@ -44,7 +43,7 @@ internal static class DataGenerator
         [typeof(float)] = () => Convert.ToSingle(GenerateDouble(float.MaxValue, float.MinValue)),
         [typeof(double)] = () => GenerateDouble(int.MinValue, int.MaxValue),
         [typeof(decimal)] = () => Convert.ToDecimal(GenerateDouble((double)decimal.MaxValue, (double)decimal.MinValue)),
-        [typeof(Decimal128)] = () => new Decimal128(GenerateDouble((double)decimal.MaxValue, (double)decimal.MinValue)),
+        [typeof(decimal)] = () => System.Convert.ToDecimal(GenerateDouble((double)decimal.MaxValue, (double)decimal.MinValue)),
         [typeof(ObjectId)] = () => ObjectId.GenerateNewId(),
         [typeof(string)] = () => Guid.NewGuid().ToString(),
         [typeof(byte[])] = () => TestHelpers.GetBytes(10),
@@ -132,7 +131,7 @@ internal static class DataGenerator
             RealmValueType.Date => GenerateRandom<DateTimeOffset>(),
             RealmValueType.Float => GenerateRandom<float>(),
             RealmValueType.Double => GenerateRandom<double>(),
-            RealmValueType.Decimal128 => GenerateRandom<Decimal128>(),
+            RealmValueType.Decimal128 => GenerateRandom<decimal>(),
             RealmValueType.ObjectId => GenerateRandom<ObjectId>(),
             RealmValueType.Guid => GenerateRandom<Guid>(),
             _ => RealmValue.Null,

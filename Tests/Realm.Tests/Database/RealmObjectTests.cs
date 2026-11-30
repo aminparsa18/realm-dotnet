@@ -279,13 +279,6 @@ public class RealmObjectTests : RealmInstanceTest
 
     [Theory]
     [Combinatorial]
-    public void RealmObject_WhenSerialized_WithMongoDBBson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
-    {
-        TestSerialization(managed, obj => SerializationHelper.ToNativeJson(obj));
-    }
-
-    [Theory]
-    [Combinatorial]
     public void RealmObject_WhenSerialized_Xml_ShouldSkipBaseProperties([Values(true, false)] bool managed)
     {
         TestSerialization(managed, obj =>

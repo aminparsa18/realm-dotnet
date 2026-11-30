@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Tests.Database;
 using TestEmbeddedObject = Realms.IEmbeddedObject;
 using TestRealmObject = Realms.IRealmObject;
@@ -49,7 +48,7 @@ public partial class AllTypesObject : TestRealmObject
 
     public partial decimal DecimalProperty { get; set; }
 
-    public partial Decimal128 Decimal128Property { get; set; }
+    public partial decimal Decimal128Property { get; set; }
 
     public partial ObjectId ObjectIdProperty { get; set; }
 
@@ -81,7 +80,7 @@ public partial class AllTypesObject : TestRealmObject
 
     public partial decimal? NullableDecimalProperty { get; set; }
 
-    public partial Decimal128? NullableDecimal128Property { get; set; }
+    public partial decimal? NullableDecimal128Property { get; set; }
 
     public partial ObjectId? NullableObjectIdProperty { get; set; }
 
@@ -107,7 +106,7 @@ public partial class DecimalsObject : TestRealmObject
 {
     public partial decimal DecimalValue { get; set; }
 
-    public partial Decimal128 Decimal128Value { get; set; }
+    public partial decimal Decimal128Value { get; set; }
 }
 
 public partial class ListsObject : TestRealmObject
@@ -130,7 +129,7 @@ public partial class ListsObject : TestRealmObject
 
     public partial IList<decimal> DecimalList { get; }
 
-    public partial IList<Decimal128> Decimal128List { get; }
+    public partial IList<decimal> Decimal128List { get; }
 
     public partial IList<ObjectId> ObjectIdList { get; }
 
@@ -162,7 +161,7 @@ public partial class ListsObject : TestRealmObject
 
     public partial IList<decimal?> NullableDecimalList { get; }
 
-    public partial IList<Decimal128?> NullableDecimal128List { get; }
+    public partial IList<decimal?> NullableDecimal128List { get; }
 
     public partial IList<ObjectId?> NullableObjectIdList { get; }
 
@@ -195,7 +194,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial ISet<decimal> DecimalSet { get; }
 
-    public partial ISet<Decimal128> Decimal128Set { get; }
+    public partial ISet<decimal> Decimal128Set { get; }
 
     public partial ISet<ObjectId> ObjectIdSet { get; }
 
@@ -229,7 +228,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial ISet<decimal?> NullableDecimalSet { get; }
 
-    public partial ISet<Decimal128?> NullableDecimal128Set { get; }
+    public partial ISet<decimal?> NullableDecimal128Set { get; }
 
     public partial ISet<ObjectId?> NullableObjectIdSet { get; }
 
@@ -255,7 +254,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial IList<decimal> DecimalList { get; }
 
-    public partial IList<Decimal128> Decimal128List { get; }
+    public partial IList<decimal> Decimal128List { get; }
 
     public partial IList<ObjectId> ObjectIdList { get; }
 
@@ -289,7 +288,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial IList<decimal?> NullableDecimalList { get; }
 
-    public partial IList<Decimal128?> NullableDecimal128List { get; }
+    public partial IList<decimal?> NullableDecimal128List { get; }
 
     public partial IList<ObjectId?> NullableObjectIdList { get; }
 
@@ -317,7 +316,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial IDictionary<string, decimal> DecimalDict { get; }
 
-    public partial IDictionary<string, Decimal128> Decimal128Dict { get; }
+    public partial IDictionary<string, decimal> Decimal128Dict { get; }
 
     public partial IDictionary<string, ObjectId> ObjectIdDict { get; }
 
@@ -351,7 +350,7 @@ public partial class CollectionsObject : TestRealmObject
 
     public partial IDictionary<string, decimal?> NullableDecimalDict { get; }
 
-    public partial IDictionary<string, Decimal128?> NullableDecimal128Dict { get; }
+    public partial IDictionary<string, decimal?> NullableDecimal128Dict { get; }
 
     public partial IDictionary<string, ObjectId?> NullableObjectIdDict { get; }
 
@@ -388,7 +387,7 @@ public partial class SyncCollectionsObject : TestRealmObject
 
     public partial IList<decimal> DecimalList { get; }
 
-    public partial IList<Decimal128> Decimal128List { get; }
+    public partial IList<decimal> Decimal128List { get; }
 
     public partial IList<ObjectId> ObjectIdList { get; }
 
@@ -422,7 +421,7 @@ public partial class SyncCollectionsObject : TestRealmObject
 
     public partial ISet<decimal> DecimalSet { get; }
 
-    public partial ISet<Decimal128> Decimal128Set { get; }
+    public partial ISet<decimal> Decimal128Set { get; }
 
     public partial ISet<ObjectId> ObjectIdSet { get; }
 
@@ -454,7 +453,7 @@ public partial class SyncCollectionsObject : TestRealmObject
 
     public partial IDictionary<string, decimal> DecimalDict { get; }
 
-    public partial IDictionary<string, Decimal128> Decimal128Dict { get; }
+    public partial IDictionary<string, decimal> Decimal128Dict { get; }
 
     public partial IDictionary<string, ObjectId> ObjectIdDict { get; }
 
@@ -504,7 +503,7 @@ public partial class SyncAllTypesObject : TestRealmObject
 
     public partial decimal DecimalProperty { get; set; }
 
-    public partial Decimal128 Decimal128Property { get; set; }
+    public partial decimal Decimal128Property { get; set; }
 
     public partial ObjectId ObjectIdProperty { get; set; }
 
@@ -546,7 +545,7 @@ public partial class DictionariesObject : TestRealmObject
 
     public partial IDictionary<string, decimal> DecimalDictionary { get; }
 
-    public partial IDictionary<string, Decimal128> Decimal128Dictionary { get; }
+    public partial IDictionary<string, decimal> Decimal128Dictionary { get; }
 
     public partial IDictionary<string, ObjectId> ObjectIdDictionary { get; }
 
@@ -578,7 +577,7 @@ public partial class DictionariesObject : TestRealmObject
 
     public partial IDictionary<string, decimal?> NullableDecimalDictionary { get; }
 
-    public partial IDictionary<string, Decimal128?> NullableDecimal128Dictionary { get; }
+    public partial IDictionary<string, decimal?> NullableDecimal128Dictionary { get; }
 
     public partial IDictionary<string, ObjectId?> NullableObjectIdDictionary { get; }
 
@@ -976,7 +975,7 @@ public partial class EmbeddedAllTypesObject : TestEmbeddedObject
 
     public partial decimal DecimalProperty { get; set; }
 
-    public partial Decimal128 Decimal128Property { get; set; }
+    public partial decimal Decimal128Property { get; set; }
 
     public partial bool BooleanProperty { get; set; }
 
@@ -1008,7 +1007,7 @@ public partial class EmbeddedAllTypesObject : TestEmbeddedObject
 
     public partial decimal? NullableDecimalProperty { get; set; }
 
-    public partial Decimal128? NullableDecimal128Property { get; set; }
+    public partial decimal? NullableDecimal128Property { get; set; }
 
     public partial DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
 

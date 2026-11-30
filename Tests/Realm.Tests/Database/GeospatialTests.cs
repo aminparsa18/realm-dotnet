@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Exceptions;
 using Xunit;
 
@@ -404,16 +403,6 @@ public partial class GeospatialTests : RealmInstanceTest
         {
             Id = ObjectId.GenerateNewId();
         }
-
-        public BsonDocument ToBsonDocument()
-        {
-            return new BsonDocument
-            {
-                ["Name"] = Name,
-                ["Location"] = Location?.ToBsonDocument() ?? new BsonDocument(),
-                ["Offices"] = new BsonArray(Offices.Select(o => o.ToBsonDocument()))
-            };
-        }
     }
 
     public partial class CustomGeoPoint : TestEmbeddedObject
@@ -441,15 +430,6 @@ public partial class GeospatialTests : RealmInstanceTest
             {
                 Coordinates.Add(altitude.Value);
             }
-        }
-
-        public BsonDocument ToBsonDocument()
-        {
-            return new BsonDocument
-            {
-                ["type"] = Type,
-                ["coordinates"] = new BsonArray(Coordinates)
-            };
         }
     }
 

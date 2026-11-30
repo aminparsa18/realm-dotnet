@@ -24,7 +24,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
-using MongoDB.Bson;
 using Realms.Extensions;
 using Realms.Helpers;
 using Realms.Native;
@@ -195,7 +194,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
 
     private static RealmValue Date(DateTimeOffset value) => new(PrimitiveValue.Date(value));
 
-    private static RealmValue Decimal(Decimal128 value) => new(PrimitiveValue.Decimal(value));
+    private static RealmValue Decimal(decimal value) => new(PrimitiveValue.Decimal(value));
 
     private static RealmValue ObjectId(ObjectId value) => new(PrimitiveValue.ObjectId(value));
 
@@ -246,7 +245,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
             RealmValueType.Float => Float(Operator.Convert<T, float>(value)),
             RealmValueType.Double => Double(Operator.Convert<T, double>(value)),
             RealmValueType.Date => Date(Operator.Convert<T, DateTimeOffset>(value)),
-            RealmValueType.Decimal128 => Decimal(Operator.Convert<T, Decimal128>(value)),
+            RealmValueType.Decimal128 => Decimal(Operator.Convert<T, decimal>(value)),
             RealmValueType.ObjectId => ObjectId(Operator.Convert<T, ObjectId>(value)),
             RealmValueType.Guid => Guid(Operator.Convert<T, Guid>(value)),
             RealmValueType.Object => Object(Operator.Convert<T, IRealmObjectBase>(value)),
@@ -402,22 +401,11 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public decimal AsDecimal()
     {
         EnsureType("decimal", RealmValueType.Decimal128);
-        return (decimal)_primitiveValue.AsDecimal();
-    }
-
-    /// <summary>
-    /// Returns the stored value as a <see cref="Decimal128"/>.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown if the underlying value is not of type <see cref="RealmValueType.Decimal128"/>.</exception>
-    /// <returns>A 128-bit decimal number representing the value stored in the database.</returns>
-    public Decimal128 AsDecimal128()
-    {
-        EnsureType("Decimal128", RealmValueType.Decimal128);
         return _primitiveValue.AsDecimal();
     }
 
     /// <summary>
-    /// Returns the stored value as an <see cref="MongoDB.Bson.ObjectId"/>.
+    /// Returns the stored value as an <see cref="Realms.ObjectId"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown if the underlying value is not of type <see cref="RealmValueType.ObjectId"/>.</exception>
     /// <returns>An ObjectId representing the value stored in the database.</returns>
@@ -707,16 +695,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public decimal? AsNullableDecimal() => Type == RealmValueType.Null ? null : AsDecimal();
 
     /// <summary>
-    /// Returns the stored value as a nullable <see cref="Decimal128"/>.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// Thrown if the underlying value is not of type <see cref="RealmValueType.Date"/> or <see cref="RealmValueType.Null"/>.
-    /// </exception>
-    /// <returns>A nullable 128-bit decimal number representing the value stored in the database.</returns>
-    public Decimal128? AsNullableDecimal128() => Type == RealmValueType.Null ? null : AsDecimal128();
-
-    /// <summary>
-    /// Returns the stored value as a nullable <see cref="MongoDB.Bson.ObjectId"/>.
+    /// Returns the stored value as a nullable <see cref="Realms.ObjectId"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// Thrown if the underlying value is not of type <see cref="RealmValueType.ObjectId"/> or <see cref="RealmValueType.Null"/>.
@@ -815,7 +794,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
             RealmValueType.Date => Operator.Convert<DateTimeOffset, T>(AsDate()),
             RealmValueType.Float => Operator.Convert<float, T>(AsFloat()),
             RealmValueType.Double => Operator.Convert<double, T>(AsDouble()),
-            RealmValueType.Decimal128 => Operator.Convert<Decimal128, T>(AsDecimal128()),
+            RealmValueType.Decimal128 => Operator.Convert<decimal, T>(AsDecimal()),
             RealmValueType.ObjectId => Operator.Convert<ObjectId, T>(AsObjectId()),
             RealmValueType.Guid => Operator.Convert<Guid, T>(AsGuid()),
             RealmValueType.Object => Operator.Convert<IRealmObjectBase, T>(AsIRealmObject()),
@@ -841,7 +820,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
             RealmValueType.Date => AsDate(),
             RealmValueType.Float => AsFloat(),
             RealmValueType.Double => AsDouble(),
-            RealmValueType.Decimal128 => AsDecimal128(),
+            RealmValueType.Decimal128 => AsDecimal(),
             RealmValueType.ObjectId => AsObjectId(),
             RealmValueType.Guid => AsGuid(),
             RealmValueType.Object => AsIRealmObject(),
@@ -911,7 +890,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
                 RealmValueType.Date => AsDate().GetHashCode(),
                 RealmValueType.Float => AsFloat().GetHashCode(),
                 RealmValueType.Double => AsDouble().GetHashCode(),
-                RealmValueType.Decimal128 => AsDecimal128().GetHashCode(),
+                RealmValueType.Decimal128 => AsDecimal().GetHashCode(),
                 RealmValueType.ObjectId => AsObjectId().GetHashCode(),
                 RealmValueType.Object => AsIRealmObject().GetHashCode(),
                 RealmValueType.List => AsList().GetHashCode(),
@@ -995,17 +974,10 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public static explicit operator decimal(RealmValue val) => val.AsDecimal();
 
     /// <summary>
-    /// Converts a <see cref="RealmValue"/> to <see cref="Decimal128"/>. Equivalent to <see cref="AsDecimal128"/>.
+    /// Converts a <see cref="RealmValue"/> to <see cref="Realms.ObjectId"/>. Equivalent to <see cref="AsObjectId"/>.
     /// </summary>
     /// <param name="val">The <see cref="RealmValue"/> to convert.</param>
-    /// <returns>The <see cref="Decimal128"/> stored in the <see cref="RealmValue"/>.</returns>
-    public static explicit operator Decimal128(RealmValue val) => val.AsDecimal128();
-
-    /// <summary>
-    /// Converts a <see cref="RealmValue"/> to <see cref="MongoDB.Bson.ObjectId"/>. Equivalent to <see cref="AsObjectId"/>.
-    /// </summary>
-    /// <param name="val">The <see cref="RealmValue"/> to convert.</param>
-    /// <returns>The <see cref="MongoDB.Bson.ObjectId"/> stored in the <see cref="RealmValue"/>.</returns>
+    /// <returns>The <see cref="Realms.ObjectId"/> stored in the <see cref="RealmValue"/>.</returns>
     public static explicit operator ObjectId(RealmValue val) => val.AsObjectId();
 
     /// <summary>
@@ -1086,17 +1058,10 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public static explicit operator decimal?(RealmValue val) => val.AsNullableDecimal();
 
     /// <summary>
-    /// Converts a <see cref="RealmValue"/> to <see cref="Decimal128">Decimal128?</see>. Equivalent to <see cref="AsNullableDecimal128"/>.
+    /// Converts a <see cref="RealmValue"/> to <see cref="Realms.ObjectId">ObjectId?</see>. Equivalent to <see cref="AsNullableObjectId"/>.
     /// </summary>
     /// <param name="val">The <see cref="RealmValue"/> to convert.</param>
-    /// <returns>The <see cref="Decimal128">Decimal128?</see> stored in the <see cref="RealmValue"/>.</returns>
-    public static explicit operator Decimal128?(RealmValue val) => val.AsNullableDecimal128();
-
-    /// <summary>
-    /// Converts a <see cref="RealmValue"/> to <see cref="MongoDB.Bson.ObjectId">ObjectId?</see>. Equivalent to <see cref="AsNullableObjectId"/>.
-    /// </summary>
-    /// <param name="val">The <see cref="RealmValue"/> to convert.</param>
-    /// <returns>The <see cref="MongoDB.Bson.ObjectId">ObjectId?</see> stored in the <see cref="RealmValue"/>.</returns>
+    /// <returns>The <see cref="Realms.ObjectId">ObjectId?</see> stored in the <see cref="RealmValue"/>.</returns>
     public static explicit operator ObjectId?(RealmValue val) => val.AsNullableObjectId();
 
     /// <summary>
@@ -1262,14 +1227,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public static implicit operator RealmValue(decimal val) => Decimal(val);
 
     /// <summary>
-    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="Decimal128"/>.
-    /// </summary>
-    /// <param name="val">The value to store in the <see cref="RealmValue"/>.</param>
-    /// <returns>A <see cref="RealmValue"/> containing the supplied <paramref name="val"/>.</returns>
-    public static implicit operator RealmValue(Decimal128 val) => Decimal(val);
-
-    /// <summary>
-    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="MongoDB.Bson.ObjectId"/>.
+    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="Realms.ObjectId"/>.
     /// </summary>
     /// <param name="val">The value to store in the <see cref="RealmValue"/>.</param>
     /// <returns>A <see cref="RealmValue"/> containing the supplied <paramref name="val"/>.</returns>
@@ -1353,14 +1311,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
     public static implicit operator RealmValue(decimal? val) => val == null ? Null : Decimal(val.Value);
 
     /// <summary>
-    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="Decimal128">Decimal128?</see>.
-    /// </summary>
-    /// <param name="val">The value to store in the <see cref="RealmValue"/>.</param>
-    /// <returns>A <see cref="RealmValue"/> containing the supplied <paramref name="val"/>.</returns>
-    public static implicit operator RealmValue(Decimal128? val) => val == null ? Null : Decimal(val.Value);
-
-    /// <summary>
-    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="MongoDB.Bson.ObjectId">ObjectId?</see>.
+    /// Implicitly constructs a <see cref="RealmValue"/> from <see cref="Realms.ObjectId">ObjectId?</see>.
     /// </summary>
     /// <param name="val">The value to store in the <see cref="RealmValue"/>.</param>
     /// <returns>A <see cref="RealmValue"/> containing the supplied <paramref name="val"/>.</returns>
@@ -1531,7 +1482,7 @@ public readonly struct RealmValue : IEquatable<RealmValue>
             RealmValueType.Date => AsDate() == other.AsDate(),
             RealmValueType.Float => AsFloat() == other.AsFloat(),
             RealmValueType.Double => AsDouble() == other.AsDouble(),
-            RealmValueType.Decimal128 => AsDecimal128() == other.AsDecimal128(),
+            RealmValueType.Decimal128 => AsDecimal() == other.AsDecimal(),
             RealmValueType.ObjectId => AsObjectId() == other.AsObjectId(),
             RealmValueType.Guid => AsGuid() == other.AsGuid(),
             RealmValueType.Object => AsIRealmObject().Equals(other.AsIRealmObject()),

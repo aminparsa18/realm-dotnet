@@ -21,7 +21,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
-using MongoDB.Bson;
+using Realms;
 
 namespace SourceGeneratorTests;
 
@@ -34,7 +34,6 @@ public static class CSharpSourceGeneratorVerifier<TSourceGenerator>
         public Test()
         {
             ReferenceAssemblies = new ReferenceAssemblies("net10.0", new PackageIdentity("Microsoft.NETCore.App.Ref", "10.0.0"), System.IO.Path.Combine("ref", "net10.0"));
-            TestState.AdditionalReferences.Add(typeof(ObjectId).Assembly.Location);
             TestState.AdditionalReferences.Add(typeof(Realms.Realm).Assembly.Location);
 
             // Removes the emission of the usual compiler diagnostics

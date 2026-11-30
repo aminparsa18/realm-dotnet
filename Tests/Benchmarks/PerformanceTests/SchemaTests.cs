@@ -21,7 +21,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BenchmarkDotNet.Attributes;
-using MongoDB.Bson;
 using Realms;
 using Realms.Schema;
 
@@ -143,7 +142,7 @@ namespace PerformanceTests
 
             public partial decimal DecimalProperty { get; set; }
 
-            public partial Decimal128 Decimal128Property { get; set; }
+            public partial decimal Decimal128Property { get; set; }
 
             public partial ObjectId ObjectIdProperty { get; set; }
 
@@ -177,7 +176,7 @@ namespace PerformanceTests
 
             public partial IList<decimal> DecimalProperty { get; }
 
-            public partial IList<Decimal128> Decimal128Property { get; }
+            public partial IList<decimal> Decimal128Property { get; }
 
             public partial IList<ObjectId> ObjectIdProperty { get; }
 
@@ -211,7 +210,7 @@ namespace PerformanceTests
 
             public partial ISet<decimal> DecimalProperty { get; }
 
-            public partial ISet<Decimal128> Decimal128Property { get; }
+            public partial ISet<decimal> Decimal128Property { get; }
 
             public partial ISet<ObjectId> ObjectIdProperty { get; }
 
@@ -245,7 +244,7 @@ namespace PerformanceTests
 
             public partial IDictionary<string, decimal> DecimalProperty { get; }
 
-            public partial IDictionary<string, Decimal128> Decimal128Property { get; }
+            public partial IDictionary<string, decimal> Decimal128Property { get; }
 
             public partial IDictionary<string, ObjectId> ObjectIdProperty { get; }
 
@@ -279,7 +278,7 @@ namespace PerformanceTests
 
             public partial decimal? DecimalProperty { get; set; }
 
-            public partial Decimal128? Decimal128Property { get; set; }
+            public partial decimal? Decimal128Property { get; set; }
 
             public partial ObjectId? ObjectIdProperty { get; set; }
 
@@ -313,7 +312,7 @@ namespace PerformanceTests
 
             public partial IList<decimal?> DecimalProperty { get; }
 
-            public partial IList<Decimal128?> Decimal128Property { get; }
+            public partial IList<decimal?> Decimal128Property { get; }
 
             public partial IList<ObjectId?> ObjectIdProperty { get; }
 
@@ -347,7 +346,7 @@ namespace PerformanceTests
 
             public partial ISet<decimal?> DecimalProperty { get; }
 
-            public partial ISet<Decimal128?> Decimal128Property { get; }
+            public partial ISet<decimal?> Decimal128Property { get; }
 
             public partial ISet<ObjectId?> ObjectIdProperty { get; }
 
@@ -381,7 +380,7 @@ namespace PerformanceTests
 
             public partial IDictionary<string, decimal?> DecimalProperty { get; }
 
-            public partial IDictionary<string, Decimal128?> Decimal128Property { get; }
+            public partial IDictionary<string, decimal?> Decimal128Property { get; }
 
             public partial IDictionary<string, ObjectId?> ObjectIdProperty { get; }
 

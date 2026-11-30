@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using MongoDB.Bson;
 using Xunit;
 
 namespace Realms.Tests.Database;
@@ -178,12 +177,12 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
     public static readonly object?[] NullableDecimalTestValues = GetNullableTestCases(_decimalValues);
 
-    private static readonly IEnumerable<Decimal128?[]> _decimal128Values = new[]
+    private static readonly IEnumerable<decimal?[]> _decimal128Values = new[]
     {
-        new Decimal128?[] { 1.4M },
-        new Decimal128?[] { null },
-        new Decimal128?[] { Decimal128.MinValue, decimal.MinValue, decimal.MaxValue, Decimal128.MaxValue, 0 },
-        new Decimal128?[] { -1, 3.4M, null, 5.3M, -23.424389584396384963M }
+        new decimal?[] { 1.4M },
+        new decimal?[] { null },
+        new decimal?[] { decimal.MinValue, decimal.MinValue, decimal.MaxValue, decimal.MaxValue, 0 },
+        new decimal?[] { -1, 3.4M, null, 5.3M, -23.424389584396384963M }
     };
 
     public static readonly object?[] Decimal128TestValues = GetTestCases(_decimal128Values);
@@ -347,7 +346,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Test_ManagedDecimal128List(Decimal128[] values)
+    public void Test_ManagedDecimal128List(decimal[] values)
     {
         RunManagedTests(obj => obj.Decimal128List, values);
     }
@@ -445,7 +444,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void Test_ManagedNullableDecimal128List(Decimal128?[] values)
+    public void Test_ManagedNullableDecimal128List(decimal?[] values)
     {
         RunManagedTests(obj => obj.NullableDecimal128List, values);
     }
@@ -599,7 +598,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Test_UnmanagedDecimal128List(Decimal128[] values)
+    public void Test_UnmanagedDecimal128List(decimal[] values)
     {
         RunUnmanagedTests(obj => obj.Decimal128List, values);
     }
@@ -683,7 +682,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void Test_UnmanagedNullableDecimal128List(Decimal128?[] values)
+    public void Test_UnmanagedNullableDecimal128List(decimal?[] values)
     {
         RunUnmanagedTests(obj => obj.NullableDecimal128List, values);
     }

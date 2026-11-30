@@ -18,7 +18,6 @@
 
 using System;
 using System.Linq;
-using MongoDB.Bson;
 using Xunit;
 
 namespace Realms.Tests.Database;
@@ -109,7 +108,7 @@ public class LINQvariableTests : PeopleTestsBase
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestData))]
-    public void Decimal128Tests(Decimal128 value, int expectGreater, int expectGreaterEqual, int expectLess, int expectLessEqual)
+    public void Decimal128Tests(decimal value, int expectGreater, int expectGreaterEqual, int expectLess, int expectLessEqual)
     {
         SeedDecimal128Data();
 
@@ -304,13 +303,13 @@ public class LINQvariableTests : PeopleTestsBase
 
     public static object[] Decimal128TestData =
     {
-        new object[] { Decimal128.MinValue, 6, 7, 0, 1 },
-        new object[] { new Decimal128(decimal.MinValue), 5, 6, 1, 2 },
-        new object[] { new Decimal128(3.5438693468936346437634743733M), 4, 4, 3, 3 },
-        new object[] { new Decimal128(3.5438693468936346437634743734M), 3, 4, 3, 4 },
-        new object[] { new Decimal128(3.5438693468936346437634743735M), 3, 3, 4, 4 },
-        new object[] { new Decimal128(decimal.MaxValue), 1, 2, 5, 6 },
-        new object[] { Decimal128.MaxValue, 0, 1, 6, 7 },
+        new object[] { decimal.MinValue, 6, 7, 0, 1 },
+        new object[] { System.Convert.ToDecimal(decimal.MinValue), 5, 6, 1, 2 },
+        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743733M), 4, 4, 3, 3 },
+        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743734M), 3, 4, 3, 4 },
+        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743735M), 3, 3, 4, 4 },
+        new object[] { System.Convert.ToDecimal(decimal.MaxValue), 1, 2, 5, 6 },
+        new object[] { decimal.MaxValue, 0, 1, 6, 7 },
     };
 
     private void SeedDecimalData()
@@ -328,7 +327,7 @@ public class LINQvariableTests : PeopleTestsBase
 
     private void SeedDecimal128Data()
     {
-        var decimal128SeedData = new Decimal128[] { Decimal128.MinValue, decimal.MinValue, 0, 3.5438693468936346437634743734M, 45, decimal.MaxValue, Decimal128.MaxValue };
+        var decimal128SeedData = new decimal[] { decimal.MinValue, decimal.MinValue, 0, 3.5438693468936346437634743734M, 45, decimal.MaxValue, decimal.MaxValue };
 
         _realm.Write(() =>
         {

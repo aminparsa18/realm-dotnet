@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using MongoDB.Bson;
 
 namespace Realms.Helpers;
 
@@ -43,7 +42,6 @@ internal static class Operator
         [(typeof(bool), typeof(RealmValue))] = new BoolRealmValueConverter(),
         [(typeof(DateTimeOffset), typeof(RealmValue))] = new DateTimeOffsetRealmValueConverter(),
         [(typeof(decimal), typeof(RealmValue))] = new DecimalRealmValueConverter(),
-        [(typeof(Decimal128), typeof(RealmValue))] = new Decimal128RealmValueConverter(),
         [(typeof(ObjectId), typeof(RealmValue))] = new ObjectIdRealmValueConverter(),
         [(typeof(Guid), typeof(RealmValue))] = new GuidRealmValueConverter(),
         [(typeof(char?), typeof(RealmValue))] = new NullableCharRealmValueConverter(),
@@ -56,7 +54,6 @@ internal static class Operator
         [(typeof(bool?), typeof(RealmValue))] = new NullableBoolRealmValueConverter(),
         [(typeof(DateTimeOffset?), typeof(RealmValue))] = new NullableDateTimeOffsetRealmValueConverter(),
         [(typeof(decimal?), typeof(RealmValue))] = new NullableDecimalRealmValueConverter(),
-        [(typeof(Decimal128?), typeof(RealmValue))] = new NullableDecimal128RealmValueConverter(),
         [(typeof(ObjectId?), typeof(RealmValue))] = new NullableObjectIdRealmValueConverter(),
         [(typeof(Guid?), typeof(RealmValue))] = new NullableGuidRealmValueConverter(),
         [(typeof(RealmInteger<byte>), typeof(RealmValue))] = new RealmIntegerByteRealmValueConverter(),
@@ -80,7 +77,6 @@ internal static class Operator
         [(typeof(RealmValue), typeof(bool))] = new RealmValueBoolConverter(),
         [(typeof(RealmValue), typeof(DateTimeOffset))] = new RealmValueDateTimeOffsetConverter(),
         [(typeof(RealmValue), typeof(decimal))] = new RealmValueDecimalConverter(),
-        [(typeof(RealmValue), typeof(Decimal128))] = new RealmValueDecimal128Converter(),
         [(typeof(RealmValue), typeof(ObjectId))] = new RealmValueObjectIdConverter(),
         [(typeof(RealmValue), typeof(Guid))] = new RealmValueGuidConverter(),
         [(typeof(RealmValue), typeof(char?))] = new RealmValueNullableCharConverter(),
@@ -93,7 +89,6 @@ internal static class Operator
         [(typeof(RealmValue), typeof(bool?))] = new RealmValueNullableBoolConverter(),
         [(typeof(RealmValue), typeof(DateTimeOffset?))] = new RealmValueNullableDateTimeOffsetConverter(),
         [(typeof(RealmValue), typeof(decimal?))] = new RealmValueNullableDecimalConverter(),
-        [(typeof(RealmValue), typeof(Decimal128?))] = new RealmValueNullableDecimal128Converter(),
         [(typeof(RealmValue), typeof(ObjectId?))] = new RealmValueNullableObjectIdConverter(),
         [(typeof(RealmValue), typeof(Guid?))] = new RealmValueNullableGuidConverter(),
         [(typeof(RealmValue), typeof(RealmInteger<byte>))] = new RealmValueRealmIntegerByteConverter(),
@@ -119,7 +114,6 @@ internal static class Operator
         [(typeof(char), typeof(float?))] = new CharNullableFloatConverter(),
         [(typeof(char), typeof(double?))] = new CharNullableDoubleConverter(),
         [(typeof(char), typeof(decimal?))] = new CharNullableDecimalConverter(),
-        [(typeof(char), typeof(Decimal128?))] = new CharNullableDecimal128Converter(),
         [(typeof(byte), typeof(char?))] = new ByteNullableCharConverter(),
         [(typeof(byte), typeof(byte?))] = new ByteNullableByteConverter(),
         [(typeof(byte), typeof(short?))] = new ByteNullableShortConverter(),
@@ -132,7 +126,6 @@ internal static class Operator
         [(typeof(byte), typeof(float?))] = new ByteNullableFloatConverter(),
         [(typeof(byte), typeof(double?))] = new ByteNullableDoubleConverter(),
         [(typeof(byte), typeof(decimal?))] = new ByteNullableDecimalConverter(),
-        [(typeof(byte), typeof(Decimal128?))] = new ByteNullableDecimal128Converter(),
         [(typeof(short), typeof(char?))] = new ShortNullableCharConverter(),
         [(typeof(short), typeof(byte?))] = new ShortNullableByteConverter(),
         [(typeof(short), typeof(short?))] = new ShortNullableShortConverter(),
@@ -145,7 +138,6 @@ internal static class Operator
         [(typeof(short), typeof(float?))] = new ShortNullableFloatConverter(),
         [(typeof(short), typeof(double?))] = new ShortNullableDoubleConverter(),
         [(typeof(short), typeof(decimal?))] = new ShortNullableDecimalConverter(),
-        [(typeof(short), typeof(Decimal128?))] = new ShortNullableDecimal128Converter(),
         [(typeof(int), typeof(char?))] = new IntNullableCharConverter(),
         [(typeof(int), typeof(byte?))] = new IntNullableByteConverter(),
         [(typeof(int), typeof(short?))] = new IntNullableShortConverter(),
@@ -158,7 +150,6 @@ internal static class Operator
         [(typeof(int), typeof(float?))] = new IntNullableFloatConverter(),
         [(typeof(int), typeof(double?))] = new IntNullableDoubleConverter(),
         [(typeof(int), typeof(decimal?))] = new IntNullableDecimalConverter(),
-        [(typeof(int), typeof(Decimal128?))] = new IntNullableDecimal128Converter(),
         [(typeof(long), typeof(char?))] = new LongNullableCharConverter(),
         [(typeof(long), typeof(byte?))] = new LongNullableByteConverter(),
         [(typeof(long), typeof(short?))] = new LongNullableShortConverter(),
@@ -171,7 +162,6 @@ internal static class Operator
         [(typeof(long), typeof(float?))] = new LongNullableFloatConverter(),
         [(typeof(long), typeof(double?))] = new LongNullableDoubleConverter(),
         [(typeof(long), typeof(decimal?))] = new LongNullableDecimalConverter(),
-        [(typeof(long), typeof(Decimal128?))] = new LongNullableDecimal128Converter(),
         [(typeof(RealmInteger<byte>), typeof(char?))] = new RealmIntegerByteNullableCharConverter(),
         [(typeof(RealmInteger<byte>), typeof(byte?))] = new RealmIntegerByteNullableByteConverter(),
         [(typeof(RealmInteger<byte>), typeof(short?))] = new RealmIntegerByteNullableShortConverter(),
@@ -184,7 +174,6 @@ internal static class Operator
         [(typeof(RealmInteger<byte>), typeof(float?))] = new RealmIntegerByteNullableFloatConverter(),
         [(typeof(RealmInteger<byte>), typeof(double?))] = new RealmIntegerByteNullableDoubleConverter(),
         [(typeof(RealmInteger<byte>), typeof(decimal?))] = new RealmIntegerByteNullableDecimalConverter(),
-        [(typeof(RealmInteger<byte>), typeof(Decimal128?))] = new RealmIntegerByteNullableDecimal128Converter(),
         [(typeof(RealmInteger<short>), typeof(char?))] = new RealmIntegerShortNullableCharConverter(),
         [(typeof(RealmInteger<short>), typeof(byte?))] = new RealmIntegerShortNullableByteConverter(),
         [(typeof(RealmInteger<short>), typeof(short?))] = new RealmIntegerShortNullableShortConverter(),
@@ -197,7 +186,6 @@ internal static class Operator
         [(typeof(RealmInteger<short>), typeof(float?))] = new RealmIntegerShortNullableFloatConverter(),
         [(typeof(RealmInteger<short>), typeof(double?))] = new RealmIntegerShortNullableDoubleConverter(),
         [(typeof(RealmInteger<short>), typeof(decimal?))] = new RealmIntegerShortNullableDecimalConverter(),
-        [(typeof(RealmInteger<short>), typeof(Decimal128?))] = new RealmIntegerShortNullableDecimal128Converter(),
         [(typeof(RealmInteger<int>), typeof(char?))] = new RealmIntegerIntNullableCharConverter(),
         [(typeof(RealmInteger<int>), typeof(byte?))] = new RealmIntegerIntNullableByteConverter(),
         [(typeof(RealmInteger<int>), typeof(short?))] = new RealmIntegerIntNullableShortConverter(),
@@ -210,7 +198,6 @@ internal static class Operator
         [(typeof(RealmInteger<int>), typeof(float?))] = new RealmIntegerIntNullableFloatConverter(),
         [(typeof(RealmInteger<int>), typeof(double?))] = new RealmIntegerIntNullableDoubleConverter(),
         [(typeof(RealmInteger<int>), typeof(decimal?))] = new RealmIntegerIntNullableDecimalConverter(),
-        [(typeof(RealmInteger<int>), typeof(Decimal128?))] = new RealmIntegerIntNullableDecimal128Converter(),
         [(typeof(RealmInteger<long>), typeof(char?))] = new RealmIntegerLongNullableCharConverter(),
         [(typeof(RealmInteger<long>), typeof(byte?))] = new RealmIntegerLongNullableByteConverter(),
         [(typeof(RealmInteger<long>), typeof(short?))] = new RealmIntegerLongNullableShortConverter(),
@@ -223,7 +210,6 @@ internal static class Operator
         [(typeof(RealmInteger<long>), typeof(float?))] = new RealmIntegerLongNullableFloatConverter(),
         [(typeof(RealmInteger<long>), typeof(double?))] = new RealmIntegerLongNullableDoubleConverter(),
         [(typeof(RealmInteger<long>), typeof(decimal?))] = new RealmIntegerLongNullableDecimalConverter(),
-        [(typeof(RealmInteger<long>), typeof(Decimal128?))] = new RealmIntegerLongNullableDecimal128Converter(),
         [(typeof(char), typeof(byte))] = new CharByteConverter(),
         [(typeof(char), typeof(short))] = new CharShortConverter(),
         [(typeof(char), typeof(int))] = new CharIntConverter(),
@@ -235,7 +221,6 @@ internal static class Operator
         [(typeof(char), typeof(float))] = new CharFloatConverter(),
         [(typeof(char), typeof(double))] = new CharDoubleConverter(),
         [(typeof(char), typeof(decimal))] = new CharDecimalConverter(),
-        [(typeof(char), typeof(Decimal128))] = new CharDecimal128Converter(),
         [(typeof(byte), typeof(char))] = new ByteCharConverter(),
         [(typeof(byte), typeof(short))] = new ByteShortConverter(),
         [(typeof(byte), typeof(int))] = new ByteIntConverter(),
@@ -247,7 +232,6 @@ internal static class Operator
         [(typeof(byte), typeof(float))] = new ByteFloatConverter(),
         [(typeof(byte), typeof(double))] = new ByteDoubleConverter(),
         [(typeof(byte), typeof(decimal))] = new ByteDecimalConverter(),
-        [(typeof(byte), typeof(Decimal128))] = new ByteDecimal128Converter(),
         [(typeof(short), typeof(char))] = new ShortCharConverter(),
         [(typeof(short), typeof(byte))] = new ShortByteConverter(),
         [(typeof(short), typeof(int))] = new ShortIntConverter(),
@@ -259,7 +243,6 @@ internal static class Operator
         [(typeof(short), typeof(float))] = new ShortFloatConverter(),
         [(typeof(short), typeof(double))] = new ShortDoubleConverter(),
         [(typeof(short), typeof(decimal))] = new ShortDecimalConverter(),
-        [(typeof(short), typeof(Decimal128))] = new ShortDecimal128Converter(),
         [(typeof(int), typeof(char))] = new IntCharConverter(),
         [(typeof(int), typeof(byte))] = new IntByteConverter(),
         [(typeof(int), typeof(short))] = new IntShortConverter(),
@@ -271,7 +254,6 @@ internal static class Operator
         [(typeof(int), typeof(float))] = new IntFloatConverter(),
         [(typeof(int), typeof(double))] = new IntDoubleConverter(),
         [(typeof(int), typeof(decimal))] = new IntDecimalConverter(),
-        [(typeof(int), typeof(Decimal128))] = new IntDecimal128Converter(),
         [(typeof(long), typeof(char))] = new LongCharConverter(),
         [(typeof(long), typeof(byte))] = new LongByteConverter(),
         [(typeof(long), typeof(short))] = new LongShortConverter(),
@@ -283,7 +265,6 @@ internal static class Operator
         [(typeof(long), typeof(float))] = new LongFloatConverter(),
         [(typeof(long), typeof(double))] = new LongDoubleConverter(),
         [(typeof(long), typeof(decimal))] = new LongDecimalConverter(),
-        [(typeof(long), typeof(Decimal128))] = new LongDecimal128Converter(),
         [(typeof(RealmInteger<byte>), typeof(char))] = new RealmIntegerByteCharConverter(),
         [(typeof(RealmInteger<byte>), typeof(byte))] = new RealmIntegerByteByteConverter(),
         [(typeof(RealmInteger<byte>), typeof(short))] = new RealmIntegerByteShortConverter(),
@@ -295,7 +276,6 @@ internal static class Operator
         [(typeof(RealmInteger<byte>), typeof(float))] = new RealmIntegerByteFloatConverter(),
         [(typeof(RealmInteger<byte>), typeof(double))] = new RealmIntegerByteDoubleConverter(),
         [(typeof(RealmInteger<byte>), typeof(decimal))] = new RealmIntegerByteDecimalConverter(),
-        [(typeof(RealmInteger<byte>), typeof(Decimal128))] = new RealmIntegerByteDecimal128Converter(),
         [(typeof(RealmInteger<short>), typeof(char))] = new RealmIntegerShortCharConverter(),
         [(typeof(RealmInteger<short>), typeof(byte))] = new RealmIntegerShortByteConverter(),
         [(typeof(RealmInteger<short>), typeof(short))] = new RealmIntegerShortShortConverter(),
@@ -307,7 +287,6 @@ internal static class Operator
         [(typeof(RealmInteger<short>), typeof(float))] = new RealmIntegerShortFloatConverter(),
         [(typeof(RealmInteger<short>), typeof(double))] = new RealmIntegerShortDoubleConverter(),
         [(typeof(RealmInteger<short>), typeof(decimal))] = new RealmIntegerShortDecimalConverter(),
-        [(typeof(RealmInteger<short>), typeof(Decimal128))] = new RealmIntegerShortDecimal128Converter(),
         [(typeof(RealmInteger<int>), typeof(char))] = new RealmIntegerIntCharConverter(),
         [(typeof(RealmInteger<int>), typeof(byte))] = new RealmIntegerIntByteConverter(),
         [(typeof(RealmInteger<int>), typeof(short))] = new RealmIntegerIntShortConverter(),
@@ -319,7 +298,6 @@ internal static class Operator
         [(typeof(RealmInteger<int>), typeof(float))] = new RealmIntegerIntFloatConverter(),
         [(typeof(RealmInteger<int>), typeof(double))] = new RealmIntegerIntDoubleConverter(),
         [(typeof(RealmInteger<int>), typeof(decimal))] = new RealmIntegerIntDecimalConverter(),
-        [(typeof(RealmInteger<int>), typeof(Decimal128))] = new RealmIntegerIntDecimal128Converter(),
         [(typeof(RealmInteger<long>), typeof(char))] = new RealmIntegerLongCharConverter(),
         [(typeof(RealmInteger<long>), typeof(byte))] = new RealmIntegerLongByteConverter(),
         [(typeof(RealmInteger<long>), typeof(short))] = new RealmIntegerLongShortConverter(),
@@ -331,35 +309,21 @@ internal static class Operator
         [(typeof(RealmInteger<long>), typeof(float))] = new RealmIntegerLongFloatConverter(),
         [(typeof(RealmInteger<long>), typeof(double))] = new RealmIntegerLongDoubleConverter(),
         [(typeof(RealmInteger<long>), typeof(decimal))] = new RealmIntegerLongDecimalConverter(),
-        [(typeof(RealmInteger<long>), typeof(Decimal128))] = new RealmIntegerLongDecimal128Converter(),
         [(typeof(float), typeof(float?))] = new FloatNullableFloatConverter(),
         [(typeof(float), typeof(double?))] = new FloatNullableDoubleConverter(),
         [(typeof(float), typeof(decimal?))] = new FloatNullableDecimalConverter(),
-        [(typeof(float), typeof(Decimal128?))] = new FloatNullableDecimal128Converter(),
         [(typeof(double), typeof(float?))] = new DoubleNullableFloatConverter(),
         [(typeof(double), typeof(double?))] = new DoubleNullableDoubleConverter(),
         [(typeof(double), typeof(decimal?))] = new DoubleNullableDecimalConverter(),
-        [(typeof(double), typeof(Decimal128?))] = new DoubleNullableDecimal128Converter(),
         [(typeof(decimal), typeof(float?))] = new DecimalNullableFloatConverter(),
         [(typeof(decimal), typeof(double?))] = new DecimalNullableDoubleConverter(),
         [(typeof(decimal), typeof(decimal?))] = new DecimalNullableDecimalConverter(),
-        [(typeof(decimal), typeof(Decimal128?))] = new DecimalNullableDecimal128Converter(),
-        [(typeof(Decimal128), typeof(float?))] = new Decimal128NullableFloatConverter(),
-        [(typeof(Decimal128), typeof(double?))] = new Decimal128NullableDoubleConverter(),
-        [(typeof(Decimal128), typeof(decimal?))] = new Decimal128NullableDecimalConverter(),
-        [(typeof(Decimal128), typeof(Decimal128?))] = new Decimal128NullableDecimal128Converter(),
         [(typeof(float), typeof(double))] = new FloatDoubleConverter(),
         [(typeof(float), typeof(decimal))] = new FloatDecimalConverter(),
-        [(typeof(float), typeof(Decimal128))] = new FloatDecimal128Converter(),
         [(typeof(double), typeof(float))] = new DoubleFloatConverter(),
         [(typeof(double), typeof(decimal))] = new DoubleDecimalConverter(),
-        [(typeof(double), typeof(Decimal128))] = new DoubleDecimal128Converter(),
         [(typeof(decimal), typeof(float))] = new DecimalFloatConverter(),
         [(typeof(decimal), typeof(double))] = new DecimalDoubleConverter(),
-        [(typeof(decimal), typeof(Decimal128))] = new DecimalDecimal128Converter(),
-        [(typeof(Decimal128), typeof(float))] = new Decimal128FloatConverter(),
-        [(typeof(Decimal128), typeof(double))] = new Decimal128DoubleConverter(),
-        [(typeof(Decimal128), typeof(decimal))] = new Decimal128DecimalConverter(),
         [(typeof(RealmValue), typeof(IRealmObjectBase))] = new RealmValueIRealmObjectBaseConverter(),
         [(typeof(IRealmObjectBase), typeof(RealmValue))] = new IRealmObjectBaseRealmValueConverter(),
         [(typeof(IList<RealmValue>), typeof(RealmValue))] = new IListRealmValueConverter(),
@@ -666,11 +630,6 @@ internal static class Operator
         public override RealmValue Convert(decimal value) => value;
     }
 
-    private class Decimal128RealmValueConverter : SpecializedConverterBase<Decimal128, RealmValue>
-    {
-        public override RealmValue Convert(Decimal128 value) => value;
-    }
-
     private class ObjectIdRealmValueConverter : SpecializedConverterBase<ObjectId, RealmValue>
     {
         public override RealmValue Convert(ObjectId value) => value;
@@ -729,11 +688,6 @@ internal static class Operator
     private class NullableDecimalRealmValueConverter : SpecializedConverterBase<decimal?, RealmValue>
     {
         public override RealmValue Convert(decimal? value) => value;
-    }
-
-    private class NullableDecimal128RealmValueConverter : SpecializedConverterBase<Decimal128?, RealmValue>
-    {
-        public override RealmValue Convert(Decimal128? value) => value;
     }
 
     private class NullableObjectIdRealmValueConverter : SpecializedConverterBase<ObjectId?, RealmValue>
@@ -869,11 +823,6 @@ internal static class Operator
         public override decimal Convert(RealmValue value) => (decimal)value;
     }
 
-    private class RealmValueDecimal128Converter : SpecializedConverterBase<RealmValue, Decimal128>
-    {
-        public override Decimal128 Convert(RealmValue value) => (Decimal128)value;
-    }
-
     private class RealmValueObjectIdConverter : SpecializedConverterBase<RealmValue, ObjectId>
     {
         public override ObjectId Convert(RealmValue value) => (ObjectId)value;
@@ -932,11 +881,6 @@ internal static class Operator
     private class RealmValueNullableDecimalConverter : SpecializedConverterBase<RealmValue, decimal?>
     {
         public override decimal? Convert(RealmValue value) => (decimal?)value;
-    }
-
-    private class RealmValueNullableDecimal128Converter : SpecializedConverterBase<RealmValue, Decimal128?>
-    {
-        public override Decimal128? Convert(RealmValue value) => (Decimal128?)value;
     }
 
     private class RealmValueNullableObjectIdConverter : SpecializedConverterBase<RealmValue, ObjectId?>
@@ -1082,11 +1026,6 @@ internal static class Operator
         public override decimal? Convert(char value) => value;
     }
 
-    private class CharNullableDecimal128Converter : SpecializedConverterBase<char, Decimal128?>
-    {
-        public override Decimal128? Convert(char value) => value;
-    }
-
     private class ByteNullableCharConverter : SpecializedConverterBase<byte, char?>
     {
         public override char? Convert(byte value) => (char)value;
@@ -1145,11 +1084,6 @@ internal static class Operator
     private class ByteNullableDecimalConverter : SpecializedConverterBase<byte, decimal?>
     {
         public override decimal? Convert(byte value) => value;
-    }
-
-    private class ByteNullableDecimal128Converter : SpecializedConverterBase<byte, Decimal128?>
-    {
-        public override Decimal128? Convert(byte value) => value;
     }
 
     private class ShortNullableCharConverter : SpecializedConverterBase<short, char?>
@@ -1212,11 +1146,6 @@ internal static class Operator
         public override decimal? Convert(short value) => value;
     }
 
-    private class ShortNullableDecimal128Converter : SpecializedConverterBase<short, Decimal128?>
-    {
-        public override Decimal128? Convert(short value) => value;
-    }
-
     private class IntNullableCharConverter : SpecializedConverterBase<int, char?>
     {
         public override char? Convert(int value) => (char)value;
@@ -1275,11 +1204,6 @@ internal static class Operator
     private class IntNullableDecimalConverter : SpecializedConverterBase<int, decimal?>
     {
         public override decimal? Convert(int value) => value;
-    }
-
-    private class IntNullableDecimal128Converter : SpecializedConverterBase<int, Decimal128?>
-    {
-        public override Decimal128? Convert(int value) => value;
     }
 
     private class LongNullableCharConverter : SpecializedConverterBase<long, char?>
@@ -1342,11 +1266,6 @@ internal static class Operator
         public override decimal? Convert(long value) => value;
     }
 
-    private class LongNullableDecimal128Converter : SpecializedConverterBase<long, Decimal128?>
-    {
-        public override Decimal128? Convert(long value) => value;
-    }
-
     private class RealmIntegerByteNullableCharConverter : SpecializedConverterBase<RealmInteger<byte>, char?>
     {
         public override char? Convert(RealmInteger<byte> value) => (char)(byte)value;
@@ -1405,11 +1324,6 @@ internal static class Operator
     private class RealmIntegerByteNullableDecimalConverter : SpecializedConverterBase<RealmInteger<byte>, decimal?>
     {
         public override decimal? Convert(RealmInteger<byte> value) => value;
-    }
-
-    private class RealmIntegerByteNullableDecimal128Converter : SpecializedConverterBase<RealmInteger<byte>, Decimal128?>
-    {
-        public override Decimal128? Convert(RealmInteger<byte> value) => (byte)value;
     }
 
     private class RealmIntegerShortNullableCharConverter : SpecializedConverterBase<RealmInteger<short>, char?>
@@ -1472,11 +1386,6 @@ internal static class Operator
         public override decimal? Convert(RealmInteger<short> value) => value;
     }
 
-    private class RealmIntegerShortNullableDecimal128Converter : SpecializedConverterBase<RealmInteger<short>, Decimal128?>
-    {
-        public override Decimal128? Convert(RealmInteger<short> value) => (short)value;
-    }
-
     private class RealmIntegerIntNullableCharConverter : SpecializedConverterBase<RealmInteger<int>, char?>
     {
         public override char? Convert(RealmInteger<int> value) => (char)value;
@@ -1535,11 +1444,6 @@ internal static class Operator
     private class RealmIntegerIntNullableDecimalConverter : SpecializedConverterBase<RealmInteger<int>, decimal?>
     {
         public override decimal? Convert(RealmInteger<int> value) => value;
-    }
-
-    private class RealmIntegerIntNullableDecimal128Converter : SpecializedConverterBase<RealmInteger<int>, Decimal128?>
-    {
-        public override Decimal128? Convert(RealmInteger<int> value) => (int)value;
     }
 
     private class RealmIntegerLongNullableCharConverter : SpecializedConverterBase<RealmInteger<long>, char?>
@@ -1602,11 +1506,6 @@ internal static class Operator
         public override decimal? Convert(RealmInteger<long> value) => value;
     }
 
-    private class RealmIntegerLongNullableDecimal128Converter : SpecializedConverterBase<RealmInteger<long>, Decimal128?>
-    {
-        public override Decimal128? Convert(RealmInteger<long> value) => (long)value;
-    }
-
     private class CharByteConverter : SpecializedConverterBase<char, byte>
     {
         public override byte Convert(char value) => (byte)value;
@@ -1660,11 +1559,6 @@ internal static class Operator
     private class CharDecimalConverter : SpecializedConverterBase<char, decimal>
     {
         public override decimal Convert(char value) => value;
-    }
-
-    private class CharDecimal128Converter : SpecializedConverterBase<char, Decimal128>
-    {
-        public override Decimal128 Convert(char value) => value;
     }
 
     private class ByteCharConverter : SpecializedConverterBase<byte, char>
@@ -1722,11 +1616,6 @@ internal static class Operator
         public override decimal Convert(byte value) => value;
     }
 
-    private class ByteDecimal128Converter : SpecializedConverterBase<byte, Decimal128>
-    {
-        public override Decimal128 Convert(byte value) => value;
-    }
-
     private class ShortCharConverter : SpecializedConverterBase<short, char>
     {
         public override char Convert(short value) => (char)value;
@@ -1780,11 +1669,6 @@ internal static class Operator
     private class ShortDecimalConverter : SpecializedConverterBase<short, decimal>
     {
         public override decimal Convert(short value) => value;
-    }
-
-    private class ShortDecimal128Converter : SpecializedConverterBase<short, Decimal128>
-    {
-        public override Decimal128 Convert(short value) => value;
     }
 
     private class IntCharConverter : SpecializedConverterBase<int, char>
@@ -1842,11 +1726,6 @@ internal static class Operator
         public override decimal Convert(int value) => value;
     }
 
-    private class IntDecimal128Converter : SpecializedConverterBase<int, Decimal128>
-    {
-        public override Decimal128 Convert(int value) => value;
-    }
-
     private class LongCharConverter : SpecializedConverterBase<long, char>
     {
         public override char Convert(long value) => (char)value;
@@ -1900,11 +1779,6 @@ internal static class Operator
     private class LongDecimalConverter : SpecializedConverterBase<long, decimal>
     {
         public override decimal Convert(long value) => value;
-    }
-
-    private class LongDecimal128Converter : SpecializedConverterBase<long, Decimal128>
-    {
-        public override Decimal128 Convert(long value) => value;
     }
 
     private class RealmIntegerByteCharConverter : SpecializedConverterBase<RealmInteger<byte>, char>
@@ -1962,11 +1836,6 @@ internal static class Operator
         public override decimal Convert(RealmInteger<byte> value) => value;
     }
 
-    private class RealmIntegerByteDecimal128Converter : SpecializedConverterBase<RealmInteger<byte>, Decimal128>
-    {
-        public override Decimal128 Convert(RealmInteger<byte> value) => (byte)value;
-    }
-
     private class RealmIntegerShortCharConverter : SpecializedConverterBase<RealmInteger<short>, char>
     {
         public override char Convert(RealmInteger<short> value) => (char)(short)value;
@@ -2020,11 +1889,6 @@ internal static class Operator
     private class RealmIntegerShortDecimalConverter : SpecializedConverterBase<RealmInteger<short>, decimal>
     {
         public override decimal Convert(RealmInteger<short> value) => value;
-    }
-
-    private class RealmIntegerShortDecimal128Converter : SpecializedConverterBase<RealmInteger<short>, Decimal128>
-    {
-        public override Decimal128 Convert(RealmInteger<short> value) => (short)value;
     }
 
     private class RealmIntegerIntCharConverter : SpecializedConverterBase<RealmInteger<int>, char>
@@ -2082,11 +1946,6 @@ internal static class Operator
         public override decimal Convert(RealmInteger<int> value) => value;
     }
 
-    private class RealmIntegerIntDecimal128Converter : SpecializedConverterBase<RealmInteger<int>, Decimal128>
-    {
-        public override Decimal128 Convert(RealmInteger<int> value) => (int)value;
-    }
-
     private class RealmIntegerLongCharConverter : SpecializedConverterBase<RealmInteger<long>, char>
     {
         public override char Convert(RealmInteger<long> value) => (char)value;
@@ -2142,11 +2001,6 @@ internal static class Operator
         public override decimal Convert(RealmInteger<long> value) => value;
     }
 
-    private class RealmIntegerLongDecimal128Converter : SpecializedConverterBase<RealmInteger<long>, Decimal128>
-    {
-        public override Decimal128 Convert(RealmInteger<long> value) => (long)value;
-    }
-
     #endregion Integral Converters
 
     #region Floating Point Converters
@@ -2166,11 +2020,6 @@ internal static class Operator
         public override decimal? Convert(float value) => (decimal)value;
     }
 
-    private class FloatNullableDecimal128Converter : SpecializedConverterBase<float, Decimal128?>
-    {
-        public override Decimal128? Convert(float value) => (Decimal128)value;
-    }
-
     private class DoubleNullableFloatConverter : SpecializedConverterBase<double, float?>
     {
         public override float? Convert(double value) => (float)value;
@@ -2184,11 +2033,6 @@ internal static class Operator
     private class DoubleNullableDecimalConverter : SpecializedConverterBase<double, decimal?>
     {
         public override decimal? Convert(double value) => (decimal)value;
-    }
-
-    private class DoubleNullableDecimal128Converter : SpecializedConverterBase<double, Decimal128?>
-    {
-        public override Decimal128? Convert(double value) => (Decimal128)value;
     }
 
     private class DecimalNullableFloatConverter : SpecializedConverterBase<decimal, float?>
@@ -2206,31 +2050,6 @@ internal static class Operator
         public override decimal? Convert(decimal value) => value;
     }
 
-    private class DecimalNullableDecimal128Converter : SpecializedConverterBase<decimal, Decimal128?>
-    {
-        public override Decimal128? Convert(decimal value) => value;
-    }
-
-    private class Decimal128NullableFloatConverter : SpecializedConverterBase<Decimal128, float?>
-    {
-        public override float? Convert(Decimal128 value) => (float)value;
-    }
-
-    private class Decimal128NullableDoubleConverter : SpecializedConverterBase<Decimal128, double?>
-    {
-        public override double? Convert(Decimal128 value) => (double)value;
-    }
-
-    private class Decimal128NullableDecimalConverter : SpecializedConverterBase<Decimal128, decimal?>
-    {
-        public override decimal? Convert(Decimal128 value) => (decimal)value;
-    }
-
-    private class Decimal128NullableDecimal128Converter : SpecializedConverterBase<Decimal128, Decimal128?>
-    {
-        public override Decimal128? Convert(Decimal128 value) => value;
-    }
-
     private class FloatDoubleConverter : SpecializedConverterBase<float, double>
     {
         public override double Convert(float value) => value;
@@ -2239,11 +2058,6 @@ internal static class Operator
     private class FloatDecimalConverter : SpecializedConverterBase<float, decimal>
     {
         public override decimal Convert(float value) => (decimal)value;
-    }
-
-    private class FloatDecimal128Converter : SpecializedConverterBase<float, Decimal128>
-    {
-        public override Decimal128 Convert(float value) => (Decimal128)value;
     }
 
     private class DoubleFloatConverter : SpecializedConverterBase<double, float>
@@ -2256,11 +2070,6 @@ internal static class Operator
         public override decimal Convert(double value) => (decimal)value;
     }
 
-    private class DoubleDecimal128Converter : SpecializedConverterBase<double, Decimal128>
-    {
-        public override Decimal128 Convert(double value) => (Decimal128)value;
-    }
-
     private class DecimalFloatConverter : SpecializedConverterBase<decimal, float>
     {
         public override float Convert(decimal value) => (float)value;
@@ -2269,26 +2078,6 @@ internal static class Operator
     private class DecimalDoubleConverter : SpecializedConverterBase<decimal, double>
     {
         public override double Convert(decimal value) => (double)value;
-    }
-
-    private class DecimalDecimal128Converter : SpecializedConverterBase<decimal, Decimal128>
-    {
-        public override Decimal128 Convert(decimal value) => value;
-    }
-
-    private class Decimal128FloatConverter : SpecializedConverterBase<Decimal128, float>
-    {
-        public override float Convert(Decimal128 value) => (float)value;
-    }
-
-    private class Decimal128DoubleConverter : SpecializedConverterBase<Decimal128, double>
-    {
-        public override double Convert(Decimal128 value) => (double)value;
-    }
-
-    private class Decimal128DecimalConverter : SpecializedConverterBase<Decimal128, decimal>
-    {
-        public override decimal Convert(Decimal128 value) => (decimal)value;
     }
 
     #endregion Floating Point Converters

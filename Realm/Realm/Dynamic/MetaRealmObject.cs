@@ -22,7 +22,6 @@ using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using MongoDB.Bson;
 using Realms.Exceptions;
 using Realms.Extensions;
 using Realms.Helpers;
@@ -96,7 +95,7 @@ internal class MetaRealmObject : DynamicMetaObject
                 PropertyType.Data => GetGetMethod(DummyHandle.GetList<byte[]>),
                 PropertyType.Date => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetList<DateTimeOffset?>) : GetGetMethod(DummyHandle.GetList<DateTimeOffset>),
                 PropertyType.ObjectId => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetList<ObjectId?>) : GetGetMethod(DummyHandle.GetList<ObjectId>),
-                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetList<Decimal128?>) : GetGetMethod(DummyHandle.GetList<Decimal128>),
+                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetList<decimal?>) : GetGetMethod(DummyHandle.GetList<decimal>),
                 PropertyType.Guid => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetList<Guid?>) : GetGetMethod(DummyHandle.GetList<Guid>),
                 PropertyType.Object => GetObjectGetCollectionMethod(property, CollectionType.List),
                 _ => throw new NotSupportedException($"Unable to get a list of {property.Type.UnderlyingType()}."),
@@ -119,7 +118,7 @@ internal class MetaRealmObject : DynamicMetaObject
                 PropertyType.Date => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetSet<DateTimeOffset?>) : GetGetMethod(DummyHandle.GetSet<DateTimeOffset>),
                 PropertyType.Object => GetObjectGetCollectionMethod(property, CollectionType.Set),
                 PropertyType.ObjectId => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetSet<ObjectId?>) : GetGetMethod(DummyHandle.GetSet<ObjectId>),
-                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetSet<Decimal128?>) : GetGetMethod(DummyHandle.GetSet<Decimal128>),
+                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetSet<decimal?>) : GetGetMethod(DummyHandle.GetSet<decimal>),
                 PropertyType.Guid => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetSet<Guid?>) : GetGetMethod(DummyHandle.GetSet<Guid>),
                 _ => throw new NotSupportedException($"Unable to get a set of {property.Type.UnderlyingType()}."),
             };
@@ -141,7 +140,7 @@ internal class MetaRealmObject : DynamicMetaObject
                 PropertyType.Date => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetDictionary<DateTimeOffset?>) : GetGetMethod(DummyHandle.GetDictionary<DateTimeOffset>),
                 PropertyType.Object => GetObjectGetCollectionMethod(property, CollectionType.Dictionary),
                 PropertyType.ObjectId => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetDictionary<ObjectId?>) : GetGetMethod(DummyHandle.GetDictionary<ObjectId>),
-                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetDictionary<Decimal128?>) : GetGetMethod(DummyHandle.GetDictionary<Decimal128>),
+                PropertyType.Decimal => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetDictionary<decimal?>) : GetGetMethod(DummyHandle.GetDictionary<decimal>),
                 PropertyType.Guid => property.Type.IsNullable() ? GetGetMethod(DummyHandle.GetDictionary<Guid?>) : GetGetMethod(DummyHandle.GetDictionary<Guid>),
                 _ => throw new NotSupportedException($"Unable to get a dictionary of {property.Type.UnderlyingType()}."),
             };

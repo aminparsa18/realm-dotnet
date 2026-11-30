@@ -4,7 +4,6 @@
   </PropertyGroup>
   <!-- Realm runtime and tooling -->
   <ItemGroup>
-    <PackageVersion Include="MongoDB.Bson" Version="3.14.1" />
     <PackageVersion Include="PolySharp" Version="1.17.1" />
   </ItemGroup>
   <!-- Build infrastructure -->

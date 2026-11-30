@@ -24,7 +24,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
-using MongoDB.Bson;
 using Realms.Dynamic;
 using Realms.Helpers;
 
@@ -412,13 +411,16 @@ public class RealmSet<T> : RealmCollectionBase<T>, ISet<T>, IDynamicMetaObjectPr
     {
         public override bool Equals(RealmValue x, RealmValue y)
         {
-            // We're converting numeric types to Decimal128 as it can hold the entire range
-            // of long, float, and double
             if (x.Type.IsNumeric() && y.Type.IsNumeric())
             {
-                var decimalX = x.As<Decimal128>();
-                var decimalY = x.As<Decimal128>();
-                return decimalX == decimalY;
+                // Compare as decimal when both values fit, so large longs and decimals keep their precision.
+                // Floats and doubles outside decimal's range (or NaN/infinity) are compared as doubles.
+                if (TryGetDecimal(x, out var decimalX) && TryGetDecimal(y, out var decimalY))
+                {
+                    return decimalX == decimalY;
+                }
+
+                return x.As<double>() == y.As<double>();
             }
 
             return x == y;
@@ -426,14 +428,36 @@ public class RealmSet<T> : RealmCollectionBase<T>, ISet<T>, IDynamicMetaObjectPr
 
         public override int GetHashCode(RealmValue obj)
         {
-            // We're getting the hashcode of numeric types by casting them to double
-            // because Decimal128's hashcode function is incorrect: https://jira.mongodb.org/browse/CSHARP-3288
+            // Numeric values of different types can be equal (e.g. 1 and 1.0), so they must hash the same way.
             if (obj.Type.IsNumeric())
             {
                 return obj.As<double>().GetHashCode();
             }
 
             return obj.GetHashCode();
+        }
+
+        private static bool TryGetDecimal(RealmValue value, out decimal result)
+        {
+            switch (value.Type)
+            {
+                case RealmValueType.Int:
+                    result = value.AsInt64();
+                    return true;
+                case RealmValueType.Decimal128:
+                    result = value.AsDecimal();
+                    return true;
+                default:
+                    var asDouble = value.As<double>();
+                    if (double.IsFinite(asDouble) && Math.Abs(asDouble) < (double)decimal.MaxValue)
+                    {
+                        result = (decimal)asDouble;
+                        return true;
+                    }
+
+                    result = default;
+                    return false;
+            }
         }
     }
 }

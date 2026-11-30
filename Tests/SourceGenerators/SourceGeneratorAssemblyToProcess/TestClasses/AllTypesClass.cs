@@ -18,7 +18,6 @@
 
 using System;
 using System.Collections.Generic;
-using MongoDB.Bson;
 using Realms;
 
 namespace SourceGeneratorAssemblyToProcess
@@ -45,7 +44,7 @@ namespace SourceGeneratorAssemblyToProcess
 
         public partial decimal DecimalProperty { get; set; }
 
-        public partial Decimal128 Decimal128Property { get; set; }
+        public partial decimal Decimal128Property { get; set; }
 
         public partial ObjectId ObjectIdProperty { get; set; }
 
@@ -79,7 +78,7 @@ namespace SourceGeneratorAssemblyToProcess
 
         public partial decimal? NullableDecimalProperty { get; set; }
 
-        public partial Decimal128? NullableDecimal128Property { get; set; }
+        public partial decimal? NullableDecimal128Property { get; set; }
 
         public partial ObjectId? NullableObjectIdProperty { get; set; }
 

@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Helpers;
 
 namespace Realms.Schema;
@@ -75,7 +74,7 @@ internal static class PropertyTypeEx
             case Type _ when type == typeof(double):
                 return PropertyType.Double | nullabilityModifier;
 
-            case Type _ when type == typeof(decimal) || type == typeof(Decimal128):
+            case Type _ when type == typeof(decimal):
                 return PropertyType.Decimal | nullabilityModifier;
 
             case Type _ when type == typeof(ObjectId):
@@ -134,7 +133,7 @@ internal static class PropertyTypeEx
             PropertyType.Double => typeof(double),
             PropertyType.Object => typeof(IRealmObjectBase),
             PropertyType.ObjectId => typeof(ObjectId),
-            PropertyType.Decimal => typeof(Decimal128),
+            PropertyType.Decimal => typeof(decimal),
             PropertyType.Guid => typeof(Guid),
             PropertyType.NullableInt => typeof(long?),
             PropertyType.NullableBool => typeof(bool?),
@@ -144,7 +143,7 @@ internal static class PropertyTypeEx
             PropertyType.NullableFloat => typeof(float?),
             PropertyType.NullableDouble => typeof(double?),
             PropertyType.NullableObjectId => typeof(ObjectId?),
-            PropertyType.NullableDecimal => typeof(Decimal128?),
+            PropertyType.NullableDecimal => typeof(decimal?),
             PropertyType.NullableGuid => typeof(Guid?),
             PropertyType.RealmValue | PropertyType.Nullable => typeof(RealmValue),
             _ => throw new NotSupportedException($"Unexpected property type: {type}"),

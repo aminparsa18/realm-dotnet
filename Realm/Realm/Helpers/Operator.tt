@@ -485,7 +485,6 @@ namespace Realms.Helpers
         new FloatingPointTypeInfo("float", 4, false),
         new FloatingPointTypeInfo("double", 8, false),
         new FloatingPointTypeInfo("decimal", 12, true),
-        new FloatingPointTypeInfo("Decimal128", 16, true),
     };
 
     private IEnumerable<Tuple<string, string, string>> GenerateIntegralTypeMatrix()
@@ -527,13 +526,6 @@ namespace Realms.Helpers
                 {
                     var conversion = "";
 
-                    // Decimal128 doesn't implicitly convert from RealmInteger, so we need to explicitly
-                    // cast to the backing type, from which an implicit conversion is defined.
-                    if (toType.Name == "Decimal128" && fromType.IsRealmInteger)
-                    {
-                        conversion = "(" + fromType.BackingType +")";
-                    }
-
                     yield return Tuple.Create(fromType.Name, toType.Name + (nullable ? "?" : ""), conversion);
                 }
             }
@@ -555,7 +547,7 @@ namespace Realms.Helpers
 
                     var conversion = "";
                     
-                    // Conversions between float/double and decimal/Decimal128 are always explicit.
+                    // Conversions between float/double and decimal are always explicit.
                     if (fromType.Size > toType.Size || fromType.IsDecimal != toType.IsDecimal)
                     {
                         conversion = "(" + toType.Name + ")";

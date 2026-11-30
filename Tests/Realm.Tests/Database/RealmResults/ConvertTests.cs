@@ -18,7 +18,6 @@
 
 using System;
 using System.Linq;
-using MongoDB.Bson;
 using Xunit;
 
 namespace Realms.Tests.Database;
@@ -32,7 +31,7 @@ public class ConvertTests : RealmInstanceTest
     private const float FloatOne = 1;
     private const double DoubleOne = 1;
     private const decimal DecimalOne = 1;
-    private static readonly Decimal128 Decimal128One = 1;
+    private static readonly decimal Decimal128One = 1;
 
     private static readonly int? NullableOne = 1;
     private static readonly int? NullableZero = 0;
@@ -488,7 +487,7 @@ public class ConvertTests : RealmInstanceTest
     [Fact]
     public void Equal_WhenVariableIsNullable_Decimal128()
     {
-        Decimal128? decimalValue = 1;
+        decimal? decimalValue = 1;
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == decimalValue).ToArray();
         Assert.Equal(1, doubleQuery.Length);
         Assert.Equal(decimalValue, doubleQuery[0].Decimal128Property);

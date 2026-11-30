@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MongoDB.Bson;
 using Realms.Schema;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
@@ -89,8 +88,8 @@ public class ObjectSchemaTests
         new FromTypeTestData(typeof(double?), PropertyType.NullableDouble),
         new FromTypeTestData(typeof(decimal), PropertyType.Decimal),
         new FromTypeTestData(typeof(decimal?), PropertyType.NullableDecimal),
-        new FromTypeTestData(typeof(Decimal128), PropertyType.Decimal),
-        new FromTypeTestData(typeof(Decimal128?), PropertyType.NullableDecimal),
+        new FromTypeTestData(typeof(decimal), PropertyType.Decimal),
+        new FromTypeTestData(typeof(decimal?), PropertyType.NullableDecimal),
         new FromTypeTestData(typeof(DateTimeOffset), PropertyType.Date),
         new FromTypeTestData(typeof(DateTimeOffset?), PropertyType.NullableDate),
         new FromTypeTestData(typeof(ObjectId), PropertyType.ObjectId),

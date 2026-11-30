@@ -23,7 +23,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using MongoDB.Bson;
 using Realms.Helpers;
 using Realms.Schema;
 using LazyMethod = System.Lazy<System.Reflection.MethodInfo>;
@@ -817,10 +816,6 @@ internal class RealmResultsVisitor : ExpressionVisitor
         else if (columnType == typeof(double))
         {
             action(realm, propertyIndex, Operator.Convert<double>(value));
-        }
-        else if (columnType == typeof(Decimal128))
-        {
-            action(realm, propertyIndex, Operator.Convert<Decimal128>(value));
         }
         else if (columnType == typeof(decimal))
         {

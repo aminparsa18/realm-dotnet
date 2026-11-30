@@ -21,7 +21,6 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
-using MongoDB.Bson;
 using Realms.Exceptions;
 using Xunit;
 
@@ -563,57 +562,57 @@ public class RealmDictionaryTests : RealmInstanceTest
 
     #endregion
 
-    #region Decimal128
+    #region decimal
 
-    public static IEnumerable<TestCaseData<Decimal128>> Decimal128TestValues()
+    public static IEnumerable<TestCaseData<decimal>> Decimal128TestValues()
     {
-        yield return new TestCaseData<Decimal128>(1.5m);
-        yield return new TestCaseData<Decimal128>(1.5m, ("123", 123.123m));
-        yield return new TestCaseData<Decimal128>(1.5m, ("123", -123.456m));
-        yield return new TestCaseData<Decimal128>(1.5m, ("a", 1.1m), ("b", 1.1m), ("c", 1.1m));
-        yield return new TestCaseData<Decimal128>(1.5m, ("a", 1), ("b", 2.2m), ("c", 3.3m));
-        yield return new TestCaseData<Decimal128>(1.5m, ("a", 1), ("b", 2.2m), ("c", 3.3m), ("d", 43859489538793438693486934869.238436346943634634634634634634634634634593285932859238952398m));
-        yield return new TestCaseData<Decimal128>(1.5m, ("a", decimal.MinValue), ("a1", Decimal128.MinValue), ("z", decimal.MaxValue), ("z1", Decimal128.MaxValue));
-        yield return new TestCaseData<Decimal128>(1.5m, ("a", Decimal128.MinValue), ("zero", 0.0m), ("one", 1.1m), ("z", Decimal128.MaxValue));
+        yield return new TestCaseData<decimal>(1.5m);
+        yield return new TestCaseData<decimal>(1.5m, ("123", 123.123m));
+        yield return new TestCaseData<decimal>(1.5m, ("123", -123.456m));
+        yield return new TestCaseData<decimal>(1.5m, ("a", 1.1m), ("b", 1.1m), ("c", 1.1m));
+        yield return new TestCaseData<decimal>(1.5m, ("a", 1), ("b", 2.2m), ("c", 3.3m));
+        yield return new TestCaseData<decimal>(1.5m, ("a", 1), ("b", 2.2m), ("c", 3.3m), ("d", 43859489538793438693486934869.238436346943634634634634634634634634634593285932859238952398m));
+        yield return new TestCaseData<decimal>(1.5m, ("a", decimal.MinValue), ("a1", decimal.MinValue), ("z", decimal.MaxValue), ("z1", decimal.MaxValue));
+        yield return new TestCaseData<decimal>(1.5m, ("a", decimal.MinValue), ("zero", 0.0m), ("one", 1.1m), ("z", decimal.MaxValue));
     }
 
-    public static IEnumerable<TestCaseData<Decimal128?>> NullableDecimal128TestValues()
+    public static IEnumerable<TestCaseData<decimal?>> NullableDecimal128TestValues()
     {
-        yield return new TestCaseData<Decimal128?>(-9.7m);
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("123", 123.123m));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("123", -123.456m));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("null", null));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("null1", null), ("null2", null));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("a", 1), ("b", null), ("c", 3.3m));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("a", 1), ("b", null), ("c", 3.3m), ("d", 43859489538793438693486934869.238436346943634634634634634634634634634593285932859238952398m));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("a", decimal.MinValue), ("a1", Decimal128.MinValue), ("m", null), ("z", decimal.MaxValue), ("z1", Decimal128.MaxValue));
-        yield return new TestCaseData<Decimal128?>(-9.7m, ("a", Decimal128.MinValue), ("zero", 0), ("null", null), ("one", 1.1m), ("z", Decimal128.MaxValue));
+        yield return new TestCaseData<decimal?>(-9.7m);
+        yield return new TestCaseData<decimal?>(-9.7m, ("123", 123.123m));
+        yield return new TestCaseData<decimal?>(-9.7m, ("123", -123.456m));
+        yield return new TestCaseData<decimal?>(-9.7m, ("null", null));
+        yield return new TestCaseData<decimal?>(-9.7m, ("null1", null), ("null2", null));
+        yield return new TestCaseData<decimal?>(-9.7m, ("a", 1), ("b", null), ("c", 3.3m));
+        yield return new TestCaseData<decimal?>(-9.7m, ("a", 1), ("b", null), ("c", 3.3m), ("d", 43859489538793438693486934869.238436346943634634634634634634634634634593285932859238952398m));
+        yield return new TestCaseData<decimal?>(-9.7m, ("a", decimal.MinValue), ("a1", decimal.MinValue), ("m", null), ("z", decimal.MaxValue), ("z1", decimal.MaxValue));
+        yield return new TestCaseData<decimal?>(-9.7m, ("a", decimal.MinValue), ("zero", 0), ("null", null), ("one", 1.1m), ("z", decimal.MaxValue));
     }
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Decimal128_Unmanaged(TestCaseData<Decimal128> testData)
+    public void Decimal128_Unmanaged(TestCaseData<decimal> testData)
     {
         RunUnmanagedTests(o => o.Decimal128Dictionary, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void NullableDecimal128_Unmanaged(TestCaseData<Decimal128?> testData)
+    public void NullableDecimal128_Unmanaged(TestCaseData<decimal?> testData)
     {
         RunUnmanagedTests(o => o.NullableDecimal128Dictionary, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Decimal128_Managed(TestCaseData<Decimal128> testData)
+    public void Decimal128_Managed(TestCaseData<decimal> testData)
     {
         RunManagedTests(o => o.Decimal128Dictionary, testData);
     }
 
     [Theory]
     [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void NullableDecimal128_Managed(TestCaseData<Decimal128?> testData)
+    public void NullableDecimal128_Managed(TestCaseData<decimal?> testData)
     {
         RunManagedTests(o => o.NullableDecimal128Dictionary, testData);
     }

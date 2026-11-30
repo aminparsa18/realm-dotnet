@@ -2,7 +2,6 @@
 #nullable enable
 
 using Foo;
-using MongoDB.Bson.Serialization;
 using Realms;
 using Realms.Exceptions;
 using Realms.Schema;
@@ -26,13 +25,6 @@ namespace Foo
     [Woven(typeof(DuplicateClassObjectHelper)), Realms.Preserve(AllMembers = true)]
     public partial class DuplicateClass : IRealmObject, INotifyPropertyChanged, IReflectableType
     {
-
-        [Realms.Preserve]
-        static DuplicateClass()
-        {
-            Realms.Serialization.RealmObjectSerializer.Register(new DuplicateClassSerializer());
-        }
-
         /// <summary>
         /// Defines the schema for the <see cref="DuplicateClass"/> class.
         /// </summary>
@@ -340,46 +332,6 @@ namespace Foo
             public override IDictionary<string, TValue> GetDictionaryValue<TValue>(string propertyName)
             {
                 throw new MissingMemberException($"The object does not have a Realm dictionary property with name {propertyName}");
-            }
-        }
-
-        [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
-        private class DuplicateClassSerializer : Realms.Serialization.RealmObjectSerializerBase<DuplicateClass>
-        {
-            public override string SchemaName => "DuplicateClass";
-
-            protected override void SerializeValue(MongoDB.Bson.Serialization.BsonSerializationContext context, BsonSerializationArgs args, DuplicateClass value)
-            {
-                context.Writer.WriteStartDocument();
-
-                WriteValue(context, args, "IntValue", value.IntValue);
-
-                context.Writer.WriteEndDocument();
-            }
-
-            protected override DuplicateClass CreateInstance() => new DuplicateClass();
-
-            protected override void ReadValue(DuplicateClass instance, string name, BsonDeserializationContext context)
-            {
-                switch (name)
-                {
-                    case "IntValue":
-                        instance.IntValue = BsonSerializer.LookupSerializer<int>().Deserialize(context);
-                        break;
-                    default:
-                        context.Reader.SkipValue();
-                        break;
-                }
-            }
-
-            protected override void ReadArrayElement(DuplicateClass instance, string name, BsonDeserializationContext context)
-            {
-                // No persisted list/set properties to deserialize
-            }
-
-            protected override void ReadDocumentField(DuplicateClass instance, string name, string fieldName, BsonDeserializationContext context)
-            {
-                // No persisted dictionary properties to deserialize
             }
         }
     }

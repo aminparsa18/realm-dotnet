@@ -18,7 +18,6 @@
 
 using System;
 using System.Linq;
-using MongoDB.Bson;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
@@ -377,7 +376,7 @@ public class SortingTests : PeopleTestsBase
     [InlineData(false)]
     public void SortsByDecimal128(bool ascending)
     {
-        var data = new Decimal128[] { 1.23M, 1, 94, 9.123M, 5.323423M, Decimal128.MinValue, Decimal128.MaxValue, Decimal128.Zero, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
+        var data = new decimal[] { 1.23M, 1, 94, 9.123M, 5.323423M, decimal.MinValue, decimal.MaxValue, decimal.Zero, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
         _realm.Write(() =>
         {
             foreach (var value in data)

@@ -12,7 +12,6 @@
     <PackageReadmeFile>NuGet.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MongoDB.Bson" />
     <ProjectReference Include="..\Realm.SourceGenerator\Realm.SourceGenerator.csproj" PrivateAssets="Compile">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>

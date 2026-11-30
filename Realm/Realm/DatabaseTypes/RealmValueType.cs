@@ -71,16 +71,16 @@ public enum RealmValueType : byte
     Double,
 
     /// <summary>
-    /// The value represents a <see cref="MongoDB.Bson.Decimal128"/>.
+    /// The value represents a 128-bit IEEE 754 decimal, exposed as <see cref="decimal"/>.
     /// </summary>
     /// <remarks>
     /// For performance reasons, all decimals in Realm are stored as 128-bit values.
-    /// You can still cast it to the 96-bit <see cref="decimal"/> using <see cref="RealmValue.AsDecimal"/>.
+    /// Read it with <see cref="RealmValue.AsDecimal"/>, which rounds values with more than 28-29 significant digits.
     /// </remarks>
     Decimal128,
 
     /// <summary>
-    /// The value represents a <see cref="MongoDB.Bson.ObjectId"/>.
+    /// The value represents a <see cref="ObjectId"/>.
     /// </summary>
     ObjectId,
 

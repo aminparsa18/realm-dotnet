@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using MongoDB.Bson;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
@@ -40,7 +39,7 @@ public class RealmValueTests : RealmInstanceTest
     public static long[] LongValues = { 0, 1, -1, long.MaxValue, long.MinValue };
     public static float[] FloatValues = { 0, 1, -1, float.MaxValue, float.MinValue };
     public static double[] DoubleValues = { 0, 1, -1, double.MaxValue, double.MinValue };
-    public static Decimal128[] Decimal128Values = { 0, 1, -1, Decimal128.MaxValue, Decimal128.MinValue };
+    public static decimal[] Decimal128Values = { 0, 1, -1, decimal.MaxValue, decimal.MinValue };
     public static decimal[] DecimalValues = { 0, 1, -1, decimal.MaxValue, decimal.MinValue };
     public static bool[] BoolValues = { false, true };
     public static DateTimeOffset[] DateValues = { _someDate, DateTimeOffset.MaxValue, DateTimeOffset.MinValue };
@@ -205,7 +204,7 @@ public class RealmValueTests : RealmInstanceTest
     [Theory]
     [Combinatorial]
     public void Decimal128Tests(
-        [ValueSource(nameof(Decimal128Values))] Decimal128 value,
+        [ValueSource(nameof(Decimal128Values))] decimal value,
         [Values(true, false)] bool isManaged)
     {
         RealmValue rv = value;
@@ -219,12 +218,10 @@ public class RealmValueTests : RealmInstanceTest
         Assert.True(rv == value);
         Assert.Equal(RealmValueType.Decimal128, rv.Type);
 
-        Assert.True((Decimal128)rv == value);
-        Assert.True(rv.As<Decimal128>() == value);
-        Assert.True((Decimal128?)rv == value);
-        Assert.True(rv.As<Decimal128?>() == value);
-        Assert.True(rv.AsDecimal128() == value);
-        Assert.True(rv.AsNullableDecimal128() == value);
+        Assert.True((decimal)rv == value);
+        Assert.True(rv.As<decimal>() == value);
+        Assert.True((decimal?)rv == value);
+        Assert.True(rv.As<decimal?>() == value);
         Assert.True(rv != RealmValue.Null);
     }
 
@@ -555,7 +552,6 @@ public class RealmValueTests : RealmInstanceTest
         Assert.True(rv.AsNullableChar() == null);
         Assert.True(rv.AsNullableDate() == null);
         Assert.True(rv.AsNullableDecimal() == null);
-        Assert.True(rv.AsNullableDecimal128() == null);
         Assert.True(rv.AsNullableDouble() == null);
         Assert.True(rv.AsNullableFloat() == null);
         Assert.True(rv.AsNullableGuid() == null);
@@ -576,7 +572,7 @@ public class RealmValueTests : RealmInstanceTest
         Assert.True((bool?)rv == null);
         Assert.True((DateTimeOffset?)rv == null);
         Assert.True((decimal?)rv == null);
-        Assert.True((Decimal128?)rv == null);
+        Assert.True((decimal?)rv == null);
         Assert.True((double?)rv == null);
         Assert.True((float?)rv == null);
         Assert.True((Guid?)rv == null);

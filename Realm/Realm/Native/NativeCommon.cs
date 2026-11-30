@@ -21,7 +21,6 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Realms.Helpers;
 using Realms.Logging;
 
 namespace Realms;
@@ -55,8 +54,6 @@ internal static class NativeCommon
 
             SynchronizationContextScheduler.Initialize();
             SharedRealmHandle.Initialize();
-
-            SerializationHelper.Initialize();
         }
     }
 

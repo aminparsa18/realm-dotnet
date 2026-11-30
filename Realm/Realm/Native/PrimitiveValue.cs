@@ -22,7 +22,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text;
-using MongoDB.Bson;
+using Realms.Helpers;
 
 namespace Realms.Native;
 
@@ -118,20 +118,21 @@ internal unsafe struct PrimitiveValue
 
     public static PrimitiveValue NullableDate(DateTimeOffset? value) => value.HasValue ? Date(value.Value) : Null();
 
-    public static PrimitiveValue Decimal(Decimal128 value)
+    public static PrimitiveValue Decimal(decimal value)
     {
         var result = new PrimitiveValue
         {
             Type = RealmValueType.Decimal128,
         };
 
-        result.decimal_bits[0] = value.GetIEEELowBits();
-        result.decimal_bits[1] = value.GetIEEEHighBits();
+        var (high, low) = Decimal128Bits.FromDecimal(value);
+        result.decimal_bits[0] = low;
+        result.decimal_bits[1] = high;
 
         return result;
     }
 
-    public static PrimitiveValue NullableDecimal(Decimal128? value) => value.HasValue ? Decimal(value.Value) : Null();
+    public static PrimitiveValue NullableDecimal(decimal? value) => value.HasValue ? Decimal(value.Value) : Null();
 
     public static PrimitiveValue ObjectId(ObjectId value)
     {
@@ -140,11 +141,7 @@ internal unsafe struct PrimitiveValue
             Type = RealmValueType.ObjectId,
         };
 
-        var objectIdBytes = value.ToByteArray();
-        for (var i = 0; i < 12; i++)
-        {
-            result.object_id_bytes[i] = objectIdBytes[i];
-        }
+        value.WriteBytes(new Span<byte>(result.object_id_bytes, 12));
 
         return result;
     }
@@ -159,7 +156,7 @@ internal unsafe struct PrimitiveValue
         };
 
 #pragma warning disable CS0618 // Type or member is obsolete
-        var guidBytes = Realm.UseLegacyGuidRepresentation ? value.ToByteArray() : GuidConverter.ToBytes(value, GuidRepresentation.Standard);
+        var guidBytes = Realm.UseLegacyGuidRepresentation ? value.ToByteArray() : value.ToByteArray(bigEndian: true);
 #pragma warning restore CS0618 // Type or member is obsolete
         for (var i = 0; i < 16; i++)
         {
@@ -219,11 +216,11 @@ internal unsafe struct PrimitiveValue
 
     public readonly DateTimeOffset AsDate() => new(timestamp_value.ToTicks(), TimeSpan.Zero);
 
-    public readonly Decimal128 AsDecimal() => Decimal128.FromIEEEBits(decimal_bits[1], decimal_bits[0]);
+    public readonly decimal AsDecimal() => Decimal128Bits.ToDecimal(decimal_bits[1], decimal_bits[0]);
 
     public readonly ObjectId AsObjectId()
     {
-        var bytes = new byte[12];
+        Span<byte> bytes = stackalloc byte[12];
         for (var i = 0; i < 12; i++)
         {
             bytes[i] = object_id_bytes[i];
@@ -241,7 +238,7 @@ internal unsafe struct PrimitiveValue
         }
 
 #pragma warning disable CS0618 // Type or member is obsolete
-        return Realm.UseLegacyGuidRepresentation ? new Guid(bytes) : GuidConverter.FromBytes(bytes, GuidRepresentation.Standard);
+        return Realm.UseLegacyGuidRepresentation ? new Guid(bytes) : new Guid(bytes, bigEndian: true);
 #pragma warning restore CS0618 // Type or member is obsolete
     }
 

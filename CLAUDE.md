@@ -13,6 +13,7 @@ Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `ma
 - **Mac Catalyst is dropped** from the MAUI projects for now.
 - **Central package management:** all versions live in `Directory.Packages.props`. Project files use `<PackageReference Include="X" />` with no version. Per-project exceptions use `VersionOverride` (the source generator tests pin NUnit 3.14.0 because the Roslyn testing library breaks on NUnit 5).
 - **Analyzers: built-in .NET analyzers only, no StyleCop.** `Directory.Build.props` sets `AnalysisLevel=latest-recommended` and `EnforceCodeStyleInBuild=true`; all rule configuration lives in `.editorconfig` (no `.ruleset` files). Public API must have XML docs (CS1591 is on for `Realm`); members that are public only for generated code use `#pragma warning disable CS1591` with a reason. Test projects suppress CS1591 via `NoWarn`.
+- **No MongoDB.Bson dependency.** `ObjectId` is the library's own `Realms.ObjectId` (BSON-compatible 12-byte layout). Decimal properties are `decimal` only; `Helpers/Decimal128Bits.cs` converts to/from the IEEE 754 decimal128 bits Realm Core stores. There is no BSON serialization of Realm objects; System.Text.Json is the supported path.
 - Prefer deleting dead code over keeping it "just in case". Everything is in git.
 
 ## Layout
@@ -58,3 +59,5 @@ Builds, test runs, restores and anything else that can take more than a few seco
 - Native packaging still includes Linux, Windows x86 and Mac Catalyst binaries; decide what to keep.
 - Android 16 KB page-size alignment needs a native rebuild.
 - Xamarin/IL2CPP workaround comments (e.g. `Operator.cs`) are kept until verified obsolete.
+- `Realm.Tests` still has former `Decimal128` test cases and model properties (`Decimal128Property`, `Decimal128List`, ...) retyped to `decimal`; many duplicate the existing `decimal` tests. Remove them once the suite can run.
+- `Operator.cs` is generated from `Operator.tt` (T4), but T4 is not run here; keep both in sync by hand.
