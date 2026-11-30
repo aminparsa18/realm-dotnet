@@ -16,7 +16,6 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,6 +24,7 @@ using System.Reflection;
 using MongoDB.Bson;
 using Realms.Exceptions;
 using Xunit;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database;
 

@@ -16,8 +16,6 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestEmbeddedObject = Realms.IEmbeddedObject;
-using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +23,8 @@ using Realms.Exceptions;
 using Realms.Extensions;
 using Realms.Schema;
 using Xunit;
+using TestEmbeddedObject = Realms.IEmbeddedObject;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database;
 

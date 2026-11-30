@@ -1643,7 +1643,7 @@ public partial class ExplicitClass : TestRealmObject
 public partial class IndexesClass : TestRealmObject
 {
     [PrimaryKey]
-    public partial ObjectId Id { get; set;  }
+    public partial ObjectId Id { get; set; }
 
     [Indexed(IndexType.FullText)]
     public partial string? StringFts { get; set; }

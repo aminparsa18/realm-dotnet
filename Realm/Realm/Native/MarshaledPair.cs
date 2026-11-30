@@ -40,5 +40,5 @@ internal struct MarshaledPair<TKey, TValue>
         value = Value;
     }
 
-    public static implicit operator KeyValuePair<TKey, TValue>(MarshaledPair<TKey, TValue> pair) => new (pair.Key, pair.Value);
+    public static implicit operator KeyValuePair<TKey, TValue>(MarshaledPair<TKey, TValue> pair) => new(pair.Key, pair.Value);
 }

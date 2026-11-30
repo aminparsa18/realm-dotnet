@@ -23,7 +23,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Xml.Serialization;
-using MongoDB.Bson;
 using Realms.Exceptions;
 using Realms.Helpers;
 using Realms.Schema;
@@ -298,14 +297,12 @@ public class RealmObjectTests : RealmInstanceTest
         });
     }
 
-
     [Theory]
     [Combinatorial]
     public void RealmObject_WhenSerialized_NewtonsoftJson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
     {
         TestSerialization(managed, obj => Newtonsoft.Json.JsonConvert.SerializeObject(obj), expectCollections: true);
     }
-
 
     private void TestSerialization(bool managed, Func<SerializedObject, string> serializationFunction, bool expectCollections = false)
     {

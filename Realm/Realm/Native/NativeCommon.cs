@@ -88,5 +88,4 @@ internal static class NativeCommon
             RealmLogger.Default.Log(LogLevel.Error, $"Realm: Failed to close all native instances. You may need to restart your app. Error: {ex}");
         }
     }
-
 }

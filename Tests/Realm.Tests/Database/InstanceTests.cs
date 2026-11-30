@@ -16,7 +16,6 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -30,6 +29,7 @@ using Realms.Exceptions;
 using Realms.Logging;
 using Realms.Schema;
 using Xunit;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database;
 
@@ -586,7 +586,6 @@ public class InstanceTests : RealmTest
             other.Dispose();
         });
     }
-
 
     [Fact]
     public void GetInstanceAsync_ExecutesMigrationsInBackground()

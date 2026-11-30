@@ -25,7 +25,7 @@ using Realms.Native;
 namespace Realms;
 
 [StructLayout(LayoutKind.Sequential)]
-internal unsafe readonly struct MarshaledVector<T>
+internal readonly unsafe struct MarshaledVector<T>
     where T : unmanaged
 {
     private readonly T* items;
@@ -93,7 +93,7 @@ internal unsafe readonly struct MarshaledVector<T>
     public T[] ToArray()
     {
         var ret = new T[Count];
-        fixed(T* destination = ret)
+        fixed (T* destination = ret)
         {
             var byteSize = sizeof(T) * Count;
             Buffer.MemoryCopy(items, destination, byteSize, byteSize);

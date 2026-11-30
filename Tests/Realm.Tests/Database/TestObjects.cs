@@ -16,14 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestEmbeddedObject = Realms.IEmbeddedObject;
-using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using MongoDB.Bson;
 using Realms.Tests.Database;
+using TestEmbeddedObject = Realms.IEmbeddedObject;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests;
 
@@ -1135,7 +1135,6 @@ public partial class LinksObject : TestRealmObject
     {
         Id = id;
     }
-
 }
 
 public partial class ObjectWithFtsIndex : TestRealmObject
@@ -1157,7 +1156,6 @@ public partial class ObjectWithFtsIndex : TestRealmObject
         Summary = summary;
         NullableSummary = summary;
     }
-
 }
 
 [Explicit]

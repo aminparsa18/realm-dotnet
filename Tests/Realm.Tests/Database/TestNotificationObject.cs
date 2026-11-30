@@ -16,9 +16,9 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestRealmObject = Realms.IRealmObject;
 using System.Collections.Generic;
 using System.Linq;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database;
 

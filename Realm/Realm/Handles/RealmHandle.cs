@@ -146,7 +146,7 @@ internal abstract class RealmHandle : SafeHandle
 
             return true;
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             RealmLogger.Default.Log(LogLevel.Error, $"An error occurred while closing native handle. Please file an issue at https://github.com/realm/realm-dotnet/issues. Error: {ex}");
             Debug.Fail($"Failed to close native handle: {ex}");

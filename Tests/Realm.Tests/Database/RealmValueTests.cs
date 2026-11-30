@@ -16,13 +16,13 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using TestRealmObject = Realms.IRealmObject;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using MongoDB.Bson;
 using Xunit;
+using TestRealmObject = Realms.IRealmObject;
 
 namespace Realms.Tests.Database;
 

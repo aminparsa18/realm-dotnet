@@ -76,13 +76,13 @@ public interface IRealmObjectBase : ISettableManagedAccessor
     /// Gets an object encompassing the dynamic API for this Realm object instance.
     /// </summary>
     /// <value>A <see cref="Dynamic"/> instance that wraps this Realm object.</value>
-    public DynamicObjectApi DynamicApi { get; }
+    DynamicObjectApi DynamicApi { get; }
 
     /// <summary>
     /// Gets the number of objects referring to this one via either a to-one or to-many relationship.
     /// </summary>
     /// <value>The number of objects referring to this one.</value>
-    public int BacklinksCount { get; }
+    int BacklinksCount { get; }
 }
 
 /// <summary>
@@ -128,7 +128,7 @@ public interface IEmbeddedObject : IRealmObjectBase
     /// <see cref="IEmbeddedObject">embedded object</see> or a standalone <see cref="IRealmObject">realm object</see>.
     /// </summary>
     /// <value>The parent object that owns this <see cref="IEmbeddedObject"/>.</value>
-    public IRealmObjectBase? Parent { get; }
+    IRealmObjectBase? Parent { get; }
 }
 
 /// <summary>

@@ -443,7 +443,6 @@ public partial class GeospatialTests : RealmInstanceTest
             }
         }
 
-
         public BsonDocument ToBsonDocument()
         {
             return new BsonDocument

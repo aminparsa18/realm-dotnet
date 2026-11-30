@@ -118,7 +118,7 @@ public class GeoPolygon : GeoShapeBase
         QueryHandle.Validate(this);
     }
 
-    internal unsafe override (NativeQueryArgument Arg, RealmValue.HandlesToCleanup? Handles) ToNative()
+    internal override unsafe (NativeQueryArgument Arg, RealmValue.HandlesToCleanup? Handles) ToNative()
     {
         var points = new NativeGeoPoint[_linearRings.Sum(p => p.Count)];
         var pointsLengths = new nint[_linearRings.Length];
