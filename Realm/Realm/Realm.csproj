@@ -43,33 +43,6 @@
       <PackagePath>runtimes\iossimulator\native\realm-wrappers.framework</PackagePath>
       <Link>wrappers\iphonesimulator\realm-wrappers.framework\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>
-    <None Include="..\..\wrappers\build\macosx\$(Configuration)\realm-wrappers.framework.zip">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\maccatalyst\native\realm-wrappers.framework.zip</PackagePath>
-      <Link>wrappers\macosx\realm-wrappers.framework.zip</Link>
-    </None>
-    <!-- macOS -->
-    <None Include="..\..\wrappers\build\Darwin\$(Configuration)\librealm-wrappers.dylib">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\osx\native</PackagePath>
-      <Link>wrappers\Darwin\librealm-wrappers.dylib</Link>
-    </None>
-    <!-- Linux -->
-    <None Include="..\..\wrappers\build\Linux\$(Configuration)-x86_64\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\linux-x64\native</PackagePath>
-      <Link>wrappers\Linux-x86_64\librealm-wrappers.so</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Linux\$(Configuration)-armv7l\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\linux-arm\native</PackagePath>
-      <Link>wrappers\Linux-armhf\librealm-wrappers.so</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Linux\$(Configuration)-aarch64\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\linux-arm64\native</PackagePath>
-      <Link>wrappers\Linux-aarch64\librealm-wrappers.so</Link>
-    </None>
     <!-- Android -->
     <Content Include="wrappers-props\monoandroid\wrappers.props" Pack="true" PackagePath="build\monoandroid\Realm.props" />
     <None Include="..\..\wrappers\build\Android\$(Configuration)-armeabi-v7a\librealm-wrappers.so">
@@ -91,22 +64,6 @@
       <Pack>true</Pack>
       <PackagePath>runtimes\android-x64\native</PackagePath>
       <Link>wrappers\Android\x86_64\librealm-wrappers.so</Link>
-    </None>
-    <!-- Windows -->
-    <None Include="..\..\wrappers\build\Windows\$(Configuration)-Win32\realm-wrappers.dll">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\win-x86\native</PackagePath>
-      <Link>wrappers\Windows\Win32\realm-wrappers.dll</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Windows\$(Configuration)-x64\realm-wrappers.dll">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\win-x64\native</PackagePath>
-      <Link>wrappers\Windows\x64\realm-wrappers.dll</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Windows\$(Configuration)-ARM64\realm-wrappers.dll">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\win-arm64\native</PackagePath>
-      <Link>wrappers\Windows\ARM64\realm-wrappers.dll</Link>
     </None>
   </ItemGroup>
   <ItemGroup>
