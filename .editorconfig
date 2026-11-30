@@ -231,7 +231,7 @@ dotnet_diagnostic.CA2225.severity = none
 dotnet_diagnostic.CA2227.severity = none
 dotnet_diagnostic.CS0659.severity = none
 
-# Code style (IDE) rules enforced on build (EnforceCodeStyleInBuild=true in Directory.build.props).
+# Code style (IDE) rules enforced on build (EnforceCodeStyleInBuild=true in Directory.Build.props).
 # These replace the StyleCop.Analyzers rules the project used to rely on.
 
 # Formatting, spacing, indentation and using order (StyleCop SA1000-SA1028, SA1208, SA1500-series)
