@@ -20,24 +20,24 @@ using Realms.SourceGenerator;
 
 namespace Realms.SourceGenerator.Tests;
 
-[TestFixture]
-internal class UtilsTests
+public class UtilsTests
 {
     private static string DefaultIndent = new string(' ', 4);
 
-    public static (string Input, string Expected)[] IndentTestCases = new[]
+    public static TheoryData<string, string> IndentTestCases = new()
     {
-        ("", ""),
-        ("abc", $"{DefaultIndent}abc"),
-        ($"a{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{DefaultIndent}b"),
-        ($"  abc{Environment.NewLine}{Environment.NewLine}", $"{DefaultIndent}  abc{Environment.NewLine}{Environment.NewLine}"),
-        ($"a{Environment.NewLine}{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{Environment.NewLine}{DefaultIndent}b"),
+        { "", "" },
+        { "abc", $"{DefaultIndent}abc" },
+        { $"a{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{DefaultIndent}b" },
+        { $"  abc{Environment.NewLine}{Environment.NewLine}", $"{DefaultIndent}  abc{Environment.NewLine}{Environment.NewLine}" },
+        { $"a{Environment.NewLine}{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{Environment.NewLine}{DefaultIndent}b" },
     };
 
-    [TestCaseSource(nameof(IndentTestCases))]
-    public void IndentWorksAsIntended((string Input, string Expected) test)
+    [Theory]
+    [MemberData(nameof(IndentTestCases))]
+    public void IndentWorksAsIntended(string input, string expected)
     {
-        var output = test.Input.Indent();
-        Assert.That(output, Is.EqualTo(test.Expected));
+        var output = input.Indent();
+        Assert.Equal(expected, output);
     }
 }

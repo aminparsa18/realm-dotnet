@@ -5,9 +5,9 @@
     "Message": "IgnoreObjectNullabilityClass.NonNullableObject has type IgnoreObjectNullabilityClass, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 30,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 30,
-      "EndColumn": 84
+      "EndColumn": 80
     }
   },
   {
@@ -16,9 +16,9 @@
     "Message": "IgnoreObjectNullabilityClass.ListNullableObject has type IList<IgnoreObjectNullabilityClass?>, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 34,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 34,
-      "EndColumn": 88
+      "EndColumn": 84
     }
   },
   {
@@ -27,9 +27,9 @@
     "Message": "IgnoreObjectNullabilityClass.SetNullableObject has type ISet<IgnoreObjectNullabilityClass?>, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 38,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 38,
-      "EndColumn": 86
+      "EndColumn": 82
     }
   },
   {
@@ -38,9 +38,9 @@
     "Message": "IgnoreObjectNullabilityClass.DictionaryNonNullableObject has type IDictionary<string, IgnoreObjectNullabilityClass>, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 40,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 40,
-      "EndColumn": 110
+      "EndColumn": 106
     }
   },
   {
@@ -49,9 +49,9 @@
     "Message": "IgnoreObjectNullabilityClass.DictionaryNullableObject has type IDictionary<string, IgnoreObjectNullabilityClass>, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 42,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 42,
-      "EndColumn": 107
+      "EndColumn": 103
     }
   },
   {
@@ -60,9 +60,9 @@
     "Message": "IgnoreObjectNullabilityClass.BacklinkNullableObject has type IQueryable<IgnoreObjectNullabilityClass?>, that does not support the assigned nullability annotation.",
     "Location": {
       "StartLine": 44,
-      "StartColumn": 9,
+      "StartColumn": 5,
       "EndLine": 45,
-      "EndColumn": 97
+      "EndColumn": 93
     }
   }
 ]

@@ -26,7 +26,7 @@ using RealmGeneratorVerifier = SourceGeneratorTests.CSharpSourceGeneratorVerifie
 
 namespace SourceGeneratorTests;
 
-internal abstract class SourceGenerationTest
+public abstract class SourceGenerationTest
 {
     private static readonly string _buildFolder = Path.GetDirectoryName(typeof(SourceGenerationTest).Assembly.Location)!;
     private static readonly string _testFolder = _buildFolder.Substring(0, _buildFolder.IndexOf("Realm.SourceGenerator.Test", StringComparison.InvariantCulture));
@@ -43,8 +43,7 @@ internal abstract class SourceGenerationTest
         "EmbeddedObj",
     };
 
-    [OneTimeSetUp]
-    public void Setup()
+    protected SourceGenerationTest()
     {
         Environment.SetEnvironmentVariable("NO_GENERATOR_DIAGNOSTICS", "true");
     }
@@ -72,7 +71,7 @@ internal abstract class SourceGenerationTest
         return File.Exists(fileName) ? File.ReadAllText(fileName) : throw new Exception($"File not found: {fileName}");
     }
 
-    protected List<DiagnosticInfo> GetDiagnosticsForClass(string className)
+    private protected List<DiagnosticInfo> GetDiagnosticsForClass(string className)
     {
         var fileName = Path.Combine(_generatedFilesPath, GetDiagnosticFileNameForClass(className));
         return File.Exists(fileName) ? JsonConvert.DeserializeObject<List<DiagnosticInfo>>(File.ReadAllText(fileName))! : throw new Exception($"File not found: {fileName}");
@@ -220,7 +219,7 @@ internal static class RealmModuleInitializer
         }
     }
 
-    protected static DiagnosticResult Convert(DiagnosticInfo info)
+    private protected static DiagnosticResult Convert(DiagnosticInfo info)
     {
         var dr = new DiagnosticResult(info.Id, info.Severity)
             .WithMessage(info.Message);

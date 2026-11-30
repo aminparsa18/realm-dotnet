@@ -5,9 +5,9 @@
     "Message": "ClassWithBaseType derives from another class and this is not yet supported",
     "Location": {
       "StartLine": 23,
-      "StartColumn": 26,
+      "StartColumn": 22,
       "EndLine": 23,
-      "EndColumn": 43
+      "EndColumn": 39
     }
   }
 ]

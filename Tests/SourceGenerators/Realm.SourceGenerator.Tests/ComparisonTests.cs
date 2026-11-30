@@ -24,32 +24,28 @@ using RealmGeneratorVerifier = SourceGeneratorTests.CSharpSourceGeneratorVerifie
 
 namespace SourceGeneratorTests;
 
-[TestFixture]
-internal class ComparisonTests : SourceGenerationTest
+public class ComparisonTests : SourceGenerationTest
 {
-    public record ComparisonTestInfo(string File, string[] ClassNames)
-    {
-        public override string ToString() => File;
-    }
-
     private static readonly Regex _classNameRegex = new(@"class (?<ClassName>[^\s]*) :.*I(Realm|Embedded|Asymmetric)Object");
 
-    public static ComparisonTestInfo[] SuccessTestCases => GetTestInfos(_testClassesPath);
-    public static ComparisonTestInfo[] ErrorTestCases => GetTestInfos(_errorClassesPath);
+    public static TheoryData<string, string[]> SuccessTestCases => GetTestInfos(_testClassesPath);
+    public static TheoryData<string, string[]> ErrorTestCases => GetTestInfos(_errorClassesPath);
 
-    [TestCaseSource(nameof(SuccessTestCases))]
-    public async Task ComparisonTest(ComparisonTestInfo testCase)
+    [Theory]
+    [MemberData(nameof(SuccessTestCases))]
+    public async Task ComparisonTest(string file, string[] classNames)
     {
-        await RunComparisonTest(testCase.File, testCase.ClassNames);
+        await RunComparisonTest(file, classNames);
     }
 
-    [TestCaseSource(nameof(ErrorTestCases))]
-    public async Task ErrorComparisonTest(ComparisonTestInfo testCase)
+    [Theory]
+    [MemberData(nameof(ErrorTestCases))]
+    public async Task ErrorComparisonTest(string file, string[] classNames)
     {
-        await RunErrorTest(testCase.File, testCase.ClassNames);
+        await RunErrorTest(file, classNames);
     }
 
-    [Test]
+    [Fact]
     public async Task IgnoreObjectNullabilityTest()
     {
         var options = new Dictionary<string, string>
@@ -72,7 +68,7 @@ internal class ComparisonTests : SourceGenerationTest
         await test.RunAsync();
     }
 
-    [Test]
+    [Fact]
     public async Task OldCSharpVersionTest()
     {
         var className = "AllTypesClass";
@@ -88,18 +84,21 @@ internal class ComparisonTests : SourceGenerationTest
         await test.RunAsync();
     }
 
-    private static ComparisonTestInfo[] GetTestInfos(string folder)
-        => Directory.GetFiles(folder)
-            .Select(f =>
-            {
-                var filename = Path.GetFileNameWithoutExtension(f);
-                var content = File.ReadAllText(f);
-                var classNames = _classNameRegex.Matches(content)
-                    .Select(m => m.Groups["ClassName"].Value)
-                    .Distinct()
-                    .ToArray();
+    private static TheoryData<string, string[]> GetTestInfos(string folder)
+    {
+        var data = new TheoryData<string, string[]>();
+        foreach (var f in Directory.GetFiles(folder))
+        {
+            var filename = Path.GetFileNameWithoutExtension(f);
+            var content = File.ReadAllText(f);
+            var classNames = _classNameRegex.Matches(content)
+                .Select(m => m.Groups["ClassName"].Value)
+                .Distinct()
+                .ToArray();
 
-                return new ComparisonTestInfo(filename, classNames);
-            })
-            .ToArray();
+            data.Add(filename, classNames);
+        }
+
+        return data;
+    }
 }
