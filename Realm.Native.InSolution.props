@@ -4,8 +4,8 @@
     Import from a MAUI project that references Realm.csproj directly. Skipped when UseRealmNupkgsWithVersion is set.
   -->
   <ItemGroup Condition="$(TargetFramework.Contains('-ios')) AND '$(UseRealmNupkgsWithVersion)' == ''">
-    <!-- Device only: no iOS simulator wrappers are built. -->
-    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\iphoneos\$(Configuration)\realm-wrappers.framework">
+    <!-- Simulator only: no iOS device wrappers are built. -->
+    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\iphonesimulator\$(Configuration)\realm-wrappers.framework">
       <Kind>Framework</Kind>
       <SmartLink>False</SmartLink>
     </NativeReference>

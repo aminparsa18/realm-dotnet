@@ -71,10 +71,10 @@ jobs:
       with:
         name: wrappers-android-arm64-v8a
         path: wrappers/build
-    - name: Fetch wrappers for iOS-Device
+    - name: Fetch wrappers for iOS-Simulator
       uses: actions/download-artifact@v4
       with:
-        name: wrappers-iOS-Device
+        name: wrappers-iOS-Simulator
         path: wrappers/build
     - name: Pack Realm/Realm
       run: dotnet pack Realm/Realm -c Release -p:PackageOutputPath=${{ github.workspace }}/Realm/packages -p:VersionSuffix=${{ steps.set-version-suffix.outputs.build_suffix }}
@@ -224,4 +224,4 @@ jobs:
       with:
         xcode-version: latest-stable
     - name: Build Tests/Tests.Maui
-      run: dotnet build Tests/Tests.Maui -c Release -f net11.0-ios -r ios-arm64 -p:EnableCodeSigning=false -p:RestoreConfigFile=Tests/Test.NuGet.Config -p:UseRealmNupkgsWithVersion=${{ needs.build-packages.outputs.package_version }}
+      run: dotnet build Tests/Tests.Maui -c Release -f net11.0-ios -r iossimulator-arm64 -p:RestoreConfigFile=Tests/Test.NuGet.Config -p:UseRealmNupkgsWithVersion=${{ needs.build-packages.outputs.package_version }}

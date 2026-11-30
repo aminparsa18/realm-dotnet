@@ -26,10 +26,10 @@
       <PackagePath>build\xamarinios\</PackagePath>
     </Content>
     <Content Include="wrappers-props\xamarinios\wrappers.props" Pack="true" PackagePath="build\xamarinios\Realm.props" />
-    <None Include="..\..\wrappers\build\iphoneos\$(Configuration)\realm-wrappers.framework\**">
+    <None Include="..\..\wrappers\build\iphonesimulator\$(Configuration)\realm-wrappers.framework\**">
       <Pack>true</Pack>
-      <PackagePath>runtimes\ios\native\realm-wrappers.framework</PackagePath>
-      <Link>wrappers\iphoneos\realm-wrappers.framework\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <PackagePath>runtimes\iossimulator\native\realm-wrappers.framework</PackagePath>
+      <Link>wrappers\iphonesimulator\realm-wrappers.framework\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>
     <!-- Android -->
     <Content Include="wrappers-props\monoandroid\wrappers.props" Pack="true" PackagePath="build\monoandroid\Realm.props" />
