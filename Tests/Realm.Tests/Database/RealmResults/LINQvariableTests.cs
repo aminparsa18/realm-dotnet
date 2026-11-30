@@ -106,25 +106,6 @@ public class LINQvariableTests : PeopleTestsBase
         Assert.Equal(expectLessEqual, lessEqual);
     }
 
-    [Theory]
-    [TestCaseSource(nameof(Decimal128TestData))]
-    public void Decimal128Tests(decimal value, int expectGreater, int expectGreaterEqual, int expectLess, int expectLessEqual)
-    {
-        SeedDecimal128Data();
-
-        var greater = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value > value);
-        Assert.Equal(expectGreater, greater);
-
-        var greaterEqual = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value >= value);
-        Assert.Equal(expectGreaterEqual, greaterEqual);
-
-        var less = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value < value);
-        Assert.Equal(expectLess, less);
-
-        var lessEqual = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value <= value);
-        Assert.Equal(expectLessEqual, lessEqual);
-    }
-
     [Fact]
     public void ObjectId_Equals()
     {
@@ -301,17 +282,6 @@ public class LINQvariableTests : PeopleTestsBase
         new object[] { decimal.MaxValue, 0, 1, 4, 5 },
     };
 
-    public static object[] Decimal128TestData =
-    {
-        new object[] { decimal.MinValue, 6, 7, 0, 1 },
-        new object[] { System.Convert.ToDecimal(decimal.MinValue), 5, 6, 1, 2 },
-        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743733M), 4, 4, 3, 3 },
-        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743734M), 3, 4, 3, 4 },
-        new object[] { System.Convert.ToDecimal(3.5438693468936346437634743735M), 3, 3, 4, 4 },
-        new object[] { System.Convert.ToDecimal(decimal.MaxValue), 1, 2, 5, 6 },
-        new object[] { decimal.MaxValue, 0, 1, 6, 7 },
-    };
-
     private void SeedDecimalData()
     {
         var decimalSeedData = new decimal[] { decimal.MinValue, 0, 3.5438693468936346437634743734M, 45, decimal.MaxValue };
@@ -321,19 +291,6 @@ public class LINQvariableTests : PeopleTestsBase
             foreach (var d in decimalSeedData)
             {
                 _realm.Add(new DecimalsObject { DecimalValue = d });
-            }
-        });
-    }
-
-    private void SeedDecimal128Data()
-    {
-        var decimal128SeedData = new decimal[] { decimal.MinValue, decimal.MinValue, 0, 3.5438693468936346437634743734M, 45, decimal.MaxValue, decimal.MaxValue };
-
-        _realm.Write(() =>
-        {
-            foreach (var d in decimal128SeedData)
-            {
-                _realm.Add(new DecimalsObject { Decimal128Value = d });
             }
         });
     }

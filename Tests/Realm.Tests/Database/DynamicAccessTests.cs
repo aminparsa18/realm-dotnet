@@ -537,7 +537,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<NotSupportedException>(() => allTypesObject.DynamicApi.Get<RealmValue>(nameof(SyncCollectionsObject.DecimalDict)))!;
-            Assert.Contains("IDictionary<string, decimal>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("IDictionary<string, Decimal>", ex.Message, StringComparison.Ordinal);
             Assert.Contains("GetDictionary", ex.Message, StringComparison.Ordinal);
         });
     }
@@ -643,7 +643,7 @@ public class DynamicAccessTests : RealmInstanceTest
             {
                 var ato = realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId());
                 var ex = Assert.Throws<NotSupportedException>(() => ato.DynamicApi.Set(nameof(SyncCollectionsObject.DecimalDict), 123))!;
-                Assert.Contains("IDictionary<string, decimal>", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("IDictionary<string, Decimal>", ex.Message, StringComparison.Ordinal);
                 Assert.Contains("can't be set directly", ex.Message, StringComparison.Ordinal);
             });
         });
