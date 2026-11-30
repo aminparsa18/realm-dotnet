@@ -30,7 +30,7 @@ namespace Realms.Tests.Database
     }
 
     [Preserve(AllMembers = true)]
-    internal class SortingTests : PeopleTestsBase
+    public class SortingTests : PeopleTestsBase
     {
         protected override void CustomSetUp()
         {

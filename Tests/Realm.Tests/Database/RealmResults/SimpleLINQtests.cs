@@ -25,7 +25,7 @@ using Xunit;
 namespace Realms.Tests.Database
 {
     [Preserve(AllMembers = true)]
-    internal class SimpleLINQtests : PeopleTestsBase
+    public class SimpleLINQtests : PeopleTestsBase
     {
         protected override void CustomSetUp()
         {

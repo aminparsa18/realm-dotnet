@@ -25,7 +25,7 @@ using Xunit;
 namespace Realms.Tests.Database
 {
     [Preserve(AllMembers = true)]
-    internal class RealmValueWithCollections : RealmInstanceTest
+    public class RealmValueWithCollections : RealmInstanceTest
     {
         private readonly RealmValueComparer _rvComparer = new();
 
