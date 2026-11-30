@@ -297,6 +297,13 @@ public class RealmObjectTests : RealmInstanceTest
         });
     }
 
+    [Theory]
+    [Combinatorial]
+    public void RealmObject_WhenSerialized_SystemTextJson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
+    {
+        TestSerialization(managed, obj => System.Text.Json.JsonSerializer.Serialize(obj));
+    }
+
     private void TestSerialization(bool managed, Func<SerializedObject, string> serializationFunction)
     {
         var obj = new SerializedObject

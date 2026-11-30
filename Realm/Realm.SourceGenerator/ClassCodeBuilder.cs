@@ -58,7 +58,7 @@ internal class ClassCodeBuilder
 
         _ignoreFieldAttribute = new(() =>
         {
-            var result = "[IgnoreDataMember, XmlIgnore]";
+            var result = "[IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]";
             var customAttribute = generatorConfig.CustomIgnoreAttribute;
             if (!string.IsNullOrEmpty(customAttribute))
             {

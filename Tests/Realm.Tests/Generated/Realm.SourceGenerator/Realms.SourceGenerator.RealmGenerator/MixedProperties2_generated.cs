@@ -73,31 +73,31 @@ namespace Realms.Tests.Database
         private IMixedProperties2Accessor Accessor => _accessor ??= new MixedProperties2UnmanagedAccessor(typeof(MixedProperties2));
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public bool IsManaged => Accessor.IsManaged;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public bool IsValid => Accessor.IsValid;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public bool IsFrozen => Accessor.IsFrozen;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public Realms.Realm? Realm => Accessor.Realm;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public Realms.Schema.ObjectSchema ObjectSchema => Accessor.ObjectSchema!;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public Realms.DynamicObjectApi DynamicApi => Accessor.DynamicApi;
 
         /// <inheritdoc />
-        [IgnoreDataMember, XmlIgnore]
+        [IgnoreDataMember, XmlIgnore, global::System.Text.Json.Serialization.JsonIgnore]
         public int BacklinksCount => Accessor.BacklinksCount;
 
         void ISettableManagedAccessor.SetManagedAccessor(Realms.IRealmAccessor managedAccessor, Realms.Weaving.IRealmObjectHelper? helper, bool update, bool skipDefaults)
