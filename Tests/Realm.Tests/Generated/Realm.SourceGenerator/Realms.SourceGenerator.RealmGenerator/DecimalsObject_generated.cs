@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("Decimal128Value", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Decimal128Value"),
         }.Build();
 
+        public partial decimal DecimalValue
+        {
+            get => Accessor.DecimalValue!;
+            set => Accessor.DecimalValue = value!;
+        }
+
+        public partial Decimal128 Decimal128Value
+        {
+            get => Accessor.Decimal128Value!;
+            set => Accessor.Decimal128Value = value!;
+        }
+
         #region IRealmObject implementation
 
         private IDecimalsObjectAccessor? _accessor;
@@ -155,7 +167,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

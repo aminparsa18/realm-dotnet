@@ -26,7 +26,7 @@ namespace Realms.Tests.Database
 {
     internal partial class Cities : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
     }
 
     [Preserve(AllMembers = true)]
@@ -510,20 +510,20 @@ namespace Realms.Tests.Database
 
     public partial class Level1 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public Level2? Level2 { get; set; }
+        public partial Level2? Level2 { get; set; }
     }
 
     public partial class Level2 : TestRealmObject
     {
-        public int IntValue { get; set; }
+        public partial int IntValue { get; set; }
 
-        public Level3? Level3 { get; set; }
+        public partial Level3? Level3 { get; set; }
     }
 
     public partial class Level3 : TestRealmObject
     {
-        public DateTimeOffset DateValue { get; set; }
+        public partial DateTimeOffset DateValue { get; set; }
     }
 }

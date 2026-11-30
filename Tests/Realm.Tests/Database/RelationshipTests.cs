@@ -766,23 +766,23 @@ namespace Realms.Tests.Database
 
     public partial class Product : TestRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public string? Date { get; set; }
+        public partial string? Date { get; set; }
 
-        public IList<Report> Reports { get; } = null!; // child objects
+        public partial IList<Report> Reports { get; } // child objects
     }
 
     public partial class Report : TestRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public string? Ref { get; set; }
+        public partial string? Ref { get; set; }
 
-        public string? Date { get; set; }
+        public partial string? Date { get; set; }
 
-        public Product? Parent { get; set; } // Parent object reference
+        public partial Product? Parent { get; set; } // Parent object reference
     }
 }

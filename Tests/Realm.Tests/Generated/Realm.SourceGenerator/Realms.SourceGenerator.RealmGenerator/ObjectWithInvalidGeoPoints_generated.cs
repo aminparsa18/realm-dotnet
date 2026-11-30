@@ -46,6 +46,24 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.Object("TopLevelGeoPoint", "TopLevelGeoPoint", managedName: "TopLevelGeoPoint"),
             }.Build();
 
+            public partial CoordinatesEmbeddedObject? CoordinatesEmbedded
+            {
+                get => Accessor.CoordinatesEmbedded!;
+                set => Accessor.CoordinatesEmbedded = value!;
+            }
+
+            public partial TypeEmbeddedObject? TypeEmbedded
+            {
+                get => Accessor.TypeEmbedded!;
+                set => Accessor.TypeEmbedded = value!;
+            }
+
+            public partial TopLevelGeoPoint? TopLevelGeoPoint
+            {
+                get => Accessor.TopLevelGeoPoint!;
+                set => Accessor.TopLevelGeoPoint = value!;
+            }
+
             #region IRealmObject implementation
 
             private IObjectWithInvalidGeoPointsAccessor? _accessor;
@@ -157,7 +175,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {

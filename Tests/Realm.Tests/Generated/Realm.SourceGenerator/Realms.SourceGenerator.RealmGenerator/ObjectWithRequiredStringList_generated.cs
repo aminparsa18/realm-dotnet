@@ -42,6 +42,11 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveList("Strings", Realms.RealmValueType.String, areElementsNullable: false, managedName: "Strings"),
         }.Build();
 
+        public partial IList<string> Strings
+        {
+            get => Accessor.Strings!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectWithRequiredStringListAccessor? _accessor;
@@ -152,7 +157,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

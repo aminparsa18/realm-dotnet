@@ -25,25 +25,25 @@ namespace Realms.Tests.Database
     public partial class Person : TestRealmObject
     {
         // Automatically implemented (overridden) properties
-        public string? FirstName { get; set; }
+        public partial string? FirstName { get; set; }
 
-        public string? LastName { get; set; }
+        public partial string? LastName { get; set; }
 
-        public float Score { get; set; }
+        public partial float Score { get; set; }
 
-        public double Latitude { get; set; }
+        public partial double Latitude { get; set; }
 
-        public double Longitude { get; set; }
+        public partial double Longitude { get; set; }
 
-        public long Salary { get; set; }
+        public partial long Salary { get; set; }
 
-        public bool? IsAmbivalent { get; set; }
+        public partial bool? IsAmbivalent { get; set; }
 
-        public DateTimeOffset Birthday { get; set; }
+        public partial DateTimeOffset Birthday { get; set; }
 
-        public byte[]? PublicCertificateBytes { get; set; }
+        public partial byte[]? PublicCertificateBytes { get; set; }
 
-        public string? OptionalAddress { get; set; }
+        public partial string? OptionalAddress { get; set; }
 
         // Property that's not persisted in Realm
         [Ignored]
@@ -68,7 +68,7 @@ namespace Realms.Tests.Database
 
         // Re-mapped property
         [MapTo("Email")]
-        private string? Email_ { get; set; }
+        private partial string? Email_ { get; set; }
 
         // Wrapped version of previous property
         [Ignored]
@@ -90,7 +90,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        public bool IsInteresting { get; set; }
+        public partial bool IsInteresting { get; set; }
 
         private string? _nickname;
 
@@ -107,7 +107,7 @@ namespace Realms.Tests.Database
             }
         }
 
-        public IList<Person> Friends { get; } = null!;
+        public partial IList<Person> Friends { get; }
 
         public override string? ToString() => $"{FirstName} {LastName}";
     }

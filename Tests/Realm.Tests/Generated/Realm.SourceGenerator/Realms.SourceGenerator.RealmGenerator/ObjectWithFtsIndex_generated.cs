@@ -48,6 +48,24 @@ namespace Realms.Tests
         private ObjectWithFtsIndex() {}
         #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
+        public partial string Title
+        {
+            get => Accessor.Title!;
+            set => Accessor.Title = value!;
+        }
+
+        public partial string Summary
+        {
+            get => Accessor.Summary!;
+            set => Accessor.Summary = value!;
+        }
+
+        public partial string? NullableSummary
+        {
+            get => Accessor.NullableSummary!;
+            set => Accessor.NullableSummary = value!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectWithFtsIndexAccessor? _accessor;
@@ -158,7 +176,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -315,7 +333,7 @@ namespace Realms.Tests
                 }
             }
 
-            private string _summary = string.Empty;
+            private string _summary = null!;
             public string Summary
             {
                 get => _summary;

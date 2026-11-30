@@ -42,6 +42,28 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("Name", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "Name"),
         }.Build();
 
+        public partial IList<Person> Friends
+        {
+            get => Accessor.Friends!;
+        }
+
+        public partial int Age
+        {
+            get => Accessor.Age!;
+            set => Accessor.Age = value!;
+        }
+
+        public partial IList<Person> Enemies
+        {
+            get => Accessor.Enemies!;
+        }
+
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
         #region IRealmObject implementation
 
         private IMixedProperties2Accessor? _accessor;
@@ -162,7 +184,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

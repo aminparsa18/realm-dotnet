@@ -53,6 +53,92 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("EmbeddedObject", "EmbeddedIntPropertyObject", managedName: "EmbeddedObject"),
         }.Build();
 
+        public partial string? StringProperty
+        {
+            get => Accessor.StringProperty!;
+            set => Accessor.StringProperty = value!;
+        }
+
+        public partial int IntProperty
+        {
+            get => Accessor.IntProperty!;
+            set => Accessor.IntProperty = value!;
+        }
+
+        public partial IList<TestNotificationObject> ListSameType
+        {
+            get => Accessor.ListSameType!;
+        }
+
+        public partial ISet<TestNotificationObject> SetSameType
+        {
+            get => Accessor.SetSameType!;
+        }
+
+        public partial IDictionary<string, TestNotificationObject?> DictionarySameType
+        {
+            get => Accessor.DictionarySameType!;
+        }
+
+        public partial TestNotificationObject? LinkSameType
+        {
+            get => Accessor.LinkSameType!;
+            set => Accessor.LinkSameType = value!;
+        }
+
+        public partial IList<Person> ListDifferentType
+        {
+            get => Accessor.ListDifferentType!;
+        }
+
+        public partial ISet<Person> SetDifferentType
+        {
+            get => Accessor.SetDifferentType!;
+        }
+
+        public partial IDictionary<string, Person?> DictionaryDifferentType
+        {
+            get => Accessor.DictionaryDifferentType!;
+        }
+
+        public partial IList<RemappedTypeObject> ListRemappedType
+        {
+            get => Accessor.ListRemappedType!;
+        }
+
+        public partial ISet<RemappedTypeObject> SetRemappedType
+        {
+            get => Accessor.SetRemappedType!;
+        }
+
+        public partial IDictionary<string, RemappedTypeObject?> DictionaryRemappedType
+        {
+            get => Accessor.DictionaryRemappedType!;
+        }
+
+        public partial Person? LinkDifferentType
+        {
+            get => Accessor.LinkDifferentType!;
+            set => Accessor.LinkDifferentType = value!;
+        }
+
+        public partial Owner? LinkAnotherType
+        {
+            get => Accessor.LinkAnotherType!;
+            set => Accessor.LinkAnotherType = value!;
+        }
+
+        public partial IQueryable<TestNotificationObject> Backlink
+        {
+            get => Accessor.Backlink!;
+        }
+
+        public partial EmbeddedIntPropertyObject? EmbeddedObject
+        {
+            get => Accessor.EmbeddedObject!;
+            set => Accessor.EmbeddedObject = value!;
+        }
+
         #region IRealmObject implementation
 
         private ITestNotificationObjectAccessor? _accessor;
@@ -203,7 +289,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

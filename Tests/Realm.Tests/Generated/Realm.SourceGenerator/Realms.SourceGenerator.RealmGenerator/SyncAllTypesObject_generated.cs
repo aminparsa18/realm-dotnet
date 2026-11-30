@@ -60,6 +60,120 @@ namespace Realms.Tests
             Realms.Schema.Property.Object("EmbeddedObjectProperty", "EmbeddedIntPropertyObject", managedName: "EmbeddedObjectProperty"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial char CharProperty
+        {
+            get => Accessor.CharProperty!;
+            set => Accessor.CharProperty = value!;
+        }
+
+        public partial byte ByteProperty
+        {
+            get => Accessor.ByteProperty!;
+            set => Accessor.ByteProperty = value!;
+        }
+
+        public partial short Int16Property
+        {
+            get => Accessor.Int16Property!;
+            set => Accessor.Int16Property = value!;
+        }
+
+        public partial int Int32Property
+        {
+            get => Accessor.Int32Property!;
+            set => Accessor.Int32Property = value!;
+        }
+
+        public partial long Int64Property
+        {
+            get => Accessor.Int64Property!;
+            set => Accessor.Int64Property = value!;
+        }
+
+        public partial float FloatProperty
+        {
+            get => Accessor.FloatProperty!;
+            set => Accessor.FloatProperty = value!;
+        }
+
+        public partial double DoubleProperty
+        {
+            get => Accessor.DoubleProperty!;
+            set => Accessor.DoubleProperty = value!;
+        }
+
+        public partial bool BooleanProperty
+        {
+            get => Accessor.BooleanProperty!;
+            set => Accessor.BooleanProperty = value!;
+        }
+
+        public partial DateTimeOffset DateTimeOffsetProperty
+        {
+            get => Accessor.DateTimeOffsetProperty!;
+            set => Accessor.DateTimeOffsetProperty = value!;
+        }
+
+        public partial decimal DecimalProperty
+        {
+            get => Accessor.DecimalProperty!;
+            set => Accessor.DecimalProperty = value!;
+        }
+
+        public partial Decimal128 Decimal128Property
+        {
+            get => Accessor.Decimal128Property!;
+            set => Accessor.Decimal128Property = value!;
+        }
+
+        public partial ObjectId ObjectIdProperty
+        {
+            get => Accessor.ObjectIdProperty!;
+            set => Accessor.ObjectIdProperty = value!;
+        }
+
+        public partial Guid GuidProperty
+        {
+            get => Accessor.GuidProperty!;
+            set => Accessor.GuidProperty = value!;
+        }
+
+        public partial string? StringProperty
+        {
+            get => Accessor.StringProperty!;
+            set => Accessor.StringProperty = value!;
+        }
+
+        public partial byte[]? ByteArrayProperty
+        {
+            get => Accessor.ByteArrayProperty!;
+            set => Accessor.ByteArrayProperty = value!;
+        }
+
+        public partial RealmValue RealmValueProperty
+        {
+            get => Accessor.RealmValueProperty!;
+            set => Accessor.RealmValueProperty = value!;
+        }
+
+        public partial IntPropertyObject? ObjectProperty
+        {
+            get => Accessor.ObjectProperty!;
+            set => Accessor.ObjectProperty = value!;
+        }
+
+        public partial EmbeddedIntPropertyObject? EmbeddedObjectProperty
+        {
+            get => Accessor.EmbeddedObjectProperty!;
+            set => Accessor.EmbeddedObjectProperty = value!;
+        }
+
         #region IRealmObject implementation
 
         private ISyncAllTypesObjectAccessor? _accessor;
@@ -232,7 +346,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -506,7 +620,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => SyncAllTypesObject.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _id;
             public MongoDB.Bson.ObjectId Id
             {
                 get => _id;

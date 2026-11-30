@@ -44,6 +44,18 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("IsPartOfResults", Realms.RealmValueType.Bool, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "IsPartOfResults"),
         }.Build();
 
+        public partial int Order
+        {
+            get => Accessor.Order!;
+            set => Accessor.Order = value!;
+        }
+
+        public partial bool IsPartOfResults
+        {
+            get => Accessor.IsPartOfResults!;
+            set => Accessor.IsPartOfResults = value!;
+        }
+
         #region IRealmObject implementation
 
         private IOrderedObjectAccessor? _accessor;
@@ -156,7 +168,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

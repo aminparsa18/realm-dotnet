@@ -2335,13 +2335,13 @@ namespace Realms.Tests.Database
 
     public partial class A : TestRealmObject
     {
-        public bool Value { get; set; }
+        public partial bool Value { get; set; }
 
-        public B? B { get; set; }
+        public partial B? B { get; set; }
     }
 
     public partial class B : TestRealmObject
     {
-        public IntPropertyObject? C { get; set; }
+        public partial IntPropertyObject? C { get; set; }
     }
 }

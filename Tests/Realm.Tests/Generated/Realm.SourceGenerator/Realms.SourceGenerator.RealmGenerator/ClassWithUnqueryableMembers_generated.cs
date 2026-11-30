@@ -46,6 +46,34 @@ namespace Realms.Tests
             Realms.Schema.Property.Backlinks("BacklinkProperty", "UnqueryableBacklinks", "Parent", managedName: "BacklinkProperty"),
         }.Build();
 
+        public partial string? RealPropertyToSatisfyWeaver
+        {
+            get => Accessor.RealPropertyToSatisfyWeaver!;
+            set => Accessor.RealPropertyToSatisfyWeaver = value!;
+        }
+
+        public partial Person? RealmObjectProperty
+        {
+            get => Accessor.RealmObjectProperty!;
+            set => Accessor.RealmObjectProperty = value!;
+        }
+
+        public partial IList<Person> RealmListProperty
+        {
+            get => Accessor.RealmListProperty!;
+        }
+
+        public partial string? FirstName
+        {
+            get => Accessor.FirstName!;
+            set => Accessor.FirstName = value!;
+        }
+
+        public partial IQueryable<UnqueryableBacklinks> BacklinkProperty
+        {
+            get => Accessor.BacklinkProperty!;
+        }
+
         #region IRealmObject implementation
 
         private IClassWithUnqueryableMembersAccessor? _accessor;
@@ -169,7 +197,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

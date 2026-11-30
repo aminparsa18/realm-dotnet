@@ -72,6 +72,161 @@ namespace Realms.Tests
             Realms.Schema.Property.RealmValueList("RealmValueList", managedName: "RealmValueList"),
         }.Build();
 
+        public partial IList<char> CharList
+        {
+            get => Accessor.CharList!;
+        }
+
+        public partial IList<byte> ByteList
+        {
+            get => Accessor.ByteList!;
+        }
+
+        public partial IList<short> Int16List
+        {
+            get => Accessor.Int16List!;
+        }
+
+        public partial IList<int> Int32List
+        {
+            get => Accessor.Int32List!;
+        }
+
+        public partial IList<long> Int64List
+        {
+            get => Accessor.Int64List!;
+        }
+
+        public partial IList<float> SingleList
+        {
+            get => Accessor.SingleList!;
+        }
+
+        public partial IList<double> DoubleList
+        {
+            get => Accessor.DoubleList!;
+        }
+
+        public partial IList<bool> BooleanList
+        {
+            get => Accessor.BooleanList!;
+        }
+
+        public partial IList<decimal> DecimalList
+        {
+            get => Accessor.DecimalList!;
+        }
+
+        public partial IList<Decimal128> Decimal128List
+        {
+            get => Accessor.Decimal128List!;
+        }
+
+        public partial IList<ObjectId> ObjectIdList
+        {
+            get => Accessor.ObjectIdList!;
+        }
+
+        public partial IList<Guid> GuidList
+        {
+            get => Accessor.GuidList!;
+        }
+
+        public partial IList<string> StringList
+        {
+            get => Accessor.StringList!;
+        }
+
+        public partial IList<byte[]> ByteArrayList
+        {
+            get => Accessor.ByteArrayList!;
+        }
+
+        public partial IList<DateTimeOffset> DateTimeOffsetList
+        {
+            get => Accessor.DateTimeOffsetList!;
+        }
+
+        public partial IList<char?> NullableCharList
+        {
+            get => Accessor.NullableCharList!;
+        }
+
+        public partial IList<byte?> NullableByteList
+        {
+            get => Accessor.NullableByteList!;
+        }
+
+        public partial IList<short?> NullableInt16List
+        {
+            get => Accessor.NullableInt16List!;
+        }
+
+        public partial IList<int?> NullableInt32List
+        {
+            get => Accessor.NullableInt32List!;
+        }
+
+        public partial IList<long?> NullableInt64List
+        {
+            get => Accessor.NullableInt64List!;
+        }
+
+        public partial IList<float?> NullableSingleList
+        {
+            get => Accessor.NullableSingleList!;
+        }
+
+        public partial IList<double?> NullableDoubleList
+        {
+            get => Accessor.NullableDoubleList!;
+        }
+
+        public partial IList<bool?> NullableBooleanList
+        {
+            get => Accessor.NullableBooleanList!;
+        }
+
+        public partial IList<DateTimeOffset?> NullableDateTimeOffsetList
+        {
+            get => Accessor.NullableDateTimeOffsetList!;
+        }
+
+        public partial IList<decimal?> NullableDecimalList
+        {
+            get => Accessor.NullableDecimalList!;
+        }
+
+        public partial IList<Decimal128?> NullableDecimal128List
+        {
+            get => Accessor.NullableDecimal128List!;
+        }
+
+        public partial IList<ObjectId?> NullableObjectIdList
+        {
+            get => Accessor.NullableObjectIdList!;
+        }
+
+        public partial IList<Guid?> NullableGuidList
+        {
+            get => Accessor.NullableGuidList!;
+        }
+
+        public partial IList<string?> NullableStringList
+        {
+            get => Accessor.NullableStringList!;
+        }
+
+        public partial IList<byte[]?> NullableByteArrayList
+        {
+            get => Accessor.NullableByteArrayList!;
+        }
+
+        public partial IList<RealmValue> RealmValueList
+        {
+            get => Accessor.RealmValueList!;
+        }
+
         #region IRealmObject implementation
 
         private IListsObjectAccessor? _accessor;
@@ -242,7 +397,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

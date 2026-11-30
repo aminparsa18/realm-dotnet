@@ -935,22 +935,22 @@ namespace Realms.Tests.Database
     [MapTo("ObjectContainer")]
     public partial class ObjectContainerV1 : TestRealmObject
     {
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
 
-        public ObjectV1? Link { get; set; }
+        public partial ObjectV1? Link { get; set; }
 
-        public IList<ObjectV1> List { get; } = null!;
+        public partial IList<ObjectV1> List { get; }
     }
 
     [Explicit]
     [MapTo("ObjectContainer")]
     public partial class ObjectContainerEmbedded : TestRealmObject
     {
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
 
-        public ObjectEmbedded? Link { get; set; }
+        public partial ObjectEmbedded? Link { get; set; }
 
-        public IList<ObjectEmbedded> List { get; } = null!;
+        public partial IList<ObjectEmbedded> List { get; }
     }
 
     [Explicit]
@@ -958,9 +958,9 @@ namespace Realms.Tests.Database
     public partial class ObjectV1 : TestRealmObject
     {
         [PrimaryKey]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
     }
 
     [Explicit]
@@ -968,37 +968,42 @@ namespace Realms.Tests.Database
     public partial class ObjectV2 : TestRealmObject
     {
         [PrimaryKey]
-        public string? Id { get; set; }
+        public partial string? Id { get; set; }
 
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
     }
 
     [Explicit]
     [MapTo("Object")]
     public partial class ObjectEmbedded : TestEmbeddedObject
     {
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
     }
 
     [Explicit]
     [MapTo("Dotnet_3597")]
     public partial class Dotnet_3597_Old : TestRealmObject
     {
-        public int IntProp { get; set; }
+        public partial int IntProp { get; set; }
 
-        public float? FloatProp { get; set; }
+        public partial float? FloatProp { get; set; }
 
-        public IList<float?> FloatList { get; } = null!;
+        public partial IList<float?> FloatList { get; }
     }
 
     [Explicit]
     [MapTo("Dotnet_3597")]
     public partial class Dotnet_3597 : TestRealmObject
     {
-        public int IntProp { get; set; }
+        public partial int IntProp { get; set; }
 
-        public string FloatProp { get; set; } = string.Empty;
+        public partial string FloatProp { get; set; }
 
-        public IList<string> FloatList { get; } = null!;
+        public partial IList<string> FloatList { get; }
+
+        public Dotnet_3597()
+        {
+            FloatProp = string.Empty;
+        }
     }
 }

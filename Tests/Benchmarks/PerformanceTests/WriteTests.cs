@@ -55,15 +55,15 @@ namespace PerformanceTests
 
         protected partial class InsertClass : IRealmObject
         {
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public bool BoolValue { get; set; }
+            public partial bool BoolValue { get; set; }
 
-            public int IntValue { get; set; }
+            public partial int IntValue { get; set; }
 
-            public DateTimeOffset DateValue { get; set; }
+            public partial DateTimeOffset DateValue { get; set; }
 
-            public byte[]? Bytes { get; set; }
+            public partial byte[]? Bytes { get; set; }
         }
     }
 

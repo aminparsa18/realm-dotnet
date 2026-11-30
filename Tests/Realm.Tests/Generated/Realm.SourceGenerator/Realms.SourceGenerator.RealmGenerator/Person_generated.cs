@@ -50,6 +50,83 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("Friends", "Person", managedName: "Friends"),
         }.Build();
 
+        public partial string? FirstName
+        {
+            get => Accessor.FirstName!;
+            set => Accessor.FirstName = value!;
+        }
+
+        public partial string? LastName
+        {
+            get => Accessor.LastName!;
+            set => Accessor.LastName = value!;
+        }
+
+        public partial float Score
+        {
+            get => Accessor.Score!;
+            set => Accessor.Score = value!;
+        }
+
+        public partial double Latitude
+        {
+            get => Accessor.Latitude!;
+            set => Accessor.Latitude = value!;
+        }
+
+        public partial double Longitude
+        {
+            get => Accessor.Longitude!;
+            set => Accessor.Longitude = value!;
+        }
+
+        public partial long Salary
+        {
+            get => Accessor.Salary!;
+            set => Accessor.Salary = value!;
+        }
+
+        public partial bool? IsAmbivalent
+        {
+            get => Accessor.IsAmbivalent!;
+            set => Accessor.IsAmbivalent = value!;
+        }
+
+        public partial DateTimeOffset Birthday
+        {
+            get => Accessor.Birthday!;
+            set => Accessor.Birthday = value!;
+        }
+
+        public partial byte[]? PublicCertificateBytes
+        {
+            get => Accessor.PublicCertificateBytes!;
+            set => Accessor.PublicCertificateBytes = value!;
+        }
+
+        public partial string? OptionalAddress
+        {
+            get => Accessor.OptionalAddress!;
+            set => Accessor.OptionalAddress = value!;
+        }
+
+        private partial string? Email_
+        {
+            get => Accessor.Email_!;
+            set => Accessor.Email_ = value!;
+        }
+
+        public partial bool IsInteresting
+        {
+            get => Accessor.IsInteresting!;
+            set => Accessor.IsInteresting = value!;
+        }
+
+        public partial IList<Person> Friends
+        {
+            get => Accessor.Friends!;
+        }
+
         #region IRealmObject implementation
 
         private IPersonAccessor? _accessor;
@@ -205,7 +282,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

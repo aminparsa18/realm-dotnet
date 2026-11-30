@@ -45,6 +45,17 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.Primitive("type", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Type"),
             }.Build();
 
+            public partial IList<double> Coordinates
+            {
+                get => Accessor.Coordinates!;
+            }
+
+            public partial string Type
+            {
+                get => Accessor.Type!;
+                set => Accessor.Type = value!;
+            }
+
             #region IRealmObject implementation
 
             private ITopLevelGeoPointAccessor? _accessor;
@@ -156,7 +167,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {
@@ -304,7 +315,7 @@ namespace Realms.Tests.Database
 
                 public System.Collections.Generic.IList<double> Coordinates { get; } = new List<double>();
 
-                private string _type = "Point";
+                private string _type = null!;
                 public string Type
                 {
                     get => _type;

@@ -46,6 +46,23 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("RelatedCollection", "OnManagedTestClass", managedName: "RelatedCollection"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial OnManagedTestClass? RelatedObject
+        {
+            get => Accessor.RelatedObject!;
+            set => Accessor.RelatedObject = value!;
+        }
+
+        public partial IList<OnManagedTestClass> RelatedCollection
+        {
+            get => Accessor.RelatedCollection!;
+        }
+
         #region IRealmObject implementation
 
         private IOnManagedTestClassAccessor? _accessor;
@@ -165,7 +182,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

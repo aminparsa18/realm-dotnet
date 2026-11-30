@@ -49,6 +49,50 @@ namespace Realms.Tests
             Realms.Schema.Property.Backlinks("__mappedBacklink", "__RemappedTypeObject", "__mappedLink", managedName: "MappedBacklink"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? StringValue
+        {
+            get => Accessor.StringValue!;
+            set => Accessor.StringValue = value!;
+        }
+
+        public partial RemappedTypeObject? NormalLink
+        {
+            get => Accessor.NormalLink!;
+            set => Accessor.NormalLink = value!;
+        }
+
+        public partial RemappedTypeObject? MappedLink
+        {
+            get => Accessor.MappedLink!;
+            set => Accessor.MappedLink = value!;
+        }
+
+        public partial IList<RemappedTypeObject> NormalList
+        {
+            get => Accessor.NormalList!;
+        }
+
+        public partial IList<RemappedTypeObject> MappedList
+        {
+            get => Accessor.MappedList!;
+        }
+
+        public partial IQueryable<RemappedTypeObject> NormalBacklink
+        {
+            get => Accessor.NormalBacklink!;
+        }
+
+        public partial IQueryable<RemappedTypeObject> MappedBacklink
+        {
+            get => Accessor.MappedBacklink!;
+        }
+
         #region IRealmObject implementation
 
         private IRemappedTypeObjectAccessor? _accessor;
@@ -179,7 +223,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

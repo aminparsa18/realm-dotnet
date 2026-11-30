@@ -1626,37 +1626,42 @@ namespace Realms.Tests.Database
 
     public partial class RequiredPropertyClass : TestRealmObject
     {
-        public string FooRequired { get; set; } = string.Empty;
+        public partial string FooRequired { get; set; }
+
+        public RequiredPropertyClass()
+        {
+            FooRequired = string.Empty;
+        }
     }
 
     [Explicit]
     public partial class ExplicitClass : TestRealmObject
     {
-        public int Foo { get; set; }
+        public partial int Foo { get; set; }
     }
 
     public partial class IndexesClass : TestRealmObject
     {
         [PrimaryKey]
-        public ObjectId Id { get; set;  }
+        public partial ObjectId Id { get; set;  }
 
         [Indexed(IndexType.FullText)]
-        public string? StringFts { get; set; }
+        public partial string? StringFts { get; set; }
 
         [Indexed(IndexType.General)]
-        public string? StringGeneral { get; set; }
+        public partial string? StringGeneral { get; set; }
 
         [Indexed]
-        public string? StringDefault { get; set; }
+        public partial string? StringDefault { get; set; }
 
-        public string? StringNone { get; set; }
+        public partial string? StringNone { get; set; }
 
         [Indexed(IndexType.General)]
-        public int IntGeneral { get; set; }
+        public partial int IntGeneral { get; set; }
 
         [Indexed]
-        public int IntDefault { get; set; }
+        public partial int IntDefault { get; set; }
 
-        public int IntNone { get; set; }
+        public partial int IntNone { get; set; }
     }
 }

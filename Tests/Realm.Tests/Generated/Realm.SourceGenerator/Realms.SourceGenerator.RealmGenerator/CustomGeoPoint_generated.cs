@@ -49,6 +49,17 @@ namespace Realms.Tests.Database
             private CustomGeoPoint() {}
             #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
+            private partial IList<double> Coordinates
+            {
+                get => Accessor.Coordinates!;
+            }
+
+            public partial string Type
+            {
+                get => Accessor.Type!;
+                set => Accessor.Type = value!;
+            }
+
             #region IEmbeddedObject implementation
 
             private ICustomGeoPointAccessor? _accessor;
@@ -164,7 +175,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {
@@ -312,7 +323,7 @@ namespace Realms.Tests.Database
 
                 public System.Collections.Generic.IList<double> Coordinates { get; } = new List<double>();
 
-                private string _type = "Point";
+                private string _type = null!;
                 public string Type
                 {
                     get => _type;

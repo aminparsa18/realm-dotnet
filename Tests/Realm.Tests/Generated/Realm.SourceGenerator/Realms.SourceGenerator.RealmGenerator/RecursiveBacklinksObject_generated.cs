@@ -44,6 +44,23 @@ namespace Realms.Tests
             Realms.Schema.Property.Backlinks("Children", "RecursiveBacklinksObject", "Parent", managedName: "Children"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial RecursiveBacklinksObject? Parent
+        {
+            get => Accessor.Parent!;
+            set => Accessor.Parent = value!;
+        }
+
+        public partial IQueryable<RecursiveBacklinksObject> Children
+        {
+            get => Accessor.Children!;
+        }
+
         #region IRealmObject implementation
 
         private IRecursiveBacklinksObjectAccessor? _accessor;
@@ -157,7 +174,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

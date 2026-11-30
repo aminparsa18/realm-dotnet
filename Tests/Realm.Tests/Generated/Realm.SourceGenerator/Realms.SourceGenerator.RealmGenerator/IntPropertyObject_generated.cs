@@ -45,6 +45,29 @@ namespace Realms.Tests
             Realms.Schema.Property.Backlinks("ContainingCollections", "SyncCollectionsObject", "ObjectList", managedName: "ContainingCollections"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            private set => Accessor.Id = value!;
+        }
+
+        public partial int Int
+        {
+            get => Accessor.Int!;
+            set => Accessor.Int = value!;
+        }
+
+        public partial Guid GuidProperty
+        {
+            get => Accessor.GuidProperty!;
+            set => Accessor.GuidProperty = value!;
+        }
+
+        public partial IQueryable<SyncCollectionsObject> ContainingCollections
+        {
+            get => Accessor.ContainingCollections!;
+        }
+
         #region IRealmObject implementation
 
         private IIntPropertyObjectAccessor? _accessor;
@@ -161,7 +184,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -320,7 +343,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => IntPropertyObject.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _id;
             public MongoDB.Bson.ObjectId Id
             {
                 get => _id;

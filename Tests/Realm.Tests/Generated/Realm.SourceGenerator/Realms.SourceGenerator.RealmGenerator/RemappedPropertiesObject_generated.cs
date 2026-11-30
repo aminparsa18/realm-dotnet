@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("name", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "Name"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
         #region IRealmObject implementation
 
         private IRemappedPropertiesObjectAccessor? _accessor;
@@ -155,7 +167,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

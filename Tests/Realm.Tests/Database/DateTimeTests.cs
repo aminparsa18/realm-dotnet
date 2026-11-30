@@ -136,6 +136,6 @@ namespace Realms.Tests.Database
     public partial class IndexedDateTimeOffsetObject : TestRealmObject
     {
         [Indexed]
-        public DateTimeOffset DateTimeOffset { get; set; }
+        public partial DateTimeOffset DateTimeOffset { get; set; }
     }
 }

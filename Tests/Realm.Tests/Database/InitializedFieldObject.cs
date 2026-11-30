@@ -27,6 +27,11 @@ namespace Realms.Tests.Database
 
     public partial class InitializedFieldObject : Realms.IRealmObject
     {
-        public int Id { get; set; } = Generator.GetId();
+        public partial int Id { get; set; }
+
+        public InitializedFieldObject()
+        {
+            Id = Generator.GetId();
+        }
     }
 }

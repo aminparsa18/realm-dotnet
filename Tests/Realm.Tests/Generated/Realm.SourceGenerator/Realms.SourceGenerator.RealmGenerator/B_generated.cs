@@ -42,6 +42,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("C", "IntPropertyObject", managedName: "C"),
         }.Build();
 
+        public partial IntPropertyObject? C
+        {
+            get => Accessor.C!;
+            set => Accessor.C = value!;
+        }
+
         #region IRealmObject implementation
 
         private IBAccessor? _accessor;
@@ -151,7 +157,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

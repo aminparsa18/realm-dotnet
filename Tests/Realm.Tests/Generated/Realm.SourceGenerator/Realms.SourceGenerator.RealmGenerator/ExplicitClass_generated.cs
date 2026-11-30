@@ -40,6 +40,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("Foo", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Foo"),
         }.Build();
 
+        public partial int Foo
+        {
+            get => Accessor.Foo!;
+            set => Accessor.Foo = value!;
+        }
+
         #region IRealmObject implementation
 
         private IExplicitClassAccessor? _accessor;
@@ -148,7 +154,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

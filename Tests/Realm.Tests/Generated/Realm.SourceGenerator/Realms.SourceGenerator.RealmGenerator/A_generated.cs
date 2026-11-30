@@ -43,6 +43,18 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("B", "B", managedName: "B"),
         }.Build();
 
+        public partial bool Value
+        {
+            get => Accessor.Value!;
+            set => Accessor.Value = value!;
+        }
+
+        public partial B? B
+        {
+            get => Accessor.B!;
+            set => Accessor.B = value!;
+        }
+
         #region IRealmObject implementation
 
         private IAAccessor? _accessor;
@@ -156,7 +168,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

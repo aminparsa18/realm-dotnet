@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("Data", Realms.RealmValueType.Data, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "Data"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial byte[]? Data
+        {
+            get => Accessor.Data!;
+            set => Accessor.Data = value!;
+        }
+
         #region IRealmObject implementation
 
         private IHugeSyncObjectAccessor? _accessor;
@@ -155,7 +167,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -293,7 +305,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => HugeSyncObject.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _id;
             public MongoDB.Bson.ObjectId Id
             {
                 get => _id;

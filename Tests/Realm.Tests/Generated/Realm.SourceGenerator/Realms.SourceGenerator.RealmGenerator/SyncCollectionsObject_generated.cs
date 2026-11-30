@@ -93,6 +93,268 @@ namespace Realms.Tests
             Realms.Schema.Property.RealmValueDictionary("RealmValueDict", managedName: "RealmValueDict"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            private set => Accessor.Id = value!;
+        }
+
+        public partial Guid GuidProperty
+        {
+            get => Accessor.GuidProperty!;
+            set => Accessor.GuidProperty = value!;
+        }
+
+        public partial IList<char> CharList
+        {
+            get => Accessor.CharList!;
+        }
+
+        public partial IList<byte> ByteList
+        {
+            get => Accessor.ByteList!;
+        }
+
+        public partial IList<short> Int16List
+        {
+            get => Accessor.Int16List!;
+        }
+
+        public partial IList<int> Int32List
+        {
+            get => Accessor.Int32List!;
+        }
+
+        public partial IList<long> Int64List
+        {
+            get => Accessor.Int64List!;
+        }
+
+        public partial IList<float> FloatList
+        {
+            get => Accessor.FloatList!;
+        }
+
+        public partial IList<double> DoubleList
+        {
+            get => Accessor.DoubleList!;
+        }
+
+        public partial IList<bool> BooleanList
+        {
+            get => Accessor.BooleanList!;
+        }
+
+        public partial IList<decimal> DecimalList
+        {
+            get => Accessor.DecimalList!;
+        }
+
+        public partial IList<Decimal128> Decimal128List
+        {
+            get => Accessor.Decimal128List!;
+        }
+
+        public partial IList<ObjectId> ObjectIdList
+        {
+            get => Accessor.ObjectIdList!;
+        }
+
+        public partial IList<string> StringList
+        {
+            get => Accessor.StringList!;
+        }
+
+        public partial IList<byte[]> ByteArrayList
+        {
+            get => Accessor.ByteArrayList!;
+        }
+
+        public partial IList<DateTimeOffset> DateTimeOffsetList
+        {
+            get => Accessor.DateTimeOffsetList!;
+        }
+
+        public partial IList<IntPropertyObject> ObjectList
+        {
+            get => Accessor.ObjectList!;
+        }
+
+        public partial IList<EmbeddedIntPropertyObject> EmbeddedObjectList
+        {
+            get => Accessor.EmbeddedObjectList!;
+        }
+
+        public partial IList<RealmValue> RealmValueList
+        {
+            get => Accessor.RealmValueList!;
+        }
+
+        public partial ISet<char> CharSet
+        {
+            get => Accessor.CharSet!;
+        }
+
+        public partial ISet<byte> ByteSet
+        {
+            get => Accessor.ByteSet!;
+        }
+
+        public partial ISet<short> Int16Set
+        {
+            get => Accessor.Int16Set!;
+        }
+
+        public partial ISet<int> Int32Set
+        {
+            get => Accessor.Int32Set!;
+        }
+
+        public partial ISet<long> Int64Set
+        {
+            get => Accessor.Int64Set!;
+        }
+
+        public partial ISet<float> FloatSet
+        {
+            get => Accessor.FloatSet!;
+        }
+
+        public partial ISet<double> DoubleSet
+        {
+            get => Accessor.DoubleSet!;
+        }
+
+        public partial ISet<bool> BooleanSet
+        {
+            get => Accessor.BooleanSet!;
+        }
+
+        public partial ISet<decimal> DecimalSet
+        {
+            get => Accessor.DecimalSet!;
+        }
+
+        public partial ISet<Decimal128> Decimal128Set
+        {
+            get => Accessor.Decimal128Set!;
+        }
+
+        public partial ISet<ObjectId> ObjectIdSet
+        {
+            get => Accessor.ObjectIdSet!;
+        }
+
+        public partial ISet<string> StringSet
+        {
+            get => Accessor.StringSet!;
+        }
+
+        public partial ISet<byte[]> ByteArraySet
+        {
+            get => Accessor.ByteArraySet!;
+        }
+
+        public partial ISet<DateTimeOffset> DateTimeOffsetSet
+        {
+            get => Accessor.DateTimeOffsetSet!;
+        }
+
+        public partial ISet<IntPropertyObject> ObjectSet
+        {
+            get => Accessor.ObjectSet!;
+        }
+
+        public partial ISet<RealmValue> RealmValueSet
+        {
+            get => Accessor.RealmValueSet!;
+        }
+
+        public partial IDictionary<string, char> CharDict
+        {
+            get => Accessor.CharDict!;
+        }
+
+        public partial IDictionary<string, byte> ByteDict
+        {
+            get => Accessor.ByteDict!;
+        }
+
+        public partial IDictionary<string, short> Int16Dict
+        {
+            get => Accessor.Int16Dict!;
+        }
+
+        public partial IDictionary<string, int> Int32Dict
+        {
+            get => Accessor.Int32Dict!;
+        }
+
+        public partial IDictionary<string, long> Int64Dict
+        {
+            get => Accessor.Int64Dict!;
+        }
+
+        public partial IDictionary<string, float> FloatDict
+        {
+            get => Accessor.FloatDict!;
+        }
+
+        public partial IDictionary<string, double> DoubleDict
+        {
+            get => Accessor.DoubleDict!;
+        }
+
+        public partial IDictionary<string, bool> BooleanDict
+        {
+            get => Accessor.BooleanDict!;
+        }
+
+        public partial IDictionary<string, decimal> DecimalDict
+        {
+            get => Accessor.DecimalDict!;
+        }
+
+        public partial IDictionary<string, Decimal128> Decimal128Dict
+        {
+            get => Accessor.Decimal128Dict!;
+        }
+
+        public partial IDictionary<string, ObjectId> ObjectIdDict
+        {
+            get => Accessor.ObjectIdDict!;
+        }
+
+        public partial IDictionary<string, string> StringDict
+        {
+            get => Accessor.StringDict!;
+        }
+
+        public partial IDictionary<string, byte[]> ByteArrayDict
+        {
+            get => Accessor.ByteArrayDict!;
+        }
+
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDict
+        {
+            get => Accessor.DateTimeOffsetDict!;
+        }
+
+        public partial IDictionary<string, IntPropertyObject?> ObjectDict
+        {
+            get => Accessor.ObjectDict!;
+        }
+
+        public partial IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDict
+        {
+            get => Accessor.EmbeddedObjectDict!;
+        }
+
+        public partial IDictionary<string, RealmValue> RealmValueDict
+        {
+            get => Accessor.RealmValueDict!;
+        }
+
         #region IRealmObject implementation
 
         private ISyncCollectionsObjectAccessor? _accessor;
@@ -309,7 +571,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -1247,7 +1509,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => SyncCollectionsObject.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _id;
             public MongoDB.Bson.ObjectId Id
             {
                 get => _id;

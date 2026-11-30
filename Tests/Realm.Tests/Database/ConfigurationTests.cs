@@ -266,7 +266,7 @@ namespace Foo
     [Realms.Explicit]
     public partial class DuplicateClass : TestRealmObject
     {
-        public int IntValue { get; set; }
+        public partial int IntValue { get; set; }
     }
 }
 
@@ -275,6 +275,6 @@ namespace Bar
     [Realms.Explicit]
     public partial class DuplicateClass : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
     }
 }

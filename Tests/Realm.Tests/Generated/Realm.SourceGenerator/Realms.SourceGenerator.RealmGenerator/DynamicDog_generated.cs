@@ -42,6 +42,29 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Backlinks("Owners", "DynamicOwner", "Dogs", managedName: "Owners"),
         }.Build();
 
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial string? Color
+        {
+            get => Accessor.Color!;
+            set => Accessor.Color = value!;
+        }
+
+        public partial bool Vaccinated
+        {
+            get => Accessor.Vaccinated!;
+            set => Accessor.Vaccinated = value!;
+        }
+
+        public partial IQueryable<DynamicOwner> Owners
+        {
+            get => Accessor.Owners!;
+        }
+
         #region IRealmObject implementation
 
         private IDynamicDogAccessor? _accessor;
@@ -158,7 +181,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

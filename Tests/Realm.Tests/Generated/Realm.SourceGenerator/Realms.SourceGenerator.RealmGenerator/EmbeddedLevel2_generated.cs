@@ -44,6 +44,23 @@ namespace Realms.Tests
             Realms.Schema.Property.ObjectList("Children", "EmbeddedLevel3", managedName: "Children"),
         }.Build();
 
+        public partial string? String
+        {
+            get => Accessor.String!;
+            set => Accessor.String = value!;
+        }
+
+        public partial EmbeddedLevel3? Child
+        {
+            get => Accessor.Child!;
+            set => Accessor.Child = value!;
+        }
+
+        public partial IList<EmbeddedLevel3> Children
+        {
+            get => Accessor.Children!;
+        }
+
         #region IEmbeddedObject implementation
 
         private IEmbeddedLevel2Accessor? _accessor;
@@ -163,7 +180,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

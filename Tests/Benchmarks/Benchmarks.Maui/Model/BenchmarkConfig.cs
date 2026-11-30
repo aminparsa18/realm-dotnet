@@ -23,7 +23,7 @@ namespace Benchmarks.Maui.Model;
 [Explicit]
 public partial class BenchmarkConfig : IRealmObject
 {
-    public string SelectedJob { get; set; } = null!;
+    public partial string SelectedJob { get; set; }
 
-    public string? Filters { get; set; }
+    public partial string? Filters { get; set; }
 }

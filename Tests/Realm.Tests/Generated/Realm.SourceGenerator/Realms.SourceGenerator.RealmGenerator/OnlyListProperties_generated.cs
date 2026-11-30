@@ -40,6 +40,16 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("Enemies", "Person", managedName: "Enemies"),
         }.Build();
 
+        public partial IList<Person> Friends
+        {
+            get => Accessor.Friends!;
+        }
+
+        public partial IList<Person> Enemies
+        {
+            get => Accessor.Enemies!;
+        }
+
         #region IRealmObject implementation
 
         private IOnlyListPropertiesAccessor? _accessor;
@@ -152,7 +162,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

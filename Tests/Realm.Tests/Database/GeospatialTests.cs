@@ -380,13 +380,18 @@ namespace Realms.Tests.Database
         public partial class Company : TestRealmObject
         {
             [MapTo("_id")]
-            public ObjectId Id { get; private set; } = ObjectId.GenerateNewId();
+            public partial ObjectId Id { get; private set; }
 
-            public string Name { get; set; } = null!;
+            public partial string Name { get; set; }
 
-            public CustomGeoPoint? Location { get; set; }
+            public partial CustomGeoPoint? Location { get; set; }
 
-            public IList<CustomGeoPoint> Offices { get; } = null!;
+            public partial IList<CustomGeoPoint> Offices { get; }
+
+            public Company()
+            {
+                Id = ObjectId.GenerateNewId();
+            }
 
             public BsonDocument ToBsonDocument()
             {
@@ -402,10 +407,10 @@ namespace Realms.Tests.Database
         public partial class CustomGeoPoint : TestEmbeddedObject
         {
             [MapTo("coordinates")]
-            private IList<double> Coordinates { get; } = null!;
+            private partial IList<double> Coordinates { get; }
 
             [MapTo("type")]
-            public string Type { get; set; } = "Point";
+            public partial string Type { get; set; }
 
             public double Latitude => Coordinates.Count > 1 ? Coordinates[1] : throw new Exception($"Invalid coordinate array. Expected at least 2 elements, but got: {Coordinates.Count}");
 
@@ -415,6 +420,8 @@ namespace Realms.Tests.Database
 
             public CustomGeoPoint(double latitude, double longitude, double? altitude = null)
             {
+                Type = "Point";
+
                 Coordinates.Add(longitude);
                 Coordinates.Add(latitude);
 
@@ -437,32 +444,42 @@ namespace Realms.Tests.Database
 
         public partial class ObjectWithInvalidGeoPoints : TestRealmObject
         {
-            public CoordinatesEmbeddedObject? CoordinatesEmbedded { get; set; }
+            public partial CoordinatesEmbeddedObject? CoordinatesEmbedded { get; set; }
 
-            public TypeEmbeddedObject? TypeEmbedded { get; set; }
+            public partial TypeEmbeddedObject? TypeEmbedded { get; set; }
 
-            public TopLevelGeoPoint? TopLevelGeoPoint { get; set; }
+            public partial TopLevelGeoPoint? TopLevelGeoPoint { get; set; }
         }
 
         public partial class CoordinatesEmbeddedObject : TestEmbeddedObject
         {
             [MapTo("coordinate")]
-            public IList<double> Coordinates { get; } = null!;
+            public partial IList<double> Coordinates { get; }
         }
 
         public partial class TypeEmbeddedObject : TestEmbeddedObject
         {
             [MapTo("type")]
-            public string Type { get; set; } = "Point";
+            public partial string Type { get; set; }
+
+            public TypeEmbeddedObject()
+            {
+                Type = "Point";
+            }
         }
 
         public partial class TopLevelGeoPoint : TestRealmObject
         {
             [MapTo("coordinates")]
-            public IList<double> Coordinates { get; } = null!;
+            public partial IList<double> Coordinates { get; }
 
             [MapTo("type")]
-            public string Type { get; set; } = "Point";
+            public partial string Type { get; set; }
+
+            public TopLevelGeoPoint()
+            {
+                Type = "Point";
+            }
         }
 
         // This class is only needed in order to override .ToString, otherwise NUnit can't differentiate between tests

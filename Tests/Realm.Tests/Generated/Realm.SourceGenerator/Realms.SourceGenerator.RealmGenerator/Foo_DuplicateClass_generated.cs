@@ -42,6 +42,12 @@ namespace Foo
             Realms.Schema.Property.Primitive("IntValue", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "IntValue"),
         }.Build();
 
+        public partial int IntValue
+        {
+            get => Accessor.IntValue!;
+            set => Accessor.IntValue = value!;
+        }
+
         #region IRealmObject implementation
 
         private IDuplicateClassAccessor? _accessor;
@@ -150,7 +156,7 @@ namespace Foo
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

@@ -40,6 +40,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("DateValue", Realms.RealmValueType.Date, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DateValue"),
         }.Build();
 
+        public partial DateTimeOffset DateValue
+        {
+            get => Accessor.DateValue!;
+            set => Accessor.DateValue = value!;
+        }
+
         #region IRealmObject implementation
 
         private ILevel3Accessor? _accessor;
@@ -145,7 +151,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

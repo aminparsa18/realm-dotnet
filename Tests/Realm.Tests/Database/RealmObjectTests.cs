@@ -764,25 +764,25 @@ namespace Realms.Tests.Database
     [Serializable]
     public partial class SerializedObject : TestRealmObject
     {
-        public int IntValue { get; set; }
+        public partial int IntValue { get; set; }
 
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public IDictionary<string, int> Dict { get; } = null!;
+        public partial IDictionary<string, int> Dict { get; }
 
-        public IList<string> List { get; } = null!;
+        public partial IList<string> List { get; }
 
-        public ISet<string> Set { get; } = null!;
+        public partial ISet<string> Set { get; }
     }
 
     public partial class OnManagedTestClass : TestRealmObject
     {
         [PrimaryKey]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public OnManagedTestClass? RelatedObject { get; set; }
+        public partial OnManagedTestClass? RelatedObject { get; set; }
 
-        public IList<OnManagedTestClass> RelatedCollection { get; } = null!;
+        public partial IList<OnManagedTestClass> RelatedCollection { get; }
 
         [Ignored]
         public int OnManagedCalled { get; private set; }
@@ -796,7 +796,7 @@ namespace Realms.Tests.Database
     public partial class ThrowsBeforeInitializer : IRealmObject
     {
         [PrimaryKey]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
         public object WillThrow = new Thrower();
 

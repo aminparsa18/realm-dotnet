@@ -46,6 +46,48 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.PrimitiveSet("TagsSet", Realms.RealmValueType.String, areElementsNullable: true, managedName: "TagsSet"),
         }.Build();
 
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial DynamicDog? TopDog
+        {
+            get => Accessor.TopDog!;
+            set => Accessor.TopDog = value!;
+        }
+
+        public partial IList<DynamicDog> Dogs
+        {
+            get => Accessor.Dogs!;
+        }
+
+        public partial IList<string> Tags
+        {
+            get => Accessor.Tags!;
+        }
+
+        public partial IDictionary<string, DynamicDog?> DogsDictionary
+        {
+            get => Accessor.DogsDictionary!;
+        }
+
+        public partial IDictionary<string, string?> TagsDictionary
+        {
+            get => Accessor.TagsDictionary!;
+        }
+
+        public partial ISet<DynamicDog> DogsSet
+        {
+            get => Accessor.DogsSet!;
+        }
+
+        public partial ISet<string?> TagsSet
+        {
+            get => Accessor.TagsSet!;
+        }
+
         #region IRealmObject implementation
 
         private IDynamicOwnerAccessor? _accessor;
@@ -175,7 +217,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

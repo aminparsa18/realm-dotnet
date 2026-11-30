@@ -41,6 +41,18 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("Level2", "Level2", managedName: "Level2"),
         }.Build();
 
+        public partial string? StringValue
+        {
+            get => Accessor.StringValue!;
+            set => Accessor.StringValue = value!;
+        }
+
+        public partial Level2? Level2
+        {
+            get => Accessor.Level2!;
+            set => Accessor.Level2 = value!;
+        }
+
         #region IRealmObject implementation
 
         private ILevel1Accessor? _accessor;
@@ -154,7 +166,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

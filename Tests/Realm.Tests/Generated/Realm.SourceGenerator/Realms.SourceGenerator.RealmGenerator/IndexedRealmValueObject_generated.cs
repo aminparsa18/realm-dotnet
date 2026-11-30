@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.RealmValue("RealmValueProperty", managedName: "RealmValueProperty"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial RealmValue RealmValueProperty
+        {
+            get => Accessor.RealmValueProperty!;
+            set => Accessor.RealmValueProperty = value!;
+        }
+
         #region IRealmObject implementation
 
         private IIndexedRealmValueObjectAccessor? _accessor;
@@ -152,7 +164,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -290,7 +302,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => IndexedRealmValueObject.RealmSchema;
 
-            private int _id = TestHelpers.Random.Next();
+            private int _id;
             public int Id
             {
                 get => _id;

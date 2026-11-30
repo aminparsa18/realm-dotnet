@@ -40,6 +40,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("BacklinkObject", "BacklinkObject", managedName: "BacklinkObject"),
         }.Build();
 
+        public partial BacklinkObject? BacklinkObject
+        {
+            get => Accessor.BacklinkObject!;
+            set => Accessor.BacklinkObject = value!;
+        }
+
         #region IRealmObject implementation
 
         private ISomeClassAccessor? _accessor;
@@ -149,7 +155,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

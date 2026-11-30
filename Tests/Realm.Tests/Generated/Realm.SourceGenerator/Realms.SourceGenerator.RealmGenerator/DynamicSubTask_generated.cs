@@ -42,6 +42,23 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("SubSubTasks", "DynamicSubSubTask", managedName: "SubSubTasks"),
         }.Build();
 
+        public partial string? Summary
+        {
+            get => Accessor.Summary!;
+            set => Accessor.Summary = value!;
+        }
+
+        public partial CompletionReport? CompletionReport
+        {
+            get => Accessor.CompletionReport!;
+            set => Accessor.CompletionReport = value!;
+        }
+
+        public partial IList<DynamicSubSubTask> SubSubTasks
+        {
+            get => Accessor.SubSubTasks!;
+        }
+
         #region IEmbeddedObject implementation
 
         private IDynamicSubTaskAccessor? _accessor;
@@ -161,7 +178,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

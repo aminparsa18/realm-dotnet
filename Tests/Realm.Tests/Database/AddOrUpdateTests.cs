@@ -1106,106 +1106,106 @@ namespace Realms.Tests.Database
         public partial class Parent : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? Name { get; set; }
+            public partial string? Name { get; set; }
 
-            public Child? Child { get; set; }
+            public partial Child? Child { get; set; }
         }
 
         public partial class Child : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? Name { get; set; }
+            public partial string? Name { get; set; }
 
-            public Parent? Parent { get; set; }
+            public partial Parent? Parent { get; set; }
         }
 
         public partial class PrimaryKeyWithNonPKChildWithPKGrandChild : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public NonPrimaryKeyWithPKRelation? NonPKChild { get; set; }
+            public partial NonPrimaryKeyWithPKRelation? NonPKChild { get; set; }
         }
 
         public partial class NonPrimaryKeyObject : TestRealmObject
         {
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
         }
 
         public partial class PrimaryKeyObject : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
         }
 
         public partial class NullablePrimaryKeyObject : TestRealmObject
         {
             [PrimaryKey]
-            public long? Id { get; set; }
+            public partial long? Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
         }
 
         public partial class PrimaryKeyWithPKRelation : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public PrimaryKeyObject? OtherObject { get; set; }
+            public partial PrimaryKeyObject? OtherObject { get; set; }
         }
 
         public partial class PrimaryKeyWithNonPKRelation : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public NonPrimaryKeyObject? OtherObject { get; set; }
+            public partial NonPrimaryKeyObject? OtherObject { get; set; }
         }
 
         public partial class PrimaryKeyWithPKList : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public IList<PrimaryKeyObject> ListValue { get; } = null!;
+            public partial IList<PrimaryKeyObject> ListValue { get; }
         }
 
         public partial class PrimaryKeyWithNoPKList : TestRealmObject
         {
             [PrimaryKey]
-            public long Id { get; set; }
+            public partial long Id { get; set; }
 
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public IList<NonPrimaryKeyObject> ListValue { get; } = null!;
+            public partial IList<NonPrimaryKeyObject> ListValue { get; }
         }
 
         public partial class NonPrimaryKeyWithPKRelation : TestRealmObject
         {
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public PrimaryKeyObject? OtherObject { get; set; }
+            public partial PrimaryKeyObject? OtherObject { get; set; }
         }
 
         public partial class NonPrimaryKeyWithNonPKRelation : TestRealmObject
         {
-            public string? StringValue { get; set; }
+            public partial string? StringValue { get; set; }
 
-            public NonPrimaryKeyObject? OtherObject { get; set; } = null!;
+            public partial NonPrimaryKeyObject? OtherObject { get; set; }
         }
     }
 }

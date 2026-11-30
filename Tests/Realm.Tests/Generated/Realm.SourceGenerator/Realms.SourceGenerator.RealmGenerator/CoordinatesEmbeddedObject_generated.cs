@@ -44,6 +44,11 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.PrimitiveList("coordinate", Realms.RealmValueType.Double, areElementsNullable: false, managedName: "Coordinates"),
             }.Build();
 
+            public partial IList<double> Coordinates
+            {
+                get => Accessor.Coordinates!;
+            }
+
             #region IEmbeddedObject implementation
 
             private ICoordinatesEmbeddedObjectAccessor? _accessor;
@@ -158,7 +163,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {

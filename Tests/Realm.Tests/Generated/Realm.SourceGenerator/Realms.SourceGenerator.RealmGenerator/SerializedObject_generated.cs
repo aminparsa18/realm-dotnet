@@ -48,6 +48,33 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.PrimitiveSet("Set", Realms.RealmValueType.String, areElementsNullable: false, managedName: "Set"),
         }.Build();
 
+        public partial int IntValue
+        {
+            get => Accessor.IntValue!;
+            set => Accessor.IntValue = value!;
+        }
+
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial IDictionary<string, int> Dict
+        {
+            get => Accessor.Dict!;
+        }
+
+        public partial IList<string> List
+        {
+            get => Accessor.List!;
+        }
+
+        public partial ISet<string> Set
+        {
+            get => Accessor.Set!;
+        }
+
         #region IRealmObject implementation
 
         private ISerializedObjectAccessor? _accessor;
@@ -170,7 +197,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

@@ -50,6 +50,60 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("NullableInt64Property", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableInt64Property"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial RealmInteger<byte> ByteProperty
+        {
+            get => Accessor.ByteProperty!;
+            set => Accessor.ByteProperty = value!;
+        }
+
+        public partial RealmInteger<short> Int16Property
+        {
+            get => Accessor.Int16Property!;
+            set => Accessor.Int16Property = value!;
+        }
+
+        public partial RealmInteger<int> Int32Property
+        {
+            get => Accessor.Int32Property!;
+            set => Accessor.Int32Property = value!;
+        }
+
+        public partial RealmInteger<long> Int64Property
+        {
+            get => Accessor.Int64Property!;
+            set => Accessor.Int64Property = value!;
+        }
+
+        public partial RealmInteger<byte>? NullableByteProperty
+        {
+            get => Accessor.NullableByteProperty!;
+            set => Accessor.NullableByteProperty = value!;
+        }
+
+        public partial RealmInteger<short>? NullableInt16Property
+        {
+            get => Accessor.NullableInt16Property!;
+            set => Accessor.NullableInt16Property = value!;
+        }
+
+        public partial RealmInteger<int>? NullableInt32Property
+        {
+            get => Accessor.NullableInt32Property!;
+            set => Accessor.NullableInt32Property = value!;
+        }
+
+        public partial RealmInteger<long>? NullableInt64Property
+        {
+            get => Accessor.NullableInt64Property!;
+            set => Accessor.NullableInt64Property = value!;
+        }
+
         #region IRealmObject implementation
 
         private ICounterObjectAccessor? _accessor;
@@ -190,7 +244,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

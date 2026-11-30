@@ -4,8 +4,8 @@ namespace QuickJournal.Models
 {
     public partial class EntryMetadata : IEmbeddedObject
     {
-        public DateTimeOffset CreatedDate { get; set; }
+        public partial DateTimeOffset CreatedDate { get; set; }
 
-        public DateTimeOffset LastModifiedDate { get; set; }
+        public partial DateTimeOffset LastModifiedDate { get; set; }
     }
 }

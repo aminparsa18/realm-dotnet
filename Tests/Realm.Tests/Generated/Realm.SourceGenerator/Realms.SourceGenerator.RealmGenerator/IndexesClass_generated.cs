@@ -47,6 +47,54 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("IntNone", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "IntNone"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? StringFts
+        {
+            get => Accessor.StringFts!;
+            set => Accessor.StringFts = value!;
+        }
+
+        public partial string? StringGeneral
+        {
+            get => Accessor.StringGeneral!;
+            set => Accessor.StringGeneral = value!;
+        }
+
+        public partial string? StringDefault
+        {
+            get => Accessor.StringDefault!;
+            set => Accessor.StringDefault = value!;
+        }
+
+        public partial string? StringNone
+        {
+            get => Accessor.StringNone!;
+            set => Accessor.StringNone = value!;
+        }
+
+        public partial int IntGeneral
+        {
+            get => Accessor.IntGeneral!;
+            set => Accessor.IntGeneral = value!;
+        }
+
+        public partial int IntDefault
+        {
+            get => Accessor.IntDefault!;
+            set => Accessor.IntDefault = value!;
+        }
+
+        public partial int IntNone
+        {
+            get => Accessor.IntNone!;
+            set => Accessor.IntNone = value!;
+        }
+
         #region IRealmObject implementation
 
         private IIndexesClassAccessor? _accessor;
@@ -183,7 +231,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

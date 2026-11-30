@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("StringValue", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "StringValue"),
         }.Build();
 
+        public partial ObjectId Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? StringValue
+        {
+            get => Accessor.StringValue!;
+            set => Accessor.StringValue = value!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectIdPrimaryKeyWithValueObjectAccessor? _accessor;
@@ -155,7 +167,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -293,7 +305,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => ObjectIdPrimaryKeyWithValueObject.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _id;
             public MongoDB.Bson.ObjectId Id
             {
                 get => _id;

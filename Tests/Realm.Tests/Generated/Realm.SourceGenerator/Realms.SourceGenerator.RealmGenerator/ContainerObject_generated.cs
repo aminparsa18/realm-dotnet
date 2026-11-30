@@ -42,6 +42,11 @@ namespace Realms.Tests
             Realms.Schema.Property.ObjectList("Items", "IntPropertyObject", managedName: "Items"),
         }.Build();
 
+        public partial IList<IntPropertyObject> Items
+        {
+            get => Accessor.Items!;
+        }
+
         #region IRealmObject implementation
 
         private IContainerObjectAccessor? _accessor;
@@ -152,7 +157,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

@@ -47,6 +47,29 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.ObjectList("Offices", "CustomGeoPoint", managedName: "Offices"),
             }.Build();
 
+            public partial ObjectId Id
+            {
+                get => Accessor.Id!;
+                private set => Accessor.Id = value!;
+            }
+
+            public partial string Name
+            {
+                get => Accessor.Name!;
+                set => Accessor.Name = value!;
+            }
+
+            public partial CustomGeoPoint? Location
+            {
+                get => Accessor.Location!;
+                set => Accessor.Location = value!;
+            }
+
+            public partial IList<CustomGeoPoint> Offices
+            {
+                get => Accessor.Offices!;
+            }
+
             #region IRealmObject implementation
 
             private ICompanyAccessor? _accessor;
@@ -163,7 +186,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {
@@ -325,7 +348,7 @@ namespace Realms.Tests.Database
             {
                 public override ObjectSchema ObjectSchema => Company.RealmSchema;
 
-                private MongoDB.Bson.ObjectId _id = ObjectId.GenerateNewId();
+                private MongoDB.Bson.ObjectId _id;
                 public MongoDB.Bson.ObjectId Id
                 {
                     get => _id;

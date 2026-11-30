@@ -43,6 +43,18 @@ namespace Realms.Tests
             Realms.Schema.Property.Object("EmbeddedObject", "EmbeddedIntPropertyObject", managedName: "EmbeddedObject"),
         }.Build();
 
+        public partial IntPropertyObject? StandaloneObject
+        {
+            get => Accessor.StandaloneObject!;
+            set => Accessor.StandaloneObject = value!;
+        }
+
+        public partial EmbeddedIntPropertyObject? EmbeddedObject
+        {
+            get => Accessor.EmbeddedObject!;
+            set => Accessor.EmbeddedObject = value!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectWithObjectPropertiesAccessor? _accessor;
@@ -153,7 +165,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

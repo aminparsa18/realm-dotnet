@@ -40,6 +40,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("FooRequired", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "FooRequired"),
         }.Build();
 
+        public partial string FooRequired
+        {
+            get => Accessor.FooRequired!;
+            set => Accessor.FooRequired = value!;
+        }
+
         #region IRealmObject implementation
 
         private IRequiredPropertyClassAccessor? _accessor;
@@ -145,7 +151,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -275,7 +281,7 @@ namespace Realms.Tests.Database
         {
             public override ObjectSchema ObjectSchema => RequiredPropertyClass.RealmSchema;
 
-            private string _fooRequired = string.Empty;
+            private string _fooRequired = null!;
             public string FooRequired
             {
                 get => _fooRequired;

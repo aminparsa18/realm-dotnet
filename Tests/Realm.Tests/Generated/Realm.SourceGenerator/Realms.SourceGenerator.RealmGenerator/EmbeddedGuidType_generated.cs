@@ -54,6 +54,75 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.RealmValueDictionary("MixedDict", managedName: "MixedDict"),
         }.Build();
 
+        public partial Guid RegularProperty
+        {
+            get => Accessor.RegularProperty!;
+            set => Accessor.RegularProperty = value!;
+        }
+
+        public partial IList<Guid> GuidList
+        {
+            get => Accessor.GuidList!;
+        }
+
+        public partial ISet<Guid> GuidSet
+        {
+            get => Accessor.GuidSet!;
+        }
+
+        public partial IDictionary<string, Guid> GuidDict
+        {
+            get => Accessor.GuidDict!;
+        }
+
+        public partial Guid? OptionalProperty
+        {
+            get => Accessor.OptionalProperty!;
+            set => Accessor.OptionalProperty = value!;
+        }
+
+        public partial IList<Guid?> OptionalList
+        {
+            get => Accessor.OptionalList!;
+        }
+
+        public partial ISet<Guid?> OptionalSet
+        {
+            get => Accessor.OptionalSet!;
+        }
+
+        public partial IDictionary<string, Guid?> OptionalDict
+        {
+            get => Accessor.OptionalDict!;
+        }
+
+        public partial GuidType? LinkProperty
+        {
+            get => Accessor.LinkProperty!;
+            set => Accessor.LinkProperty = value!;
+        }
+
+        public partial RealmValue MixedProperty
+        {
+            get => Accessor.MixedProperty!;
+            set => Accessor.MixedProperty = value!;
+        }
+
+        public partial IList<RealmValue> MixedList
+        {
+            get => Accessor.MixedList!;
+        }
+
+        public partial ISet<RealmValue> MixedSet
+        {
+            get => Accessor.MixedSet!;
+        }
+
+        public partial IDictionary<string, RealmValue> MixedDict
+        {
+            get => Accessor.MixedDict!;
+        }
+
         #region IEmbeddedObject implementation
 
         private IEmbeddedGuidTypeAccessor? _accessor;
@@ -198,7 +267,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

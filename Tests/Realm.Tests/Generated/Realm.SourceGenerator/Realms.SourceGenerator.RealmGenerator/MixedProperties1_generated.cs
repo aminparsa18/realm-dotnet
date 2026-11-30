@@ -42,6 +42,28 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("Enemies", "Person", managedName: "Enemies"),
         }.Build();
 
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial IList<Person> Friends
+        {
+            get => Accessor.Friends!;
+        }
+
+        public partial int Age
+        {
+            get => Accessor.Age!;
+            set => Accessor.Age = value!;
+        }
+
+        public partial IList<Person> Enemies
+        {
+            get => Accessor.Enemies!;
+        }
+
         #region IRealmObject implementation
 
         private IMixedProperties1Accessor? _accessor;
@@ -162,7 +184,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

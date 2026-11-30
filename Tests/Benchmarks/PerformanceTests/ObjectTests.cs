@@ -172,74 +172,74 @@ namespace PerformanceTests
 
         private partial class ObjectClass : IRealmObject
         {
-            public DummyClass? Value0 { get; set; }
+            public partial DummyClass? Value0 { get; set; }
 
-            public DummyClass? Value1 { get; set; }
+            public partial DummyClass? Value1 { get; set; }
 
-            public DummyClass? Value2 { get; set; }
+            public partial DummyClass? Value2 { get; set; }
 
-            public DummyClass? Value3 { get; set; }
+            public partial DummyClass? Value3 { get; set; }
 
-            public DummyClass? Value4 { get; set; }
+            public partial DummyClass? Value4 { get; set; }
 
-            public DummyClass? Value5 { get; set; }
+            public partial DummyClass? Value5 { get; set; }
 
-            public DummyClass? Value6 { get; set; }
+            public partial DummyClass? Value6 { get; set; }
 
-            public DummyClass? Value7 { get; set; }
+            public partial DummyClass? Value7 { get; set; }
 
-            public DummyClass? Value8 { get; set; }
+            public partial DummyClass? Value8 { get; set; }
 
-            public DummyClass? Value9 { get; set; }
+            public partial DummyClass? Value9 { get; set; }
 
-            public DummyClass? Value10 { get; set; }
+            public partial DummyClass? Value10 { get; set; }
 
-            public DummyClass? Value11 { get; set; }
+            public partial DummyClass? Value11 { get; set; }
 
-            public DummyClass? Value12 { get; set; }
+            public partial DummyClass? Value12 { get; set; }
 
-            public DummyClass? Value13 { get; set; }
+            public partial DummyClass? Value13 { get; set; }
 
-            public DummyClass? Value14 { get; set; }
+            public partial DummyClass? Value14 { get; set; }
 
-            public DummyClass? Value15 { get; set; }
+            public partial DummyClass? Value15 { get; set; }
 
-            public DummyClass? Value16 { get; set; }
+            public partial DummyClass? Value16 { get; set; }
 
-            public DummyClass? Value17 { get; set; }
+            public partial DummyClass? Value17 { get; set; }
 
-            public DummyClass? Value18 { get; set; }
+            public partial DummyClass? Value18 { get; set; }
 
-            public DummyClass? Value19 { get; set; }
+            public partial DummyClass? Value19 { get; set; }
 
-            public DummyClass? Value20 { get; set; }
+            public partial DummyClass? Value20 { get; set; }
 
-            public DummyClass? Value21 { get; set; }
+            public partial DummyClass? Value21 { get; set; }
 
-            public DummyClass? Value22 { get; set; }
+            public partial DummyClass? Value22 { get; set; }
 
-            public DummyClass? Value23 { get; set; }
+            public partial DummyClass? Value23 { get; set; }
 
-            public DummyClass? Value24 { get; set; }
+            public partial DummyClass? Value24 { get; set; }
 
-            public DummyClass? Value25 { get; set; }
+            public partial DummyClass? Value25 { get; set; }
 
-            public DummyClass? Value26 { get; set; }
+            public partial DummyClass? Value26 { get; set; }
 
-            public DummyClass? Value27 { get; set; }
+            public partial DummyClass? Value27 { get; set; }
 
-            public DummyClass? Value28 { get; set; }
+            public partial DummyClass? Value28 { get; set; }
 
-            public DummyClass? Value29 { get; set; }
+            public partial DummyClass? Value29 { get; set; }
 
-            public DummyClass? Value30 { get; set; }
+            public partial DummyClass? Value30 { get; set; }
 
-            public DummyClass? Value31 { get; set; }
+            public partial DummyClass? Value31 { get; set; }
         }
 
         private partial class DummyClass : IRealmObject
         {
-            public int Int { get; set; }
+            public partial int Int { get; set; }
         }
     }
 }

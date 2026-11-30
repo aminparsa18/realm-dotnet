@@ -44,6 +44,23 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("List", "Object", managedName: "List"),
         }.Build();
 
+        public partial string? Value
+        {
+            get => Accessor.Value!;
+            set => Accessor.Value = value!;
+        }
+
+        public partial ObjectV1? Link
+        {
+            get => Accessor.Link!;
+            set => Accessor.Link = value!;
+        }
+
+        public partial IList<ObjectV1> List
+        {
+            get => Accessor.List!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectContainerV1Accessor? _accessor;
@@ -163,7 +180,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

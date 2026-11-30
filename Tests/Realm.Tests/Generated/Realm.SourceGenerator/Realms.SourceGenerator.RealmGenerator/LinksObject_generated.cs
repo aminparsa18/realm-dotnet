@@ -51,6 +51,39 @@ namespace Realms.Tests
         private LinksObject() {}
         #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
+        public partial string Id
+        {
+            get => Accessor.Id!;
+            private set => Accessor.Id = value!;
+        }
+
+        public partial int Value
+        {
+            get => Accessor.Value!;
+            set => Accessor.Value = value!;
+        }
+
+        public partial LinksObject? Link
+        {
+            get => Accessor.Link!;
+            set => Accessor.Link = value!;
+        }
+
+        public partial IList<LinksObject> List
+        {
+            get => Accessor.List!;
+        }
+
+        public partial ISet<LinksObject> Set
+        {
+            get => Accessor.Set!;
+        }
+
+        public partial IDictionary<string, LinksObject?> Dictionary
+        {
+            get => Accessor.Dictionary!;
+        }
+
         #region IRealmObject implementation
 
         private ILinksObjectAccessor? _accessor;
@@ -175,7 +208,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

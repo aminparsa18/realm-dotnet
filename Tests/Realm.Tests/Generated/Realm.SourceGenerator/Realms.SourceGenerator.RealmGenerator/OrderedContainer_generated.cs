@@ -44,6 +44,16 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectDictionary("ItemsDictionary", "OrderedObject", managedName: "ItemsDictionary"),
         }.Build();
 
+        public partial IList<OrderedObject> Items
+        {
+            get => Accessor.Items!;
+        }
+
+        public partial IDictionary<string, OrderedObject?> ItemsDictionary
+        {
+            get => Accessor.ItemsDictionary!;
+        }
+
         #region IRealmObject implementation
 
         private IOrderedContainerAccessor? _accessor;
@@ -156,7 +166,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

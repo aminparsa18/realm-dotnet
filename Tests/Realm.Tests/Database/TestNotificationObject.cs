@@ -24,37 +24,37 @@ namespace Realms.Tests.Database
 {
     public partial class TestNotificationObject : TestRealmObject
     {
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
-        public int IntProperty { get; set; }
+        public partial int IntProperty { get; set; }
 
-        public IList<TestNotificationObject> ListSameType { get; } = null!;
+        public partial IList<TestNotificationObject> ListSameType { get; }
 
-        public ISet<TestNotificationObject> SetSameType { get; } = null!;
+        public partial ISet<TestNotificationObject> SetSameType { get; }
 
-        public IDictionary<string, TestNotificationObject?> DictionarySameType { get; } = null!;
+        public partial IDictionary<string, TestNotificationObject?> DictionarySameType { get; }
 
-        public TestNotificationObject? LinkSameType { get; set; }
+        public partial TestNotificationObject? LinkSameType { get; set; }
 
-        public IList<Person> ListDifferentType { get; } = null!;
+        public partial IList<Person> ListDifferentType { get; }
 
-        public ISet<Person> SetDifferentType { get; } = null!;
+        public partial ISet<Person> SetDifferentType { get; }
 
-        public IDictionary<string, Person?> DictionaryDifferentType { get; } = null!;
+        public partial IDictionary<string, Person?> DictionaryDifferentType { get; }
 
-        public IList<RemappedTypeObject> ListRemappedType { get; } = null!;
+        public partial IList<RemappedTypeObject> ListRemappedType { get; }
 
-        public ISet<RemappedTypeObject> SetRemappedType { get; } = null!;
+        public partial ISet<RemappedTypeObject> SetRemappedType { get; }
 
-        public IDictionary<string, RemappedTypeObject?> DictionaryRemappedType { get; } = null!;
+        public partial IDictionary<string, RemappedTypeObject?> DictionaryRemappedType { get; }
 
-        public Person? LinkDifferentType { get; set; }
+        public partial Person? LinkDifferentType { get; set; }
 
-        public Owner? LinkAnotherType { get; set; }
+        public partial Owner? LinkAnotherType { get; set; }
 
         [Backlink(nameof(LinkSameType))]
-        public IQueryable<TestNotificationObject> Backlink { get; } = null!;
+        public partial IQueryable<TestNotificationObject> Backlink { get; }
 
-        public EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
+        public partial EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
     }
 }

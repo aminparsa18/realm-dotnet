@@ -44,6 +44,23 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.PrimitiveList("FloatList", Realms.RealmValueType.Float, areElementsNullable: true, managedName: "FloatList"),
         }.Build();
 
+        public partial int IntProp
+        {
+            get => Accessor.IntProp!;
+            set => Accessor.IntProp = value!;
+        }
+
+        public partial float? FloatProp
+        {
+            get => Accessor.FloatProp!;
+            set => Accessor.FloatProp = value!;
+        }
+
+        public partial IList<float?> FloatList
+        {
+            get => Accessor.FloatList!;
+        }
+
         #region IRealmObject implementation
 
         private IDotnet_3597_OldAccessor? _accessor;
@@ -162,7 +179,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

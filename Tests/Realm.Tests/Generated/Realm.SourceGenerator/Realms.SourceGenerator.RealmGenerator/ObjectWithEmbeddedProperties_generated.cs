@@ -46,6 +46,34 @@ namespace Realms.Tests
             Realms.Schema.Property.ObjectDictionary("DictionaryOfAllTypesObjects", "EmbeddedAllTypesObject", managedName: "DictionaryOfAllTypesObjects"),
         }.Build();
 
+        public partial ObjectId PrimaryKey
+        {
+            get => Accessor.PrimaryKey!;
+            set => Accessor.PrimaryKey = value!;
+        }
+
+        public partial EmbeddedAllTypesObject? AllTypesObject
+        {
+            get => Accessor.AllTypesObject!;
+            set => Accessor.AllTypesObject = value!;
+        }
+
+        public partial EmbeddedLevel1? RecursiveObject
+        {
+            get => Accessor.RecursiveObject!;
+            set => Accessor.RecursiveObject = value!;
+        }
+
+        public partial IList<EmbeddedAllTypesObject> ListOfAllTypesObjects
+        {
+            get => Accessor.ListOfAllTypesObjects!;
+        }
+
+        public partial IDictionary<string, EmbeddedAllTypesObject?> DictionaryOfAllTypesObjects
+        {
+            get => Accessor.DictionaryOfAllTypesObjects!;
+        }
+
         #region IRealmObject implementation
 
         private IObjectWithEmbeddedPropertiesAccessor? _accessor;
@@ -164,7 +192,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -342,7 +370,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => ObjectWithEmbeddedProperties.RealmSchema;
 
-            private MongoDB.Bson.ObjectId _primaryKey = ObjectId.GenerateNewId();
+            private MongoDB.Bson.ObjectId _primaryKey;
             public MongoDB.Bson.ObjectId PrimaryKey
             {
                 get => _primaryKey;

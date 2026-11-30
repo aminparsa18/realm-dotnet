@@ -29,330 +29,335 @@ namespace Realms.Tests
 {
     public partial class AllTypesObject : TestRealmObject
     {
-        public char CharProperty { get; set; }
+        public partial char CharProperty { get; set; }
 
-        public byte ByteProperty { get; set; }
+        public partial byte ByteProperty { get; set; }
 
-        public short Int16Property { get; set; }
+        public partial short Int16Property { get; set; }
 
-        public int Int32Property { get; set; }
+        public partial int Int32Property { get; set; }
 
-        public long Int64Property { get; set; }
+        public partial long Int64Property { get; set; }
 
-        public float SingleProperty { get; set; }
+        public partial float SingleProperty { get; set; }
 
-        public double DoubleProperty { get; set; }
+        public partial double DoubleProperty { get; set; }
 
-        public bool BooleanProperty { get; set; }
+        public partial bool BooleanProperty { get; set; }
 
-        public DateTimeOffset DateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset DateTimeOffsetProperty { get; set; }
 
-        public decimal DecimalProperty { get; set; }
+        public partial decimal DecimalProperty { get; set; }
 
-        public Decimal128 Decimal128Property { get; set; }
+        public partial Decimal128 Decimal128Property { get; set; }
 
-        public ObjectId ObjectIdProperty { get; set; }
+        public partial ObjectId ObjectIdProperty { get; set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
-        public string RequiredStringProperty { get; set; } = string.Empty;
+        public partial string RequiredStringProperty { get; set; }
 
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
-        public byte[]? ByteArrayProperty { get; set; }
+        public partial byte[]? ByteArrayProperty { get; set; }
 
-        public char? NullableCharProperty { get; set; }
+        public partial char? NullableCharProperty { get; set; }
 
-        public byte? NullableByteProperty { get; set; }
+        public partial byte? NullableByteProperty { get; set; }
 
-        public short? NullableInt16Property { get; set; }
+        public partial short? NullableInt16Property { get; set; }
 
-        public int? NullableInt32Property { get; set; }
+        public partial int? NullableInt32Property { get; set; }
 
-        public long? NullableInt64Property { get; set; }
+        public partial long? NullableInt64Property { get; set; }
 
-        public float? NullableSingleProperty { get; set; }
+        public partial float? NullableSingleProperty { get; set; }
 
-        public double? NullableDoubleProperty { get; set; }
+        public partial double? NullableDoubleProperty { get; set; }
 
-        public bool? NullableBooleanProperty { get; set; }
+        public partial bool? NullableBooleanProperty { get; set; }
 
-        public DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
 
-        public decimal? NullableDecimalProperty { get; set; }
+        public partial decimal? NullableDecimalProperty { get; set; }
 
-        public Decimal128? NullableDecimal128Property { get; set; }
+        public partial Decimal128? NullableDecimal128Property { get; set; }
 
-        public ObjectId? NullableObjectIdProperty { get; set; }
+        public partial ObjectId? NullableObjectIdProperty { get; set; }
 
-        public Guid? NullableGuidProperty { get; set; }
+        public partial Guid? NullableGuidProperty { get; set; }
 
-        public RealmInteger<byte> ByteCounterProperty { get; set; }
+        public partial RealmInteger<byte> ByteCounterProperty { get; set; }
 
-        public RealmInteger<short> Int16CounterProperty { get; set; }
+        public partial RealmInteger<short> Int16CounterProperty { get; set; }
 
-        public RealmInteger<int> Int32CounterProperty { get; set; }
+        public partial RealmInteger<int> Int32CounterProperty { get; set; }
 
-        public RealmInteger<long> Int64CounterProperty { get; set; }
+        public partial RealmInteger<long> Int64CounterProperty { get; set; }
 
-        public RealmValue RealmValueProperty { get; set; }
+        public partial RealmValue RealmValueProperty { get; set; }
+
+        public AllTypesObject()
+        {
+            RequiredStringProperty = string.Empty;
+        }
     }
 
     public partial class DecimalsObject : TestRealmObject
     {
-        public decimal DecimalValue { get; set; }
+        public partial decimal DecimalValue { get; set; }
 
-        public Decimal128 Decimal128Value { get; set; }
+        public partial Decimal128 Decimal128Value { get; set; }
     }
 
     public partial class ListsObject : TestRealmObject
     {
-        public IList<char> CharList { get; } = null!;
+        public partial IList<char> CharList { get; }
 
-        public IList<byte> ByteList { get; } = null!;
+        public partial IList<byte> ByteList { get; }
 
-        public IList<short> Int16List { get; } = null!;
+        public partial IList<short> Int16List { get; }
 
-        public IList<int> Int32List { get; } = null!;
+        public partial IList<int> Int32List { get; }
 
-        public IList<long> Int64List { get; } = null!;
+        public partial IList<long> Int64List { get; }
 
-        public IList<float> SingleList { get; } = null!;
+        public partial IList<float> SingleList { get; }
 
-        public IList<double> DoubleList { get; } = null!;
+        public partial IList<double> DoubleList { get; }
 
-        public IList<bool> BooleanList { get; } = null!;
+        public partial IList<bool> BooleanList { get; }
 
-        public IList<decimal> DecimalList { get; } = null!;
+        public partial IList<decimal> DecimalList { get; }
 
-        public IList<Decimal128> Decimal128List { get; } = null!;
+        public partial IList<Decimal128> Decimal128List { get; }
 
-        public IList<ObjectId> ObjectIdList { get; } = null!;
+        public partial IList<ObjectId> ObjectIdList { get; }
 
-        public IList<Guid> GuidList { get; } = null!;
+        public partial IList<Guid> GuidList { get; }
 
-        public IList<string> StringList { get; } = null!;
+        public partial IList<string> StringList { get; }
 
-        public IList<byte[]> ByteArrayList { get; } = null!;
+        public partial IList<byte[]> ByteArrayList { get; }
 
-        public IList<DateTimeOffset> DateTimeOffsetList { get; } = null!;
+        public partial IList<DateTimeOffset> DateTimeOffsetList { get; }
 
-        public IList<char?> NullableCharList { get; } = null!;
+        public partial IList<char?> NullableCharList { get; }
 
-        public IList<byte?> NullableByteList { get; } = null!;
+        public partial IList<byte?> NullableByteList { get; }
 
-        public IList<short?> NullableInt16List { get; } = null!;
+        public partial IList<short?> NullableInt16List { get; }
 
-        public IList<int?> NullableInt32List { get; } = null!;
+        public partial IList<int?> NullableInt32List { get; }
 
-        public IList<long?> NullableInt64List { get; } = null!;
+        public partial IList<long?> NullableInt64List { get; }
 
-        public IList<float?> NullableSingleList { get; } = null!;
+        public partial IList<float?> NullableSingleList { get; }
 
-        public IList<double?> NullableDoubleList { get; } = null!;
+        public partial IList<double?> NullableDoubleList { get; }
 
-        public IList<bool?> NullableBooleanList { get; } = null!;
+        public partial IList<bool?> NullableBooleanList { get; }
 
-        public IList<DateTimeOffset?> NullableDateTimeOffsetList { get; } = null!;
+        public partial IList<DateTimeOffset?> NullableDateTimeOffsetList { get; }
 
-        public IList<decimal?> NullableDecimalList { get; } = null!;
+        public partial IList<decimal?> NullableDecimalList { get; }
 
-        public IList<Decimal128?> NullableDecimal128List { get; } = null!;
+        public partial IList<Decimal128?> NullableDecimal128List { get; }
 
-        public IList<ObjectId?> NullableObjectIdList { get; } = null!;
+        public partial IList<ObjectId?> NullableObjectIdList { get; }
 
-        public IList<Guid?> NullableGuidList { get; } = null!;
+        public partial IList<Guid?> NullableGuidList { get; }
 
-        public IList<string?> NullableStringList { get; } = null!;
+        public partial IList<string?> NullableStringList { get; }
 
-        public IList<byte[]?> NullableByteArrayList { get; } = null!;
+        public partial IList<byte[]?> NullableByteArrayList { get; }
 
-        public IList<RealmValue> RealmValueList { get; } = null!;
+        public partial IList<RealmValue> RealmValueList { get; }
     }
 
     public partial class CollectionsObject : TestRealmObject
     {
-        public ISet<char> CharSet { get; } = null!;
+        public partial ISet<char> CharSet { get; }
 
-        public ISet<byte> ByteSet { get; } = null!;
+        public partial ISet<byte> ByteSet { get; }
 
-        public ISet<short> Int16Set { get; } = null!;
+        public partial ISet<short> Int16Set { get; }
 
-        public ISet<int> Int32Set { get; } = null!;
+        public partial ISet<int> Int32Set { get; }
 
-        public ISet<long> Int64Set { get; } = null!;
+        public partial ISet<long> Int64Set { get; }
 
-        public ISet<float> SingleSet { get; } = null!;
+        public partial ISet<float> SingleSet { get; }
 
-        public ISet<double> DoubleSet { get; } = null!;
+        public partial ISet<double> DoubleSet { get; }
 
-        public ISet<bool> BooleanSet { get; } = null!;
+        public partial ISet<bool> BooleanSet { get; }
 
-        public ISet<decimal> DecimalSet { get; } = null!;
+        public partial ISet<decimal> DecimalSet { get; }
 
-        public ISet<Decimal128> Decimal128Set { get; } = null!;
+        public partial ISet<Decimal128> Decimal128Set { get; }
 
-        public ISet<ObjectId> ObjectIdSet { get; } = null!;
+        public partial ISet<ObjectId> ObjectIdSet { get; }
 
-        public ISet<string> StringSet { get; } = null!;
+        public partial ISet<string> StringSet { get; }
 
-        public ISet<string?> NullableStringSet { get; } = null!;
+        public partial ISet<string?> NullableStringSet { get; }
 
-        public ISet<byte[]> ByteArraySet { get; } = null!;
+        public partial ISet<byte[]> ByteArraySet { get; }
 
-        public ISet<byte[]?> NullableByteArraySet { get; } = null!;
+        public partial ISet<byte[]?> NullableByteArraySet { get; }
 
-        public ISet<DateTimeOffset> DateTimeOffsetSet { get; } = null!;
+        public partial ISet<DateTimeOffset> DateTimeOffsetSet { get; }
 
-        public ISet<char?> NullableCharSet { get; } = null!;
+        public partial ISet<char?> NullableCharSet { get; }
 
-        public ISet<byte?> NullableByteSet { get; } = null!;
+        public partial ISet<byte?> NullableByteSet { get; }
 
-        public ISet<short?> NullableInt16Set { get; } = null!;
+        public partial ISet<short?> NullableInt16Set { get; }
 
-        public ISet<int?> NullableInt32Set { get; } = null!;
+        public partial ISet<int?> NullableInt32Set { get; }
 
-        public ISet<long?> NullableInt64Set { get; } = null!;
+        public partial ISet<long?> NullableInt64Set { get; }
 
-        public ISet<float?> NullableSingleSet { get; } = null!;
+        public partial ISet<float?> NullableSingleSet { get; }
 
-        public ISet<double?> NullableDoubleSet { get; } = null!;
+        public partial ISet<double?> NullableDoubleSet { get; }
 
-        public ISet<bool?> NullableBooleanSet { get; } = null!;
+        public partial ISet<bool?> NullableBooleanSet { get; }
 
-        public ISet<DateTimeOffset?> NullableDateTimeOffsetSet { get; } = null!;
+        public partial ISet<DateTimeOffset?> NullableDateTimeOffsetSet { get; }
 
-        public ISet<decimal?> NullableDecimalSet { get; } = null!;
+        public partial ISet<decimal?> NullableDecimalSet { get; }
 
-        public ISet<Decimal128?> NullableDecimal128Set { get; } = null!;
+        public partial ISet<Decimal128?> NullableDecimal128Set { get; }
 
-        public ISet<ObjectId?> NullableObjectIdSet { get; } = null!;
+        public partial ISet<ObjectId?> NullableObjectIdSet { get; }
 
-        public ISet<IntPropertyObject> ObjectSet { get; } = null!;
+        public partial ISet<IntPropertyObject> ObjectSet { get; }
 
-        public ISet<RealmValue> RealmValueSet { get; } = null!;
+        public partial ISet<RealmValue> RealmValueSet { get; }
 
-        public IList<char> CharList { get; } = null!;
+        public partial IList<char> CharList { get; }
 
-        public IList<byte> ByteList { get; } = null!;
+        public partial IList<byte> ByteList { get; }
 
-        public IList<short> Int16List { get; } = null!;
+        public partial IList<short> Int16List { get; }
 
-        public IList<int> Int32List { get; } = null!;
+        public partial IList<int> Int32List { get; }
 
-        public IList<long> Int64List { get; } = null!;
+        public partial IList<long> Int64List { get; }
 
-        public IList<float> SingleList { get; } = null!;
+        public partial IList<float> SingleList { get; }
 
-        public IList<double> DoubleList { get; } = null!;
+        public partial IList<double> DoubleList { get; }
 
-        public IList<bool> BooleanList { get; } = null!;
+        public partial IList<bool> BooleanList { get; }
 
-        public IList<decimal> DecimalList { get; } = null!;
+        public partial IList<decimal> DecimalList { get; }
 
-        public IList<Decimal128> Decimal128List { get; } = null!;
+        public partial IList<Decimal128> Decimal128List { get; }
 
-        public IList<ObjectId> ObjectIdList { get; } = null!;
+        public partial IList<ObjectId> ObjectIdList { get; }
 
-        public IList<string> StringList { get; } = null!;
+        public partial IList<string> StringList { get; }
 
-        public IList<string?> NullableStringList { get; } = null!;
+        public partial IList<string?> NullableStringList { get; }
 
-        public IList<byte[]> ByteArrayList { get; } = null!;
+        public partial IList<byte[]> ByteArrayList { get; }
 
-        public IList<byte[]?> NullableByteArrayList { get; } = null!;
+        public partial IList<byte[]?> NullableByteArrayList { get; }
 
-        public IList<DateTimeOffset> DateTimeOffsetList { get; } = null!;
+        public partial IList<DateTimeOffset> DateTimeOffsetList { get; }
 
-        public IList<char?> NullableCharList { get; } = null!;
+        public partial IList<char?> NullableCharList { get; }
 
-        public IList<byte?> NullableByteList { get; } = null!;
+        public partial IList<byte?> NullableByteList { get; }
 
-        public IList<short?> NullableInt16List { get; } = null!;
+        public partial IList<short?> NullableInt16List { get; }
 
-        public IList<int?> NullableInt32List { get; } = null!;
+        public partial IList<int?> NullableInt32List { get; }
 
-        public IList<long?> NullableInt64List { get; } = null!;
+        public partial IList<long?> NullableInt64List { get; }
 
-        public IList<float?> NullableSingleList { get; } = null!;
+        public partial IList<float?> NullableSingleList { get; }
 
-        public IList<double?> NullableDoubleList { get; } = null!;
+        public partial IList<double?> NullableDoubleList { get; }
 
-        public IList<bool?> NullableBooleanList { get; } = null!;
+        public partial IList<bool?> NullableBooleanList { get; }
 
-        public IList<DateTimeOffset?> NullableDateTimeOffsetList { get; } = null!;
+        public partial IList<DateTimeOffset?> NullableDateTimeOffsetList { get; }
 
-        public IList<decimal?> NullableDecimalList { get; } = null!;
+        public partial IList<decimal?> NullableDecimalList { get; }
 
-        public IList<Decimal128?> NullableDecimal128List { get; } = null!;
+        public partial IList<Decimal128?> NullableDecimal128List { get; }
 
-        public IList<ObjectId?> NullableObjectIdList { get; } = null!;
+        public partial IList<ObjectId?> NullableObjectIdList { get; }
 
-        public IList<IntPropertyObject> ObjectList { get; } = null!;
+        public partial IList<IntPropertyObject> ObjectList { get; }
 
-        public IList<EmbeddedIntPropertyObject> EmbeddedObjectList { get; } = null!;
+        public partial IList<EmbeddedIntPropertyObject> EmbeddedObjectList { get; }
 
-        public IList<RealmValue> RealmValueList { get; } = null!;
+        public partial IList<RealmValue> RealmValueList { get; }
 
-        public IDictionary<string, char> CharDict { get; } = null!;
+        public partial IDictionary<string, char> CharDict { get; }
 
-        public IDictionary<string, byte> ByteDict { get; } = null!;
+        public partial IDictionary<string, byte> ByteDict { get; }
 
-        public IDictionary<string, short> Int16Dict { get; } = null!;
+        public partial IDictionary<string, short> Int16Dict { get; }
 
-        public IDictionary<string, int> Int32Dict { get; } = null!;
+        public partial IDictionary<string, int> Int32Dict { get; }
 
-        public IDictionary<string, long> Int64Dict { get; } = null!;
+        public partial IDictionary<string, long> Int64Dict { get; }
 
-        public IDictionary<string, float> SingleDict { get; } = null!;
+        public partial IDictionary<string, float> SingleDict { get; }
 
-        public IDictionary<string, double> DoubleDict { get; } = null!;
+        public partial IDictionary<string, double> DoubleDict { get; }
 
-        public IDictionary<string, bool> BooleanDict { get; } = null!;
+        public partial IDictionary<string, bool> BooleanDict { get; }
 
-        public IDictionary<string, decimal> DecimalDict { get; } = null!;
+        public partial IDictionary<string, decimal> DecimalDict { get; }
 
-        public IDictionary<string, Decimal128> Decimal128Dict { get; } = null!;
+        public partial IDictionary<string, Decimal128> Decimal128Dict { get; }
 
-        public IDictionary<string, ObjectId> ObjectIdDict { get; } = null!;
+        public partial IDictionary<string, ObjectId> ObjectIdDict { get; }
 
-        public IDictionary<string, string> StringDict { get; } = null!;
+        public partial IDictionary<string, string> StringDict { get; }
 
-        public IDictionary<string, string?> NullableStringDict { get; } = null!;
+        public partial IDictionary<string, string?> NullableStringDict { get; }
 
-        public IDictionary<string, byte[]> ByteArrayDict { get; } = null!;
+        public partial IDictionary<string, byte[]> ByteArrayDict { get; }
 
-        public IDictionary<string, byte[]?> NullableByteArrayDict { get; } = null!;
+        public partial IDictionary<string, byte[]?> NullableByteArrayDict { get; }
 
-        public IDictionary<string, DateTimeOffset> DateTimeOffsetDict { get; } = null!;
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDict { get; }
 
-        public IDictionary<string, char?> NullableCharDict { get; } = null!;
+        public partial IDictionary<string, char?> NullableCharDict { get; }
 
-        public IDictionary<string, byte?> NullableByteDict { get; } = null!;
+        public partial IDictionary<string, byte?> NullableByteDict { get; }
 
-        public IDictionary<string, short?> NullableInt16Dict { get; } = null!;
+        public partial IDictionary<string, short?> NullableInt16Dict { get; }
 
-        public IDictionary<string, int?> NullableInt32Dict { get; } = null!;
+        public partial IDictionary<string, int?> NullableInt32Dict { get; }
 
-        public IDictionary<string, long?> NullableInt64Dict { get; } = null!;
+        public partial IDictionary<string, long?> NullableInt64Dict { get; }
 
-        public IDictionary<string, float?> NullableSingleDict { get; } = null!;
+        public partial IDictionary<string, float?> NullableSingleDict { get; }
 
-        public IDictionary<string, double?> NullableDoubleDict { get; } = null!;
+        public partial IDictionary<string, double?> NullableDoubleDict { get; }
 
-        public IDictionary<string, bool?> NullableBooleanDict { get; } = null!;
+        public partial IDictionary<string, bool?> NullableBooleanDict { get; }
 
-        public IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDict { get; } = null!;
+        public partial IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDict { get; }
 
-        public IDictionary<string, decimal?> NullableDecimalDict { get; } = null!;
+        public partial IDictionary<string, decimal?> NullableDecimalDict { get; }
 
-        public IDictionary<string, Decimal128?> NullableDecimal128Dict { get; } = null!;
+        public partial IDictionary<string, Decimal128?> NullableDecimal128Dict { get; }
 
-        public IDictionary<string, ObjectId?> NullableObjectIdDict { get; } = null!;
+        public partial IDictionary<string, ObjectId?> NullableObjectIdDict { get; }
 
-        public IDictionary<string, IntPropertyObject?> ObjectDict { get; } = null!;
+        public partial IDictionary<string, IntPropertyObject?> ObjectDict { get; }
 
-        public IDictionary<string, RealmValue> RealmValueDict { get; } = null!;
+        public partial IDictionary<string, RealmValue> RealmValueDict { get; }
     }
 
     // This is a stripped-down version of SetsObject because Sync doesn't support
@@ -361,109 +366,114 @@ namespace Realms.Tests
     {
         [MapTo("_id")]
         [PrimaryKey]
-        public ObjectId Id { get; private set; } = ObjectId.GenerateNewId();
+        public partial ObjectId Id { get; private set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
-        public IList<char> CharList { get; } = null!;
+        public partial IList<char> CharList { get; }
 
-        public IList<byte> ByteList { get; } = null!;
+        public partial IList<byte> ByteList { get; }
 
-        public IList<short> Int16List { get; } = null!;
+        public partial IList<short> Int16List { get; }
 
-        public IList<int> Int32List { get; } = null!;
+        public partial IList<int> Int32List { get; }
 
-        public IList<long> Int64List { get; } = null!;
+        public partial IList<long> Int64List { get; }
 
-        public IList<float> FloatList { get; } = null!;
+        public partial IList<float> FloatList { get; }
 
-        public IList<double> DoubleList { get; } = null!;
+        public partial IList<double> DoubleList { get; }
 
-        public IList<bool> BooleanList { get; } = null!;
+        public partial IList<bool> BooleanList { get; }
 
-        public IList<decimal> DecimalList { get; } = null!;
+        public partial IList<decimal> DecimalList { get; }
 
-        public IList<Decimal128> Decimal128List { get; } = null!;
+        public partial IList<Decimal128> Decimal128List { get; }
 
-        public IList<ObjectId> ObjectIdList { get; } = null!;
+        public partial IList<ObjectId> ObjectIdList { get; }
 
-        public IList<string> StringList { get; } = null!;
+        public partial IList<string> StringList { get; }
 
-        public IList<byte[]> ByteArrayList { get; } = null!;
+        public partial IList<byte[]> ByteArrayList { get; }
 
-        public IList<DateTimeOffset> DateTimeOffsetList { get; } = null!;
+        public partial IList<DateTimeOffset> DateTimeOffsetList { get; }
 
-        public IList<IntPropertyObject> ObjectList { get; } = null!;
+        public partial IList<IntPropertyObject> ObjectList { get; }
 
-        public IList<EmbeddedIntPropertyObject> EmbeddedObjectList { get; } = null!;
+        public partial IList<EmbeddedIntPropertyObject> EmbeddedObjectList { get; }
 
-        public IList<RealmValue> RealmValueList { get; } = null!;
+        public partial IList<RealmValue> RealmValueList { get; }
 
-        public ISet<char> CharSet { get; } = null!;
+        public partial ISet<char> CharSet { get; }
 
-        public ISet<byte> ByteSet { get; } = null!;
+        public partial ISet<byte> ByteSet { get; }
 
-        public ISet<short> Int16Set { get; } = null!;
+        public partial ISet<short> Int16Set { get; }
 
-        public ISet<int> Int32Set { get; } = null!;
+        public partial ISet<int> Int32Set { get; }
 
-        public ISet<long> Int64Set { get; } = null!;
+        public partial ISet<long> Int64Set { get; }
 
-        public ISet<float> FloatSet { get; } = null!;
+        public partial ISet<float> FloatSet { get; }
 
-        public ISet<double> DoubleSet { get; } = null!;
+        public partial ISet<double> DoubleSet { get; }
 
-        public ISet<bool> BooleanSet { get; } = null!;
+        public partial ISet<bool> BooleanSet { get; }
 
-        public ISet<decimal> DecimalSet { get; } = null!;
+        public partial ISet<decimal> DecimalSet { get; }
 
-        public ISet<Decimal128> Decimal128Set { get; } = null!;
+        public partial ISet<Decimal128> Decimal128Set { get; }
 
-        public ISet<ObjectId> ObjectIdSet { get; } = null!;
+        public partial ISet<ObjectId> ObjectIdSet { get; }
 
-        public ISet<string> StringSet { get; } = null!;
+        public partial ISet<string> StringSet { get; }
 
-        public ISet<byte[]> ByteArraySet { get; } = null!;
+        public partial ISet<byte[]> ByteArraySet { get; }
 
-        public ISet<DateTimeOffset> DateTimeOffsetSet { get; } = null!;
+        public partial ISet<DateTimeOffset> DateTimeOffsetSet { get; }
 
-        public ISet<IntPropertyObject> ObjectSet { get; } = null!;
+        public partial ISet<IntPropertyObject> ObjectSet { get; }
 
-        public ISet<RealmValue> RealmValueSet { get; } = null!;
+        public partial ISet<RealmValue> RealmValueSet { get; }
 
-        public IDictionary<string, char> CharDict { get; } = null!;
+        public partial IDictionary<string, char> CharDict { get; }
 
-        public IDictionary<string, byte> ByteDict { get; } = null!;
+        public partial IDictionary<string, byte> ByteDict { get; }
 
-        public IDictionary<string, short> Int16Dict { get; } = null!;
+        public partial IDictionary<string, short> Int16Dict { get; }
 
-        public IDictionary<string, int> Int32Dict { get; } = null!;
+        public partial IDictionary<string, int> Int32Dict { get; }
 
-        public IDictionary<string, long> Int64Dict { get; } = null!;
+        public partial IDictionary<string, long> Int64Dict { get; }
 
-        public IDictionary<string, float> FloatDict { get; } = null!;
+        public partial IDictionary<string, float> FloatDict { get; }
 
-        public IDictionary<string, double> DoubleDict { get; } = null!;
+        public partial IDictionary<string, double> DoubleDict { get; }
 
-        public IDictionary<string, bool> BooleanDict { get; } = null!;
+        public partial IDictionary<string, bool> BooleanDict { get; }
 
-        public IDictionary<string, decimal> DecimalDict { get; } = null!;
+        public partial IDictionary<string, decimal> DecimalDict { get; }
 
-        public IDictionary<string, Decimal128> Decimal128Dict { get; } = null!;
+        public partial IDictionary<string, Decimal128> Decimal128Dict { get; }
 
-        public IDictionary<string, ObjectId> ObjectIdDict { get; } = null!;
+        public partial IDictionary<string, ObjectId> ObjectIdDict { get; }
 
-        public IDictionary<string, string> StringDict { get; } = null!;
+        public partial IDictionary<string, string> StringDict { get; }
 
-        public IDictionary<string, byte[]> ByteArrayDict { get; } = null!;
+        public partial IDictionary<string, byte[]> ByteArrayDict { get; }
 
-        public IDictionary<string, DateTimeOffset> DateTimeOffsetDict { get; } = null!;
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDict { get; }
 
-        public IDictionary<string, IntPropertyObject?> ObjectDict { get; } = null!;
+        public partial IDictionary<string, IntPropertyObject?> ObjectDict { get; }
 
-        public IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDict { get; } = null!;
+        public partial IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDict { get; }
 
-        public IDictionary<string, RealmValue> RealmValueDict { get; } = null!;
+        public partial IDictionary<string, RealmValue> RealmValueDict { get; }
+
+        public SyncCollectionsObject()
+        {
+            Id = ObjectId.GenerateNewId();
+        }
     }
 
     // This is a stripped-down version of SetsObject because Sync doesn't support
@@ -472,133 +482,138 @@ namespace Realms.Tests
     {
         [MapTo("_id")]
         [PrimaryKey]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        public partial ObjectId Id { get; set; }
 
-        public char CharProperty { get; set; }
+        public partial char CharProperty { get; set; }
 
-        public byte ByteProperty { get; set; }
+        public partial byte ByteProperty { get; set; }
 
-        public short Int16Property { get; set; }
+        public partial short Int16Property { get; set; }
 
-        public int Int32Property { get; set; }
+        public partial int Int32Property { get; set; }
 
-        public long Int64Property { get; set; }
+        public partial long Int64Property { get; set; }
 
-        public float FloatProperty { get; set; }
+        public partial float FloatProperty { get; set; }
 
-        public double DoubleProperty { get; set; }
+        public partial double DoubleProperty { get; set; }
 
-        public bool BooleanProperty { get; set; }
+        public partial bool BooleanProperty { get; set; }
 
-        public DateTimeOffset DateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset DateTimeOffsetProperty { get; set; }
 
-        public decimal DecimalProperty { get; set; }
+        public partial decimal DecimalProperty { get; set; }
 
-        public Decimal128 Decimal128Property { get; set; }
+        public partial Decimal128 Decimal128Property { get; set; }
 
-        public ObjectId ObjectIdProperty { get; set; }
+        public partial ObjectId ObjectIdProperty { get; set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
-        public byte[]? ByteArrayProperty { get; set; }
+        public partial byte[]? ByteArrayProperty { get; set; }
 
-        public RealmValue RealmValueProperty { get; set; }
+        public partial RealmValue RealmValueProperty { get; set; }
 
-        public IntPropertyObject? ObjectProperty { get; set; }
+        public partial IntPropertyObject? ObjectProperty { get; set; }
 
-        public EmbeddedIntPropertyObject? EmbeddedObjectProperty { get; set; }
+        public partial EmbeddedIntPropertyObject? EmbeddedObjectProperty { get; set; }
+
+        public SyncAllTypesObject()
+        {
+            Id = ObjectId.GenerateNewId();
+        }
     }
 
     public partial class DictionariesObject : TestRealmObject
     {
-        public IDictionary<string, char> CharDictionary { get; } = null!;
+        public partial IDictionary<string, char> CharDictionary { get; }
 
-        public IDictionary<string, byte> ByteDictionary { get; } = null!;
+        public partial IDictionary<string, byte> ByteDictionary { get; }
 
-        public IDictionary<string, short> Int16Dictionary { get; } = null!;
+        public partial IDictionary<string, short> Int16Dictionary { get; }
 
-        public IDictionary<string, int> Int32Dictionary { get; } = null!;
+        public partial IDictionary<string, int> Int32Dictionary { get; }
 
-        public IDictionary<string, long> Int64Dictionary { get; } = null!;
+        public partial IDictionary<string, long> Int64Dictionary { get; }
 
-        public IDictionary<string, float> SingleDictionary { get; } = null!;
+        public partial IDictionary<string, float> SingleDictionary { get; }
 
-        public IDictionary<string, double> DoubleDictionary { get; } = null!;
+        public partial IDictionary<string, double> DoubleDictionary { get; }
 
-        public IDictionary<string, bool> BooleanDictionary { get; } = null!;
+        public partial IDictionary<string, bool> BooleanDictionary { get; }
 
-        public IDictionary<string, decimal> DecimalDictionary { get; } = null!;
+        public partial IDictionary<string, decimal> DecimalDictionary { get; }
 
-        public IDictionary<string, Decimal128> Decimal128Dictionary { get; } = null!;
+        public partial IDictionary<string, Decimal128> Decimal128Dictionary { get; }
 
-        public IDictionary<string, ObjectId> ObjectIdDictionary { get; } = null!;
+        public partial IDictionary<string, ObjectId> ObjectIdDictionary { get; }
 
-        public IDictionary<string, string> StringDictionary { get; } = null!;
+        public partial IDictionary<string, string> StringDictionary { get; }
 
-        public IDictionary<string, string?> NullableStringDictionary { get; } = null!;
+        public partial IDictionary<string, string?> NullableStringDictionary { get; }
 
-        public IDictionary<string, byte[]> ByteArrayDictionary { get; } = null!;
+        public partial IDictionary<string, byte[]> ByteArrayDictionary { get; }
 
-        public IDictionary<string, DateTimeOffset> DateTimeOffsetDictionary { get; } = null!;
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDictionary { get; }
 
-        public IDictionary<string, char?> NullableCharDictionary { get; } = null!;
+        public partial IDictionary<string, char?> NullableCharDictionary { get; }
 
-        public IDictionary<string, byte?> NullableByteDictionary { get; } = null!;
+        public partial IDictionary<string, byte?> NullableByteDictionary { get; }
 
-        public IDictionary<string, short?> NullableInt16Dictionary { get; } = null!;
+        public partial IDictionary<string, short?> NullableInt16Dictionary { get; }
 
-        public IDictionary<string, int?> NullableInt32Dictionary { get; } = null!;
+        public partial IDictionary<string, int?> NullableInt32Dictionary { get; }
 
-        public IDictionary<string, long?> NullableInt64Dictionary { get; } = null!;
+        public partial IDictionary<string, long?> NullableInt64Dictionary { get; }
 
-        public IDictionary<string, float?> NullableSingleDictionary { get; } = null!;
+        public partial IDictionary<string, float?> NullableSingleDictionary { get; }
 
-        public IDictionary<string, double?> NullableDoubleDictionary { get; } = null!;
+        public partial IDictionary<string, double?> NullableDoubleDictionary { get; }
 
-        public IDictionary<string, bool?> NullableBooleanDictionary { get; } = null!;
+        public partial IDictionary<string, bool?> NullableBooleanDictionary { get; }
 
-        public IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDictionary { get; } = null!;
+        public partial IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDictionary { get; }
 
-        public IDictionary<string, decimal?> NullableDecimalDictionary { get; } = null!;
+        public partial IDictionary<string, decimal?> NullableDecimalDictionary { get; }
 
-        public IDictionary<string, Decimal128?> NullableDecimal128Dictionary { get; } = null!;
+        public partial IDictionary<string, Decimal128?> NullableDecimal128Dictionary { get; }
 
-        public IDictionary<string, ObjectId?> NullableObjectIdDictionary { get; } = null!;
+        public partial IDictionary<string, ObjectId?> NullableObjectIdDictionary { get; }
 
-        public IDictionary<string, byte[]?> NullableBinaryDictionary { get; } = null!;
+        public partial IDictionary<string, byte[]?> NullableBinaryDictionary { get; }
 
-        public IDictionary<string, byte[]> BinaryDictionary { get; } = null!;
+        public partial IDictionary<string, byte[]> BinaryDictionary { get; }
 
-        public IDictionary<string, IntPropertyObject?> ObjectDictionary { get; } = null!;
+        public partial IDictionary<string, IntPropertyObject?> ObjectDictionary { get; }
 
-        public IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDictionary { get; } = null!;
+        public partial IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDictionary { get; }
 
-        public IDictionary<string, RealmValue> RealmValueDictionary { get; } = null!;
+        public partial IDictionary<string, RealmValue> RealmValueDictionary { get; }
     }
 
     public partial class CounterObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public RealmInteger<byte> ByteProperty { get; set; }
+        public partial RealmInteger<byte> ByteProperty { get; set; }
 
-        public RealmInteger<short> Int16Property { get; set; }
+        public partial RealmInteger<short> Int16Property { get; set; }
 
-        public RealmInteger<int> Int32Property { get; set; }
+        public partial RealmInteger<int> Int32Property { get; set; }
 
-        public RealmInteger<long> Int64Property { get; set; }
+        public partial RealmInteger<long> Int64Property { get; set; }
 
-        public RealmInteger<byte>? NullableByteProperty { get; set; }
+        public partial RealmInteger<byte>? NullableByteProperty { get; set; }
 
-        public RealmInteger<short>? NullableInt16Property { get; set; }
+        public partial RealmInteger<short>? NullableInt16Property { get; set; }
 
-        public RealmInteger<int>? NullableInt32Property { get; set; }
+        public partial RealmInteger<int>? NullableInt32Property { get; set; }
 
-        public RealmInteger<long>? NullableInt64Property { get; set; }
+        public partial RealmInteger<long>? NullableInt64Property { get; set; }
 
         public override string ToString() => Id.ToString();
     }
@@ -607,139 +622,144 @@ namespace Realms.Tests
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        public partial ObjectId Id { get; set; }
 
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
+
+        public ObjectIdPrimaryKeyWithValueObject()
+        {
+            Id = ObjectId.GenerateNewId();
+        }
     }
 
     public partial class IntPrimaryKeyWithValueObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
     }
 
     public partial class PrimaryKeyCharObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public char Id { get; set; }
+        public partial char Id { get; set; }
     }
 
     public partial class PrimaryKeyByteObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public byte Id { get; set; }
+        public partial byte Id { get; set; }
     }
 
     public partial class PrimaryKeyInt16Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public short Id { get; set; }
+        public partial short Id { get; set; }
     }
 
     public partial class PrimaryKeyInt32Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 
     public partial class PrimaryKeyInt64Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public long Id { get; set; }
+        public partial long Id { get; set; }
     }
 
     public partial class PrimaryKeyStringObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public string? Id { get; set; }
+        public partial string? Id { get; set; }
 
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
     }
 
     public partial class RequiredPrimaryKeyStringObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public string Id { get; set; } = null!;
+        public partial string Id { get; set; }
 
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
     }
 
     public partial class PrimaryKeyObjectIdObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId Id { get; set; }
+        public partial ObjectId Id { get; set; }
     }
 
     public partial class PrimaryKeyGuidObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public Guid Id { get; set; }
+        public partial Guid Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableCharObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public char? Id { get; set; }
+        public partial char? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableByteObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public byte? Id { get; set; }
+        public partial byte? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableInt16Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public short? Id { get; set; }
+        public partial short? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableInt32Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int? Id { get; set; }
+        public partial int? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableInt64Object : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public long? Id { get; set; }
+        public partial long? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableObjectIdObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId? Id { get; set; }
+        public partial ObjectId? Id { get; set; }
     }
 
     public partial class PrimaryKeyNullableGuidObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public Guid? Id { get; set; }
+        public partial Guid? Id { get; set; }
     }
 
     public partial class ClassWithUnqueryableMembers : TestRealmObject
     {
-        public string? RealPropertyToSatisfyWeaver { get; set; }
+        public partial string? RealPropertyToSatisfyWeaver { get; set; }
 
         public string? PublicField;
 
@@ -764,121 +784,126 @@ namespace Realms.Tests
             }
         }
 
-        public Person? RealmObjectProperty { get; set; }
+        public partial Person? RealmObjectProperty { get; set; }
 
-        public IList<Person> RealmListProperty { get; } = null!;
+        public partial IList<Person> RealmListProperty { get; }
 
-        public string? FirstName { get; set; }
+        public partial string? FirstName { get; set; }
 
         [Backlink(nameof(UnqueryableBacklinks.Parent))]
-        public IQueryable<UnqueryableBacklinks> BacklinkProperty { get; } = null!;
+        public partial IQueryable<UnqueryableBacklinks> BacklinkProperty { get; }
 
         public static string? StaticProperty { get; set; }
     }
 
     public partial class UnqueryableBacklinks : TestRealmObject
     {
-        public ClassWithUnqueryableMembers? Parent { get; set; }
+        public partial ClassWithUnqueryableMembers? Parent { get; set; }
     }
 
     public partial class Dog : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public string? Color { get; set; }
+        public partial string? Color { get; set; }
 
-        public bool Vaccinated { get; set; }
+        public partial bool Vaccinated { get; set; }
 
-        public int Age { get; set; }
+        public partial int Age { get; set; }
 
         [Backlink(nameof(Owner.ListOfDogs))]
-        public IQueryable<Owner> Owners { get; } = null!;
+        public partial IQueryable<Owner> Owners { get; }
     }
 
     public partial class Owner : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public Dog? TopDog { get; set; }
+        public partial Dog? TopDog { get; set; }
 
-        public IList<Dog> ListOfDogs { get; } = null!;
+        public partial IList<Dog> ListOfDogs { get; }
 
-        public ISet<Dog> SetOfDogs { get; } = null!;
+        public partial ISet<Dog> SetOfDogs { get; }
 
-        public IDictionary<string, Dog?> DictOfDogs { get; } = null!;
+        public partial IDictionary<string, Dog?> DictOfDogs { get; }
     }
 
     // A copy of Owner that verifies that different objects referring to the same type (Dog)
     // results in the correct backlink count being calculated
     public partial class Walker : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public Dog? TopDog { get; set; }
+        public partial Dog? TopDog { get; set; }
 
-        public IList<Dog> ListOfDogs { get; } = null!;
+        public partial IList<Dog> ListOfDogs { get; }
 
-        public ISet<Dog> SetOfDogs { get; } = null!;
+        public partial ISet<Dog> SetOfDogs { get; }
     }
 
     public partial class RequiredStringObject : TestRealmObject
     {
-        public string String { get; set; } = null!;
+        public partial string String { get; set; }
     }
 
     public partial class ContainerObject : TestRealmObject
     {
-        public IList<IntPropertyObject> Items { get; } = null!;
+        public partial IList<IntPropertyObject> Items { get; }
     }
 
     public partial class IntPropertyObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId Id { get; private set; } = ObjectId.GenerateNewId();
+        public partial ObjectId Id { get; private set; }
 
-        public int Int { get; set; }
+        public partial int Int { get; set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
         [Backlink(nameof(SyncCollectionsObject.ObjectList))]
-        public IQueryable<SyncCollectionsObject> ContainingCollections { get; } = null!;
+        public partial IQueryable<SyncCollectionsObject> ContainingCollections { get; }
+
+        public IntPropertyObject()
+        {
+            Id = ObjectId.GenerateNewId();
+        }
 
         public override string ToString() => $"Int: {Int}";
     }
 
     public partial class ObjectWithObjectProperties : TestRealmObject
     {
-        public IntPropertyObject? StandaloneObject { get; set; }
+        public partial IntPropertyObject? StandaloneObject { get; set; }
 
-        public EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
+        public partial EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
     }
 
     public partial class EmbeddedIntPropertyObject : TestEmbeddedObject
     {
-        public int Int { get; set; }
+        public partial int Int { get; set; }
 
         public override string ToString() => $"Int: {Int}";
     }
 
     public partial class RecursiveBacklinksObject : TestRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public RecursiveBacklinksObject? Parent { get; set; }
+        public partial RecursiveBacklinksObject? Parent { get; set; }
 
         [Backlink(nameof(Parent))]
-        public IQueryable<RecursiveBacklinksObject> Children { get; } = null!;
+        public partial IQueryable<RecursiveBacklinksObject> Children { get; }
     }
 
     public partial class RemappedPropertiesObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("id")]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
         [MapTo("name")]
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
     }
 
     [MapTo("__RemappedTypeObject")]
@@ -886,159 +911,167 @@ namespace Realms.Tests
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public RemappedTypeObject? NormalLink { get; set; }
+        public partial RemappedTypeObject? NormalLink { get; set; }
 
         [MapTo("__mappedLink")]
-        public RemappedTypeObject? MappedLink { get; set; }
+        public partial RemappedTypeObject? MappedLink { get; set; }
 
-        public IList<RemappedTypeObject> NormalList { get; } = null!;
+        public partial IList<RemappedTypeObject> NormalList { get; }
 
         [MapTo("__mappedList")]
-        public IList<RemappedTypeObject> MappedList { get; } = null!;
+        public partial IList<RemappedTypeObject> MappedList { get; }
 
         [Backlink(nameof(NormalLink))]
-        public IQueryable<RemappedTypeObject> NormalBacklink { get; } = null!;
+        public partial IQueryable<RemappedTypeObject> NormalBacklink { get; }
 
         [Backlink(nameof(MappedLink))]
         [MapTo("__mappedBacklink")]
-        public IQueryable<RemappedTypeObject> MappedBacklink { get; } = null!;
+        public partial IQueryable<RemappedTypeObject> MappedBacklink { get; }
     }
 
     public partial class ObjectWithRequiredStringList : TestRealmObject
     {
-        public IList<string> Strings { get; } = null!;
+        public partial IList<string> Strings { get; }
     }
 
     public partial class ObjectWithEmbeddedProperties : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId PrimaryKey { get; set; } = ObjectId.GenerateNewId();
+        public partial ObjectId PrimaryKey { get; set; }
 
-        public EmbeddedAllTypesObject? AllTypesObject { get; set; }
+        public partial EmbeddedAllTypesObject? AllTypesObject { get; set; }
 
-        public EmbeddedLevel1? RecursiveObject { get; set; }
+        public partial EmbeddedLevel1? RecursiveObject { get; set; }
 
-        public IList<EmbeddedAllTypesObject> ListOfAllTypesObjects { get; } = null!;
+        public partial IList<EmbeddedAllTypesObject> ListOfAllTypesObjects { get; }
 
-        public IDictionary<string, EmbeddedAllTypesObject?> DictionaryOfAllTypesObjects { get; } = null!;
+        public partial IDictionary<string, EmbeddedAllTypesObject?> DictionaryOfAllTypesObjects { get; }
+
+        public ObjectWithEmbeddedProperties()
+        {
+            PrimaryKey = ObjectId.GenerateNewId();
+        }
     }
 
     public partial class EmbeddedAllTypesObject : TestEmbeddedObject
     {
-        public char CharProperty { get; set; }
+        public partial char CharProperty { get; set; }
 
-        public byte ByteProperty { get; set; }
+        public partial byte ByteProperty { get; set; }
 
-        public short Int16Property { get; set; }
+        public partial short Int16Property { get; set; }
 
-        public int Int32Property { get; set; }
+        public partial int Int32Property { get; set; }
 
-        public long Int64Property { get; set; }
+        public partial long Int64Property { get; set; }
 
-        public float SingleProperty { get; set; }
+        public partial float SingleProperty { get; set; }
 
-        public double DoubleProperty { get; set; }
+        public partial double DoubleProperty { get; set; }
 
-        public decimal DecimalProperty { get; set; }
+        public partial decimal DecimalProperty { get; set; }
 
-        public Decimal128 Decimal128Property { get; set; }
+        public partial Decimal128 Decimal128Property { get; set; }
 
-        public bool BooleanProperty { get; set; }
+        public partial bool BooleanProperty { get; set; }
 
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
-        public DateTimeOffset DateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset DateTimeOffsetProperty { get; set; }
 
-        public ObjectId ObjectIdProperty { get; set; }
+        public partial ObjectId ObjectIdProperty { get; set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
-        public byte[]? ByteArrayProperty { get; set; }
+        public partial byte[]? ByteArrayProperty { get; set; }
 
-        public char? NullableCharProperty { get; set; }
+        public partial char? NullableCharProperty { get; set; }
 
-        public byte? NullableByteProperty { get; set; }
+        public partial byte? NullableByteProperty { get; set; }
 
-        public short? NullableInt16Property { get; set; }
+        public partial short? NullableInt16Property { get; set; }
 
-        public int? NullableInt32Property { get; set; }
+        public partial int? NullableInt32Property { get; set; }
 
-        public long? NullableInt64Property { get; set; }
+        public partial long? NullableInt64Property { get; set; }
 
-        public float? NullableSingleProperty { get; set; }
+        public partial float? NullableSingleProperty { get; set; }
 
-        public double? NullableDoubleProperty { get; set; }
+        public partial double? NullableDoubleProperty { get; set; }
 
-        public bool? NullableBooleanProperty { get; set; }
+        public partial bool? NullableBooleanProperty { get; set; }
 
-        public decimal? NullableDecimalProperty { get; set; }
+        public partial decimal? NullableDecimalProperty { get; set; }
 
-        public Decimal128? NullableDecimal128Property { get; set; }
+        public partial Decimal128? NullableDecimal128Property { get; set; }
 
-        public DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
 
-        public RealmInteger<byte> ByteCounterProperty { get; set; }
+        public partial RealmInteger<byte> ByteCounterProperty { get; set; }
 
-        public RealmInteger<short> Int16CounterProperty { get; set; }
+        public partial RealmInteger<short> Int16CounterProperty { get; set; }
 
-        public RealmInteger<int> Int32CounterProperty { get; set; }
+        public partial RealmInteger<int> Int32CounterProperty { get; set; }
 
-        public RealmInteger<long> Int64CounterProperty { get; set; }
+        public partial RealmInteger<long> Int64CounterProperty { get; set; }
 
-        public RealmInteger<byte>? NullableByteCounterProperty { get; set; }
+        public partial RealmInteger<byte>? NullableByteCounterProperty { get; set; }
 
-        public RealmInteger<short>? NullableInt16CounterProperty { get; set; }
+        public partial RealmInteger<short>? NullableInt16CounterProperty { get; set; }
 
-        public RealmInteger<int>? NullableInt32CounterProperty { get; set; }
+        public partial RealmInteger<int>? NullableInt32CounterProperty { get; set; }
 
-        public RealmInteger<long>? NullableInt64CounterProperty { get; set; }
+        public partial RealmInteger<long>? NullableInt64CounterProperty { get; set; }
 
         [Backlink(nameof(ObjectWithEmbeddedProperties.AllTypesObject))]
-        public IQueryable<ObjectWithEmbeddedProperties> ContainersObjects { get; } = null!;
+        public partial IQueryable<ObjectWithEmbeddedProperties> ContainersObjects { get; }
     }
 
     public partial class EmbeddedLevel1 : TestEmbeddedObject
     {
-        public string? String { get; set; }
+        public partial string? String { get; set; }
 
-        public EmbeddedLevel2? Child { get; set; }
+        public partial EmbeddedLevel2? Child { get; set; }
 
-        public IList<EmbeddedLevel2> Children { get; } = null!;
+        public partial IList<EmbeddedLevel2> Children { get; }
     }
 
     public partial class EmbeddedLevel2 : TestEmbeddedObject
     {
-        public string? String { get; set; }
+        public partial string? String { get; set; }
 
-        public EmbeddedLevel3? Child { get; set; }
+        public partial EmbeddedLevel3? Child { get; set; }
 
-        public IList<EmbeddedLevel3> Children { get; } = null!;
+        public partial IList<EmbeddedLevel3> Children { get; }
     }
 
     public partial class EmbeddedLevel3 : TestEmbeddedObject
     {
-        public string? String { get; set; }
+        public partial string? String { get; set; }
     }
 
     public partial class HugeSyncObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+        public partial ObjectId Id { get; set; }
 
-        public byte[]? Data { get; set; }
+        public partial byte[]? Data { get; set; }
 
         public HugeSyncObject()
         {
+            Id = ObjectId.GenerateNewId();
         }
 
         public HugeSyncObject(int dataSize)
         {
+            Id = ObjectId.GenerateNewId();
+
             var data = new byte[dataSize];
             TestHelpers.Random.NextBytes(data);
             Data = data;
@@ -1049,44 +1082,54 @@ namespace Realms.Tests
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; } = TestHelpers.Random.Next();
+        public partial int Id { get; set; }
 
-        public RealmValue RealmValueProperty { get; set; }
+        public partial RealmValue RealmValueProperty { get; set; }
 
-        public IList<RealmValue> RealmValueList { get; } = null!;
+        public partial IList<RealmValue> RealmValueList { get; }
 
-        public ISet<RealmValue> RealmValueSet { get; } = null!;
+        public partial ISet<RealmValue> RealmValueSet { get; }
 
-        public IDictionary<string, RealmValue> RealmValueDictionary { get; } = null!;
+        public partial IDictionary<string, RealmValue> RealmValueDictionary { get; }
 
-        public IDictionary<string, int> TestDict { get; } = null!;
+        public partial IDictionary<string, int> TestDict { get; }
+
+        public RealmValueObject()
+        {
+            Id = TestHelpers.Random.Next();
+        }
     }
 
     public partial class IndexedRealmValueObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public int Id { get; set; } = TestHelpers.Random.Next();
+        public partial int Id { get; set; }
 
         [Indexed]
-        public RealmValue RealmValueProperty { get; set; }
+        public partial RealmValue RealmValueProperty { get; set; }
+
+        public IndexedRealmValueObject()
+        {
+            Id = TestHelpers.Random.Next();
+        }
     }
 
     public partial class LinksObject : TestRealmObject
     {
         [PrimaryKey]
         [MapTo("_id")]
-        public string Id { get; private set; }
+        public partial string Id { get; private set; }
 
-        public int Value { get; set; }
+        public partial int Value { get; set; }
 
-        public LinksObject? Link { get; set; }
+        public partial LinksObject? Link { get; set; }
 
-        public IList<LinksObject> List { get; } = null!;
+        public partial IList<LinksObject> List { get; }
 
-        public ISet<LinksObject> Set { get; } = null!;
+        public partial ISet<LinksObject> Set { get; }
 
-        public IDictionary<string, LinksObject?> Dictionary { get; } = null!;
+        public partial IDictionary<string, LinksObject?> Dictionary { get; }
 
         public LinksObject(string id)
         {
@@ -1098,16 +1141,18 @@ namespace Realms.Tests
     public partial class ObjectWithFtsIndex : TestRealmObject
     {
         [PrimaryKey]
-        public string Title { get; set; }
+        public partial string Title { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public string Summary { get; set; } = string.Empty;
+        public partial string Summary { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public string? NullableSummary { get; set; }
+        public partial string? NullableSummary { get; set; }
 
         public ObjectWithFtsIndex(string title, string summary)
         {
+            Summary = string.Empty;
+
             Title = title;
             Summary = summary;
             NullableSummary = summary;
@@ -1120,9 +1165,14 @@ namespace Realms.Tests
     {
         [PrimaryKey]
         [MapTo("_id")]
-        private string Id { get; set; } = ObjectId.GenerateNewId().ToString();
+        private partial string Id { get; set; }
 
-        public string? Value { get; set; }
+        public partial string? Value { get; set; }
+
+        public PrivatePrimaryKeyObject()
+        {
+            Id = ObjectId.GenerateNewId().ToString();
+        }
 
         public string GetId() => Id;
     }

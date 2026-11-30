@@ -42,6 +42,12 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("_id", Realms.RealmValueType.ObjectId, isPrimaryKey: true, indexType: IndexType.None, isNullable: true, managedName: "Id"),
         }.Build();
 
+        public partial ObjectId? Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
         #region IRealmObject implementation
 
         private IPrimaryKeyNullableObjectIdObjectAccessor? _accessor;
@@ -150,7 +156,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

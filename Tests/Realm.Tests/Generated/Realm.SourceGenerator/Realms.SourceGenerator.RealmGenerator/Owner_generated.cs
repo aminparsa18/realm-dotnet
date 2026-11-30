@@ -46,6 +46,33 @@ namespace Realms.Tests
             Realms.Schema.Property.ObjectDictionary("DictOfDogs", "Dog", managedName: "DictOfDogs"),
         }.Build();
 
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial Dog? TopDog
+        {
+            get => Accessor.TopDog!;
+            set => Accessor.TopDog = value!;
+        }
+
+        public partial IList<Dog> ListOfDogs
+        {
+            get => Accessor.ListOfDogs!;
+        }
+
+        public partial ISet<Dog> SetOfDogs
+        {
+            get => Accessor.SetOfDogs!;
+        }
+
+        public partial IDictionary<string, Dog?> DictOfDogs
+        {
+            get => Accessor.DictOfDogs!;
+        }
+
         #region IRealmObject implementation
 
         private IOwnerAccessor? _accessor;
@@ -169,7 +196,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

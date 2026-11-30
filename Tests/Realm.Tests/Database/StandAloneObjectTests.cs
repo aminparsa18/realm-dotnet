@@ -123,47 +123,47 @@ namespace Realms.Tests.Database
 
     public partial class NoListProperties : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public int Age { get; set; }
+        public partial int Age { get; set; }
     }
 
     public partial class OnlyListProperties : TestRealmObject
     {
-        public IList<Person> Friends { get; } = null!;
+        public partial IList<Person> Friends { get; }
 
-        public IList<Person> Enemies { get; } = null!;
+        public partial IList<Person> Enemies { get; }
     }
 
     public partial class MixedProperties1 : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public IList<Person> Friends { get; } = null!;
+        public partial IList<Person> Friends { get; }
 
-        public int Age { get; set; }
+        public partial int Age { get; set; }
 
-        public IList<Person> Enemies { get; } = null!;
+        public partial IList<Person> Enemies { get; }
     }
 
     public partial class MixedProperties2 : TestRealmObject
     {
-        public IList<Person> Friends { get; } = null!;
+        public partial IList<Person> Friends { get; }
 
-        public int Age { get; set; }
+        public partial int Age { get; set; }
 
-        public IList<Person> Enemies { get; } = null!;
+        public partial IList<Person> Enemies { get; }
 
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
     }
 
     public partial class OneNonListProperty : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
     }
 
     public partial class OneListProperty : TestRealmObject
     {
-        public IList<Person> People { get; } = null!;
+        public partial IList<Person> People { get; }
     }
 }

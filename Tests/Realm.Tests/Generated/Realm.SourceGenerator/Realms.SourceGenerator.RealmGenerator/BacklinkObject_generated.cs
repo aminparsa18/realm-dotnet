@@ -42,6 +42,23 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("AfterBacklinks", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "AfterBacklinks"),
         }.Build();
 
+        public partial string? BeforeBacklinks
+        {
+            get => Accessor.BeforeBacklinks!;
+            set => Accessor.BeforeBacklinks = value!;
+        }
+
+        public partial IQueryable<SomeClass> Links
+        {
+            get => Accessor.Links!;
+        }
+
+        public partial string? AfterBacklinks
+        {
+            get => Accessor.AfterBacklinks!;
+            set => Accessor.AfterBacklinks = value!;
+        }
+
         #region IRealmObject implementation
 
         private IBacklinkObjectAccessor? _accessor;
@@ -154,7 +171,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

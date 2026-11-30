@@ -42,6 +42,29 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectList("Reports", "Report", managedName: "Reports"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial string? Date
+        {
+            get => Accessor.Date!;
+            set => Accessor.Date = value!;
+        }
+
+        public partial IList<Report> Reports
+        {
+            get => Accessor.Reports!;
+        }
+
         #region IRealmObject implementation
 
         private IProductAccessor? _accessor;
@@ -164,7 +187,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

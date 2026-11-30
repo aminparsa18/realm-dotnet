@@ -4,10 +4,10 @@ namespace QuickJournal.Models
 {
     public partial class JournalEntry : IRealmObject
     {
-        public string? Title { get; set; }
+        public partial string? Title { get; set; }
 
-        public string? Body { get; set; }
+        public partial string? Body { get; set; }
 
-        public EntryMetadata? Metadata { get; set; }
+        public partial EntryMetadata? Metadata { get; set; }
     }
 }

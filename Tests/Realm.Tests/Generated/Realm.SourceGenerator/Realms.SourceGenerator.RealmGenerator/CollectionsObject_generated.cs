@@ -132,6 +132,461 @@ namespace Realms.Tests
             Realms.Schema.Property.RealmValueDictionary("RealmValueDict", managedName: "RealmValueDict"),
         }.Build();
 
+        public partial ISet<char> CharSet
+        {
+            get => Accessor.CharSet!;
+        }
+
+        public partial ISet<byte> ByteSet
+        {
+            get => Accessor.ByteSet!;
+        }
+
+        public partial ISet<short> Int16Set
+        {
+            get => Accessor.Int16Set!;
+        }
+
+        public partial ISet<int> Int32Set
+        {
+            get => Accessor.Int32Set!;
+        }
+
+        public partial ISet<long> Int64Set
+        {
+            get => Accessor.Int64Set!;
+        }
+
+        public partial ISet<float> SingleSet
+        {
+            get => Accessor.SingleSet!;
+        }
+
+        public partial ISet<double> DoubleSet
+        {
+            get => Accessor.DoubleSet!;
+        }
+
+        public partial ISet<bool> BooleanSet
+        {
+            get => Accessor.BooleanSet!;
+        }
+
+        public partial ISet<decimal> DecimalSet
+        {
+            get => Accessor.DecimalSet!;
+        }
+
+        public partial ISet<Decimal128> Decimal128Set
+        {
+            get => Accessor.Decimal128Set!;
+        }
+
+        public partial ISet<ObjectId> ObjectIdSet
+        {
+            get => Accessor.ObjectIdSet!;
+        }
+
+        public partial ISet<string> StringSet
+        {
+            get => Accessor.StringSet!;
+        }
+
+        public partial ISet<string?> NullableStringSet
+        {
+            get => Accessor.NullableStringSet!;
+        }
+
+        public partial ISet<byte[]> ByteArraySet
+        {
+            get => Accessor.ByteArraySet!;
+        }
+
+        public partial ISet<byte[]?> NullableByteArraySet
+        {
+            get => Accessor.NullableByteArraySet!;
+        }
+
+        public partial ISet<DateTimeOffset> DateTimeOffsetSet
+        {
+            get => Accessor.DateTimeOffsetSet!;
+        }
+
+        public partial ISet<char?> NullableCharSet
+        {
+            get => Accessor.NullableCharSet!;
+        }
+
+        public partial ISet<byte?> NullableByteSet
+        {
+            get => Accessor.NullableByteSet!;
+        }
+
+        public partial ISet<short?> NullableInt16Set
+        {
+            get => Accessor.NullableInt16Set!;
+        }
+
+        public partial ISet<int?> NullableInt32Set
+        {
+            get => Accessor.NullableInt32Set!;
+        }
+
+        public partial ISet<long?> NullableInt64Set
+        {
+            get => Accessor.NullableInt64Set!;
+        }
+
+        public partial ISet<float?> NullableSingleSet
+        {
+            get => Accessor.NullableSingleSet!;
+        }
+
+        public partial ISet<double?> NullableDoubleSet
+        {
+            get => Accessor.NullableDoubleSet!;
+        }
+
+        public partial ISet<bool?> NullableBooleanSet
+        {
+            get => Accessor.NullableBooleanSet!;
+        }
+
+        public partial ISet<DateTimeOffset?> NullableDateTimeOffsetSet
+        {
+            get => Accessor.NullableDateTimeOffsetSet!;
+        }
+
+        public partial ISet<decimal?> NullableDecimalSet
+        {
+            get => Accessor.NullableDecimalSet!;
+        }
+
+        public partial ISet<Decimal128?> NullableDecimal128Set
+        {
+            get => Accessor.NullableDecimal128Set!;
+        }
+
+        public partial ISet<ObjectId?> NullableObjectIdSet
+        {
+            get => Accessor.NullableObjectIdSet!;
+        }
+
+        public partial ISet<IntPropertyObject> ObjectSet
+        {
+            get => Accessor.ObjectSet!;
+        }
+
+        public partial ISet<RealmValue> RealmValueSet
+        {
+            get => Accessor.RealmValueSet!;
+        }
+
+        public partial IList<char> CharList
+        {
+            get => Accessor.CharList!;
+        }
+
+        public partial IList<byte> ByteList
+        {
+            get => Accessor.ByteList!;
+        }
+
+        public partial IList<short> Int16List
+        {
+            get => Accessor.Int16List!;
+        }
+
+        public partial IList<int> Int32List
+        {
+            get => Accessor.Int32List!;
+        }
+
+        public partial IList<long> Int64List
+        {
+            get => Accessor.Int64List!;
+        }
+
+        public partial IList<float> SingleList
+        {
+            get => Accessor.SingleList!;
+        }
+
+        public partial IList<double> DoubleList
+        {
+            get => Accessor.DoubleList!;
+        }
+
+        public partial IList<bool> BooleanList
+        {
+            get => Accessor.BooleanList!;
+        }
+
+        public partial IList<decimal> DecimalList
+        {
+            get => Accessor.DecimalList!;
+        }
+
+        public partial IList<Decimal128> Decimal128List
+        {
+            get => Accessor.Decimal128List!;
+        }
+
+        public partial IList<ObjectId> ObjectIdList
+        {
+            get => Accessor.ObjectIdList!;
+        }
+
+        public partial IList<string> StringList
+        {
+            get => Accessor.StringList!;
+        }
+
+        public partial IList<string?> NullableStringList
+        {
+            get => Accessor.NullableStringList!;
+        }
+
+        public partial IList<byte[]> ByteArrayList
+        {
+            get => Accessor.ByteArrayList!;
+        }
+
+        public partial IList<byte[]?> NullableByteArrayList
+        {
+            get => Accessor.NullableByteArrayList!;
+        }
+
+        public partial IList<DateTimeOffset> DateTimeOffsetList
+        {
+            get => Accessor.DateTimeOffsetList!;
+        }
+
+        public partial IList<char?> NullableCharList
+        {
+            get => Accessor.NullableCharList!;
+        }
+
+        public partial IList<byte?> NullableByteList
+        {
+            get => Accessor.NullableByteList!;
+        }
+
+        public partial IList<short?> NullableInt16List
+        {
+            get => Accessor.NullableInt16List!;
+        }
+
+        public partial IList<int?> NullableInt32List
+        {
+            get => Accessor.NullableInt32List!;
+        }
+
+        public partial IList<long?> NullableInt64List
+        {
+            get => Accessor.NullableInt64List!;
+        }
+
+        public partial IList<float?> NullableSingleList
+        {
+            get => Accessor.NullableSingleList!;
+        }
+
+        public partial IList<double?> NullableDoubleList
+        {
+            get => Accessor.NullableDoubleList!;
+        }
+
+        public partial IList<bool?> NullableBooleanList
+        {
+            get => Accessor.NullableBooleanList!;
+        }
+
+        public partial IList<DateTimeOffset?> NullableDateTimeOffsetList
+        {
+            get => Accessor.NullableDateTimeOffsetList!;
+        }
+
+        public partial IList<decimal?> NullableDecimalList
+        {
+            get => Accessor.NullableDecimalList!;
+        }
+
+        public partial IList<Decimal128?> NullableDecimal128List
+        {
+            get => Accessor.NullableDecimal128List!;
+        }
+
+        public partial IList<ObjectId?> NullableObjectIdList
+        {
+            get => Accessor.NullableObjectIdList!;
+        }
+
+        public partial IList<IntPropertyObject> ObjectList
+        {
+            get => Accessor.ObjectList!;
+        }
+
+        public partial IList<EmbeddedIntPropertyObject> EmbeddedObjectList
+        {
+            get => Accessor.EmbeddedObjectList!;
+        }
+
+        public partial IList<RealmValue> RealmValueList
+        {
+            get => Accessor.RealmValueList!;
+        }
+
+        public partial IDictionary<string, char> CharDict
+        {
+            get => Accessor.CharDict!;
+        }
+
+        public partial IDictionary<string, byte> ByteDict
+        {
+            get => Accessor.ByteDict!;
+        }
+
+        public partial IDictionary<string, short> Int16Dict
+        {
+            get => Accessor.Int16Dict!;
+        }
+
+        public partial IDictionary<string, int> Int32Dict
+        {
+            get => Accessor.Int32Dict!;
+        }
+
+        public partial IDictionary<string, long> Int64Dict
+        {
+            get => Accessor.Int64Dict!;
+        }
+
+        public partial IDictionary<string, float> SingleDict
+        {
+            get => Accessor.SingleDict!;
+        }
+
+        public partial IDictionary<string, double> DoubleDict
+        {
+            get => Accessor.DoubleDict!;
+        }
+
+        public partial IDictionary<string, bool> BooleanDict
+        {
+            get => Accessor.BooleanDict!;
+        }
+
+        public partial IDictionary<string, decimal> DecimalDict
+        {
+            get => Accessor.DecimalDict!;
+        }
+
+        public partial IDictionary<string, Decimal128> Decimal128Dict
+        {
+            get => Accessor.Decimal128Dict!;
+        }
+
+        public partial IDictionary<string, ObjectId> ObjectIdDict
+        {
+            get => Accessor.ObjectIdDict!;
+        }
+
+        public partial IDictionary<string, string> StringDict
+        {
+            get => Accessor.StringDict!;
+        }
+
+        public partial IDictionary<string, string?> NullableStringDict
+        {
+            get => Accessor.NullableStringDict!;
+        }
+
+        public partial IDictionary<string, byte[]> ByteArrayDict
+        {
+            get => Accessor.ByteArrayDict!;
+        }
+
+        public partial IDictionary<string, byte[]?> NullableByteArrayDict
+        {
+            get => Accessor.NullableByteArrayDict!;
+        }
+
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDict
+        {
+            get => Accessor.DateTimeOffsetDict!;
+        }
+
+        public partial IDictionary<string, char?> NullableCharDict
+        {
+            get => Accessor.NullableCharDict!;
+        }
+
+        public partial IDictionary<string, byte?> NullableByteDict
+        {
+            get => Accessor.NullableByteDict!;
+        }
+
+        public partial IDictionary<string, short?> NullableInt16Dict
+        {
+            get => Accessor.NullableInt16Dict!;
+        }
+
+        public partial IDictionary<string, int?> NullableInt32Dict
+        {
+            get => Accessor.NullableInt32Dict!;
+        }
+
+        public partial IDictionary<string, long?> NullableInt64Dict
+        {
+            get => Accessor.NullableInt64Dict!;
+        }
+
+        public partial IDictionary<string, float?> NullableSingleDict
+        {
+            get => Accessor.NullableSingleDict!;
+        }
+
+        public partial IDictionary<string, double?> NullableDoubleDict
+        {
+            get => Accessor.NullableDoubleDict!;
+        }
+
+        public partial IDictionary<string, bool?> NullableBooleanDict
+        {
+            get => Accessor.NullableBooleanDict!;
+        }
+
+        public partial IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDict
+        {
+            get => Accessor.NullableDateTimeOffsetDict!;
+        }
+
+        public partial IDictionary<string, decimal?> NullableDecimalDict
+        {
+            get => Accessor.NullableDecimalDict!;
+        }
+
+        public partial IDictionary<string, Decimal128?> NullableDecimal128Dict
+        {
+            get => Accessor.NullableDecimal128Dict!;
+        }
+
+        public partial IDictionary<string, ObjectId?> NullableObjectIdDict
+        {
+            get => Accessor.NullableObjectIdDict!;
+        }
+
+        public partial IDictionary<string, IntPropertyObject?> ObjectDict
+        {
+            get => Accessor.ObjectDict!;
+        }
+
+        public partial IDictionary<string, RealmValue> RealmValueDict
+        {
+            get => Accessor.RealmValueDict!;
+        }
+
         #region IRealmObject implementation
 
         private ICollectionsObjectAccessor? _accessor;
@@ -422,7 +877,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

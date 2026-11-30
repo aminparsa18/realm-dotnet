@@ -42,6 +42,12 @@ namespace Realms.Tests
             Realms.Schema.Property.Object("Parent", "ClassWithUnqueryableMembers", managedName: "Parent"),
         }.Build();
 
+        public partial ClassWithUnqueryableMembers? Parent
+        {
+            get => Accessor.Parent!;
+            set => Accessor.Parent = value!;
+        }
+
         #region IRealmObject implementation
 
         private IUnqueryableBacklinksAccessor? _accessor;
@@ -151,7 +157,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

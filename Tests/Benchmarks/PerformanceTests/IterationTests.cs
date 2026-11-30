@@ -84,9 +84,9 @@ namespace PerformanceTests
 
         private partial class ObjectWithList : IRealmObject
         {
-            public int Value { get; set; }
+            public partial int Value { get; set; }
 
-            public IList<string> Strings { get; } = null!;
+            public partial IList<string> Strings { get; }
         }
     }
 }

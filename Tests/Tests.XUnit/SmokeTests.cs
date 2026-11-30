@@ -110,7 +110,7 @@ namespace Tests.XUnit
 
         public partial class DummyObject : IRealmObject
         {
-            public string? StringProp { get; set; }
+            public partial string? StringProp { get; set; }
         }
     }
 }

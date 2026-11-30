@@ -44,6 +44,23 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.ObjectList("ListValue", "NonPrimaryKeyObject", managedName: "ListValue"),
             }.Build();
 
+            public partial long Id
+            {
+                get => Accessor.Id!;
+                set => Accessor.Id = value!;
+            }
+
+            public partial string? StringValue
+            {
+                get => Accessor.StringValue!;
+                set => Accessor.StringValue = value!;
+            }
+
+            public partial IList<NonPrimaryKeyObject> ListValue
+            {
+                get => Accessor.ListValue!;
+            }
+
             #region IRealmObject implementation
 
             private IPrimaryKeyWithNoPKListAccessor? _accessor;
@@ -162,7 +179,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {

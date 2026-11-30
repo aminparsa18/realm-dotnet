@@ -45,6 +45,39 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.ObjectDictionary("SubTasksDictionary", "DynamicSubTask", managedName: "SubTasksDictionary"),
         }.Build();
 
+        public partial string? Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string? Summary
+        {
+            get => Accessor.Summary!;
+            set => Accessor.Summary = value!;
+        }
+
+        public partial CompletionReport? CompletionReport
+        {
+            get => Accessor.CompletionReport!;
+            set => Accessor.CompletionReport = value!;
+        }
+
+        public partial IList<DynamicSubTask> SubTasks
+        {
+            get => Accessor.SubTasks!;
+        }
+
+        public partial IList<DynamicSubSubTask> SubSubTasks
+        {
+            get => Accessor.SubSubTasks!;
+        }
+
+        public partial IDictionary<string, DynamicSubTask?> SubTasksDictionary
+        {
+            get => Accessor.SubTasksDictionary!;
+        }
+
         #region IRealmObject implementation
 
         private IDynamicTaskAccessor? _accessor;
@@ -168,7 +201,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

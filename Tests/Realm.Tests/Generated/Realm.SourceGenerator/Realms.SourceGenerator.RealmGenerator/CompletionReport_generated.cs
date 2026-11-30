@@ -41,6 +41,18 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("Remarks", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "Remarks"),
         }.Build();
 
+        public partial DateTimeOffset CompletionDate
+        {
+            get => Accessor.CompletionDate!;
+            set => Accessor.CompletionDate = value!;
+        }
+
+        public partial string? Remarks
+        {
+            get => Accessor.Remarks!;
+            set => Accessor.Remarks = value!;
+        }
+
         #region IEmbeddedObject implementation
 
         private ICompletionReportAccessor? _accessor;
@@ -154,7 +166,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

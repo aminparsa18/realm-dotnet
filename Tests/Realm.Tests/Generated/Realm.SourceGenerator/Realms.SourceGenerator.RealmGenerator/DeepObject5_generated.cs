@@ -43,6 +43,12 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Primitive("StringValue", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "StringValue"),
         }.Build();
 
+        public partial string? StringValue
+        {
+            get => Accessor.StringValue!;
+            set => Accessor.StringValue = value!;
+        }
+
         #region IRealmObject implementation
 
         private IDeepObject5Accessor? _accessor;
@@ -151,7 +157,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

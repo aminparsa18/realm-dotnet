@@ -44,6 +44,12 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.Primitive("type", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Type"),
             }.Build();
 
+            public partial string Type
+            {
+                get => Accessor.Type!;
+                set => Accessor.Type = value!;
+            }
+
             #region IEmbeddedObject implementation
 
             private ITypeEmbeddedObjectAccessor? _accessor;
@@ -153,7 +159,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {
@@ -283,7 +289,7 @@ namespace Realms.Tests.Database
             {
                 public override ObjectSchema ObjectSchema => TypeEmbeddedObject.RealmSchema;
 
-                private string _type = "Point";
+                private string _type = null!;
                 public string Type
                 {
                     get => _type;

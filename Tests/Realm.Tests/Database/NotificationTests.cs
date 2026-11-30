@@ -2757,16 +2757,16 @@ namespace Realms.Tests.Database
 
     public partial class OrderedContainer : TestRealmObject
     {
-        public IList<OrderedObject> Items { get; } = null!;
+        public partial IList<OrderedObject> Items { get; }
 
-        public IDictionary<string, OrderedObject?> ItemsDictionary { get; } = null!;
+        public partial IDictionary<string, OrderedObject?> ItemsDictionary { get; }
     }
 
     public partial class OrderedObject : TestRealmObject
     {
-        public int Order { get; set; }
+        public partial int Order { get; set; }
 
-        public bool IsPartOfResults { get; set; }
+        public partial bool IsPartOfResults { get; set; }
 
         public override string ToString()
         {
@@ -2776,34 +2776,34 @@ namespace Realms.Tests.Database
 
     public partial class DeepObject1 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public DeepObject2? RecursiveObject { get; set; }
+        public partial DeepObject2? RecursiveObject { get; set; }
     }
 
     public partial class DeepObject2 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public DeepObject3? RecursiveObject { get; set; }
+        public partial DeepObject3? RecursiveObject { get; set; }
     }
 
     public partial class DeepObject3 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public DeepObject4? RecursiveObject { get; set; }
+        public partial DeepObject4? RecursiveObject { get; set; }
     }
 
     public partial class DeepObject4 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
 
-        public DeepObject5? RecursiveObject { get; set; }
+        public partial DeepObject5? RecursiveObject { get; set; }
     }
 
     public partial class DeepObject5 : TestRealmObject
     {
-        public string? StringValue { get; set; }
+        public partial string? StringValue { get; set; }
     }
 }

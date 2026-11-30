@@ -44,6 +44,18 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Object("RecursiveObject", "DeepObject5", managedName: "RecursiveObject"),
         }.Build();
 
+        public partial string? StringValue
+        {
+            get => Accessor.StringValue!;
+            set => Accessor.StringValue = value!;
+        }
+
+        public partial DeepObject5? RecursiveObject
+        {
+            get => Accessor.RecursiveObject!;
+            set => Accessor.RecursiveObject = value!;
+        }
+
         #region IRealmObject implementation
 
         private IDeepObject4Accessor? _accessor;
@@ -157,7 +169,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

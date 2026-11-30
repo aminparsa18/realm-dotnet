@@ -1186,9 +1186,9 @@ namespace Realms.Tests.Database
 
     public partial class InternalObject : TestRealmObject, IEquatable<InternalObject>
     {
-        public int IntProperty { get; set; }
+        public partial int IntProperty { get; set; }
 
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
         public override bool Equals(object? obj) => Equals(obj as InternalObject);
 

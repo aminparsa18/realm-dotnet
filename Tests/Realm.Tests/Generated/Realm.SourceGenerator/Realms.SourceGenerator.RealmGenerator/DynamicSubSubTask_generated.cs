@@ -42,6 +42,22 @@ namespace Realms.Tests.Database
             Realms.Schema.Property.Backlinks("ParentTask", "DynamicTask", "SubSubTasks", managedName: "ParentTask"),
         }.Build();
 
+        public partial string? Summary
+        {
+            get => Accessor.Summary!;
+            set => Accessor.Summary = value!;
+        }
+
+        public partial IQueryable<DynamicSubTask> ParentSubTask
+        {
+            get => Accessor.ParentSubTask!;
+        }
+
+        public partial IQueryable<DynamicTask> ParentTask
+        {
+            get => Accessor.ParentTask!;
+        }
+
         #region IEmbeddedObject implementation
 
         private IDynamicSubSubTaskAccessor? _accessor;
@@ -154,7 +170,7 @@ namespace Realms.Tests.Database
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

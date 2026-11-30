@@ -846,22 +846,22 @@ namespace Realms.Tests.Database
 
     public partial class BacklinkObject : TestRealmObject
     {
-        public string? BeforeBacklinks { get; set; }
+        public partial string? BeforeBacklinks { get; set; }
 
         [Backlink(nameof(SomeClass.BacklinkObject))]
-        public IQueryable<SomeClass> Links { get; } = null!;
+        public partial IQueryable<SomeClass> Links { get; }
 
-        public string? AfterBacklinks { get; set; }
+        public partial string? AfterBacklinks { get; set; }
     }
 
     public partial class SomeClass : TestRealmObject
     {
-        public BacklinkObject? BacklinkObject { get; set; }
+        public partial BacklinkObject? BacklinkObject { get; set; }
     }
 
     public partial class AgedObject : TestRealmObject
     {
-        public DateTimeOffset Birthday { get; set; }
+        public partial DateTimeOffset Birthday { get; set; }
 
         public int Age
         {

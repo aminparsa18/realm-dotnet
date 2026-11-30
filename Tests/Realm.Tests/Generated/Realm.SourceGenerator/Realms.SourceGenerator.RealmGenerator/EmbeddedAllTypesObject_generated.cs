@@ -76,6 +76,215 @@ namespace Realms.Tests
             Realms.Schema.Property.Backlinks("ContainersObjects", "ObjectWithEmbeddedProperties", "AllTypesObject", managedName: "ContainersObjects"),
         }.Build();
 
+        public partial char CharProperty
+        {
+            get => Accessor.CharProperty!;
+            set => Accessor.CharProperty = value!;
+        }
+
+        public partial byte ByteProperty
+        {
+            get => Accessor.ByteProperty!;
+            set => Accessor.ByteProperty = value!;
+        }
+
+        public partial short Int16Property
+        {
+            get => Accessor.Int16Property!;
+            set => Accessor.Int16Property = value!;
+        }
+
+        public partial int Int32Property
+        {
+            get => Accessor.Int32Property!;
+            set => Accessor.Int32Property = value!;
+        }
+
+        public partial long Int64Property
+        {
+            get => Accessor.Int64Property!;
+            set => Accessor.Int64Property = value!;
+        }
+
+        public partial float SingleProperty
+        {
+            get => Accessor.SingleProperty!;
+            set => Accessor.SingleProperty = value!;
+        }
+
+        public partial double DoubleProperty
+        {
+            get => Accessor.DoubleProperty!;
+            set => Accessor.DoubleProperty = value!;
+        }
+
+        public partial decimal DecimalProperty
+        {
+            get => Accessor.DecimalProperty!;
+            set => Accessor.DecimalProperty = value!;
+        }
+
+        public partial Decimal128 Decimal128Property
+        {
+            get => Accessor.Decimal128Property!;
+            set => Accessor.Decimal128Property = value!;
+        }
+
+        public partial bool BooleanProperty
+        {
+            get => Accessor.BooleanProperty!;
+            set => Accessor.BooleanProperty = value!;
+        }
+
+        public partial string? StringProperty
+        {
+            get => Accessor.StringProperty!;
+            set => Accessor.StringProperty = value!;
+        }
+
+        public partial DateTimeOffset DateTimeOffsetProperty
+        {
+            get => Accessor.DateTimeOffsetProperty!;
+            set => Accessor.DateTimeOffsetProperty = value!;
+        }
+
+        public partial ObjectId ObjectIdProperty
+        {
+            get => Accessor.ObjectIdProperty!;
+            set => Accessor.ObjectIdProperty = value!;
+        }
+
+        public partial Guid GuidProperty
+        {
+            get => Accessor.GuidProperty!;
+            set => Accessor.GuidProperty = value!;
+        }
+
+        public partial byte[]? ByteArrayProperty
+        {
+            get => Accessor.ByteArrayProperty!;
+            set => Accessor.ByteArrayProperty = value!;
+        }
+
+        public partial char? NullableCharProperty
+        {
+            get => Accessor.NullableCharProperty!;
+            set => Accessor.NullableCharProperty = value!;
+        }
+
+        public partial byte? NullableByteProperty
+        {
+            get => Accessor.NullableByteProperty!;
+            set => Accessor.NullableByteProperty = value!;
+        }
+
+        public partial short? NullableInt16Property
+        {
+            get => Accessor.NullableInt16Property!;
+            set => Accessor.NullableInt16Property = value!;
+        }
+
+        public partial int? NullableInt32Property
+        {
+            get => Accessor.NullableInt32Property!;
+            set => Accessor.NullableInt32Property = value!;
+        }
+
+        public partial long? NullableInt64Property
+        {
+            get => Accessor.NullableInt64Property!;
+            set => Accessor.NullableInt64Property = value!;
+        }
+
+        public partial float? NullableSingleProperty
+        {
+            get => Accessor.NullableSingleProperty!;
+            set => Accessor.NullableSingleProperty = value!;
+        }
+
+        public partial double? NullableDoubleProperty
+        {
+            get => Accessor.NullableDoubleProperty!;
+            set => Accessor.NullableDoubleProperty = value!;
+        }
+
+        public partial bool? NullableBooleanProperty
+        {
+            get => Accessor.NullableBooleanProperty!;
+            set => Accessor.NullableBooleanProperty = value!;
+        }
+
+        public partial decimal? NullableDecimalProperty
+        {
+            get => Accessor.NullableDecimalProperty!;
+            set => Accessor.NullableDecimalProperty = value!;
+        }
+
+        public partial Decimal128? NullableDecimal128Property
+        {
+            get => Accessor.NullableDecimal128Property!;
+            set => Accessor.NullableDecimal128Property = value!;
+        }
+
+        public partial DateTimeOffset? NullableDateTimeOffsetProperty
+        {
+            get => Accessor.NullableDateTimeOffsetProperty!;
+            set => Accessor.NullableDateTimeOffsetProperty = value!;
+        }
+
+        public partial RealmInteger<byte> ByteCounterProperty
+        {
+            get => Accessor.ByteCounterProperty!;
+            set => Accessor.ByteCounterProperty = value!;
+        }
+
+        public partial RealmInteger<short> Int16CounterProperty
+        {
+            get => Accessor.Int16CounterProperty!;
+            set => Accessor.Int16CounterProperty = value!;
+        }
+
+        public partial RealmInteger<int> Int32CounterProperty
+        {
+            get => Accessor.Int32CounterProperty!;
+            set => Accessor.Int32CounterProperty = value!;
+        }
+
+        public partial RealmInteger<long> Int64CounterProperty
+        {
+            get => Accessor.Int64CounterProperty!;
+            set => Accessor.Int64CounterProperty = value!;
+        }
+
+        public partial RealmInteger<byte>? NullableByteCounterProperty
+        {
+            get => Accessor.NullableByteCounterProperty!;
+            set => Accessor.NullableByteCounterProperty = value!;
+        }
+
+        public partial RealmInteger<short>? NullableInt16CounterProperty
+        {
+            get => Accessor.NullableInt16CounterProperty!;
+            set => Accessor.NullableInt16CounterProperty = value!;
+        }
+
+        public partial RealmInteger<int>? NullableInt32CounterProperty
+        {
+            get => Accessor.NullableInt32CounterProperty!;
+            set => Accessor.NullableInt32CounterProperty = value!;
+        }
+
+        public partial RealmInteger<long>? NullableInt64CounterProperty
+        {
+            get => Accessor.NullableInt64CounterProperty!;
+            set => Accessor.NullableInt64CounterProperty = value!;
+        }
+
+        public partial IQueryable<ObjectWithEmbeddedProperties> ContainersObjects
+        {
+            get => Accessor.ContainersObjects!;
+        }
+
         #region IEmbeddedObject implementation
 
         private IEmbeddedAllTypesObjectAccessor? _accessor;
@@ -314,7 +523,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

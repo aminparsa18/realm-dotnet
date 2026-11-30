@@ -65,331 +65,331 @@ namespace PerformanceTests
         [Explicit]
         public partial class Embedded : IEmbeddedObject
         {
-            public string? SomeProperty { get; set; }
+            public partial string? SomeProperty { get; set; }
 
             [Backlink(nameof(LinkTypesObject.EmbeddedLink))]
-            public IQueryable<LinkTypesObject> BacklinksLink { get; } = null!;
+            public partial IQueryable<LinkTypesObject> BacklinksLink { get; }
         }
 
         [Explicit]
         public partial class CounterTypesObject : IRealmObject
         {
-            public RealmInteger<byte> ByteCounter { get; set; }
+            public partial RealmInteger<byte> ByteCounter { get; set; }
 
-            public RealmInteger<short> ShortCounter { get; set; }
+            public partial RealmInteger<short> ShortCounter { get; set; }
 
-            public RealmInteger<int> IntCounter { get; set; }
+            public partial RealmInteger<int> IntCounter { get; set; }
 
-            public RealmInteger<long> LongCounter { get; set; }
+            public partial RealmInteger<long> LongCounter { get; set; }
 
-            public RealmInteger<byte>? OptionalByteCounter { get; set; }
+            public partial RealmInteger<byte>? OptionalByteCounter { get; set; }
 
-            public RealmInteger<short>? OptionalShortCounter { get; set; }
+            public partial RealmInteger<short>? OptionalShortCounter { get; set; }
 
-            public RealmInteger<int>? OptionalIntCounter { get; set; }
+            public partial RealmInteger<int>? OptionalIntCounter { get; set; }
 
-            public RealmInteger<long>? OptionalLongCounter { get; set; }
+            public partial RealmInteger<long>? OptionalLongCounter { get; set; }
         }
 
         [Explicit]
         public partial class LinkTypesObject : IRealmObject
         {
-            public LinkTypesObject? SingleLink { get; set; }
+            public partial LinkTypesObject? SingleLink { get; set; }
 
-            public IList<RequiredTypesObject> ListLink { get; } = null!;
+            public partial IList<RequiredTypesObject> ListLink { get; }
 
-            public ISet<RequiredTypesObject> SetLink { get; } = null!;
+            public partial ISet<RequiredTypesObject> SetLink { get; }
 
-            public IDictionary<string, RequiredTypesObject?> DictionaryLink { get; } = null!;
+            public partial IDictionary<string, RequiredTypesObject?> DictionaryLink { get; }
 
             [Backlink(nameof(SingleLink))]
-            public IQueryable<LinkTypesObject> BacklinksLink { get; } = null!;
+            public partial IQueryable<LinkTypesObject> BacklinksLink { get; }
 
-            public Embedded? EmbeddedLink { get; set; }
+            public partial Embedded? EmbeddedLink { get; set; }
 
-            public IList<Embedded> EmbeddedList { get; } = null!;
+            public partial IList<Embedded> EmbeddedList { get; }
 
-            public IDictionary<string, Embedded?> EmbeddedDict { get; } = null!;
+            public partial IDictionary<string, Embedded?> EmbeddedDict { get; }
 
-            public RealmValue RealmValueProp { get; set; }
+            public partial RealmValue RealmValueProp { get; set; }
 
-            public IList<RealmValue> RealmValueList { get; } = null!;
+            public partial IList<RealmValue> RealmValueList { get; }
 
-            public ISet<RealmValue> RealmValueSet { get; } = null!;
+            public partial ISet<RealmValue> RealmValueSet { get; }
 
-            public IDictionary<string, RealmValue> RealmValueDict { get; } = null!;
+            public partial IDictionary<string, RealmValue> RealmValueDict { get; }
         }
 
         [Explicit]
         public partial class RequiredTypesObject : IRealmObject
         {
-            public char CharProperty { get; set; }
+            public partial char CharProperty { get; set; }
 
-            public byte ByteProperty { get; set; }
+            public partial byte ByteProperty { get; set; }
 
-            public short Int16Property { get; set; }
+            public partial short Int16Property { get; set; }
 
-            public int Int32Property { get; set; }
+            public partial int Int32Property { get; set; }
 
-            public long Int64Property { get; set; }
+            public partial long Int64Property { get; set; }
 
-            public float SingleProperty { get; set; }
+            public partial float SingleProperty { get; set; }
 
-            public double DoubleProperty { get; set; }
+            public partial double DoubleProperty { get; set; }
 
-            public bool BooleanProperty { get; set; }
+            public partial bool BooleanProperty { get; set; }
 
-            public DateTimeOffset DateTimeOffsetProperty { get; set; }
+            public partial DateTimeOffset DateTimeOffsetProperty { get; set; }
 
-            public decimal DecimalProperty { get; set; }
+            public partial decimal DecimalProperty { get; set; }
 
-            public Decimal128 Decimal128Property { get; set; }
+            public partial Decimal128 Decimal128Property { get; set; }
 
-            public ObjectId ObjectIdProperty { get; set; }
+            public partial ObjectId ObjectIdProperty { get; set; }
 
-            public Guid GuidProperty { get; set; }
+            public partial Guid GuidProperty { get; set; }
 
-            public string StringProperty { get; set; } = null!;
+            public partial string StringProperty { get; set; }
 
-            public byte[] ByteArrayProperty { get; set; } = null!;
+            public partial byte[] ByteArrayProperty { get; set; }
         }
 
         [Explicit]
         public partial class RequiredListTypesObject : IRealmObject
         {
-            public IList<char> CharProperty { get; } = null!;
+            public partial IList<char> CharProperty { get; }
 
-            public IList<byte> ByteProperty { get; } = null!;
+            public partial IList<byte> ByteProperty { get; }
 
-            public IList<short> Int16Property { get; } = null!;
+            public partial IList<short> Int16Property { get; }
 
-            public IList<int> Int32Property { get; } = null!;
+            public partial IList<int> Int32Property { get; }
 
-            public IList<long> Int64Property { get; } = null!;
+            public partial IList<long> Int64Property { get; }
 
-            public IList<float> SingleProperty { get; } = null!;
+            public partial IList<float> SingleProperty { get; }
 
-            public IList<double> DoubleProperty { get; } = null!;
+            public partial IList<double> DoubleProperty { get; }
 
-            public IList<bool> BooleanProperty { get; } = null!;
+            public partial IList<bool> BooleanProperty { get; }
 
-            public IList<DateTimeOffset> DateTimeOffsetProperty { get; } = null!;
+            public partial IList<DateTimeOffset> DateTimeOffsetProperty { get; }
 
-            public IList<decimal> DecimalProperty { get; } = null!;
+            public partial IList<decimal> DecimalProperty { get; }
 
-            public IList<Decimal128> Decimal128Property { get; } = null!;
+            public partial IList<Decimal128> Decimal128Property { get; }
 
-            public IList<ObjectId> ObjectIdProperty { get; } = null!;
+            public partial IList<ObjectId> ObjectIdProperty { get; }
 
-            public IList<Guid> GuidProperty { get; } = null!;
+            public partial IList<Guid> GuidProperty { get; }
 
-            public IList<string> StringProperty { get; } = null!;
+            public partial IList<string> StringProperty { get; }
 
-            public IList<byte[]> ByteArrayProperty { get; } = null!;
+            public partial IList<byte[]> ByteArrayProperty { get; }
         }
 
         [Explicit]
         public partial class RequiredSetTypesObject : IRealmObject
         {
-            public ISet<char> CharProperty { get; } = null!;
+            public partial ISet<char> CharProperty { get; }
 
-            public ISet<byte> ByteProperty { get; } = null!;
+            public partial ISet<byte> ByteProperty { get; }
 
-            public ISet<short> Int16Property { get; } = null!;
+            public partial ISet<short> Int16Property { get; }
 
-            public ISet<int> Int32Property { get; } = null!;
+            public partial ISet<int> Int32Property { get; }
 
-            public ISet<long> Int64Property { get; } = null!;
+            public partial ISet<long> Int64Property { get; }
 
-            public ISet<float> SingleProperty { get; } = null!;
+            public partial ISet<float> SingleProperty { get; }
 
-            public ISet<double> DoubleProperty { get; } = null!;
+            public partial ISet<double> DoubleProperty { get; }
 
-            public ISet<bool> BooleanProperty { get; } = null!;
+            public partial ISet<bool> BooleanProperty { get; }
 
-            public ISet<DateTimeOffset> DateTimeOffsetProperty { get; } = null!;
+            public partial ISet<DateTimeOffset> DateTimeOffsetProperty { get; }
 
-            public ISet<decimal> DecimalProperty { get; } = null!;
+            public partial ISet<decimal> DecimalProperty { get; }
 
-            public ISet<Decimal128> Decimal128Property { get; } = null!;
+            public partial ISet<Decimal128> Decimal128Property { get; }
 
-            public ISet<ObjectId> ObjectIdProperty { get; } = null!;
+            public partial ISet<ObjectId> ObjectIdProperty { get; }
 
-            public ISet<Guid> GuidProperty { get; } = null!;
+            public partial ISet<Guid> GuidProperty { get; }
 
-            public ISet<string> StringProperty { get; } = null!;
+            public partial ISet<string> StringProperty { get; }
 
-            public ISet<byte[]> ByteArrayProperty { get; } = null!;
+            public partial ISet<byte[]> ByteArrayProperty { get; }
         }
 
         [Explicit]
         public partial class RequiredDictionaryTypesObject : IRealmObject
         {
-            public IDictionary<string, char> CharProperty { get; } = null!;
+            public partial IDictionary<string, char> CharProperty { get; }
 
-            public IDictionary<string, byte> ByteProperty { get; } = null!;
+            public partial IDictionary<string, byte> ByteProperty { get; }
 
-            public IDictionary<string, short> Int16Property { get; } = null!;
+            public partial IDictionary<string, short> Int16Property { get; }
 
-            public IDictionary<string, int> Int32Property { get; } = null!;
+            public partial IDictionary<string, int> Int32Property { get; }
 
-            public IDictionary<string, long> Int64Property { get; } = null!;
+            public partial IDictionary<string, long> Int64Property { get; }
 
-            public IDictionary<string, float> SingleProperty { get; } = null!;
+            public partial IDictionary<string, float> SingleProperty { get; }
 
-            public IDictionary<string, double> DoubleProperty { get; } = null!;
+            public partial IDictionary<string, double> DoubleProperty { get; }
 
-            public IDictionary<string, bool> BooleanProperty { get; } = null!;
+            public partial IDictionary<string, bool> BooleanProperty { get; }
 
-            public IDictionary<string, DateTimeOffset> DateTimeOffsetProperty { get; } = null!;
+            public partial IDictionary<string, DateTimeOffset> DateTimeOffsetProperty { get; }
 
-            public IDictionary<string, decimal> DecimalProperty { get; } = null!;
+            public partial IDictionary<string, decimal> DecimalProperty { get; }
 
-            public IDictionary<string, Decimal128> Decimal128Property { get; } = null!;
+            public partial IDictionary<string, Decimal128> Decimal128Property { get; }
 
-            public IDictionary<string, ObjectId> ObjectIdProperty { get; } = null!;
+            public partial IDictionary<string, ObjectId> ObjectIdProperty { get; }
 
-            public IDictionary<string, Guid> GuidProperty { get; } = null!;
+            public partial IDictionary<string, Guid> GuidProperty { get; }
 
-            public IDictionary<string, string> StringProperty { get; } = null!;
+            public partial IDictionary<string, string> StringProperty { get; }
 
-            public IDictionary<string, byte[]> ByteArrayProperty { get; } = null!;
+            public partial IDictionary<string, byte[]> ByteArrayProperty { get; }
         }
 
         [Explicit]
         public partial class OptionalTypesObject : IRealmObject
         {
-            public char? CharProperty { get; set; }
+            public partial char? CharProperty { get; set; }
 
-            public byte? ByteProperty { get; set; }
+            public partial byte? ByteProperty { get; set; }
 
-            public short? Int16Property { get; set; }
+            public partial short? Int16Property { get; set; }
 
-            public int? Int32Property { get; set; }
+            public partial int? Int32Property { get; set; }
 
-            public long? Int64Property { get; set; }
+            public partial long? Int64Property { get; set; }
 
-            public float? SingleProperty { get; set; }
+            public partial float? SingleProperty { get; set; }
 
-            public double? DoubleProperty { get; set; }
+            public partial double? DoubleProperty { get; set; }
 
-            public bool? BooleanProperty { get; set; }
+            public partial bool? BooleanProperty { get; set; }
 
-            public DateTimeOffset? DateTimeOffsetProperty { get; set; }
+            public partial DateTimeOffset? DateTimeOffsetProperty { get; set; }
 
-            public decimal? DecimalProperty { get; set; }
+            public partial decimal? DecimalProperty { get; set; }
 
-            public Decimal128? Decimal128Property { get; set; }
+            public partial Decimal128? Decimal128Property { get; set; }
 
-            public ObjectId? ObjectIdProperty { get; set; }
+            public partial ObjectId? ObjectIdProperty { get; set; }
 
-            public Guid? GuidProperty { get; set; }
+            public partial Guid? GuidProperty { get; set; }
 
-            public string? StringProperty { get; set; }
+            public partial string? StringProperty { get; set; }
 
-            public byte[]? ByteArrayProperty { get; set; }
+            public partial byte[]? ByteArrayProperty { get; set; }
         }
 
         [Explicit]
         public partial class OptionalListTypesObject : IRealmObject
         {
-            public IList<char?> CharProperty { get; } = null!;
+            public partial IList<char?> CharProperty { get; }
 
-            public IList<byte?> ByteProperty { get; } = null!;
+            public partial IList<byte?> ByteProperty { get; }
 
-            public IList<short?> Int16Property { get; } = null!;
+            public partial IList<short?> Int16Property { get; }
 
-            public IList<int?> Int32Property { get; } = null!;
+            public partial IList<int?> Int32Property { get; }
 
-            public IList<long?> Int64Property { get; } = null!;
+            public partial IList<long?> Int64Property { get; }
 
-            public IList<float?> SingleProperty { get; } = null!;
+            public partial IList<float?> SingleProperty { get; }
 
-            public IList<double?> DoubleProperty { get; } = null!;
+            public partial IList<double?> DoubleProperty { get; }
 
-            public IList<bool?> BooleanProperty { get; } = null!;
+            public partial IList<bool?> BooleanProperty { get; }
 
-            public IList<DateTimeOffset?> DateTimeOffsetProperty { get; } = null!;
+            public partial IList<DateTimeOffset?> DateTimeOffsetProperty { get; }
 
-            public IList<decimal?> DecimalProperty { get; } = null!;
+            public partial IList<decimal?> DecimalProperty { get; }
 
-            public IList<Decimal128?> Decimal128Property { get; } = null!;
+            public partial IList<Decimal128?> Decimal128Property { get; }
 
-            public IList<ObjectId?> ObjectIdProperty { get; } = null!;
+            public partial IList<ObjectId?> ObjectIdProperty { get; }
 
-            public IList<Guid?> GuidProperty { get; } = null!;
+            public partial IList<Guid?> GuidProperty { get; }
 
-            public IList<string?> StringProperty { get; } = null!;
+            public partial IList<string?> StringProperty { get; }
 
-            public IList<byte[]?> ByteArrayProperty { get; } = null!;
+            public partial IList<byte[]?> ByteArrayProperty { get; }
         }
 
         [Explicit]
         public partial class OptionalSetTypesObject : IRealmObject
         {
-            public ISet<char?> CharProperty { get; } = null!;
+            public partial ISet<char?> CharProperty { get; }
 
-            public ISet<byte?> ByteProperty { get; } = null!;
+            public partial ISet<byte?> ByteProperty { get; }
 
-            public ISet<short?> Int16Property { get; } = null!;
+            public partial ISet<short?> Int16Property { get; }
 
-            public ISet<int?> Int32Property { get; } = null!;
+            public partial ISet<int?> Int32Property { get; }
 
-            public ISet<long?> Int64Property { get; } = null!;
+            public partial ISet<long?> Int64Property { get; }
 
-            public ISet<float?> SingleProperty { get; } = null!;
+            public partial ISet<float?> SingleProperty { get; }
 
-            public ISet<double?> DoubleProperty { get; } = null!;
+            public partial ISet<double?> DoubleProperty { get; }
 
-            public ISet<bool?> BooleanProperty { get; } = null!;
+            public partial ISet<bool?> BooleanProperty { get; }
 
-            public ISet<DateTimeOffset?> DateTimeOffsetProperty { get; } = null!;
+            public partial ISet<DateTimeOffset?> DateTimeOffsetProperty { get; }
 
-            public ISet<decimal?> DecimalProperty { get; } = null!;
+            public partial ISet<decimal?> DecimalProperty { get; }
 
-            public ISet<Decimal128?> Decimal128Property { get; } = null!;
+            public partial ISet<Decimal128?> Decimal128Property { get; }
 
-            public ISet<ObjectId?> ObjectIdProperty { get; } = null!;
+            public partial ISet<ObjectId?> ObjectIdProperty { get; }
 
-            public ISet<Guid?> GuidProperty { get; } = null!;
+            public partial ISet<Guid?> GuidProperty { get; }
 
-            public ISet<string?> StringProperty { get; } = null!;
+            public partial ISet<string?> StringProperty { get; }
 
-            public ISet<byte[]?> ByteArrayProperty { get; } = null!;
+            public partial ISet<byte[]?> ByteArrayProperty { get; }
         }
 
         [Explicit]
         public partial class OptionalDictionaryTypesObject : IRealmObject
         {
-            public IDictionary<string, char?> CharProperty { get; } = null!;
+            public partial IDictionary<string, char?> CharProperty { get; }
 
-            public IDictionary<string, byte?> ByteProperty { get; } = null!;
+            public partial IDictionary<string, byte?> ByteProperty { get; }
 
-            public IDictionary<string, short?> Int16Property { get; } = null!;
+            public partial IDictionary<string, short?> Int16Property { get; }
 
-            public IDictionary<string, int?> Int32Property { get; } = null!;
+            public partial IDictionary<string, int?> Int32Property { get; }
 
-            public IDictionary<string, long?> Int64Property { get; } = null!;
+            public partial IDictionary<string, long?> Int64Property { get; }
 
-            public IDictionary<string, float?> SingleProperty { get; } = null!;
+            public partial IDictionary<string, float?> SingleProperty { get; }
 
-            public IDictionary<string, double?> DoubleProperty { get; } = null!;
+            public partial IDictionary<string, double?> DoubleProperty { get; }
 
-            public IDictionary<string, bool?> BooleanProperty { get; } = null!;
+            public partial IDictionary<string, bool?> BooleanProperty { get; }
 
-            public IDictionary<string, DateTimeOffset?> DateTimeOffsetProperty { get; } = null!;
+            public partial IDictionary<string, DateTimeOffset?> DateTimeOffsetProperty { get; }
 
-            public IDictionary<string, decimal?> DecimalProperty { get; } = null!;
+            public partial IDictionary<string, decimal?> DecimalProperty { get; }
 
-            public IDictionary<string, Decimal128?> Decimal128Property { get; } = null!;
+            public partial IDictionary<string, Decimal128?> Decimal128Property { get; }
 
-            public IDictionary<string, ObjectId?> ObjectIdProperty { get; } = null!;
+            public partial IDictionary<string, ObjectId?> ObjectIdProperty { get; }
 
-            public IDictionary<string, Guid?> GuidProperty { get; } = null!;
+            public partial IDictionary<string, Guid?> GuidProperty { get; }
 
-            public IDictionary<string, string?> StringProperty { get; } = null!;
+            public partial IDictionary<string, string?> StringProperty { get; }
 
-            public IDictionary<string, byte[]?> ByteArrayProperty { get; } = null!;
+            public partial IDictionary<string, byte[]?> ByteArrayProperty { get; }
         }
     }
 }

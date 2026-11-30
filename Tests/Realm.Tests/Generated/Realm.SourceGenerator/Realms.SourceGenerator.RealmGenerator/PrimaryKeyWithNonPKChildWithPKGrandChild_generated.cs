@@ -44,6 +44,24 @@ namespace Realms.Tests.Database
                 Realms.Schema.Property.Object("NonPKChild", "NonPrimaryKeyWithPKRelation", managedName: "NonPKChild"),
             }.Build();
 
+            public partial long Id
+            {
+                get => Accessor.Id!;
+                set => Accessor.Id = value!;
+            }
+
+            public partial string? StringValue
+            {
+                get => Accessor.StringValue!;
+                set => Accessor.StringValue = value!;
+            }
+
+            public partial NonPrimaryKeyWithPKRelation? NonPKChild
+            {
+                get => Accessor.NonPKChild!;
+                set => Accessor.NonPKChild = value!;
+            }
+
             #region IRealmObject implementation
 
             private IPrimaryKeyWithNonPKChildWithPKGrandChildAccessor? _accessor;
@@ -161,7 +179,7 @@ namespace Realms.Tests.Database
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {

@@ -531,64 +531,64 @@ namespace Realms.Tests.Database
     public partial class GuidType : TestRealmObject
     {
         [PrimaryKey, MapTo("_id")]
-        public Guid Id { get; set; }
+        public partial Guid Id { get; set; }
 
-        public Guid RegularProperty { get; set; }
+        public partial Guid RegularProperty { get; set; }
 
-        public IList<Guid> GuidList { get; } = null!;
+        public partial IList<Guid> GuidList { get; }
 
-        public ISet<Guid> GuidSet { get; } = null!;
+        public partial ISet<Guid> GuidSet { get; }
 
-        public IDictionary<string, Guid> GuidDict { get; } = null!;
+        public partial IDictionary<string, Guid> GuidDict { get; }
 
-        public Guid? OptionalProperty { get; set; }
+        public partial Guid? OptionalProperty { get; set; }
 
-        public IList<Guid?> OptionalList { get; } = null!;
+        public partial IList<Guid?> OptionalList { get; }
 
-        public ISet<Guid?> OptionalSet { get; } = null!;
+        public partial ISet<Guid?> OptionalSet { get; }
 
-        public IDictionary<string, Guid?> OptionalDict { get; } = null!;
+        public partial IDictionary<string, Guid?> OptionalDict { get; }
 
-        public GuidType? LinkProperty { get; set; }
+        public partial GuidType? LinkProperty { get; set; }
 
-        public RealmValue MixedProperty { get; set; }
+        public partial RealmValue MixedProperty { get; set; }
 
-        public IList<RealmValue> MixedList { get; } = null!;
+        public partial IList<RealmValue> MixedList { get; }
 
-        public ISet<RealmValue> MixedSet { get; } = null!;
+        public partial ISet<RealmValue> MixedSet { get; }
 
-        public IDictionary<string, RealmValue> MixedDict { get; } = null!;
+        public partial IDictionary<string, RealmValue> MixedDict { get; }
 
-        public EmbeddedGuidType? EmbeddedProperty { get; set; }
+        public partial EmbeddedGuidType? EmbeddedProperty { get; set; }
     }
 
     [Explicit]
     public partial class EmbeddedGuidType : TestEmbeddedObject
     {
-        public Guid RegularProperty { get; set; }
+        public partial Guid RegularProperty { get; set; }
 
-        public IList<Guid> GuidList { get; } = null!;
+        public partial IList<Guid> GuidList { get; }
 
-        public ISet<Guid> GuidSet { get; } = null!;
+        public partial ISet<Guid> GuidSet { get; }
 
-        public IDictionary<string, Guid> GuidDict { get; } = null!;
+        public partial IDictionary<string, Guid> GuidDict { get; }
 
-        public Guid? OptionalProperty { get; set; }
+        public partial Guid? OptionalProperty { get; set; }
 
-        public IList<Guid?> OptionalList { get; } = null!;
+        public partial IList<Guid?> OptionalList { get; }
 
-        public ISet<Guid?> OptionalSet { get; } = null!;
+        public partial ISet<Guid?> OptionalSet { get; }
 
-        public IDictionary<string, Guid?> OptionalDict { get; } = null!;
+        public partial IDictionary<string, Guid?> OptionalDict { get; }
 
-        public GuidType? LinkProperty { get; set; }
+        public partial GuidType? LinkProperty { get; set; }
 
-        public RealmValue MixedProperty { get; set; }
+        public partial RealmValue MixedProperty { get; set; }
 
-        public IList<RealmValue> MixedList { get; } = null!;
+        public partial IList<RealmValue> MixedList { get; }
 
-        public ISet<RealmValue> MixedSet { get; } = null!;
+        public partial ISet<RealmValue> MixedSet { get; }
 
-        public IDictionary<string, RealmValue> MixedDict { get; } = null!;
+        public partial IDictionary<string, RealmValue> MixedDict { get; }
     }
 }

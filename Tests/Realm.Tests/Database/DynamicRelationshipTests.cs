@@ -1442,32 +1442,32 @@ namespace Realms.Tests.Database
 
     public partial class DynamicDog : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public string? Color { get; set; }
+        public partial string? Color { get; set; }
 
-        public bool Vaccinated { get; set; }
+        public partial bool Vaccinated { get; set; }
 
         [Backlink(nameof(DynamicOwner.Dogs))]
-        public IQueryable<DynamicOwner> Owners { get; } = null!;
+        public partial IQueryable<DynamicOwner> Owners { get; }
     }
 
     public partial class DynamicOwner : TestRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public DynamicDog? TopDog { get; set; }
+        public partial DynamicDog? TopDog { get; set; }
 
-        public IList<DynamicDog> Dogs { get; } = null!;
+        public partial IList<DynamicDog> Dogs { get; }
 
-        public IList<string> Tags { get; } = null!;
+        public partial IList<string> Tags { get; }
 
-        public IDictionary<string, DynamicDog?> DogsDictionary { get; } = null!;
+        public partial IDictionary<string, DynamicDog?> DogsDictionary { get; }
 
-        public IDictionary<string, string?> TagsDictionary { get; } = null!;
+        public partial IDictionary<string, string?> TagsDictionary { get; }
 
-        public ISet<DynamicDog> DogsSet { get; } = null!;
+        public partial ISet<DynamicDog> DogsSet { get; }
 
-        public ISet<string?> TagsSet { get; } = null!;
+        public partial ISet<string?> TagsSet { get; }
     }
 }

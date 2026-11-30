@@ -47,6 +47,38 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveDictionary("TestDict", Realms.RealmValueType.Int, areElementsNullable: false, managedName: "TestDict"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial RealmValue RealmValueProperty
+        {
+            get => Accessor.RealmValueProperty!;
+            set => Accessor.RealmValueProperty = value!;
+        }
+
+        public partial IList<RealmValue> RealmValueList
+        {
+            get => Accessor.RealmValueList!;
+        }
+
+        public partial ISet<RealmValue> RealmValueSet
+        {
+            get => Accessor.RealmValueSet!;
+        }
+
+        public partial IDictionary<string, RealmValue> RealmValueDictionary
+        {
+            get => Accessor.RealmValueDictionary!;
+        }
+
+        public partial IDictionary<string, int> TestDict
+        {
+            get => Accessor.TestDict!;
+        }
+
         #region IRealmObject implementation
 
         private IRealmValueObjectAccessor? _accessor;
@@ -168,7 +200,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -370,7 +402,7 @@ namespace Realms.Tests
         {
             public override ObjectSchema ObjectSchema => RealmValueObject.RealmSchema;
 
-            private int _id = TestHelpers.Random.Next();
+            private int _id;
             public int Id
             {
                 get => _id;

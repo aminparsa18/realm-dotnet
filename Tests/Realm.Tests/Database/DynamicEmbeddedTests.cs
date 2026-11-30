@@ -1066,44 +1066,44 @@ namespace Realms.Tests.Database
     public partial class DynamicTask : TestRealmObject
     {
         [PrimaryKey]
-        public string? Id { get; set; }
+        public partial string? Id { get; set; }
 
-        public string? Summary { get; set; }
+        public partial string? Summary { get; set; }
 
-        public CompletionReport? CompletionReport { get; set; }
+        public partial CompletionReport? CompletionReport { get; set; }
 
-        public IList<DynamicSubTask> SubTasks { get; } = null!;
+        public partial IList<DynamicSubTask> SubTasks { get; }
 
-        public IList<DynamicSubSubTask> SubSubTasks { get; } = null!;
+        public partial IList<DynamicSubSubTask> SubSubTasks { get; }
 
-        public IDictionary<string, DynamicSubTask?> SubTasksDictionary { get; } = null!;
+        public partial IDictionary<string, DynamicSubTask?> SubTasksDictionary { get; }
     }
 
     public partial class DynamicSubTask : TestEmbeddedObject
     {
-        public string? Summary { get; set; }
+        public partial string? Summary { get; set; }
 
-        public CompletionReport? CompletionReport { get; set; }
+        public partial CompletionReport? CompletionReport { get; set; }
 
-        public IList<DynamicSubSubTask> SubSubTasks { get; } = null!;
+        public partial IList<DynamicSubSubTask> SubSubTasks { get; }
     }
 
     public partial class DynamicSubSubTask : TestEmbeddedObject
     {
-        public string? Summary { get; set; }
+        public partial string? Summary { get; set; }
 
         // Singular because we only expect 1
         [Backlink(nameof(DynamicSubTask.SubSubTasks))]
-        public IQueryable<DynamicSubTask> ParentSubTask { get; } = null!;
+        public partial IQueryable<DynamicSubTask> ParentSubTask { get; }
 
         [Backlink(nameof(DynamicTask.SubSubTasks))]
-        public IQueryable<DynamicTask> ParentTask { get; } = null!;
+        public partial IQueryable<DynamicTask> ParentTask { get; }
     }
 
     public partial class CompletionReport : TestEmbeddedObject
     {
-        public DateTimeOffset CompletionDate { get; set; }
+        public partial DateTimeOffset CompletionDate { get; set; }
 
-        public string? Remarks { get; set; }
+        public partial string? Remarks { get; set; }
     }
 }

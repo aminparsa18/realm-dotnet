@@ -73,6 +73,166 @@ namespace Realms.Tests
             Realms.Schema.Property.RealmValueDictionary("RealmValueDictionary", managedName: "RealmValueDictionary"),
         }.Build();
 
+        public partial IDictionary<string, char> CharDictionary
+        {
+            get => Accessor.CharDictionary!;
+        }
+
+        public partial IDictionary<string, byte> ByteDictionary
+        {
+            get => Accessor.ByteDictionary!;
+        }
+
+        public partial IDictionary<string, short> Int16Dictionary
+        {
+            get => Accessor.Int16Dictionary!;
+        }
+
+        public partial IDictionary<string, int> Int32Dictionary
+        {
+            get => Accessor.Int32Dictionary!;
+        }
+
+        public partial IDictionary<string, long> Int64Dictionary
+        {
+            get => Accessor.Int64Dictionary!;
+        }
+
+        public partial IDictionary<string, float> SingleDictionary
+        {
+            get => Accessor.SingleDictionary!;
+        }
+
+        public partial IDictionary<string, double> DoubleDictionary
+        {
+            get => Accessor.DoubleDictionary!;
+        }
+
+        public partial IDictionary<string, bool> BooleanDictionary
+        {
+            get => Accessor.BooleanDictionary!;
+        }
+
+        public partial IDictionary<string, decimal> DecimalDictionary
+        {
+            get => Accessor.DecimalDictionary!;
+        }
+
+        public partial IDictionary<string, Decimal128> Decimal128Dictionary
+        {
+            get => Accessor.Decimal128Dictionary!;
+        }
+
+        public partial IDictionary<string, ObjectId> ObjectIdDictionary
+        {
+            get => Accessor.ObjectIdDictionary!;
+        }
+
+        public partial IDictionary<string, string> StringDictionary
+        {
+            get => Accessor.StringDictionary!;
+        }
+
+        public partial IDictionary<string, string?> NullableStringDictionary
+        {
+            get => Accessor.NullableStringDictionary!;
+        }
+
+        public partial IDictionary<string, byte[]> ByteArrayDictionary
+        {
+            get => Accessor.ByteArrayDictionary!;
+        }
+
+        public partial IDictionary<string, DateTimeOffset> DateTimeOffsetDictionary
+        {
+            get => Accessor.DateTimeOffsetDictionary!;
+        }
+
+        public partial IDictionary<string, char?> NullableCharDictionary
+        {
+            get => Accessor.NullableCharDictionary!;
+        }
+
+        public partial IDictionary<string, byte?> NullableByteDictionary
+        {
+            get => Accessor.NullableByteDictionary!;
+        }
+
+        public partial IDictionary<string, short?> NullableInt16Dictionary
+        {
+            get => Accessor.NullableInt16Dictionary!;
+        }
+
+        public partial IDictionary<string, int?> NullableInt32Dictionary
+        {
+            get => Accessor.NullableInt32Dictionary!;
+        }
+
+        public partial IDictionary<string, long?> NullableInt64Dictionary
+        {
+            get => Accessor.NullableInt64Dictionary!;
+        }
+
+        public partial IDictionary<string, float?> NullableSingleDictionary
+        {
+            get => Accessor.NullableSingleDictionary!;
+        }
+
+        public partial IDictionary<string, double?> NullableDoubleDictionary
+        {
+            get => Accessor.NullableDoubleDictionary!;
+        }
+
+        public partial IDictionary<string, bool?> NullableBooleanDictionary
+        {
+            get => Accessor.NullableBooleanDictionary!;
+        }
+
+        public partial IDictionary<string, DateTimeOffset?> NullableDateTimeOffsetDictionary
+        {
+            get => Accessor.NullableDateTimeOffsetDictionary!;
+        }
+
+        public partial IDictionary<string, decimal?> NullableDecimalDictionary
+        {
+            get => Accessor.NullableDecimalDictionary!;
+        }
+
+        public partial IDictionary<string, Decimal128?> NullableDecimal128Dictionary
+        {
+            get => Accessor.NullableDecimal128Dictionary!;
+        }
+
+        public partial IDictionary<string, ObjectId?> NullableObjectIdDictionary
+        {
+            get => Accessor.NullableObjectIdDictionary!;
+        }
+
+        public partial IDictionary<string, byte[]?> NullableBinaryDictionary
+        {
+            get => Accessor.NullableBinaryDictionary!;
+        }
+
+        public partial IDictionary<string, byte[]> BinaryDictionary
+        {
+            get => Accessor.BinaryDictionary!;
+        }
+
+        public partial IDictionary<string, IntPropertyObject?> ObjectDictionary
+        {
+            get => Accessor.ObjectDictionary!;
+        }
+
+        public partial IDictionary<string, EmbeddedIntPropertyObject?> EmbeddedObjectDictionary
+        {
+            get => Accessor.EmbeddedObjectDictionary!;
+        }
+
+        public partial IDictionary<string, RealmValue> RealmValueDictionary
+        {
+            get => Accessor.RealmValueDictionary!;
+        }
+
         #region IRealmObject implementation
 
         private IDictionariesObjectAccessor? _accessor;
@@ -245,7 +405,7 @@ namespace Realms.Tests
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
