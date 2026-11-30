@@ -20,6 +20,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
@@ -48,19 +49,15 @@ public static class RealmObjectSerializer
             return serializer;
         }
 
-        return null;
+        // A model's serializer is registered by its static constructor, which hasn't run if the type
+        // hasn't been used yet (e.g. the element type of an empty collection). Run it and try again.
+        RuntimeHelpers.RunClassConstructor(type.TypeHandle);
+        return SerializersByType.TryGetValue(type, out serializer) ? serializer : null;
     }
 
     public static RealmObjectSerializerBase<T>? LookupSerializer<T>()
         where T : class?, IRealmObjectBase?
-    {
-        if (SerializersByType.TryGetValue(typeof(T), out var serializer))
-        {
-            return (RealmObjectSerializerBase<T>)serializer;
-        }
-
-        return null;
-    }
+        => (RealmObjectSerializerBase<T>?)LookupSerializer(typeof(T));
 
     public static RealmObjectSerializerBase? LookupSerializer(string schemaName)
     {
