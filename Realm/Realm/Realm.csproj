@@ -45,25 +45,10 @@
     </None>
     <!-- Android -->
     <Content Include="wrappers-props\monoandroid\wrappers.props" Pack="true" PackagePath="build\monoandroid\Realm.props" />
-    <None Include="..\..\wrappers\build\Android\$(Configuration)-armeabi-v7a\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\android-arm\native</PackagePath>
-      <Link>wrappers\Android\armeabi-v7a\librealm-wrappers.so</Link>
-    </None>
     <None Include="..\..\wrappers\build\Android\$(Configuration)-arm64-v8a\librealm-wrappers.so">
       <Pack>true</Pack>
       <PackagePath>runtimes\android-arm64\native</PackagePath>
       <Link>wrappers\Android\arm64-v8a\librealm-wrappers.so</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Android\$(Configuration)-x86\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\android-x86\native</PackagePath>
-      <Link>wrappers\Android\x86\librealm-wrappers.so</Link>
-    </None>
-    <None Include="..\..\wrappers\build\Android\$(Configuration)-x86_64\librealm-wrappers.so">
-      <Pack>true</Pack>
-      <PackagePath>runtimes\android-x64\native</PackagePath>
-      <Link>wrappers\Android\x86_64\librealm-wrappers.so</Link>
     </None>
   </ItemGroup>
   <ItemGroup>
