@@ -127,6 +127,16 @@ jobs:
       with:
         path: ./wrappers/build/**
         key: wrappers-android-arm64-v8a-Release-${{hashFiles('./wrappers/**')}}
+    - name: Install Android NDK r27
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      # realm-core doesn't build with the runner's latest NDK: its libc++ dropped transitive includes realm-core
+      # relies on (e.g. std::strtol without <cstdlib>). build-android.sh reads ANDROID_NDK_LATEST_HOME.
+      run: |-
+        sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        ndk=$("$sdkmanager" --list 2>/dev/null | grep -oE 'ndk;27\.[0-9.]+' | sort -uV | tail -1)
+        echo "Installing $ndk"
+        yes | "$sdkmanager" --install "$ndk" > /dev/null
+        echo "ANDROID_NDK_LATEST_HOME=$ANDROID_HOME/ndk/${ndk#ndk;}" >> "$GITHUB_ENV"
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: ./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release
