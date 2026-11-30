@@ -306,7 +306,6 @@ public abstract class ManagedAccessor
     }
 }
 
-[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "Better code organisation")]
 internal class GenericManagedAccessor : ManagedAccessor
 {
 }

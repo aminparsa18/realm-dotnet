@@ -12,6 +12,7 @@ Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `ma
 - **Target frameworks:** `Realm` library is `net10.0` (so apps on 10 and 11 can both use it). Tests, `Tests.Maui`, `QuickJournal` and `Benchmarks.Maui` are `net11.0`. `Realm.SourceGenerator` must stay `netstandard2.0` (Roslyn requirement).
 - **Mac Catalyst is dropped** from the MAUI projects for now.
 - **Central package management:** all versions live in `Directory.Packages.props`. Project files use `<PackageReference Include="X" />` with no version. Per-project exceptions use `VersionOverride` (the source generator tests pin NUnit 3.14.0 because the Roslyn testing library breaks on NUnit 5).
+- **Analyzers: built-in .NET analyzers only, no StyleCop.** `Directory.build.props` sets `AnalysisLevel=latest-recommended` and `EnforceCodeStyleInBuild=true`; all rule configuration lives in `.editorconfig` (no `.ruleset` files). Public API must have XML docs (CS1591 is on for `Realm`); members that are public only for generated code use `#pragma warning disable CS1591` with a reason. Test projects suppress CS1591 via `NoWarn`.
 - Prefer deleting dead code over keeping it "just in case". Everything is in git.
 
 ## Layout

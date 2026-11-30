@@ -20,14 +20,19 @@ using Microsoft.CodeAnalysis;
 
 namespace Realms.SourceGenerator;
 
+/// <summary>
+/// Generates the implementation of classes that implement <c>IRealmObject</c> or <c>IEmbeddedObject</c>.
+/// </summary>
 [Generator]
 public class RealmGenerator : ISourceGenerator
 {
+    /// <inheritdoc/>
     public void Initialize(GeneratorInitializationContext context)
     {
         context.RegisterForSyntaxNotifications(() => new SyntaxContextReceiver());
     }
 
+    /// <inheritdoc/>
     public void Execute(GeneratorExecutionContext context)
     {
         if (context.SyntaxContextReceiver is not SyntaxContextReceiver scr)

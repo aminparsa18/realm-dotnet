@@ -52,7 +52,6 @@ internal unsafe struct PrimitiveValue
     // Without this padding, .NET fails to marshal the decimal_bits array correctly and the second element is always 0.
     [FieldOffset(8)]
     [Obsolete("Don't use, please!")]
-    [SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1214:Readonly fields should appear before non-readonly fields", Justification = "The order of the struct matters.")]
     private readonly long dontuse;
 
     [FieldOffset(0)]
@@ -295,7 +294,6 @@ internal unsafe struct PrimitiveValue
     {
         public IntPtr object_ptr;
 
-        [SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1214:Readonly fields should appear before non-readonly fields", Justification = "The order of the struct matters.")]
         public readonly TableKey table_key;
     }
 

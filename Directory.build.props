@@ -1,5 +1,7 @@
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <ItemGroup>
-    <None Remove="StyleCop.Cache" />
-  </ItemGroup>
+<Project>
+  <PropertyGroup>
+    <!-- Built-in .NET analyzers: CA rules at the "recommended" level, IDE rules enforced on build via .editorconfig. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
 </Project>

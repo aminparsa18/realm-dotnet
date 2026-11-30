@@ -26,7 +26,6 @@ internal class SortDescriptorHandle : RealmHandle
 {
     private static class NativeMethods
     {
-#pragma warning disable SA1121 // Use built-in type alias
 
         [DllImport(InteropConfig.DLL_NAME, EntryPoint = "sort_descriptor_destroy", CallingConvention = CallingConvention.Cdecl)]
         public static extern void destroy(IntPtr queryHandle);
@@ -37,7 +36,6 @@ internal class SortDescriptorHandle : RealmHandle
             [MarshalAs(UnmanagedType.U1)] bool ascending, [MarshalAs(UnmanagedType.U1)] bool replacing,
             out NativeException ex);
 
-#pragma warning restore SA1121 // Use built-in type alias
     }
 
     public SortDescriptorHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)

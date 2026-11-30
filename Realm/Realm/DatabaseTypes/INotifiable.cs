@@ -17,7 +17,6 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Realms.Helpers;
 
 namespace Realms;
@@ -66,7 +65,6 @@ internal class NotificationToken<TCallback> : IDisposable
     }
 }
 
-[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "This is just a helper for the generic token")]
 internal static class NotificationToken
 {
     public static NotificationToken<T> Create<T>(T callback, Action<T> unsubscribe) => new(callback, unsubscribe);

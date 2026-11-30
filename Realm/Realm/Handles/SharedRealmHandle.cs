@@ -60,7 +60,6 @@ internal class SharedRealmHandle : StandaloneHandle
         }
 
 #pragma warning disable IDE0049 // Use built-in type alias
-#pragma warning disable SA1121 // Use built-in type alias
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void NotifyRealmCallback(IntPtr stateHandle);
@@ -231,7 +230,6 @@ internal class SharedRealmHandle : StandaloneHandle
         [DllImport(InteropConfig.DLL_NAME, EntryPoint = "shared_realm_get_object_for_object", CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr get_object_for_object(SharedRealmHandle realmHandle, ObjectHandle handle, out NativeException ex);
 
-#pragma warning restore SA1121 // Use built-in type alias
 #pragma warning restore IDE0049 // Use built-in type alias
     }
 

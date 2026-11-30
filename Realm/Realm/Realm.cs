@@ -282,7 +282,6 @@ public class Realm : IDisposable
     /// <param name="e">Currently an empty argument, in the future may indicate more details about the change.</param>
     public delegate void RealmChangedEventHandler(Realm sender, EventArgs e);
 
-    [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter", Justification = "This is the private event - the public is uppercased.")]
     private event RealmChangedEventHandler? _realmChanged;
 
     /// <summary>

@@ -23,7 +23,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq.Expressions;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Realms.Dynamic;
 using Realms.Helpers;
@@ -37,9 +36,9 @@ namespace Realms;
 /// indexes in calls such as Insert and RemoveAt.
 /// </remarks>
 /// <typeparam name="T">Type of the <see cref="RealmObject"/>, <see cref="EmbeddedObject"/>, or primitive which is contained by the list.</typeparam>
+#pragma warning disable CS1591 // Not meant to be used directly; intentionally not documented.
 [Preserve(AllMembers = true)]
 [EditorBrowsable(EditorBrowsableState.Never)]
-[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented", Justification = "This should not be directly accessed by users.")]
 [DebuggerDisplay("Count = {Count}")]
 public class RealmList<T> : RealmCollectionBase<T>, IList<T>, IDynamicMetaObjectProvider, IRealmCollectionBase<ListHandle>
 {

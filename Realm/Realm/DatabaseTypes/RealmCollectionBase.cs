@@ -34,8 +34,8 @@ using static Realms.NotifiableObjectHandleBase;
 
 namespace Realms;
 
+#pragma warning disable CS1591 // Not meant to be used directly; intentionally not documented.
 [EditorBrowsable(EditorBrowsableState.Never)]
-[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented", Justification = "This should not be directly accessed by users.")]
 [SuppressMessage("Design", "CA1010:Generic interface should also be implemented", Justification = "IList conformance is needed for UWP databinding. IList<T> is not necessary.")]
 public abstract class RealmCollectionBase<T>
     : INotifiable<NotifiableObjectHandleBase.CollectionChangeSet>,
@@ -54,10 +54,8 @@ public abstract class RealmCollectionBase<T>
 
     internal bool IsDynamic;
 
-    [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter", Justification = "This is the private event - the public is uppercased.")]
     private event NotifyCollectionChangedEventHandler? _collectionChanged;
 
-    [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter", Justification = "This is the private event - the public is uppercased.")]
     private event PropertyChangedEventHandler? _propertyChanged;
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged
@@ -624,7 +622,6 @@ internal interface IRealmCollectionBase<out THandle> : IMetadataObject
     THandle NativeHandle { get; }
 }
 
-[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "NotificationCallbacks are tightly coupled with the collection and it's easier to reason about when they're in the same file.")]
 internal class NotificationCallbacks<T>
 {
     private readonly RealmCollectionBase<T> _parent;
@@ -713,7 +710,6 @@ internal class NotificationCallbacks<T>
 /// Special invalid object that is used to avoid an exception in WPF
 /// when deleting an element from a collection bound to UI (<see href="https://github.com/realm/realm-dotnet/issues/1903">#1903</see>).
 /// </summary>
-[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "This is a special object that has a very limited meaning in the project.")]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class InvalidObject
 {

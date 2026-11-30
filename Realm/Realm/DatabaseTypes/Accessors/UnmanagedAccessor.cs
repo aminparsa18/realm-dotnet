@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using Realms.DataBinding;
@@ -132,7 +131,6 @@ public abstract class UnmanagedAccessor : IRealmAccessor
     }
 }
 
-[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "Better code organisation")]
 internal class GenericUnmanagedAccessor : UnmanagedAccessor
 {
     public GenericUnmanagedAccessor(Type type) : base(type)

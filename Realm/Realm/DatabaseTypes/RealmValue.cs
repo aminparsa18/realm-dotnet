@@ -207,8 +207,10 @@ public readonly struct RealmValue : IEquatable<RealmValue>
 
     private static RealmValue String(string value) => new(value);
 
+#pragma warning disable CS1591 // Only used by generated code; intentionally not documented.
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static RealmValue Object(IRealmObjectBase value) => new(value);
+#pragma warning restore CS1591
 
     /// <summary>
     /// Gets a RealmValue representing a list.

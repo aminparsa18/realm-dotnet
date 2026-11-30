@@ -18,7 +18,6 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -44,7 +43,6 @@ public abstract class RealmObjectBase
 {
     private IRealmAccessor _accessor;
 
-    [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter", Justification = "This is the private event - the public is uppercased.")]
     private event PropertyChangedEventHandler? _propertyChanged;
 
     /// <summary>
@@ -176,8 +174,7 @@ public abstract class RealmObjectBase
         OnManaged();
     }
 
-#pragma warning disable SA1600 // Elements should be documented
-
+#pragma warning disable CS1591 // Only used by generated code; intentionally not documented.
     protected RealmValue GetValue(string propertyName)
     {
         return _accessor.GetValue(propertyName);
@@ -213,8 +210,7 @@ public abstract class RealmObjectBase
     {
         return _accessor.GetBacklinks<T>(propertyName);
     }
-
-#pragma warning restore SA1600 // Elements should be documented
+#pragma warning restore CS1591
 
     /// <inheritdoc/>
     public override bool Equals(object? obj)
@@ -322,10 +318,11 @@ public abstract class RealmObjectBase
         _accessor.UnsubscribeFromNotifications();
     }
 
-    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented", Justification = "This should not be directly accessed by users.")]
+#pragma warning disable CS1591 // Only used by generated code; intentionally not documented.
     [EditorBrowsable(EditorBrowsableState.Never)]
     public TypeInfo GetTypeInfo()
     {
         return TypeInfoHelper.GetInfo(this);
     }
+#pragma warning restore CS1591
 }

@@ -22,6 +22,7 @@ using Realms.Weaving;
 
 namespace Realms.Dynamic;
 
+#pragma warning disable CS1591 // Not meant to be used directly; intentionally not documented.
 [EditorBrowsable(EditorBrowsableState.Never)]
 [Ignored]
 public abstract class DynamicRealmObjectBase : IRealmObjectBase

@@ -104,14 +104,30 @@ public class KeyPathsCollection : IEnumerable<KeyPath>
     /// </summary>
     public static KeyPathsCollection Full => _full;
 
+    /// <summary>
+    /// Converts a list of property paths into an explicit <see cref="KeyPathsCollection"/>.
+    /// </summary>
+    /// <param name="paths">The property paths to observe.</param>
     public static implicit operator KeyPathsCollection(List<string> paths) =>
         new(KeyPathsCollectionType.Explicit, paths.Select(path => (KeyPath)path).ToArray());
 
+    /// <summary>
+    /// Converts a list of <see cref="KeyPath"/> values into an explicit <see cref="KeyPathsCollection"/>.
+    /// </summary>
+    /// <param name="paths">The key paths to observe.</param>
     public static implicit operator KeyPathsCollection(List<KeyPath> paths) => new(KeyPathsCollectionType.Explicit, paths);
 
+    /// <summary>
+    /// Converts an array of property paths into an explicit <see cref="KeyPathsCollection"/>.
+    /// </summary>
+    /// <param name="paths">The property paths to observe.</param>
     public static implicit operator KeyPathsCollection(string[] paths) =>
         new(KeyPathsCollectionType.Explicit, paths.Select(path => (KeyPath)path).ToArray());
 
+    /// <summary>
+    /// Converts an array of <see cref="KeyPath"/> values into an explicit <see cref="KeyPathsCollection"/>.
+    /// </summary>
+    /// <param name="paths">The key paths to observe.</param>
     public static implicit operator KeyPathsCollection(KeyPath[] paths) => new(KeyPathsCollectionType.Explicit, paths);
 
     internal IEnumerable<string> GetStrings() => _collection.Select(x => x.Path);
@@ -178,6 +194,10 @@ public readonly struct KeyPath
         return new(GetFullPath(expression.Body));
     }
 
+    /// <summary>
+    /// Converts a property path such as <c>"Dog.Name"</c> into a <see cref="KeyPath"/>.
+    /// </summary>
+    /// <param name="s">The property path.</param>
     public static implicit operator KeyPath(string s) => new(s);
 
     private static string GetFullPath(Expression expression)
@@ -200,11 +220,23 @@ public readonly struct KeyPath
     /// <inheritdoc/>
     public override int GetHashCode() => Path.GetHashCode();
 
+    /// <summary>
+    /// Determines whether two <see cref="KeyPath"/> values refer to the same path.
+    /// </summary>
+    /// <param name="left">The first key path.</param>
+    /// <param name="right">The second key path.</param>
+    /// <returns><c>true</c> if both refer to the same path; otherwise <c>false</c>.</returns>
     public static bool operator ==(KeyPath left, KeyPath right)
     {
         return left.Equals(right);
     }
 
+    /// <summary>
+    /// Determines whether two <see cref="KeyPath"/> values refer to different paths.
+    /// </summary>
+    /// <param name="left">The first key path.</param>
+    /// <param name="right">The second key path.</param>
+    /// <returns><c>true</c> if the paths differ; otherwise <c>false</c>.</returns>
     public static bool operator !=(KeyPath left, KeyPath right)
     {
         return !(left == right);

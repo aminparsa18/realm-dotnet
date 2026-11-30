@@ -29,7 +29,7 @@ using Realms.Schema;
 
 namespace Realms.Serialization;
 
-#pragma warning disable SA1600 // Elements should be documented
+#pragma warning disable CS1591 // Only used by generated code; intentionally not documented.
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class RealmObjectSerializer
 {
@@ -361,4 +361,3 @@ public abstract class RealmObjectSerializerBase<T> : RealmObjectSerializerBase, 
     }
 }
 
-#pragma warning restore SA1600 // Elements should be documented

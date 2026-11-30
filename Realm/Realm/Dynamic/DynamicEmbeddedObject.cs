@@ -22,6 +22,7 @@ using System.Linq.Expressions;
 
 namespace Realms.Dynamic;
 
+#pragma warning disable CS1591 // Not meant to be used directly; intentionally not documented.
 [EditorBrowsable(EditorBrowsableState.Never)]
 [Ignored]
 public class DynamicEmbeddedObject : DynamicRealmObjectBase, IEmbeddedObject, IDynamicMetaObjectProvider

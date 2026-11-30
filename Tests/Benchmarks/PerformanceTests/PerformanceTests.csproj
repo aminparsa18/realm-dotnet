@@ -2,28 +2,16 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <CodeAnalysisRuleSet>../../../global.ruleset</CodeAnalysisRuleSet>
+    <!-- Needed so IDE0005 (unused usings) runs on build; benchmarks are not documented. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>MSB4011</NoWarn>
+    <NoWarn>$(NoWarn);MSB4011;CS1591</NoWarn>
     <OutputType Condition="'$(RealmTestsStandaloneExe)' == 'true'">Exe</OutputType>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="..\..\..\stylecop.json" Link="stylecop.json" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Bogus" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="StyleCop.Analyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseRealmNupkgsWithVersion)' == ''">

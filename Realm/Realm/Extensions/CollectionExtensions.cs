@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Realms.Helpers;
 
@@ -494,17 +493,15 @@ public static class CollectionExtensions
         return realmDictionary.GetFilteredValueResults(predicate, arguments);
     }
 
+#pragma warning disable CS1591 // Only used by generated code; intentionally not documented.
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented",
-        Justification = "This is only used by the weaver/source generated classes and should not be exposed to users.")]
     public static void PopulateCollection<T>(ICollection<T> source, ICollection<T> target, bool update, bool skipDefaults)
         => PopulateCollectionCore(source, target, update, skipDefaults, value => value);
 
     [EditorBrowsable(EditorBrowsableState.Never)]
-    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented",
-        Justification = "This is only used by the weaver/source generated classes and should not be exposed to users.")]
     public static void PopulateCollection<T>(IDictionary<string, T> source, IDictionary<string, T> target, bool update, bool skipDefaults)
         => PopulateCollectionCore(source, target, update, skipDefaults, kvp => kvp.Value);
+#pragma warning restore CS1591
 
     private static void PopulateCollectionCore<T>(ICollection<T>? source, ICollection<T> target, bool update, bool skipDefaults, Func<T, object?> valueGetter)
     {

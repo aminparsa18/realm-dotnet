@@ -61,6 +61,10 @@ public abstract class SchemaBuilderBase<T> : IEnumerable<T>
     /// <value>The number of elements in the builder.</value>
     public int Count => _values.Count;
 
+    /// <summary>
+    /// Adds an element to the builder, replacing any existing element with the same key.
+    /// </summary>
+    /// <param name="item">The element to add.</param>
     protected void Add(T item)
     {
         Argument.NotNull(item, nameof(item));
