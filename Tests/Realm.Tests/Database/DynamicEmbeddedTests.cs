@@ -49,7 +49,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var tasks = realm.DynamicApi.All(nameof(DynamicTask));
-            Assert.That(tasks.Count(), Is.EqualTo(0));
+            Assert.Equal(0, tasks.Count());
         });
     }
 
@@ -59,7 +59,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var ex = Assert.Throws<ArgumentException>(() => realm.DynamicApi.All(nameof(DynamicSubTask)))!;
-            Assert.That(ex.Message, Does.Contain("The class DynamicSubTask represents an embedded object and thus cannot be queried directly."));
+            Assert.Contains("The class DynamicSubTask represents an embedded object and thus cannot be queried directly.", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -82,13 +82,13 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
 
-            Assert.That(addedParent, Is.Not.Null);
-            Assert.That(addedParent.DynamicApi.Get<string>(nameof(DynamicTask.Summary)), Is.EqualTo("do great stuff!"));
+            Assert.NotNull(addedParent);
+            Assert.Equal("do great stuff!", addedParent.DynamicApi.Get<string>(nameof(DynamicTask.Summary)));
 
             var addedReport = addedParent.DynamicApi.Get<IEmbeddedObject>(nameof(DynamicTask.CompletionReport));
-            Assert.That(addedReport, Is.Not.Null);
-            Assert.That(addedReport.DynamicApi.Get<DateTimeOffset>(nameof(CompletionReport.CompletionDate)), Is.EqualTo(now));
-            Assert.That(addedReport.DynamicApi.Get<string>(nameof(CompletionReport.Remarks)), Is.EqualTo("success!"));
+            Assert.NotNull(addedReport);
+            Assert.Equal(now, addedReport.DynamicApi.Get<DateTimeOffset>(nameof(CompletionReport.CompletionDate)));
+            Assert.Equal("success!", addedReport.DynamicApi.Get<string>(nameof(CompletionReport.Remarks)));
 
             var dynamicId = Guid.NewGuid().ToString();
             var dynamicNow = DateTimeOffset.UtcNow;
@@ -104,11 +104,11 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             dynamic addedDynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
 
-            Assert.That(addedDynamicParent, Is.Not.Null);
-            Assert.That(addedDynamicParent.Summary, Is.EqualTo("do great stuff!"));
-            Assert.That(addedDynamicParent.CompletionReport, Is.Not.Null);
-            Assert.That(addedDynamicParent.CompletionReport.CompletionDate, Is.EqualTo(dynamicNow));
-            Assert.That(addedDynamicParent.CompletionReport.Remarks, Is.EqualTo("success!"));
+            Assert.NotNull(addedDynamicParent);
+            Assert.Equal("do great stuff!", addedDynamicParent.Summary);
+            Assert.NotNull(addedDynamicParent.CompletionReport);
+            Assert.Equal(dynamicNow, addedDynamicParent.CompletionReport.CompletionDate);
+            Assert.Equal("success!", addedDynamicParent.CompletionReport.Remarks);
         });
     }
 
@@ -127,7 +127,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(ex.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToList)}", ex.Message, StringComparison.Ordinal);
 
             var dynamicEx = Assert.Throws<NotSupportedException>(() =>
             {
@@ -138,7 +138,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(dynamicEx.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToList)}", dynamicEx.Message, StringComparison.Ordinal);
         });
     }
 
@@ -159,7 +159,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(ex.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToDictionary)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToDictionary)}", ex.Message, StringComparison.Ordinal);
 
             var dynamicEx = Assert.Throws<NotSupportedException>(() =>
             {
@@ -170,7 +170,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(dynamicEx.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToDictionary)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.AddEmbeddedObjectToDictionary)}", dynamicEx.Message, StringComparison.Ordinal);
         });
     }
 
@@ -189,7 +189,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(ex.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.InsertEmbeddedObjectInList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.InsertEmbeddedObjectInList)}", ex.Message, StringComparison.Ordinal);
 
             var dynamicEx = Assert.Throws<NotSupportedException>(() =>
             {
@@ -200,7 +200,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(dynamicEx.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.InsertEmbeddedObjectInList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.InsertEmbeddedObjectInList)}", dynamicEx.Message, StringComparison.Ordinal);
         });
     }
 
@@ -219,7 +219,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(ex.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInList)}", ex.Message, StringComparison.Ordinal);
 
             var dynamicEx = Assert.Throws<NotSupportedException>(() =>
             {
@@ -230,7 +230,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(dynamicEx.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInList)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInList)}", dynamicEx.Message, StringComparison.Ordinal);
         });
     }
 
@@ -249,7 +249,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(ex.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInDictionary)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInDictionary)}", ex.Message, StringComparison.Ordinal);
 
             var dynamicEx = Assert.Throws<NotSupportedException>(() =>
             {
@@ -260,7 +260,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 });
             })!;
 
-            Assert.That(dynamicEx.Message, Does.Contain($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInDictionary)}"));
+            Assert.Contains($"{nameof(realm.DynamicApi)}.{nameof(realm.DynamicApi.SetEmbeddedObjectInDictionary)}", dynamicEx.Message, StringComparison.Ordinal);
         });
     }
 
@@ -281,9 +281,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var addedSubTasks = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
-            Assert.That(addedSubTasks, Is.Not.Null);
-            Assert.That(addedSubTasks.Count, Is.EqualTo(1));
-            Assert.That(addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicTask.Summary)), Is.EqualTo("This is subtask level 1"));
+            Assert.NotNull(addedSubTasks);
+            Assert.Equal(1, addedSubTasks.Count);
+            Assert.Equal("This is subtask level 1", addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicTask.Summary)));
 
             realm.Write(() =>
             {
@@ -296,13 +296,13 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             addedSubTasks = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
-            Assert.That(addedSubTasks.Count, Is.EqualTo(2));
-            Assert.That(addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is a second subtask level 1"));
-            Assert.That(addedSubTasks[1].DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicSubTask.SubSubTasks)).Count, Is.EqualTo(0));
+            Assert.Equal(2, addedSubTasks.Count);
+            Assert.Equal("This is a second subtask level 1", addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal(0, addedSubTasks[1].DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicSubTask.SubSubTasks)).Count);
 
             var addedSubSubTasks = addedSubTasks[0].DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicSubTask.SubSubTasks));
-            Assert.That(addedSubSubTasks.Count, Is.EqualTo(1));
-            Assert.That(addedSubSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubSubTask.Summary)), Is.EqualTo("This is subtask level 2"));
+            Assert.Equal(1, addedSubSubTasks.Count);
+            Assert.Equal("This is subtask level 2", addedSubSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubSubTask.Summary)));
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -315,9 +315,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasks, Is.Not.Null);
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(1));
-            Assert.That(dynamicParent.SubTasks[0].Summary, Is.EqualTo("This is subtask level 1"));
+            Assert.NotNull(dynamicParent.SubTasks);
+            Assert.Equal(1, dynamicParent.SubTasks.Count);
+            Assert.Equal("This is subtask level 1", dynamicParent.SubTasks[0].Summary);
 
             realm.Write(() =>
             {
@@ -328,12 +328,12 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 secondLevelSubTask.Summary = "This is subtask level 2";
             });
 
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(2));
-            Assert.That(dynamicParent.SubTasks[1].Summary, Is.EqualTo("This is a second subtask level 1"));
-            Assert.That(dynamicParent.SubTasks[1].SubSubTasks.Count, Is.EqualTo(0));
+            Assert.Equal(2, dynamicParent.SubTasks.Count);
+            Assert.Equal("This is a second subtask level 1", dynamicParent.SubTasks[1].Summary);
+            Assert.Equal(0, dynamicParent.SubTasks[1].SubSubTasks.Count);
 
-            Assert.That(dynamicParent.SubTasks[0].SubSubTasks.Count, Is.EqualTo(1));
-            Assert.That(dynamicParent.SubTasks[0].SubSubTasks[0].Summary, Is.EqualTo("This is subtask level 2"));
+            Assert.Equal(1, dynamicParent.SubTasks[0].SubSubTasks.Count);
+            Assert.Equal("This is subtask level 2", dynamicParent.SubTasks[0].SubSubTasks[0].Summary);
         });
     }
 
@@ -357,9 +357,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var addedDict = addedParent.DynamicApi.GetDictionary<IEmbeddedObject>(nameof(DynamicTask.SubTasksDictionary));
-            Assert.That(addedDict, Is.Not.Null);
-            Assert.That(addedDict.Count, Is.EqualTo(1));
-            Assert.That(addedDict["foo"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is subtask level 1"));
+            Assert.NotNull(addedDict);
+            Assert.Equal(1, addedDict.Count);
+            Assert.Equal("This is subtask level 1", addedDict["foo"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
@@ -367,8 +367,8 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 secondSubTask.DynamicApi.Set(nameof(DynamicSubTask.Summary), "This is a second subtask level 1");
             });
 
-            Assert.That(addedDict.Count, Is.EqualTo(2));
-            Assert.That(addedDict["bar"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is a second subtask level 1"));
+            Assert.Equal(2, addedDict.Count);
+            Assert.Equal("This is a second subtask level 1", addedDict["bar"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             if (TestHelpers.IsAOTTarget)
             {
@@ -386,9 +386,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicAddedParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicAddedParent.SubTasksDictionary, Is.Not.Null);
-            Assert.That(dynamicAddedParent.SubTasksDictionary.Count, Is.EqualTo(1));
-            Assert.That(dynamicAddedParent.SubTasksDictionary["foo"].Summary, Is.EqualTo("This is subtask level 1"));
+            Assert.NotNull(dynamicAddedParent.SubTasksDictionary);
+            Assert.Equal(1, dynamicAddedParent.SubTasksDictionary.Count);
+            Assert.Equal("This is subtask level 1", dynamicAddedParent.SubTasksDictionary["foo"].Summary);
 
             realm.Write(() =>
             {
@@ -396,8 +396,8 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 secondSubTask.Summary = "This is a second subtask level 1";
             });
 
-            Assert.That(dynamicAddedParent.SubTasksDictionary.Count, Is.EqualTo(2));
-            Assert.That(dynamicAddedParent.SubTasksDictionary["bar"].Summary, Is.EqualTo("This is a second subtask level 1"));
+            Assert.Equal(2, dynamicAddedParent.SubTasksDictionary.Count);
+            Assert.Equal("This is a second subtask level 1", dynamicAddedParent.SubTasksDictionary["bar"].Summary);
         });
     }
 
@@ -421,9 +421,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var subTasks = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
 
-            Assert.That(subTasks, Is.Not.Null);
-            Assert.That(subTasks.Count, Is.EqualTo(1));
-            Assert.That(subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("first"));
+            Assert.NotNull(subTasks);
+            Assert.Equal(1, subTasks.Count);
+            Assert.Equal("first", subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
@@ -436,10 +436,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 insertAt2.DynamicApi.Set(nameof(DynamicSubTask.Summary), "This is now at 2");
             });
 
-            Assert.That(subTasks.Count, Is.EqualTo(3));
-            Assert.That(subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is now at 0"));
-            Assert.That(subTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is now at 1"));
-            Assert.That(subTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("This is now at 2"));
+            Assert.Equal(3, subTasks.Count);
+            Assert.Equal("This is now at 0", subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("This is now at 1", subTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("This is now at 2", subTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -452,9 +452,9 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicAddedParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicAddedParent.SubTasks, Is.Not.Null);
-            Assert.That(dynamicAddedParent.SubTasks.Count, Is.EqualTo(1));
-            Assert.That(dynamicAddedParent.SubTasks[0].Summary, Is.EqualTo("first"));
+            Assert.NotNull(dynamicAddedParent.SubTasks);
+            Assert.Equal(1, dynamicAddedParent.SubTasks.Count);
+            Assert.Equal("first", dynamicAddedParent.SubTasks[0].Summary);
 
             realm.Write(() =>
             {
@@ -467,10 +467,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 insertAt2.Summary = "This is now at 2";
             });
 
-            Assert.That(dynamicAddedParent.SubTasks.Count, Is.EqualTo(3));
-            Assert.That(dynamicAddedParent.SubTasks[0].Summary, Is.EqualTo("This is now at 0"));
-            Assert.That(dynamicAddedParent.SubTasks[1].Summary, Is.EqualTo("This is now at 1"));
-            Assert.That(dynamicAddedParent.SubTasks[2].Summary, Is.EqualTo("This is now at 2"));
+            Assert.Equal(3, dynamicAddedParent.SubTasks.Count);
+            Assert.Equal("This is now at 0", dynamicAddedParent.SubTasks[0].Summary);
+            Assert.Equal("This is now at 1", dynamicAddedParent.SubTasks[1].Summary);
+            Assert.Equal("This is now at 2", dynamicAddedParent.SubTasks[2].Summary);
         });
     }
 
@@ -499,10 +499,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var addedSubTasks = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
 
-            Assert.That(addedSubTasks.Count, Is.EqualTo(3));
-            Assert.That(addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at 0"));
-            Assert.That(addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at 1"));
-            Assert.That(addedSubTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at 2"));
+            Assert.Equal(3, addedSubTasks.Count);
+            Assert.Equal("initial at 0", addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at 1", addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at 2", addedSubTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
@@ -510,10 +510,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 newAt1.DynamicApi.Set(nameof(DynamicSubTask.Summary), "new at 1");
             });
 
-            Assert.That(addedSubTasks.Count, Is.EqualTo(3));
-            Assert.That(addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at 0"));
-            Assert.That(addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("new at 1"));
-            Assert.That(addedSubTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at 2"));
+            Assert.Equal(3, addedSubTasks.Count);
+            Assert.Equal("initial at 0", addedSubTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("new at 1", addedSubTasks[1].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at 2", addedSubTasks[2].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -531,10 +531,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(3));
-            Assert.That(dynamicParent.SubTasks[0].Summary, Is.EqualTo("initial at 0"));
-            Assert.That(dynamicParent.SubTasks[1].Summary, Is.EqualTo("initial at 1"));
-            Assert.That(dynamicParent.SubTasks[2].Summary, Is.EqualTo("initial at 2"));
+            Assert.Equal(3, dynamicParent.SubTasks.Count);
+            Assert.Equal("initial at 0", dynamicParent.SubTasks[0].Summary);
+            Assert.Equal("initial at 1", dynamicParent.SubTasks[1].Summary);
+            Assert.Equal("initial at 2", dynamicParent.SubTasks[2].Summary);
 
             realm.Write(() =>
             {
@@ -542,10 +542,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 newAt1.Summary = "new at 1";
             });
 
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(3));
-            Assert.That(dynamicParent.SubTasks[0].Summary, Is.EqualTo("initial at 0"));
-            Assert.That(dynamicParent.SubTasks[1].Summary, Is.EqualTo("new at 1"));
-            Assert.That(dynamicParent.SubTasks[2].Summary, Is.EqualTo("initial at 2"));
+            Assert.Equal(3, dynamicParent.SubTasks.Count);
+            Assert.Equal("initial at 0", dynamicParent.SubTasks[0].Summary);
+            Assert.Equal("new at 1", dynamicParent.SubTasks[1].Summary);
+            Assert.Equal("initial at 2", dynamicParent.SubTasks[2].Summary);
         });
     }
 
@@ -572,11 +572,11 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var subTasks = addedParent.DynamicApi.GetDictionary<IEmbeddedObject>(nameof(DynamicTask.SubTasksDictionary));
-            Assert.That(subTasks.Count, Is.EqualTo(3));
+            Assert.Equal(3, subTasks.Count);
 
-            Assert.That(subTasks["a"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at a"));
-            Assert.That(subTasks["b"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at b"));
-            Assert.That(subTasks["c"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at c"));
+            Assert.Equal("initial at a", subTasks["a"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at b", subTasks["b"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at c", subTasks["c"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
@@ -584,10 +584,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 newAt1.DynamicApi.Set(nameof(DynamicSubTask.Summary), "new at b");
             });
 
-            Assert.That(subTasks.Count, Is.EqualTo(3));
-            Assert.That(subTasks["a"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at a"));
-            Assert.That(subTasks["b"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("new at b"));
-            Assert.That(subTasks["c"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("initial at c"));
+            Assert.Equal(3, subTasks.Count);
+            Assert.Equal("initial at a", subTasks["a"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("new at b", subTasks["b"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
+            Assert.Equal("initial at c", subTasks["c"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             if (TestHelpers.IsAOTTarget)
             {
@@ -610,11 +610,11 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasksDictionary.Count, Is.EqualTo(3));
+            Assert.Equal(3, dynamicParent.SubTasksDictionary.Count);
 
-            Assert.That(dynamicParent.SubTasksDictionary["a"].Summary, Is.EqualTo("initial at a"));
-            Assert.That(dynamicParent.SubTasksDictionary["b"].Summary, Is.EqualTo("initial at b"));
-            Assert.That(dynamicParent.SubTasksDictionary["c"].Summary, Is.EqualTo("initial at c"));
+            Assert.Equal("initial at a", dynamicParent.SubTasksDictionary["a"].Summary);
+            Assert.Equal("initial at b", dynamicParent.SubTasksDictionary["b"].Summary);
+            Assert.Equal("initial at c", dynamicParent.SubTasksDictionary["c"].Summary);
 
             realm.Write(() =>
             {
@@ -622,10 +622,10 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                 newAt1.Summary = "new at b";
             });
 
-            Assert.That(dynamicParent.SubTasksDictionary.Count, Is.EqualTo(3));
-            Assert.That(dynamicParent.SubTasksDictionary["a"].Summary, Is.EqualTo("initial at a"));
-            Assert.That(dynamicParent.SubTasksDictionary["b"].Summary, Is.EqualTo("new at b"));
-            Assert.That(dynamicParent.SubTasksDictionary["c"].Summary, Is.EqualTo("initial at c"));
+            Assert.Equal(3, dynamicParent.SubTasksDictionary.Count);
+            Assert.Equal("initial at a", dynamicParent.SubTasksDictionary["a"].Summary);
+            Assert.Equal("new at b", dynamicParent.SubTasksDictionary["b"].Summary);
+            Assert.Equal("initial at c", dynamicParent.SubTasksDictionary["c"].Summary);
         });
     }
 
@@ -688,7 +688,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                     realm.DynamicApi.AddEmbeddedObjectToDictionary(dict, "foo");
                     realm.DynamicApi.AddEmbeddedObjectToDictionary(dict, "foo");
                 });
-            }, "An item with the key 'foo' has already been added.");
+            });
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -698,7 +698,7 @@ public class DynamicEmbeddedTests : RealmInstanceTest
                     realm.DynamicApi.AddEmbeddedObjectToDictionary(parent.SubTasksDictionary, "foo");
                     realm.DynamicApi.AddEmbeddedObjectToDictionary(parent.SubTasksDictionary, "foo");
                 });
-            }, $"An item with the key 'foo' has already been added.");
+            });
         });
     }
 
@@ -773,15 +773,15 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var list = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
-            Assert.That(list.Count, Is.EqualTo(2));
+            Assert.Equal(2, list.Count);
 
             realm.Write(() =>
             {
                 list.RemoveAt(0);
             });
 
-            Assert.That(list.Count, Is.EqualTo(1));
-            Assert.That(list[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("second"));
+            Assert.Equal(1, list.Count);
+            Assert.Equal("second", list[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -796,15 +796,15 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(2));
+            Assert.Equal(2, dynamicParent.SubTasks.Count);
 
             realm.Write(() =>
             {
                 dynamicParent.SubTasks.RemoveAt(0);
             });
 
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(1));
-            Assert.That(dynamicParent.SubTasks[0].Summary, Is.EqualTo("second"));
+            Assert.Equal(1, dynamicParent.SubTasks.Count);
+            Assert.Equal("second", dynamicParent.SubTasks[0].Summary);
         });
     }
 
@@ -830,22 +830,22 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var addedParent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var subTasks = addedParent.DynamicApi.GetList<IEmbeddedObject>(nameof(DynamicTask.SubTasks));
-            Assert.That(subTasks.Count, Is.EqualTo(2));
+            Assert.Equal(2, subTasks.Count);
 
             realm.Write(() =>
             {
                 subTasks.Remove(second);
             });
 
-            Assert.That(subTasks.Count, Is.EqualTo(1));
-            Assert.That(subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("first"));
+            Assert.Equal(1, subTasks.Count);
+            Assert.Equal("first", subTasks[0].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
                 subTasks.Remove(subTasks[0]);
             });
 
-            Assert.That(subTasks.Count, Is.EqualTo(0));
+            Assert.Equal(0, subTasks.Count);
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -862,22 +862,22 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(2));
+            Assert.Equal(2, dynamicParent.SubTasks.Count);
 
             realm.Write(() =>
             {
                 dynamicParent.SubTasks.Remove(dynamicSecond);
             });
 
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(1));
-            Assert.That(dynamicParent.SubTasks[0].Summary, Is.EqualTo("first"));
+            Assert.Equal(1, dynamicParent.SubTasks.Count);
+            Assert.Equal("first", dynamicParent.SubTasks[0].Summary);
 
             realm.Write(() =>
             {
                 dynamicParent.SubTasks.Remove(dynamicParent.SubTasks[0]);
             });
 
-            Assert.That(dynamicParent.SubTasks.Count, Is.EqualTo(0));
+            Assert.Equal(0, dynamicParent.SubTasks.Count);
         });
     }
 
@@ -905,22 +905,22 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var parent = realm.DynamicApi.Find(nameof(DynamicTask), id)!;
             var dict = parent.DynamicApi.GetDictionary<IEmbeddedObject>(nameof(DynamicTask.SubTasksDictionary));
-            Assert.That(dict.Count, Is.EqualTo(2));
+            Assert.Equal(2, dict.Count);
 
             realm.Write(() =>
             {
                 dict.Remove("second");
             });
 
-            Assert.That(dict.Count, Is.EqualTo(1));
-            Assert.That(dict["first"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)), Is.EqualTo("first"));
+            Assert.Equal(1, dict.Count);
+            Assert.Equal("first", dict["first"].DynamicApi.Get<string>(nameof(DynamicSubTask.Summary)));
 
             realm.Write(() =>
             {
                 dict.Remove("first");
             });
 
-            Assert.That(dict.Count, Is.EqualTo(0));
+            Assert.Equal(0, dict.Count);
 
             var dynamicId = Guid.NewGuid().ToString();
 
@@ -935,22 +935,22 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             });
 
             dynamic dynamicParent = realm.DynamicApi.Find(nameof(DynamicTask), dynamicId)!;
-            Assert.That(dynamicParent.SubTasksDictionary.Count, Is.EqualTo(2));
+            Assert.Equal(2, dynamicParent.SubTasksDictionary.Count);
 
             realm.Write(() =>
             {
                 dynamicParent.SubTasksDictionary.Remove("second");
             });
 
-            Assert.That(dynamicParent.SubTasksDictionary.Count, Is.EqualTo(1));
-            Assert.That(dynamicParent.SubTasksDictionary["first"].Summary, Is.EqualTo("first"));
+            Assert.Equal(1, dynamicParent.SubTasksDictionary.Count);
+            Assert.Equal("first", dynamicParent.SubTasksDictionary["first"].Summary);
 
             realm.Write(() =>
             {
                 dynamicParent.SubTasksDictionary.Remove("first");
             });
 
-            Assert.That(dynamicParent.SubTasksDictionary.Count, Is.EqualTo(0));
+            Assert.Equal(0, dynamicParent.SubTasksDictionary.Count);
         });
     }
 
@@ -983,15 +983,15 @@ public class DynamicEmbeddedTests : RealmInstanceTest
 
             var parentTask1 = addedSubSubTask1.DynamicApi.GetBacklinks(nameof(DynamicSubSubTask.ParentTask));
             var parentSubTask1 = addedSubSubTask1.DynamicApi.GetBacklinks(nameof(DynamicSubSubTask.ParentSubTask));
-            Assert.That(parentTask1.Count(), Is.EqualTo(1));
-            Assert.That(parentSubTask1.Count(), Is.EqualTo(0));
-            Assert.That(parentTask1.Single(), Is.EqualTo(addedTask));
+            Assert.Equal(1, parentTask1.Count());
+            Assert.Equal(0, parentSubTask1.Count());
+            Assert.Equal(addedTask, parentTask1.Single());
 
             var parentTask2 = addedSubSubTask2.DynamicApi.GetBacklinks(nameof(DynamicSubSubTask.ParentTask));
             var parentSubTask2 = addedSubSubTask2.DynamicApi.GetBacklinks(nameof(DynamicSubSubTask.ParentSubTask));
-            Assert.That(parentTask2.Count(), Is.EqualTo(0));
-            Assert.That(parentSubTask2.Count(), Is.EqualTo(1));
-            Assert.That(parentSubTask2.Single(), Is.EqualTo(addedSubTask));
+            Assert.Equal(0, parentTask2.Count());
+            Assert.Equal(1, parentSubTask2.Count());
+            Assert.Equal(addedSubTask, parentSubTask2.Single());
 
             var dynamicId = Guid.NewGuid().ToString();
             realm.Write(() =>
@@ -1011,13 +1011,13 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             dynamic dynamicSubSubTask1 = dynamicTask.SubSubTasks[0];
             dynamic dynamicSubSubTask2 = dynamicSubTask.SubSubTasks[0];
 
-            Assert.That(dynamicSubSubTask1.ParentTask.Count, Is.EqualTo(1));
-            Assert.That(dynamicSubSubTask1.ParentSubTask.Count, Is.EqualTo(0));
-            Assert.That(((IQueryable<IRealmObject>)dynamicSubSubTask1.ParentTask).Single(), Is.EqualTo(dynamicTask));
+            Assert.Equal(1, dynamicSubSubTask1.ParentTask.Count);
+            Assert.Equal(0, dynamicSubSubTask1.ParentSubTask.Count);
+            Assert.Equal(dynamicTask, ((IQueryable<IRealmObject>)dynamicSubSubTask1.ParentTask).Single());
 
-            Assert.That(dynamicSubSubTask2.ParentTask.Count, Is.EqualTo(0));
-            Assert.That(dynamicSubSubTask2.ParentSubTask.Count, Is.EqualTo(1));
-            Assert.That(((IQueryable<IEmbeddedObject>)dynamicSubSubTask2.ParentSubTask).Single(), Is.EqualTo(dynamicSubTask));
+            Assert.Equal(0, dynamicSubSubTask2.ParentTask.Count);
+            Assert.Equal(1, dynamicSubSubTask2.ParentSubTask.Count);
+            Assert.Equal(dynamicSubTask, ((IQueryable<IEmbeddedObject>)dynamicSubSubTask2.ParentSubTask).Single());
         });
     }
 
@@ -1040,8 +1040,8 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             var addedReport = addedTask.DynamicApi.Get<IEmbeddedObject>(nameof(DynamicTask.CompletionReport));
 
             var reportParents = addedReport.DynamicApi.GetBacklinksFromType(nameof(DynamicTask), nameof(CompletionReport));
-            Assert.That(reportParents.Count(), Is.EqualTo(1));
-            Assert.That(reportParents.Single(), Is.EqualTo(addedTask));
+            Assert.Equal(1, reportParents.Count());
+            Assert.Equal(addedTask, reportParents.Single());
 
             var dynamicId = Guid.NewGuid().ToString();
             realm.Write(() =>
@@ -1057,8 +1057,8 @@ public class DynamicEmbeddedTests : RealmInstanceTest
             dynamic dynamicReport = dynamicTask.CompletionReport;
 
             IQueryable<dynamic> dynamicParents = dynamicReport.DynamicApi.GetBacklinksFromType(nameof(DynamicTask), nameof(CompletionReport));
-            Assert.That(dynamicParents.Count(), Is.EqualTo(1));
-            Assert.That(dynamicParents.Single(), Is.EqualTo(dynamicTask));
+            Assert.Equal(1, dynamicParents.Count());
+            Assert.Equal(dynamicTask, dynamicParents.Single());
         });
     }
 }

@@ -37,35 +37,35 @@ public class SimpleLINQtests : PeopleTestsBase
     public void CreateList()
     {
         var s0 = _realm.All<Person>().Where(p => p.Score == 42.42f).ToList();
-        Assert.That(s0.Count, Is.EqualTo(1));
-        Assert.That(s0[0].Score, Is.EqualTo(42.42f));
+        Assert.Equal(1, s0.Count);
+        Assert.Equal(42.42f, s0[0].Score);
 
         var s1 = _realm.All<Person>().Where(p => p.Longitude < -70.0 && p.Longitude > -90.0).ToList();
-        Assert.That(s1[0].Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1[0].Email);
 
         var s2 = _realm.All<Person>().Where(p => p.Longitude < 0).ToList();
-        Assert.That(s2.Count, Is.EqualTo(2));
-        Assert.That(s2[0].Email, Is.EqualTo("john@doe.com"));
-        Assert.That(s2[1].Email, Is.EqualTo("peter@jameson.net"));
+        Assert.Equal(2, s2.Count);
+        Assert.Equal("john@doe.com", s2[0].Email);
+        Assert.Equal("peter@jameson.net", s2[1].Email);
 
         var s3 = _realm.All<Person>().Where(p => p.Email != string.Empty);
-        Assert.That(s3.Count(), Is.EqualTo(3));
+        Assert.Equal(3, s3.Count());
     }
 
     [Fact]
     public void CountWithNot()
     {
         var countSimpleNot = _realm.All<Person>().Where(p => !p.IsInteresting).Count();
-        Assert.That(countSimpleNot, Is.EqualTo(1));
+        Assert.Equal(1, countSimpleNot);
 
         var countSimpleNot2 = _realm.All<Person>().Count(p => !p.IsInteresting);
-        Assert.That(countSimpleNot2, Is.EqualTo(1));
+        Assert.Equal(1, countSimpleNot2);
 
         var countNotEqual = _realm.All<Person>().Where(p => !(p.Score == 42.42f)).Count();
-        Assert.That(countNotEqual, Is.EqualTo(2));
+        Assert.Equal(2, countNotEqual);
 
         var countNotComplex = _realm.All<Person>().Where(p => !(p.Longitude < -70.0 && p.Longitude > -90.0)).Count();
-        Assert.That(countNotComplex, Is.EqualTo(2));
+        Assert.Equal(2, countNotComplex);
     }
 
     [Fact]
@@ -73,32 +73,32 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var r0 = _realm.All<Person>().Where(p => p.Score == 42.42f);
         var c0 = r0.Count();  // defer so can check in debugger if RealmResults.Count() evaluated correctly
-        Assert.That(c0, Is.EqualTo(1));
+        Assert.Equal(1, c0);
 
         var c1 = _realm.All<Person>().Where(p => p.Latitude <= 50).Count();
-        Assert.That(c1, Is.EqualTo(2));
+        Assert.Equal(2, c1);
 
         var c2 = _realm.All<Person>().Where(p => p.IsInteresting).Count();
-        Assert.That(c2, Is.EqualTo(2));
+        Assert.Equal(2, c2);
 
         var c3 = _realm.All<Person>().Where(p => p.FirstName == "John").Count();
-        Assert.That(c3, Is.EqualTo(2));
+        Assert.Equal(2, c3);
 
         var c4 = _realm.All<Person>().Count(p => p.FirstName == "John");
-        Assert.That(c4, Is.EqualTo(2));
+        Assert.Equal(2, c4);
     }
 
     [Fact]
     public void CountFails()
     {
         var c0 = _realm.All<Person>().Where(p => p.Score == 3.14159f).Count();
-        Assert.That(c0, Is.EqualTo(0));
+        Assert.Equal(0, c0);
 
         var c1 = _realm.All<Person>().Where(p => p.Latitude > 88).Count();
-        Assert.That(c1, Is.EqualTo(0));
+        Assert.Equal(0, c1);
 
         var c3 = _realm.All<Person>().Where(p => p.FirstName == "Samantha").Count();
-        Assert.That(c3, Is.EqualTo(0));
+        Assert.Equal(0, c3);
     }
 
     // Extension method rather than SQL-style LINQ
@@ -108,117 +108,117 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var s0 = _realm.All<Person>().Where(p => p.Score == 42.42f);
         var s0l = s0.ToList();
-        Assert.That(s0.Count(), Is.EqualTo(1));
-        Assert.That(s0l[0].Score, Is.EqualTo(42.42f));
+        Assert.Equal(1, s0.Count());
+        Assert.Equal(42.42f, s0l[0].Score);
 
         var s1 = _realm.All<Person>().Where(p => p.Score != 100.0f).ToList();
-        Assert.That(s1.Count, Is.EqualTo(2));
-        Assert.That(s1[0].Score, Is.EqualTo(-0.9907f));
-        Assert.That(s1[1].Score, Is.EqualTo(42.42f));
+        Assert.Equal(2, s1.Count);
+        Assert.Equal(-0.9907f, s1[0].Score);
+        Assert.Equal(42.42f, s1[1].Score);
 
         var s2 = _realm.All<Person>().Where(p => p.Score < 0).ToList();
-        Assert.That(s2.Count, Is.EqualTo(1));
-        Assert.That(s2[0].Score, Is.EqualTo(-0.9907f));
+        Assert.Equal(1, s2.Count);
+        Assert.Equal(-0.9907f, s2[0].Score);
 
         var s3 = _realm.All<Person>().Where(p => p.Score <= 42.42f).ToList();
-        Assert.That(s3.Count, Is.EqualTo(2));
-        Assert.That(s3[0].Score, Is.EqualTo(-0.9907f));
-        Assert.That(s3[1].Score, Is.EqualTo(42.42f));
+        Assert.Equal(2, s3.Count);
+        Assert.Equal(-0.9907f, s3[0].Score);
+        Assert.Equal(42.42f, s3[1].Score);
 
         var s4 = _realm.All<Person>().Where(p => p.Score > 99.0f).ToList();
-        Assert.That(s4.Count, Is.EqualTo(1));
-        Assert.That(s4[0].Score, Is.EqualTo(100.0f));
+        Assert.Equal(1, s4.Count);
+        Assert.Equal(100.0f, s4[0].Score);
 
         var s5 = _realm.All<Person>().Where(p => p.Score >= 100).ToList();
-        Assert.That(s5.Count, Is.EqualTo(1));
-        Assert.That(s5[0].Score, Is.EqualTo(100.0f));
+        Assert.Equal(1, s5.Count);
+        Assert.Equal(100.0f, s5[0].Score);
     }
 
     [Fact]
     public void SearchComparingDouble()
     {
         var s0 = _realm.All<Person>().Where(p => p.Latitude == 40.7637286);
-        Assert.That(s0.Count, Is.EqualTo(1));
-        Assert.That(s0.ToList()[0].Latitude, Is.EqualTo(40.7637286));
+        Assert.Equal(1, s0.Count());
+        Assert.Equal(40.7637286, s0.ToList()[0].Latitude);
 
         var s1 = _realm.All<Person>().Where(p => p.Latitude != 40.7637286).ToList();
-        Assert.That(s1.Count, Is.EqualTo(2));
-        Assert.That(s1[0].Latitude, Is.EqualTo(51.508530));
-        Assert.That(s1[1].Latitude, Is.EqualTo(37.7798657));
+        Assert.Equal(2, s1.Count);
+        Assert.Equal(51.508530, s1[0].Latitude);
+        Assert.Equal(37.7798657, s1[1].Latitude);
 
         var s2 = _realm.All<Person>().Where(p => p.Latitude < 40).ToList();
-        Assert.That(s2.Count, Is.EqualTo(1));
-        Assert.That(s2[0].Latitude, Is.EqualTo(37.7798657));
+        Assert.Equal(1, s2.Count);
+        Assert.Equal(37.7798657, s2[0].Latitude);
 
         var s3 = _realm.All<Person>().Where(p => p.Latitude <= 40.7637286).ToList();
-        Assert.That(s3.Count, Is.EqualTo(2));
-        Assert.That(s3[0].Latitude, Is.EqualTo(40.7637286));
-        Assert.That(s3[1].Latitude, Is.EqualTo(37.7798657));
+        Assert.Equal(2, s3.Count);
+        Assert.Equal(40.7637286, s3[0].Latitude);
+        Assert.Equal(37.7798657, s3[1].Latitude);
 
         var s4 = _realm.All<Person>().Where(p => p.Latitude > 50).ToList();
-        Assert.That(s4.Count, Is.EqualTo(1));
-        Assert.That(s4[0].Latitude, Is.EqualTo(51.508530));
+        Assert.Equal(1, s4.Count);
+        Assert.Equal(51.508530, s4[0].Latitude);
 
         var s5 = _realm.All<Person>().Where(p => p.Latitude >= 51.508530).ToList();
-        Assert.That(s5.Count, Is.EqualTo(1));
-        Assert.That(s5[0].Latitude, Is.EqualTo(51.508530));
+        Assert.Equal(1, s5.Count);
+        Assert.Equal(51.508530, s5[0].Latitude);
     }
 
     [Fact]
     public void SearchComparingLong()
     {
         var equality = _realm.All<Person>().Where(p => p.Salary == 60000).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
 
         var lessThan = _realm.All<Person>().Where(p => p.Salary < 50000).ToArray();
-        Assert.That(lessThan.Length, Is.EqualTo(1));
-        Assert.That(lessThan[0].FullName, Is.EqualTo("John Smith"));
+        Assert.Equal(1, lessThan.Length);
+        Assert.Equal("John Smith", lessThan[0].FullName);
 
         var lessOrEqualThan = _realm.All<Person>().Where(p => p.Salary <= 60000).ToArray();
-        Assert.That(lessOrEqualThan.Length, Is.EqualTo(2));
-        Assert.That(lessOrEqualThan.All(p => p.FirstName == "John"), Is.True);
+        Assert.Equal(2, lessOrEqualThan.Length);
+        Assert.True(lessOrEqualThan.All(p => p.FirstName == "John"));
 
         var greaterThan = _realm.All<Person>().Where(p => p.Salary > 80000).ToArray();
-        Assert.That(greaterThan.Length, Is.EqualTo(1));
-        Assert.That(greaterThan[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal(1, greaterThan.Length);
+        Assert.Equal("Peter Jameson", greaterThan[0].FullName);
 
         var greaterOrEqualThan = _realm.All<Person>().Where(p => p.Salary >= 60000).ToArray();
-        Assert.That(greaterOrEqualThan.Length, Is.EqualTo(2));
-        Assert.That(greaterOrEqualThan.Any(p => p.FullName == "John Doe") && greaterOrEqualThan.Any(p => p.FullName == "Peter Jameson"), Is.True);
+        Assert.Equal(2, greaterOrEqualThan.Length);
+        Assert.True(greaterOrEqualThan.Any(p => p.FullName == "John Doe") && greaterOrEqualThan.Any(p => p.FullName == "Peter Jameson"));
 
         var between = _realm.All<Person>().Where(p => p.Salary > 30000 && p.Salary < 87000).ToArray();
-        Assert.That(between.Length, Is.EqualTo(1));
-        Assert.That(between[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, between.Length);
+        Assert.Equal("John Doe", between[0].FullName);
     }
 
     [Fact]
     public void SearchComparingString()
     {
         var equality = _realm.All<Person>().Where(p => p.LastName == "Smith").ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Smith"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Smith", equality[0].FullName);
 
         var contains = _realm.All<Person>().Where(p => p.FirstName!.Contains("et")).ToArray();
-        Assert.That(contains.Length, Is.EqualTo(1));
-        Assert.That(contains[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal(1, contains.Length);
+        Assert.Equal("Peter Jameson", contains[0].FullName);
 
         var startsWith = _realm.All<Person>().Where(p => p.Email!.StartsWith("john@")).ToArray();
-        Assert.That(startsWith.Length, Is.EqualTo(2));
-        Assert.That(startsWith.All(p => p.FirstName == "John"), Is.True);
+        Assert.Equal(2, startsWith.Length);
+        Assert.True(startsWith.All(p => p.FirstName == "John"));
 
         var endsWith = _realm.All<Person>().Where(p => p.Email!.EndsWith(".net")).ToArray();
-        Assert.That(endsWith.Length, Is.EqualTo(1));
-        Assert.That(endsWith[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal(1, endsWith.Length);
+        Assert.Equal("Peter Jameson", endsWith[0].FullName);
 
         var @null = _realm.All<Person>().Where(p => p.OptionalAddress == null).ToArray();
-        Assert.That(@null[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal("Peter Jameson", @null[0].FullName);
 
         var empty = _realm.All<Person>().Where(p => p.OptionalAddress == string.Empty).ToArray();
-        Assert.That(empty[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal("John Doe", empty[0].FullName);
 
         var null_or_empty = _realm.All<Person>().Where(p => string.IsNullOrEmpty(p.OptionalAddress));
-        Assert.That(null_or_empty.Count(), Is.EqualTo(2));
+        Assert.Equal(2, null_or_empty.Count());
     }
 
     [Fact]
@@ -230,44 +230,44 @@ public class SimpleLINQtests : PeopleTestsBase
         var bdayPeterJameson = new DateTimeOffset(1989, 2, 25, 0, 0, 0, TimeSpan.Zero);
 
         var equality = _realm.All<Person>().Where(p => p.Birthday == bdayPeterJameson).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("Peter Jameson", equality[0].FullName);
 
         var lessThan = _realm.All<Person>().Where(p => p.Birthday < d1960).ToArray();
-        Assert.That(lessThan.Length, Is.EqualTo(1));
-        Assert.That(lessThan[0].FullName, Is.EqualTo("John Smith"));
+        Assert.Equal(1, lessThan.Length);
+        Assert.Equal("John Smith", lessThan[0].FullName);
 
         var lessOrEqualThan = _realm.All<Person>().Where(p => p.Birthday <= bdayJohnDoe).ToArray();
-        Assert.That(lessOrEqualThan.Length, Is.EqualTo(2));
-        Assert.That(lessOrEqualThan.All(p => p.FirstName == "John"), Is.True);
+        Assert.Equal(2, lessOrEqualThan.Length);
+        Assert.True(lessOrEqualThan.All(p => p.FirstName == "John"));
 
         var greaterThan = _realm.All<Person>().Where(p => p.Birthday > d1970).ToArray();
-        Assert.That(greaterThan.Length, Is.EqualTo(1));
-        Assert.That(greaterThan[0].FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal(1, greaterThan.Length);
+        Assert.Equal("Peter Jameson", greaterThan[0].FullName);
 
         var greaterOrEqualThan = _realm.All<Person>().Where(p => p.Birthday >= bdayJohnDoe).ToArray();
-        Assert.That(greaterOrEqualThan.Length, Is.EqualTo(2));
-        Assert.That(greaterOrEqualThan.Any(p => p.FullName == "John Doe") && greaterOrEqualThan.Any(p => p.FullName == "Peter Jameson"), Is.True);
+        Assert.Equal(2, greaterOrEqualThan.Length);
+        Assert.True(greaterOrEqualThan.Any(p => p.FullName == "John Doe") && greaterOrEqualThan.Any(p => p.FullName == "Peter Jameson"));
 
         var between = _realm.All<Person>().Where(p => p.Birthday > d1960 && p.Birthday < d1970).ToArray();
-        Assert.That(between.Length, Is.EqualTo(1));
-        Assert.That(between[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, between.Length);
+        Assert.Equal("John Doe", between[0].FullName);
     }
 
     [Fact]
     public void SearchComparingNullable()
     {
         var @null = _realm.All<Person>().Where(p => p.IsAmbivalent == null);
-        Assert.That(@null.Single().FullName, Is.EqualTo("Peter Jameson"));
+        Assert.Equal("Peter Jameson", @null.Single().FullName);
 
         var not_null = _realm.All<Person>().Where(p => p.IsAmbivalent != null);
-        Assert.That(not_null.Count(), Is.EqualTo(2));
+        Assert.Equal(2, not_null.Count());
 
         var @true = _realm.All<Person>().Where(p => p.IsAmbivalent == true);
-        Assert.That(@true.Single().FullName, Is.EqualTo("John Smith"));
+        Assert.Equal("John Smith", @true.Single().FullName);
 
         var @false = _realm.All<Person>().Where(p => p.IsAmbivalent == false);
-        Assert.That(@false.Single().FullName, Is.EqualTo("John Doe"));
+        Assert.Equal("John Doe", @false.Single().FullName);
     }
 
     [Fact]
@@ -278,17 +278,17 @@ public class SimpleLINQtests : PeopleTestsBase
         var empty = Array.Empty<byte>();
 
         var equality = _realm.All<Person>().Where(p => p.PublicCertificateBytes == cafebabe);
-        Assert.That(equality.Single().PublicCertificateBytes, Is.EqualTo(cafebabe));
+        Assert.Equal(cafebabe, equality.Single().PublicCertificateBytes);
 
         var unequality = _realm.All<Person>().Where(p => p.PublicCertificateBytes != deadbeef);
-        Assert.That(unequality.Count(), Is.EqualTo(2));
+        Assert.Equal(2, unequality.Count());
 
         var emptyness = _realm.All<Person>().Where(p => p.PublicCertificateBytes == empty);
-        Assert.That(emptyness, Is.Empty);
+        Assert.Empty(emptyness);
 
         // we should support this as well - see #570
         // var @null = _realm.All<Person>().Where(p => p.PublicCertificateBytes == null);
-        // Assert.That(@null.Count(), Is.EqualTo(1));
+        // Assert.Equal(1, @null.Count());
     }
 
     [Fact]
@@ -311,43 +311,43 @@ public class SimpleLINQtests : PeopleTestsBase
         var equality = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id == 'A').ToArray();
         var varEquality = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id == A).ToArray();
 
-        // Assert.That(equality.Select(p => p.CharProperty), Is.EquivalentTo(new[] { 'A' }));
-        Assert.That(varEquality.Select(p => p.Id), Is.EquivalentTo(new[] { 'A' }));
+        // AssertEx.Equivalent(new[] { 'A' }, equality.Select(p => p.CharProperty));
+        AssertEx.Equivalent(new[] { 'A' }, varEquality.Select(p => p.Id));
 
         var inequality = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id != 'c').ToArray();
         var varInequality = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id != c).ToArray();
-        Assert.That(inequality.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a' }));
-        Assert.That(varInequality.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a' }));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a' }, inequality.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a' }, varInequality.Select(p => p.Id));
 
         var lessThan = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id < 'c').ToArray();
         var varLessThan = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id < c).ToArray();
-        Assert.That(lessThan.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a' }));
-        Assert.That(varLessThan.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a' }));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a' }, lessThan.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a' }, varLessThan.Select(p => p.Id));
 
         var lessThanOrEqual = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id <= 'c').ToArray();
         var varLessThanOrEqual = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id <= c).ToArray();
-        Assert.That(lessThanOrEqual.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a', 'c' }));
-        Assert.That(varLessThanOrEqual.Select(p => p.Id), Is.EquivalentTo(new[] { 'A', 'B', 'a', 'c' }));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a', 'c' }, lessThanOrEqual.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'A', 'B', 'a', 'c' }, varLessThanOrEqual.Select(p => p.Id));
 
         var greaterThan = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id > 'a').ToArray();
         var varGreaterThan = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id > a).ToArray();
-        Assert.That(greaterThan.Select(p => p.Id), Is.EquivalentTo(new[] { 'c' }));
-        Assert.That(varGreaterThan.Select(p => p.Id), Is.EquivalentTo(new[] { 'c' }));
+        AssertEx.Equivalent(new[] { 'c' }, greaterThan.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'c' }, varGreaterThan.Select(p => p.Id));
 
         var greaterThanOrEqual = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id >= 'B').ToArray();
         var varGreaterThanOrEqual = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id >= B).ToArray();
-        Assert.That(greaterThanOrEqual.Select(p => p.Id), Is.EquivalentTo(new[] { 'B', 'a', 'c' }));
-        Assert.That(varGreaterThanOrEqual.Select(p => p.Id), Is.EquivalentTo(new[] { 'B', 'a', 'c' }));
+        AssertEx.Equivalent(new[] { 'B', 'a', 'c' }, greaterThanOrEqual.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'B', 'a', 'c' }, varGreaterThanOrEqual.Select(p => p.Id));
 
         var between = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id > 'A' && p.Id < 'a').ToArray();
         var varBetween = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id > A && p.Id < a).ToArray();
-        Assert.That(between.Select(p => p.Id), Is.EquivalentTo(new[] { 'B' }));
-        Assert.That(varBetween.Select(p => p.Id), Is.EquivalentTo(new[] { 'B' }));
+        AssertEx.Equivalent(new[] { 'B' }, between.Select(p => p.Id));
+        AssertEx.Equivalent(new[] { 'B' }, varBetween.Select(p => p.Id));
 
         var missing = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id == 'X').ToArray();
         var varMissing = _realm.All<PrimaryKeyCharObject>().Where(p => p.Id == X).ToArray();
-        Assert.That(missing.Length, Is.EqualTo(0));
-        Assert.That(varMissing.Length, Is.EqualTo(0));
+        Assert.Equal(0, missing.Length);
+        Assert.Equal(0, varMissing.Length);
     }
 
     [Fact]
@@ -366,38 +366,38 @@ public class SimpleLINQtests : PeopleTestsBase
 
         var equality = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id == 0).ToArray().Select(o => o.Id);
         var varEquality = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id == zero).ToArray().Select(o => o.Id);
-        Assert.That(equality, Is.EquivalentTo(new short[] { 0 }));
-        Assert.That(varEquality, Is.EquivalentTo(new short[] { 0 }));
+        AssertEx.Equivalent(new short[] { 0 }, equality);
+        AssertEx.Equivalent(new short[] { 0 }, varEquality);
 
         var inequality = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id != 0).ToArray().Select(o => o.Id);
         var varInequality = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id != zero).ToArray().Select(o => o.Id);
-        Assert.That(inequality, Is.EquivalentTo(new short[] { 1, 2 }));
-        Assert.That(varInequality, Is.EquivalentTo(new short[] { 1, 2 }));
+        AssertEx.Equivalent(new short[] { 1, 2 }, inequality);
+        AssertEx.Equivalent(new short[] { 1, 2 }, varInequality);
 
         var lessThan = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id < 1).ToArray().Select(o => o.Id);
         var varLessThan = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id < one).ToArray().Select(o => o.Id);
-        Assert.That(lessThan, Is.EquivalentTo(new short[] { 0 }));
-        Assert.That(varLessThan, Is.EquivalentTo(new short[] { 0 }));
+        AssertEx.Equivalent(new short[] { 0 }, lessThan);
+        AssertEx.Equivalent(new short[] { 0 }, varLessThan);
 
         var lessThanOrEqual = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id <= 1).ToArray().Select(o => o.Id);
         var varLessThanOrEqual = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id <= one).ToArray().Select(o => o.Id);
-        Assert.That(lessThanOrEqual, Is.EquivalentTo(new short[] { 0, 1 }));
-        Assert.That(varLessThanOrEqual, Is.EquivalentTo(new short[] { 0, 1 }));
+        AssertEx.Equivalent(new short[] { 0, 1 }, lessThanOrEqual);
+        AssertEx.Equivalent(new short[] { 0, 1 }, varLessThanOrEqual);
 
         var greaterThan = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id > 1).ToArray().Select(o => o.Id);
         var varGreaterThan = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id > one).ToArray().Select(o => o.Id);
-        Assert.That(greaterThan, Is.EquivalentTo(new short[] { 2 }));
-        Assert.That(varGreaterThan, Is.EquivalentTo(new short[] { 2 }));
+        AssertEx.Equivalent(new short[] { 2 }, greaterThan);
+        AssertEx.Equivalent(new short[] { 2 }, varGreaterThan);
 
         var greaterThanOrEqual = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id >= 1).ToArray().Select(o => o.Id);
         var varGreaterThanOrEqual = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id >= one).ToArray().Select(o => o.Id);
-        Assert.That(greaterThanOrEqual, Is.EquivalentTo(new short[] { 1, 2 }));
-        Assert.That(varGreaterThanOrEqual, Is.EquivalentTo(new short[] { 1, 2 }));
+        AssertEx.Equivalent(new short[] { 1, 2 }, greaterThanOrEqual);
+        AssertEx.Equivalent(new short[] { 1, 2 }, varGreaterThanOrEqual);
 
         var between = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id > 0 && o.Id < 2).ToArray().Select(o => o.Id);
         var varBetween = _realm.All<PrimaryKeyInt16Object>().Where(o => o.Id > zero && o.Id < two).ToArray().Select(o => o.Id);
-        Assert.That(between, Is.EquivalentTo(new short[] { 1 }));
-        Assert.That(varBetween, Is.EquivalentTo(new short[] { 1 }));
+        AssertEx.Equivalent(new short[] { 1 }, between);
+        AssertEx.Equivalent(new short[] { 1 }, varBetween);
     }
 
     [Fact]
@@ -416,38 +416,38 @@ public class SimpleLINQtests : PeopleTestsBase
 
         var equality = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id == 0).ToArray().Select(o => o.Id);
         var varEquality = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id == zero).ToArray().Select(o => o.Id);
-        Assert.That(equality, Is.EquivalentTo(new byte[] { 0 }));
-        Assert.That(varEquality, Is.EquivalentTo(new byte[] { 0 }));
+        AssertEx.Equivalent(new byte[] { 0 }, equality);
+        AssertEx.Equivalent(new byte[] { 0 }, varEquality);
 
         var inequality = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id != 0).ToArray().Select(o => o.Id);
         var varInequality = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id != zero).ToArray().Select(o => o.Id);
-        Assert.That(inequality, Is.EquivalentTo(new byte[] { 1, 2 }));
-        Assert.That(varInequality, Is.EquivalentTo(new byte[] { 1, 2 }));
+        AssertEx.Equivalent(new byte[] { 1, 2 }, inequality);
+        AssertEx.Equivalent(new byte[] { 1, 2 }, varInequality);
 
         var lessThan = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id < 1).ToArray().Select(o => o.Id);
         var varLessThan = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id < one).ToArray().Select(o => o.Id);
-        Assert.That(lessThan, Is.EquivalentTo(new byte[] { 0 }));
-        Assert.That(varLessThan, Is.EquivalentTo(new byte[] { 0 }));
+        AssertEx.Equivalent(new byte[] { 0 }, lessThan);
+        AssertEx.Equivalent(new byte[] { 0 }, varLessThan);
 
         var lessThanOrEqual = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id <= 1).ToArray().Select(o => o.Id);
         var varLessThanOrEqual = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id <= one).ToArray().Select(o => o.Id);
-        Assert.That(lessThanOrEqual, Is.EquivalentTo(new byte[] { 0, 1 }));
-        Assert.That(varLessThanOrEqual, Is.EquivalentTo(new byte[] { 0, 1 }));
+        AssertEx.Equivalent(new byte[] { 0, 1 }, lessThanOrEqual);
+        AssertEx.Equivalent(new byte[] { 0, 1 }, varLessThanOrEqual);
 
         var greaterThan = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id > 1).ToArray().Select(o => o.Id);
         var varGreaterThan = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id > one).ToArray().Select(o => o.Id);
-        Assert.That(greaterThan, Is.EquivalentTo(new byte[] { 2 }));
-        Assert.That(varGreaterThan, Is.EquivalentTo(new byte[] { 2 }));
+        AssertEx.Equivalent(new byte[] { 2 }, greaterThan);
+        AssertEx.Equivalent(new byte[] { 2 }, varGreaterThan);
 
         var greaterThanOrEqual = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id >= 1).ToArray().Select(o => o.Id);
         var varGreaterThanOrEqual = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id >= one).ToArray().Select(o => o.Id);
-        Assert.That(greaterThanOrEqual, Is.EquivalentTo(new byte[] { 1, 2 }));
-        Assert.That(varGreaterThanOrEqual, Is.EquivalentTo(new byte[] { 1, 2 }));
+        AssertEx.Equivalent(new byte[] { 1, 2 }, greaterThanOrEqual);
+        AssertEx.Equivalent(new byte[] { 1, 2 }, varGreaterThanOrEqual);
 
         var between = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id > 0 && o.Id < 2).ToArray().Select(o => o.Id);
         var varBetween = _realm.All<PrimaryKeyByteObject>().Where(o => o.Id > zero && o.Id < two).ToArray().Select(o => o.Id);
-        Assert.That(between, Is.EquivalentTo(new byte[] { 1 }));
-        Assert.That(varBetween, Is.EquivalentTo(new byte[] { 1 }));
+        AssertEx.Equivalent(new byte[] { 1 }, between);
+        AssertEx.Equivalent(new byte[] { 1 }, varBetween);
     }
 
     [Fact]
@@ -455,8 +455,8 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         // Verify that constants in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == Constants.SixtyThousandConstant).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -464,8 +464,8 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         // Verify that static field in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == Constants.SixtyThousandField).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -473,8 +473,8 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         // Verify that static properties in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == Constants.SixtyThousandProperty).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -484,8 +484,8 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // Verify that instance fields in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == constants.SixtyThousandField).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -495,8 +495,8 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // Verify that instance properties in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == constants.SixtyThousandProperty).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -506,8 +506,8 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // Verify that nested instance fields in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == constants.InstanceConstants.SixtyThousandField).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -517,8 +517,8 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // Verify that nested instance properties in LINQ work
         var equality = _realm.All<Person>().Where(p => p.Salary == constants.InstanceConstants.SixtyThousandProperty).ToArray();
-        Assert.That(equality.Length, Is.EqualTo(1));
-        Assert.That(equality[0].FullName, Is.EqualTo("John Doe"));
+        Assert.Equal(1, equality.Length);
+        Assert.Equal("John Doe", equality[0].FullName);
     }
 
     [Fact]
@@ -560,20 +560,18 @@ public class SimpleLINQtests : PeopleTestsBase
         });
 
         var rexOwners = _realm.All<Owner>().Where(o => o.TopDog == rex);
-        Assert.That(rexOwners.Count(), Is.EqualTo(2));
+        Assert.Equal(2, rexOwners.Count());
 
         var sharoOwners = _realm.All<Owner>().Where(o => o.TopDog != rex);
-        Assert.That(sharoOwners.Count(), Is.EqualTo(1));
-        Assert.That(sharoOwners.Single().Name, Is.EqualTo("Ivan"));
+        Assert.Equal(1, sharoOwners.Count());
+        Assert.Equal("Ivan", sharoOwners.Single().Name);
     }
 
     [Fact]
     public void SearchComparingObjects_WhenObjectIsUnmanaged_ShouldFail()
     {
         var rex = new Dog { Name = "Rex" };
-        Assert.That(
-            () => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray(),
-            Throws.TypeOf<NotSupportedException>().And.Message.Contains("should be a managed RealmObjectBase"));
+        Assert.Contains("should be a managed RealmObjectBase", Assert.Throws<NotSupportedException>(() => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -585,18 +583,14 @@ public class SimpleLINQtests : PeopleTestsBase
             _realm.Add(rex);
         });
 
-        Assert.That(
-            () => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray(),
-            Throws.Nothing);
+        Assert.Null(Record.Exception(() => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray()));
 
         _realm.Write(() =>
         {
             _realm.Remove(rex);
         });
 
-        Assert.That(
-            () => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray(),
-            Throws.TypeOf<NotSupportedException>().And.Message.Contains("should be a managed RealmObjectBase"));
+        Assert.Contains("should be a managed RealmObjectBase", Assert.Throws<NotSupportedException>(() => _realm.All<Owner>().Where(o => o.TopDog == rex).ToArray()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -606,43 +600,43 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // case sensitive
         var equalequal_patrick = _realm.All<Person>().Where(p => p.FirstName == "patrick").Count();
-        Assert.That(equalequal_patrick, Is.EqualTo(2));
+        Assert.Equal(2, equalequal_patrick);
 
         // case sensitive
         var notequal_patrick = _realm.All<Person>().Where(p => p.FirstName != "patrick").Count();
-        Assert.That(notequal_patrick, Is.EqualTo(1));
+        Assert.Equal(1, notequal_patrick);
 
         // case sensitive
         var equals_patrick = _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick")).Count();
-        Assert.That(equals_patrick, Is.EqualTo(2));
+        Assert.Equal(2, equals_patrick);
 
         // case sensitive
         var notequals_patrick = _realm.All<Person>().Where(p => !p.FirstName!.Equals("patrick")).Count();
-        Assert.That(notequals_patrick, Is.EqualTo(1));
+        Assert.Equal(1, notequals_patrick);
 
         // ignore case
         var equals_ignorecase_patrick = _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.OrdinalIgnoreCase)).Count();
-        Assert.That(equals_ignorecase_patrick, Is.EqualTo(3));
+        Assert.Equal(3, equals_ignorecase_patrick);
 
         // ignore case
         var notequals_ignorecase_patrick = _realm.All<Person>().Where(p => !p.FirstName!.Equals("patrick", StringComparison.OrdinalIgnoreCase)).Count();
-        Assert.That(notequals_ignorecase_patrick, Is.EqualTo(0));
+        Assert.Equal(0, notequals_ignorecase_patrick);
 
         // case sensitive
         var equals_ordinal_patrick = _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.Ordinal)).Count();
-        Assert.That(equals_ordinal_patrick, Is.EqualTo(2));
+        Assert.Equal(2, equals_ordinal_patrick);
 
         // case sensitive
         var equals_ordinal_Patrick = _realm.All<Person>().Where(p => p.FirstName!.Equals("Patrick", StringComparison.Ordinal)).Count();
-        Assert.That(equals_ordinal_Patrick, Is.EqualTo(0));
+        Assert.Equal(0, equals_ordinal_Patrick);
 
         // case sensitive
         var equals_ordinal_patRick = _realm.All<Person>().Where(p => p.FirstName!.Equals("patRick", StringComparison.Ordinal)).Count();
-        Assert.That(equals_ordinal_patRick, Is.EqualTo(1));
+        Assert.Equal(1, equals_ordinal_patRick);
 
         // case sensitive
         var notequals_ordinal_patrick = _realm.All<Person>().Where(p => !p.FirstName!.Equals("patrick", StringComparison.Ordinal)).Count();
-        Assert.That(notequals_ordinal_patrick, Is.EqualTo(1));
+        Assert.Equal(1, notequals_ordinal_patrick);
     }
 
     [Fact]
@@ -652,15 +646,15 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // case sensitive
         var startswith_patr = _realm.All<Person>().Where(p => p.FirstName!.StartsWith("patr")).Count();
-        Assert.That(startswith_patr, Is.EqualTo(2));
+        Assert.Equal(2, startswith_patr);
 
         // case sensitive
         var startswith_ordinal_patr = _realm.All<Person>().Where(p => p.FirstName!.StartsWith("patr", StringComparison.Ordinal)).Count();
-        Assert.That(startswith_ordinal_patr, Is.EqualTo(2));
+        Assert.Equal(2, startswith_ordinal_patr);
 
         // ignore case
         var startswith_ignorecase_patr = _realm.All<Person>().Where(p => p.FirstName!.StartsWith("patr", StringComparison.OrdinalIgnoreCase)).Count();
-        Assert.That(startswith_ignorecase_patr, Is.EqualTo(3));
+        Assert.Equal(3, startswith_ignorecase_patr);
     }
 
     [Fact]
@@ -670,15 +664,15 @@ public class SimpleLINQtests : PeopleTestsBase
 
         // case sensitive
         var endswith_rick = _realm.All<Person>().Where(p => p.FirstName!.EndsWith("rick")).Count();
-        Assert.That(endswith_rick, Is.EqualTo(2));
+        Assert.Equal(2, endswith_rick);
 
         // case sensitive
         var endswith_ordinal_rick = _realm.All<Person>().Where(p => p.FirstName!.EndsWith("rick", StringComparison.Ordinal)).Count();
-        Assert.That(endswith_ordinal_rick, Is.EqualTo(2));
+        Assert.Equal(2, endswith_ordinal_rick);
 
         // ignore case
         var endswith_ignorecase_rick = _realm.All<Person>().Where(p => p.FirstName!.EndsWith("rick", StringComparison.OrdinalIgnoreCase)).Count();
-        Assert.That(endswith_ignorecase_rick, Is.EqualTo(3));
+        Assert.Equal(3, endswith_ignorecase_rick);
     }
 
     [Fact]
@@ -687,16 +681,16 @@ public class SimpleLINQtests : PeopleTestsBase
         MakeThreePatricks();
 
         // case sensitive
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName!.Contains("atri")).Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName!.Contains("atri")).ToArray().Length, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<Person>().Where(p => p.FirstName!.Contains("atri")).Count());
+        Assert.Equal(2, _realm.All<Person>().Where(p => p.FirstName!.Contains("atri")).ToArray().Length);
 
         // case sensitive
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.Ordinal)).Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.Ordinal)).ToArray().Length, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.Ordinal)).Count());
+        Assert.Equal(2, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.Ordinal)).ToArray().Length);
 
         // ignore case
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.OrdinalIgnoreCase)).Count(), Is.EqualTo(3));
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.OrdinalIgnoreCase)).ToArray().Length, Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.OrdinalIgnoreCase)).Count());
+        Assert.Equal(3, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.OrdinalIgnoreCase)).ToArray().Length);
     }
 
     [Fact]
@@ -707,16 +701,16 @@ public class SimpleLINQtests : PeopleTestsBase
         var searchString = "atri";
 
         // case sensitive
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName!.Contains(searchString)).Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName!.Contains(searchString)).ToArray().Length, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<Person>().Where(p => p.FirstName!.Contains(searchString)).Count());
+        Assert.Equal(2, _realm.All<Person>().Where(p => p.FirstName!.Contains(searchString)).ToArray().Length);
 
         // case sensitive
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.Ordinal)).Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.Ordinal)).ToArray().Length, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.Ordinal)).Count());
+        Assert.Equal(2, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.Ordinal)).ToArray().Length);
 
         // ignore case
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.OrdinalIgnoreCase)).Count(), Is.EqualTo(3));
-        Assert.That(_realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.OrdinalIgnoreCase)).ToArray().Length, Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.OrdinalIgnoreCase)).Count());
+        Assert.Equal(3, _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, searchString, StringComparison.OrdinalIgnoreCase)).ToArray().Length);
     }
 
     [Fact]
@@ -724,40 +718,40 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         MakeThreePatricks();
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.CurrentCulture)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.CurrentCultureIgnoreCase)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.InvariantCulture)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.Equals("patrick", StringComparison.InvariantCultureIgnoreCase)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.StartsWith("pat", StringComparison.CurrentCulture)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => p.FirstName!.EndsWith("rick", StringComparison.CurrentCulture)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
 
-        Assert.That(() =>
+        Assert.Throws<NotSupportedException>(() =>
         {
             _realm.All<Person>().Where(p => QueryMethods.Contains(p.FirstName, "atri", StringComparison.CurrentCulture)).Count();
-        }, Throws.TypeOf<NotSupportedException>());
+        });
     }
 
     [Theory]
@@ -771,17 +765,17 @@ public class SimpleLINQtests : PeopleTestsBase
 
         if (expected)
         {
-            Assert.That(regularQuery.Count(), Is.EqualTo(1));
-            Assert.That(regularQuery.Single().Id, Is.EqualTo(1));
+            Assert.Equal(1, regularQuery.Count());
+            Assert.Equal(1, regularQuery.Single().Id);
 
-            Assert.That(negatedQuery.Count(), Is.EqualTo(0));
+            Assert.Equal(0, negatedQuery.Count());
         }
         else
         {
-            Assert.That(regularQuery.Count(), Is.EqualTo(0));
+            Assert.Equal(0, regularQuery.Count());
 
-            Assert.That(negatedQuery.Count(), Is.EqualTo(1));
-            Assert.That(negatedQuery.Single().Id, Is.EqualTo(1));
+            Assert.Equal(1, negatedQuery.Count());
+            Assert.Equal(1, negatedQuery.Single().Id);
         }
     }
 
@@ -832,18 +826,18 @@ public class SimpleLINQtests : PeopleTestsBase
     [Fact]
     public void AnySucceeds()
     {
-        Assert.That(_realm.All<Person>().Where(p => p.Latitude > 50).Any());
-        Assert.That(_realm.All<Person>().Where(p => p.Score > 0).Any());
-        Assert.That(_realm.All<Person>().Where(p => p.IsInteresting == false).Any());
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName == "John").Any());
+        Assert.True(_realm.All<Person>().Where(p => p.Latitude > 50).Any());
+        Assert.True(_realm.All<Person>().Where(p => p.Score > 0).Any());
+        Assert.True(_realm.All<Person>().Where(p => p.IsInteresting == false).Any());
+        Assert.True(_realm.All<Person>().Where(p => p.FirstName == "John").Any());
     }
 
     [Fact]
     public void AnyFails()
     {
-        Assert.That(_realm.All<Person>().Where(p => p.Latitude > 100).Any(), Is.False);
-        Assert.That(_realm.All<Person>().Where(p => p.Score > 50000).Any(), Is.False);
-        Assert.That(_realm.All<Person>().Where(p => p.FirstName == "Samantha").Any(), Is.False);
+        Assert.False(_realm.All<Person>().Where(p => p.Latitude > 100).Any());
+        Assert.False(_realm.All<Person>().Where(p => p.Score > 50000).Any());
+        Assert.False(_realm.All<Person>().Where(p => p.FirstName == "Samantha").Any());
     }
 
     [Fact]
@@ -867,36 +861,36 @@ public class SimpleLINQtests : PeopleTestsBase
     public void SingleWorks()
     {
         var s0 = _realm.All<Person>().Single(p => p.Longitude < -70.0 && p.Longitude > -90.0);
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).Single();
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().Single(p => p.FirstName == "Peter");
-        Assert.That(s2.FirstName, Is.EqualTo("Peter"));
+        Assert.Equal("Peter", s2.FirstName);
     }
 
     [Fact]
     public void SingleOrDefaultWorks()
     {
         var s0 = _realm.All<Person>().SingleOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).SingleOrDefault()!;
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().SingleOrDefault(p => p.FirstName == "Peter")!;
-        Assert.That(s2.FirstName, Is.EqualTo("Peter"));
+        Assert.Equal("Peter", s2.FirstName);
     }
 
     [Fact]
     public void SingleOrDefaultReturnsDefault()
     {
         var expectedDef = _realm.All<Person>().SingleOrDefault(p => p.FirstName == "Zaphod");
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
 
         expectedDef = _realm.All<Person>().Where(p => p.FirstName == "Just Some Guy").SingleOrDefault();
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
     }
 
     [Fact]
@@ -911,43 +905,43 @@ public class SimpleLINQtests : PeopleTestsBase
     public void FirstWorks()
     {
         var s0 = _realm.All<Person>().First(p => p.Longitude < -70.0 && p.Longitude > -90.0);
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).First();
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().First(p => p.FirstName == "John");
-        Assert.That(s2.FirstName, Is.EqualTo("John"));
+        Assert.Equal("John", s2.FirstName);
     }
 
     [Fact]
     public void FirstOrDefaultWorks()
     {
         var s0 = _realm.All<Person>().FirstOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).FirstOrDefault()!;
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().FirstOrDefault(p => p.FirstName == "John")!;
-        Assert.That(s2.FirstName, Is.EqualTo("John"));
+        Assert.Equal("John", s2.FirstName);
     }
 
     [Fact]
     public void FirstOrDefaultReturnsDefault()
     {
         var expectedDef = _realm.All<Person>().FirstOrDefault(p => p.FirstName == "Zaphod");
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
 
         expectedDef = _realm.All<Person>().Where(p => p.FirstName == "Just Some Guy").FirstOrDefault();
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
 
         expectedDef = _realm.All<Person>()
                             .Where(p => p.FirstName == "Just Some Guy")
                             .OrderByDescending(p => p.FirstName)
                             .FirstOrDefault();
 
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
     }
 
     [Fact]
@@ -962,36 +956,36 @@ public class SimpleLINQtests : PeopleTestsBase
     public void LastWorks()
     {
         var s0 = _realm.All<Person>().Last(p => p.Longitude < -70.0 && p.Longitude > -90.0);
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));  // Last same as First when one match
+        Assert.Equal("john@doe.com", s0.Email);  // Last same as First when one match
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).Last();
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().Last(p => p.FirstName == "John");
-        Assert.That(s2.FirstName, Is.EqualTo("John"));  // order not guaranteed in two items but know they match this
+        Assert.Equal("John", s2.FirstName);  // order not guaranteed in two items but know they match this
     }
 
     [Fact]
     public void LastOrDefaultWorks()
     {
         var s0 = _realm.All<Person>().LastOrDefault(p => p.Longitude < -70.0 && p.Longitude > -90.0)!;
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));  // Last same as First when one match
+        Assert.Equal("john@doe.com", s0.Email);  // Last same as First when one match
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).LastOrDefault()!;
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().LastOrDefault(p => p.FirstName == "John")!;
-        Assert.That(s2.FirstName, Is.EqualTo("John"));  // order not guaranteed in two items but know they match this
+        Assert.Equal("John", s2.FirstName);  // order not guaranteed in two items but know they match this
     }
 
     [Fact]
     public void LastOrDefaultReturnsDefault()
     {
         var expectedDef = _realm.All<Person>().LastOrDefault(p => p.FirstName == "Zaphod");
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
 
         expectedDef = _realm.All<Person>().Where(p => p.FirstName == "Just Some Guy").LastOrDefault();
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
     }
 
     [Fact]
@@ -1008,39 +1002,39 @@ public class SimpleLINQtests : PeopleTestsBase
     public void ElementAtInRange()
     {
         var s0 = _realm.All<Person>().Where(p => p.Longitude < -70.0 && p.Longitude > -90.0).ElementAt(0);
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).ElementAt(0);
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().Where(p => p.FirstName == "John").ElementAt(1);
-        Assert.That(s2.FirstName, Is.EqualTo("John"));
+        Assert.Equal("John", s2.FirstName);
 
         var s3 = _realm.All<Person>().ElementAt(2);
-        Assert.That(s3.FirstName, Is.EqualTo("Peter"));
+        Assert.Equal("Peter", s3.FirstName);
     }
 
     [Fact]
     public void ElementAtOrDefaultInRange()
     {
         var s0 = _realm.All<Person>().Where(p => p.Longitude < -70.0 && p.Longitude > -90.0).ElementAtOrDefault(0)!;
-        Assert.That(s0.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s0.Email);
 
         var s1 = _realm.All<Person>().Where(p => p.Score == 100.0f).ElementAtOrDefault(0)!;
-        Assert.That(s1.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", s1.Email);
 
         var s2 = _realm.All<Person>().Where(p => p.FirstName == "John").ElementAtOrDefault(1)!;
-        Assert.That(s2.FirstName, Is.EqualTo("John"));
+        Assert.Equal("John", s2.FirstName);
 
         var s3 = _realm.All<Person>().ElementAtOrDefault(2)!;
-        Assert.That(s3.FirstName, Is.EqualTo("Peter"));
+        Assert.Equal("Peter", s3.FirstName);
     }
 
     [Fact]
     public void ElementAtOrDefaultReturnsDefault()
     {
         var expectedDef = _realm.All<Person>().Where(p => p.FirstName == "Just Some Guy").ElementAtOrDefault(0);
-        Assert.That(expectedDef, Is.Null);
+        Assert.Null(expectedDef);
     }
 
     [Fact]
@@ -1048,9 +1042,9 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var query = _realm.All<Person>().OrderByDescending(p => p.FirstName).ThenBy(p => p.LastName);
         var arr = query.ToArray();
-        Assert.That(query.ElementAt(0).FullName, Is.EqualTo(arr[0].FullName));
-        Assert.That(query.ElementAt(1).FullName, Is.EqualTo(arr[1].FullName));
-        Assert.That(query.ElementAt(2).FullName, Is.EqualTo(arr[2].FullName));
+        Assert.Equal(arr[0].FullName, query.ElementAt(0).FullName);
+        Assert.Equal(arr[1].FullName, query.ElementAt(1).FullName);
+        Assert.Equal(arr[2].FullName, query.ElementAt(2).FullName);
     }
 
     [Fact]
@@ -1058,9 +1052,9 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var query = _realm.All<Person>().Filter("TRUEPREDICATE SORT(FirstName DESC, LastName ASC)");
         var arr = query.ToArray();
-        Assert.That(query.ElementAt(0).FullName, Is.EqualTo(arr[0].FullName));
-        Assert.That(query.ElementAt(1).FullName, Is.EqualTo(arr[1].FullName));
-        Assert.That(query.ElementAt(2).FullName, Is.EqualTo(arr[2].FullName));
+        Assert.Equal(arr[0].FullName, query.ElementAt(0).FullName);
+        Assert.Equal(arr[1].FullName, query.ElementAt(1).FullName);
+        Assert.Equal(arr[2].FullName, query.ElementAt(2).FullName);
     }
 
     [Fact]
@@ -1068,9 +1062,9 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var johnScorer = moderateScorers.Where(p => p.FirstName == "John").First();
-        Assert.That(johnScorer, Is.Not.Null);
-        Assert.That(johnScorer.Score, Is.EqualTo(100.0f));
-        Assert.That(johnScorer.FullName, Is.EqualTo("John Doe"));
+        Assert.NotNull(johnScorer);
+        Assert.Equal(100.0f, johnScorer.Score);
+        Assert.Equal("John Doe", johnScorer.FullName);
     }
 
     [Fact]
@@ -1078,9 +1072,9 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var johnScorer = moderateScorers.First(p => p.FirstName == "John");
-        Assert.That(johnScorer, Is.Not.Null);
-        Assert.That(johnScorer.Score, Is.EqualTo(100.0f));
-        Assert.That(johnScorer.FullName, Is.EqualTo("John Doe"));
+        Assert.NotNull(johnScorer);
+        Assert.Equal(100.0f, johnScorer.Score);
+        Assert.Equal("John Doe", johnScorer.FullName);
     }
 
     [Fact]
@@ -1088,7 +1082,7 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var hasJohn = moderateScorers.Where(p => p.FirstName == "John").Any();
-        Assert.That(hasJohn, Is.True);
+        Assert.True(hasJohn);
     }
 
     [Fact]
@@ -1096,7 +1090,7 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var hasJohnSmith = moderateScorers.Where(p => p.LastName == "Smith").Any();
-        Assert.That(hasJohnSmith, Is.False);
+        Assert.False(hasJohnSmith);
     }
 
     [Fact]
@@ -1104,7 +1098,7 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var hasJohn = moderateScorers.Any(p => p.FirstName == "John");
-        Assert.That(hasJohn, Is.True);
+        Assert.True(hasJohn);
     }
 
     [Fact]
@@ -1112,7 +1106,7 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var moderateScorers = _realm.All<Person>().Where(p => p.Score >= 20.0f && p.Score <= 100.0f);
         var hasJohnSmith = moderateScorers.Any(p => p.LastName == "Smith");
-        Assert.That(hasJohnSmith, Is.False);
+        Assert.False(hasJohnSmith);
     }
 
     #region [MapTo] Test cases
@@ -1122,8 +1116,8 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var objs = MakeThreeMappedObjects();
 
-        Assert.That(objs.Count(o => o.Name!.StartsWith("p", StringComparison.OrdinalIgnoreCase)), Is.EqualTo(2));
-        Assert.That(objs.Count(o => o.Id > 2), Is.EqualTo(1));
+        Assert.Equal(2, objs.Count(o => o.Name!.StartsWith("p", StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(1, objs.Count(o => o.Id > 2));
     }
 
     [Fact]
@@ -1133,11 +1127,11 @@ public class SimpleLINQtests : PeopleTestsBase
 
         var objsById = objs.OrderByDescending(o => o.Id).ToArray().Select(o => o.Id);
 
-        Assert.That(objsById, Is.EqualTo(new[] { 3, 2, 1 }));
+        Assert.Equal(new[] { 3, 2, 1 }, objsById);
 
         var objsByName = objs.OrderBy(o => o.Name).ToArray().Select(o => o.Id);
 
-        Assert.That(objsByName, Is.EqualTo(new[] { 3, 2, 1 }));
+        Assert.Equal(new[] { 3, 2, 1 }, objsByName);
     }
 
     [Fact]
@@ -1174,31 +1168,31 @@ public class SimpleLINQtests : PeopleTestsBase
                                 .Where(o => o.NormalLink == first)
                                 .ToArray()
                                 .Select(n => n.Id);
-        Assert.That(normalLinks, Is.EquivalentTo(new[] { 2, 3 }));
+        AssertEx.Equivalent(new[] { 2, 3 }, normalLinks);
 
         var mappedLinks = _realm.All<RemappedTypeObject>()
                                 .Where(o => o.MappedLink == first)
                                 .ToArray()
                                 .Select(n => n.Id);
-        Assert.That(mappedLinks, Is.EquivalentTo(new[] { 2, 3 }));
+        AssertEx.Equivalent(new[] { 2, 3 }, mappedLinks);
 
         var mappedLinksAndStringValue = _realm.All<RemappedTypeObject>()
                                               .Where(o => o.MappedLink == first && o.StringValue!.StartsWith("2"))
                                               .ToArray()
                                               .Select(n => n.Id);
-        Assert.That(mappedLinksAndStringValue, Is.EquivalentTo(new[] { 2 }));
+        AssertEx.Equivalent(new[] { 2 }, mappedLinksAndStringValue);
 
         var normalBacklinks = first.NormalBacklink
                                    .Where(m => m.StringValue!.StartsWith("2"))
                                    .ToArray()
                                    .Select(n => n.Id);
-        Assert.That(normalBacklinks, Is.EquivalentTo(new[] { 2 }));
+        AssertEx.Equivalent(new[] { 2 }, normalBacklinks);
 
         var mappedBacklinks = first.MappedBacklink
                                    .Where(m => m.StringValue!.StartsWith("3"))
                                    .ToArray()
                                    .Select(n => n.Id);
-        Assert.That(mappedBacklinks, Is.EquivalentTo(new[] { 3 }));
+        AssertEx.Equivalent(new[] { 3 }, mappedBacklinks);
     }
 
     #endregion
@@ -1228,15 +1222,15 @@ public class SimpleLINQtests : PeopleTestsBase
                                 .Where(x => x.TopDog == null)
                                 .ToArray();
 
-        Assert.That(nullTopDogs.Length, Is.EqualTo(1));
-        Assert.That(nullTopDogs.Single(), Is.EqualTo(ivar));
+        Assert.Equal(1, nullTopDogs.Length);
+        Assert.Equal(ivar, nullTopDogs.Single());
 
         var notNullTopDogs = _realm.All<Owner>()
                                    .Where(x => x.TopDog != null)
                                    .ToArray();
 
-        Assert.That(notNullTopDogs.Length, Is.EqualTo(1));
-        Assert.That(notNullTopDogs.Single(), Is.Not.EqualTo(ivar));
+        Assert.Equal(1, notNullTopDogs.Length);
+        Assert.NotEqual(ivar, notNullTopDogs.Single());
     }
 
     [Fact]
@@ -1253,12 +1247,12 @@ public class SimpleLINQtests : PeopleTestsBase
         });
 
         var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
-        Assert.That(query.IndexOf(item1), Is.Zero);
-        Assert.That(query.IndexOf(item2), Is.EqualTo(1));
+        Assert.Equal(0, query.IndexOf(item1));
+        Assert.Equal(1, query.IndexOf(item2));
 
         var sortedQuery = _realm.All<IntPrimaryKeyWithValueObject>().OrderBy(i => i.StringValue).AsRealmCollection();
-        Assert.That(sortedQuery.IndexOf(item2), Is.Zero);
-        Assert.That(sortedQuery.IndexOf(item1), Is.EqualTo(1));
+        Assert.Equal(0, sortedQuery.IndexOf(item2));
+        Assert.Equal(1, sortedQuery.IndexOf(item1));
     }
 
     [Fact]
@@ -1266,7 +1260,7 @@ public class SimpleLINQtests : PeopleTestsBase
     {
         var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
         var nonManagedItem = new IntPrimaryKeyWithValueObject();
-        Assert.That(query.IndexOf(nonManagedItem), Is.EqualTo(-1));
+        Assert.Equal(-1, query.IndexOf(nonManagedItem));
     }
 
     [Fact]
@@ -1281,21 +1275,21 @@ public class SimpleLINQtests : PeopleTestsBase
         });
 
         var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
-        Assert.That(() => query.IndexOf(otherRealmItem), Throws.InstanceOf<RealmObjectManagedByAnotherRealmException>());
+        Assert.ThrowsAny<RealmObjectManagedByAnotherRealmException>(() => query.IndexOf(otherRealmItem));
     }
 
     [Fact]
     public void Queryable_IndexOf_WhenNull_ShouldNotThrow()
     {
         var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
-        Assert.That(query.IndexOf(null), Is.EqualTo(-1));
+        Assert.Equal(-1, query.IndexOf(null));
     }
 
     [Fact]
     public void Queryable_IndexOf_WhenDifferentType_ShouldThrow()
     {
         var query = _realm.All<IntPrimaryKeyWithValueObject>().AsRealmCollection();
-        Assert.That(() => query.IndexOf(123), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => query.IndexOf(123));
     }
 
     [Fact]
@@ -1304,7 +1298,7 @@ public class SimpleLINQtests : PeopleTestsBase
         var query = _realm.All<IntPrimaryKeyWithValueObject>().Where(o => QueryMethods.Contains(o.StringValue, "foo", StringComparison.OrdinalIgnoreCase));
         var description = query.ToString();
 
-        Assert.That(description, Does.Contain("StringValue CONTAINS[c] \"foo\""));
+        Assert.Contains("StringValue CONTAINS[c] \"foo\"", description, StringComparison.Ordinal);
     }
 
     private IQueryable<RemappedPropertiesObject> MakeThreeMappedObjects()

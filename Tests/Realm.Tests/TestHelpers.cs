@@ -107,7 +107,7 @@ public static class TestHelpers
 
         await WaitUntilReferencesAreCollected(10000, references);
 
-        Assert.That(references.All(r => !r.IsAlive), "Expected all references to be GC-ed within 10 seconds but they weren't");
+        Assert.True(references.All(r => !r.IsAlive), "Expected all references to be GC-ed within 10 seconds but they weren't");
     }
 
     public static async Task WaitUntilReferencesAreCollected(int milliseconds, params WeakReference[] references)
@@ -146,7 +146,7 @@ public static class TestHelpers
             (preserver, reference) = func();
             await WaitUntilReferencesAreCollected(2000, reference);
 
-            Assert.That(reference.IsAlive, "Preserver hasn't been disposed so expected object to still be alive.");
+            Assert.True(reference.IsAlive, "Preserver hasn't been disposed so expected object to still be alive.");
 
             assertReferenceIsAlive?.Invoke((preserver, reference));
 
@@ -161,8 +161,8 @@ public static class TestHelpers
 
         await WaitUntilReferencesAreCollected(10000, reference, preserverReference);
 
-        Assert.That(preserverReference.IsAlive, Is.False, "Expected the preserver instance to be GC-ed but it wasn't.");
-        Assert.That(reference.IsAlive, Is.False, "Expected object to be GC-ed but it wasn't.");
+        Assert.False(preserverReference.IsAlive, "Expected the preserver instance to be GC-ed but it wasn't.");
+        Assert.False(reference.IsAlive, "Expected object to be GC-ed but it wasn't.");
     }
 
     public static bool IsAOTTarget;
@@ -171,7 +171,7 @@ public static class TestHelpers
     {
         if (IsAOTTarget)
         {
-            Xunit.Assert.Skip(message);
+            Assert.Skip(message);
         }
     }
 
@@ -258,7 +258,7 @@ public static class TestHelpers
     public static async Task<T> WaitForNonNullObjectAsync<T>(Func<Task<T?>> producer)
     {
         var value = await WaitForConditionAsync(producer, v => Task.FromResult(v != null));
-        Assert.That(value, Is.Not.Null);
+        Assert.NotNull(value);
         return value!;
     }
 
@@ -376,7 +376,7 @@ public static class TestHelpers
 
     public static void AssertRegex(string testString, Regex regex)
     {
-        Assert.That(regex.IsMatch(testString), $"Expected {testString} to match {regex}");
+        Assert.True(regex.IsMatch(testString), $"Expected {testString} to match {regex}");
     }
 
     public static void AssertMatchesBsonDocument(BsonDocument? actual, IRealmObjectBase? expected, string? message = null,
@@ -386,15 +386,15 @@ public static class TestHelpers
 
         if (expected is null)
         {
-            Assert.That(actual, Is.Null, $"Expected {actual} to be null {locationString}");
+            Assert.True(actual is null, $"Expected {actual} to be null {locationString}");
             return;
         }
         else
         {
-            Assert.That(actual, Is.Not.Null, $"Expected {actual} to not be null {locationString}");
+            Assert.True(actual is not null, $"Expected {actual} to not be null {locationString}");
         }
 
-        Assert.That(expected.ObjectSchema, Is.Not.Null, $"This method should only be used with SG-generated classes, but the ObjectSchema was null {locationString}");
+        Assert.True(expected.ObjectSchema is not null, $"This method should only be used with SG-generated classes, but the ObjectSchema was null {locationString}");
 
         foreach (var prop in expected.ObjectSchema!)
         {
@@ -432,7 +432,7 @@ public static class TestHelpers
                         var stringKey = (string)type.GetProperty("Key")!.GetValue(item)!;
                         var expectedValue = type.GetProperty("Value")!.GetValue(item)!;
 
-                        Assert.That(asDictionary.Contains(stringKey), Is.True);
+                        Assert.True(asDictionary.Contains(stringKey));
 
                         var actualValue = asDictionary[stringKey];
 
@@ -452,7 +452,7 @@ public static class TestHelpers
                 var expectedProp = expected.GetProperty<IRealmObjectBase>(prop);
                 if (value.BsonType == BsonType.Null)
                 {
-                    Assert.That(expectedProp, Is.Null);
+                    Assert.Null(expectedProp);
                 }
                 else if (expectedProp is IEmbeddedObject)
                 {
@@ -545,19 +545,19 @@ public static class TestHelpers
 
         if (expected is null)
         {
-            Assert.That(actual, Is.Null, $"Expected {actual} to be null {locationString}");
+            Assert.True(actual is null, $"Expected {actual} to be null {locationString}");
         }
         else
         {
-            Assert.That(actual, Is.Not.Null, $"Expected {actual} to not be null {locationString}");
+            Assert.True(actual is not null, $"Expected {actual} to not be null {locationString}");
         }
 
         if (expected is IRealmObjectBase robjExpected)
         {
-            Assert.That(robjExpected.ObjectSchema, Is.Not.Null, $"This method should only be used with SG-generated classes, but the ObjectSchema was null {locationString}");
+            Assert.True(robjExpected.ObjectSchema is not null, $"This method should only be used with SG-generated classes, but the ObjectSchema was null {locationString}");
 
             var robjActual = actual as IRealmObjectBase;
-            Assert.That(robjActual, Is.Not.Null, $"Expected {actual} to be a RealmObject {locationString}");
+            Assert.True(robjActual is not null, $"Expected {actual} to be a RealmObject {locationString}");
             foreach (var prop in robjExpected.ObjectSchema!.Where(p => !p.Type.IsComputed()))
             {
                 var expectedProp = robjExpected.GetProperty<object?>(prop);
@@ -568,12 +568,12 @@ public static class TestHelpers
         }
         else if (expected is IEnumerable enumerableExpected and not string and not byte[])
         {
-            Assert.That(actual is IEnumerable, $"Expected {actual} to be a collection {locationString}");
-            Assert.That(actual, Is.EquivalentTo(enumerableExpected).Using((object a, object e) => AreValuesEqual(a, e)), $"Expected collections to match {locationString}");
+            Assert.True(actual is IEnumerable, $"Expected {actual} to be a collection {locationString}");
+            AssertEx.Equivalent(enumerableExpected.Cast<object?>(), ((IEnumerable)actual!).Cast<object?>(), (e, a) => AreValuesEqual(a, e));
         }
         else
         {
-            Assert.That(AreValuesEqual(actual, expected), $"Expected {actual} to equal {expected} {locationString}");
+            Assert.True(AreValuesEqual(actual, expected), $"Expected {actual} to equal {expected} {locationString}");
         }
     }
 

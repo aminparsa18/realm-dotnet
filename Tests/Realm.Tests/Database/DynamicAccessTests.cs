@@ -21,7 +21,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Microsoft.CSharp.RuntimeBinder;
 using MongoDB.Bson;
-using NUnit.Framework.Constraints;
 using Realms.Dynamic;
 using Realms.Exceptions;
 using Realms.Helpers;
@@ -62,7 +61,14 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() =>
             {
                 var ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
-                Assert.That(ato, isDynamic ? (IResolveConstraint)Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
+                if (isDynamic)
+                {
+                    Assert.IsAssignableFrom<DynamicRealmObject>(ato);
+                }
+                else
+                {
+                    Assert.IsAssignableFrom<AllTypesObject>(ato);
+                }
 
                 ato.DynamicApi.Set(nameof(AllTypesObject.CharProperty), 'F');
                 ato.DynamicApi.Set(nameof(AllTypesObject.NullableCharProperty), 'o');
@@ -71,14 +77,21 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That(allTypesObject.DynamicApi.Get<char>(nameof(AllTypesObject.CharProperty)), Is.EqualTo('F'));
-            Assert.That(allTypesObject.DynamicApi.Get<char?>(nameof(AllTypesObject.NullableCharProperty)), Is.EqualTo('o'));
-            Assert.That(allTypesObject.DynamicApi.Get<string>(nameof(AllTypesObject.StringProperty)), Is.EqualTo("o"));
+            Assert.Equal('F', allTypesObject.DynamicApi.Get<char>(nameof(AllTypesObject.CharProperty)));
+            Assert.Equal('o', allTypesObject.DynamicApi.Get<char?>(nameof(AllTypesObject.NullableCharProperty)));
+            Assert.Equal("o", allTypesObject.DynamicApi.Get<string>(nameof(AllTypesObject.StringProperty)));
 
             var dynamicAto = realm.Write(() =>
             {
                 dynamic ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
-                Assert.That(ato, isDynamic ? (IResolveConstraint)Is.InstanceOf<DynamicRealmObject>() : Is.InstanceOf<AllTypesObject>());
+                if (isDynamic)
+                {
+                    Assert.IsAssignableFrom<DynamicRealmObject>(ato);
+                }
+                else
+                {
+                    Assert.IsAssignableFrom<AllTypesObject>(ato);
+                }
 
                 ato.CharProperty = 'F';
                 ato.NullableCharProperty = 'o';
@@ -87,9 +100,9 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That((char)dynamicAto.CharProperty, Is.EqualTo('F'));
-            Assert.That((char)dynamicAto.NullableCharProperty, Is.EqualTo('o'));
-            Assert.That(dynamicAto.StringProperty, Is.EqualTo("o"));
+            Assert.Equal('F', (char)dynamicAto.CharProperty);
+            Assert.Equal('o', (char)dynamicAto.NullableCharProperty);
+            Assert.Equal("o", dynamicAto.StringProperty);
         });
     }
 
@@ -97,7 +110,7 @@ public class DynamicAccessTests : RealmInstanceTest
     public void DynamicApi_WhenObjectIsUnmanaged_Throws()
     {
         var ato = new AllTypesObject();
-        Assert.That(() => _ = ato.DynamicApi, Throws.TypeOf<NotSupportedException>());
+        Assert.Throws<NotSupportedException>(() => _ = ato.DynamicApi);
     }
 
     [Theory]
@@ -115,7 +128,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 transaction.Commit();
             }
 
-            Assert.That(Operator.Convert<T>(InvokeGetter(allTypesObject, propertyName, isDynamic)), Is.EqualTo(propertyValue));
+            Assert.Equal(propertyValue, Operator.Convert<T>(InvokeGetter(allTypesObject, propertyName, isDynamic)));
         });
     }
 
@@ -136,7 +149,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That(allTypesObject.DynamicApi.Get<RealmValue>(propertyName), Is.EqualTo(realmValue));
+            Assert.Equal(realmValue, allTypesObject.DynamicApi.Get<RealmValue>(propertyName));
         });
     }
 
@@ -155,14 +168,14 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That((T)InvokeGetter(allTypesObject, propertyName, isDynamic), Is.EqualTo(propertyValue));
+            Assert.Equal(propertyValue, (T)InvokeGetter(allTypesObject, propertyName, isDynamic));
 
             realm.Write(() =>
             {
                 InvokeSetter<object>(allTypesObject, propertyName, null, isDynamic);
             });
 
-            Assert.That(InvokeGetter(allTypesObject, propertyName, isDynamic), Is.EqualTo(null));
+            Assert.Null(InvokeGetter(allTypesObject, propertyName, isDynamic));
         });
     }
 
@@ -183,14 +196,14 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That(allTypesObject.DynamicApi.Get<RealmValue>(propertyName), Is.EqualTo(realmValue));
+            Assert.Equal(realmValue, allTypesObject.DynamicApi.Get<RealmValue>(propertyName));
 
             realm.Write(() =>
             {
                 allTypesObject.DynamicApi.Set(propertyName, RealmValue.Null);
             });
 
-            Assert.That(allTypesObject.DynamicApi.Get<object>(propertyName), Is.EqualTo(null));
+            Assert.Null(allTypesObject.DynamicApi.Get<object>(propertyName));
         });
     }
 
@@ -224,7 +237,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That(allTypesObject.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)), Is.EqualTo(rv));
+            Assert.Equal(rv, allTypesObject.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)));
 
             var dynamicAto = realm.Write(() =>
             {
@@ -235,7 +248,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 return ato;
             });
 
-            Assert.That((RealmValue)dynamicAto.RealmValueProperty, Is.EqualTo(rv));
+            Assert.Equal(rv, (RealmValue)dynamicAto.RealmValueProperty);
         });
     }
 
@@ -254,7 +267,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 return (allTypesObject, RealmValue.Object(intObject));
             });
 
-            Assert.That(ato.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)), Is.EqualTo(rv));
+            Assert.Equal(rv, ato.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.RealmValueProperty)));
 
             var (dynamicAto, dynamicRV) = realm.Write(() =>
             {
@@ -267,7 +280,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 return (ato, intObjectRV);
             });
 
-            Assert.That((RealmValue)dynamicAto.RealmValueProperty, Is.EqualTo(dynamicRV));
+            Assert.Equal(dynamicRV, (RealmValue)dynamicAto.RealmValueProperty);
         });
     }
 
@@ -298,8 +311,8 @@ public class DynamicAccessTests : RealmInstanceTest
 
             var value = allTypesObject.DynamicApi.Get<RealmValue>(nameof(AllTypesObject.Int32Property));
 
-            Assert.That(value.Type, Is.EqualTo(RealmValueType.Int));
-            Assert.That(value.AsAny(), Is.EqualTo(123));
+            Assert.Equal(RealmValueType.Int, value.Type);
+            Assert.Equal(123L, value.AsAny());
         });
     }
 
@@ -317,7 +330,7 @@ public class DynamicAccessTests : RealmInstanceTest
 
             var value = allTypesObject.DynamicApi.Get<object>(nameof(AllTypesObject.Int32Property));
 
-            Assert.That(value, Is.EqualTo(123));
+            Assert.Equal(123L, value);
         });
     }
 
@@ -334,10 +347,10 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var longValue = allTypesObject.DynamicApi.Get<long>(nameof(AllTypesObject.Int32Property));
-            Assert.That(longValue, Is.EqualTo(123L));
+            Assert.Equal(123L, longValue);
 
             var shortValue = allTypesObject.DynamicApi.Get<short>(nameof(AllTypesObject.Int32Property));
-            Assert.That(shortValue, Is.EqualTo((short)123));
+            Assert.Equal((short)123, shortValue);
         });
     }
 
@@ -358,9 +371,9 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var intObj = allTypesObject.DynamicApi.Get<IRealmObject>(nameof(ObjectWithObjectProperties.StandaloneObject));
-            Assert.That(intObj, Is.Not.Null);
+            Assert.NotNull(intObj);
 
-            Assert.That(intObj.DynamicApi.Get<long>(nameof(IntPropertyObject.Int)), Is.EqualTo(456));
+            Assert.Equal(456, intObj.DynamicApi.Get<long>(nameof(IntPropertyObject.Int)));
         });
     }
 
@@ -381,9 +394,9 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var intObj = allTypesObject.DynamicApi.Get<IRealmObjectBase>(nameof(ObjectWithObjectProperties.StandaloneObject));
-            Assert.That(intObj, Is.Not.Null);
+            Assert.NotNull(intObj);
 
-            Assert.That(intObj.DynamicApi.Get<long>(nameof(IntPropertyObject.Int)), Is.EqualTo(456));
+            Assert.Equal(456, intObj.DynamicApi.Get<long>(nameof(IntPropertyObject.Int)));
         });
     }
 
@@ -422,9 +435,9 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var intObj = allTypesObject.DynamicApi.Get<IEmbeddedObject>(nameof(ObjectWithObjectProperties.EmbeddedObject));
-            Assert.That(intObj, Is.Not.Null);
+            Assert.NotNull(intObj);
 
-            Assert.That(intObj.DynamicApi.Get<long>(nameof(EmbeddedIntPropertyObject.Int)), Is.EqualTo(456));
+            Assert.Equal(456, intObj.DynamicApi.Get<long>(nameof(EmbeddedIntPropertyObject.Int)));
         });
     }
 
@@ -443,9 +456,9 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var intObj = allTypesObject.DynamicApi.Get<IEmbeddedObject>(nameof(ObjectWithObjectProperties.EmbeddedObject));
-            Assert.That(intObj, Is.Not.Null);
+            Assert.NotNull(intObj);
 
-            Assert.That(intObj.DynamicApi.Get<long>(nameof(EmbeddedIntPropertyObject.Int)), Is.EqualTo(456));
+            Assert.Equal(456, intObj.DynamicApi.Get<long>(nameof(EmbeddedIntPropertyObject.Int)));
         });
     }
 
@@ -486,7 +499,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() => realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<NotSupportedException>(() => allTypesObject.DynamicApi.Get<RealmValue>(nameof(IntPropertyObject.ContainingCollections)))!;
-            Assert.That(ex.Message, Does.Contain("IQueryable<SyncCollectionsObject>").And.Contains("GetBacklinks"));
+            Assert.Contains("IQueryable<SyncCollectionsObject>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("GetBacklinks", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -498,7 +512,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<NotSupportedException>(() => allTypesObject.DynamicApi.Get<RealmValue>(nameof(SyncCollectionsObject.ObjectIdList)))!;
-            Assert.That(ex.Message, Does.Contain("IList<ObjectId>").And.Contains("GetList"));
+            Assert.Contains("IList<ObjectId>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("GetList", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -510,7 +525,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<NotSupportedException>(() => allTypesObject.DynamicApi.Get<RealmValue>(nameof(SyncCollectionsObject.BooleanSet)))!;
-            Assert.That(ex.Message, Does.Contain("ISet<Boolean>").And.Contains("GetSet"));
+            Assert.Contains("ISet<Boolean>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("GetSet", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -522,7 +538,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var allTypesObject = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<NotSupportedException>(() => allTypesObject.DynamicApi.Get<RealmValue>(nameof(SyncCollectionsObject.DecimalDict)))!;
-            Assert.That(ex.Message, Does.Contain("IDictionary<string, Decimal128>").And.Contains("GetDictionary"));
+            Assert.Contains("IDictionary<string, Decimal128>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("GetDictionary", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -581,7 +598,8 @@ public class DynamicAccessTests : RealmInstanceTest
             {
                 var ato = realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId());
                 var ex = Assert.Throws<NotSupportedException>(() => ato.DynamicApi.Set(nameof(IntPropertyObject.ContainingCollections), 123))!;
-                Assert.That(ex.Message, Does.Contain("IQueryable<SyncCollectionsObject>").And.Contains("can't be set directly"));
+                Assert.Contains("IQueryable<SyncCollectionsObject>", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("can't be set directly", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -596,7 +614,8 @@ public class DynamicAccessTests : RealmInstanceTest
                 var ato = realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId());
 
                 var ex = Assert.Throws<NotSupportedException>(() => ato.DynamicApi.Set(nameof(SyncCollectionsObject.ObjectIdList), 123))!;
-                Assert.That(ex.Message, Does.Contain("IList<ObjectId>").And.Contains("can't be set directly"));
+                Assert.Contains("IList<ObjectId>", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("can't be set directly", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -610,7 +629,8 @@ public class DynamicAccessTests : RealmInstanceTest
             {
                 var ato = realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId());
                 var ex = Assert.Throws<NotSupportedException>(() => ato.DynamicApi.Set(nameof(SyncCollectionsObject.BooleanSet), 123))!;
-                Assert.That(ex.Message, Does.Contain("ISet<Boolean>").And.Contains("can't be set directly"));
+                Assert.Contains("ISet<Boolean>", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("can't be set directly", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -624,7 +644,8 @@ public class DynamicAccessTests : RealmInstanceTest
             {
                 var ato = realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId());
                 var ex = Assert.Throws<NotSupportedException>(() => ato.DynamicApi.Set(nameof(SyncCollectionsObject.DecimalDict), 123))!;
-                Assert.That(ex.Message, Does.Contain("IDictionary<string, Decimal128>").And.Contains("can't be set directly"));
+                Assert.Contains("IDictionary<string, Decimal128>", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("can't be set directly", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -639,7 +660,7 @@ public class DynamicAccessTests : RealmInstanceTest
                 var ato = realm.DynamicApi.CreateObject(nameof(AllTypesObject));
 
                 var ex = Assert.Throws<ArgumentException>(() => ato.DynamicApi.Set(nameof(AllTypesObject.RequiredStringProperty), RealmValue.Null))!;
-                Assert.That(ex.Message.Contains("not nullable"));
+                Assert.True(ex.Message.Contains("not nullable"));
             });
         });
     }
@@ -667,7 +688,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentException>(() => obj.DynamicApi.GetBacklinks(nameof(IntPropertyObject.Int)))!;
-            Assert.That(ex.Message, Does.Contain("Int64").And.Contains(nameof(DynamicObjectApi.GetBacklinks)));
+            Assert.Contains("Int64", ex.Message, StringComparison.Ordinal);
+            Assert.Contains(nameof(DynamicObjectApi.GetBacklinks), ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -689,11 +711,11 @@ public class DynamicAccessTests : RealmInstanceTest
 
             var backlinks = obj.DynamicApi.GetBacklinks(nameof(IntPropertyObject.ContainingCollections));
 
-            Assert.That(backlinks, Is.Not.Null);
-            Assert.That(backlinks.Count(), Is.EqualTo(1));
+            Assert.NotNull(backlinks);
+            Assert.Equal(1, backlinks.Count());
 
             var collectionsObj = realm.DynamicApi.All(nameof(SyncCollectionsObject)).Single();
-            Assert.That(backlinks.Single(), Is.EqualTo(collectionsObj));
+            Assert.Equal(collectionsObj, backlinks.Single());
         });
     }
 
@@ -705,7 +727,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentException>(() => obj.DynamicApi.GetBacklinksFromType("idontexist", "someprop"))!;
-            Assert.That(ex.Message, Does.Contain("idontexist"));
+            Assert.Contains("idontexist", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -717,7 +739,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(IntPropertyObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<MissingMemberException>(() => obj.DynamicApi.GetBacklinksFromType(nameof(SyncCollectionsObject), "someprop"))!;
-            Assert.That(ex.Message, Does.Contain("someprop"));
+            Assert.Contains("someprop", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -738,11 +760,11 @@ public class DynamicAccessTests : RealmInstanceTest
             });
 
             var backlinks = obj.DynamicApi.GetBacklinksFromType(nameof(SyncCollectionsObject), nameof(SyncCollectionsObject.ObjectSet));
-            Assert.That(backlinks, Is.Not.Null);
-            Assert.That(backlinks.Count(), Is.EqualTo(1));
+            Assert.NotNull(backlinks);
+            Assert.Equal(1, backlinks.Count());
 
             var collectionsObj = realm.DynamicApi.All(nameof(SyncCollectionsObject)).Single();
-            Assert.That(backlinks.Single(), Is.EqualTo(collectionsObj));
+            Assert.Equal(collectionsObj, backlinks.Single());
         });
     }
 
@@ -758,7 +780,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentNullException>(() => obj.DynamicApi.GetList<RealmValue>(null!))!;
-            Assert.That(ex.ParamName, Is.EqualTo("propertyName"));
+            Assert.Equal("propertyName", ex.ParamName);
         });
     }
 
@@ -770,7 +792,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<MissingMemberException>(() => obj.DynamicApi.GetList<RealmValue>("someprop"))!;
-            Assert.That(ex.Message, Does.Contain("someprop"));
+            Assert.Contains("someprop", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -782,7 +804,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentException>(() => obj.DynamicApi.GetList<RealmValue>(nameof(SyncCollectionsObject.BooleanSet)))!;
-            Assert.That(ex.Message, Does.Contain("ISet<Boolean>").And.Contain($"can't be accessed using {nameof(DynamicObjectApi.GetList)}"));
+            Assert.Contains("ISet<Boolean>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains($"can't be accessed using {nameof(DynamicObjectApi.GetList)}", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -800,14 +823,14 @@ public class DynamicAccessTests : RealmInstanceTest
                 stringList.Add("abc");
             });
 
-            Assert.That(stringList.Count, Is.EqualTo(1));
-            Assert.That(stringList[0].Type, Is.EqualTo(RealmValueType.String));
-            Assert.That(stringList[0].AsAny(), Is.EqualTo("abc"));
+            Assert.Equal(1, stringList.Count);
+            Assert.Equal(RealmValueType.String, stringList[0].Type);
+            Assert.Equal("abc", stringList[0].AsAny());
 
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringList.Add(123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -824,7 +847,7 @@ public class DynamicAccessTests : RealmInstanceTest
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringList.Add(123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -841,7 +864,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentNullException>(() => obj.DynamicApi.GetSet<RealmValue>(null!))!;
-            Assert.That(ex.ParamName, Is.EqualTo("propertyName"));
+            Assert.Equal("propertyName", ex.ParamName);
         });
     }
 
@@ -853,7 +876,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<MissingMemberException>(() => obj.DynamicApi.GetSet<RealmValue>("someprop"))!;
-            Assert.That(ex.Message, Does.Contain("someprop"));
+            Assert.Contains("someprop", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -865,7 +888,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentException>(() => obj.DynamicApi.GetSet<RealmValue>(nameof(SyncCollectionsObject.StringList)))!;
-            Assert.That(ex.Message, Does.Contain("IList<String>").And.Contain($"can't be accessed using {nameof(DynamicObjectApi.GetSet)}"));
+            Assert.Contains("IList<String>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains($"can't be accessed using {nameof(DynamicObjectApi.GetSet)}", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -883,14 +907,14 @@ public class DynamicAccessTests : RealmInstanceTest
                 stringSet.Add("abc");
             });
 
-            Assert.That(stringSet.Count, Is.EqualTo(1));
-            Assert.That(stringSet.Single().Type, Is.EqualTo(RealmValueType.String));
-            Assert.That(stringSet.Single().AsAny(), Is.EqualTo("abc"));
+            Assert.Equal(1, stringSet.Count);
+            Assert.Equal(RealmValueType.String, stringSet.Single().Type);
+            Assert.Equal("abc", stringSet.Single().AsAny());
 
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringSet.Add(123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -907,7 +931,7 @@ public class DynamicAccessTests : RealmInstanceTest
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringSet.Add(123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -924,7 +948,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentNullException>(() => obj.DynamicApi.GetDictionary<RealmValue>(null!))!;
-            Assert.That(ex.ParamName, Is.EqualTo("propertyName"));
+            Assert.Equal("propertyName", ex.ParamName);
         });
     }
 
@@ -936,7 +960,7 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<MissingMemberException>(() => obj.DynamicApi.GetDictionary<RealmValue>("someprop"))!;
-            Assert.That(ex.Message, Does.Contain("someprop"));
+            Assert.Contains("someprop", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -948,7 +972,8 @@ public class DynamicAccessTests : RealmInstanceTest
             var obj = realm.Write(() => realm.DynamicApi.CreateObject(nameof(SyncCollectionsObject), ObjectId.GenerateNewId()));
 
             var ex = Assert.Throws<ArgumentException>(() => obj.DynamicApi.GetDictionary<RealmValue>(nameof(SyncCollectionsObject.StringList)))!;
-            Assert.That(ex.Message, Does.Contain("IList<String>").And.Contain($"can't be accessed using {nameof(DynamicObjectApi.GetDictionary)}"));
+            Assert.Contains("IList<String>", ex.Message, StringComparison.Ordinal);
+            Assert.Contains($"can't be accessed using {nameof(DynamicObjectApi.GetDictionary)}", ex.Message, StringComparison.Ordinal);
         });
     }
 
@@ -966,15 +991,15 @@ public class DynamicAccessTests : RealmInstanceTest
                 stringDictionary.Add("abc", "cde");
             });
 
-            Assert.That(stringDictionary.Count, Is.EqualTo(1));
-            Assert.That(stringDictionary.Single().Value.Type, Is.EqualTo(RealmValueType.String));
-            Assert.That(stringDictionary.Single().Value.AsAny(), Is.EqualTo("cde"));
-            Assert.That(stringDictionary.Single().Key, Is.EqualTo("abc"));
+            Assert.Equal(1, stringDictionary.Count);
+            Assert.Equal(RealmValueType.String, stringDictionary.Single().Value.Type);
+            Assert.Equal("cde", stringDictionary.Single().Value.AsAny());
+            Assert.Equal("abc", stringDictionary.Single().Key);
 
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringDictionary.Add("cde", 123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -991,7 +1016,7 @@ public class DynamicAccessTests : RealmInstanceTest
             realm.Write(() =>
             {
                 var ex = Assert.Throws<RealmException>(() => stringDictionary.Add("abc", 123))!;
-                Assert.That(ex.Message, Does.Contain("type mismatch"));
+                Assert.Contains("type mismatch", ex.Message, StringComparison.Ordinal);
             });
         });
     }
@@ -1021,10 +1046,10 @@ public class DynamicAccessTests : RealmInstanceTest
         using var dynamicRealm = GetRealm(config);
         var dynamicObj = dynamicRealm.DynamicApi.All(nameof(PrivatePrimaryKeyObject)).Single();
 
-        Assert.That(dynamicRealm.Metadata.TryGetValue(nameof(PrivatePrimaryKeyObject), out var meta), Is.True);
-        Assert.That(meta!.Helper.TryGetPrimaryKeyValue(dynamicObj, out var foundPk), Is.True);
+        Assert.True(dynamicRealm.Metadata.TryGetValue(nameof(PrivatePrimaryKeyObject), out var meta));
+        Assert.True(meta!.Helper.TryGetPrimaryKeyValue(dynamicObj, out var foundPk));
 
-        Assert.That(foundPk.AsString(), Is.EqualTo(id));
+        Assert.Equal(id, foundPk.AsString());
     }
 
     private static object? InvokeGetter(object o, string propertyName, bool isDynamic)

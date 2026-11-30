@@ -56,10 +56,10 @@ public class LoggerTests : IDisposable
 
     private void AssertLogMessageContains(string actual, LogLevel level, LogCategory category, string message)
     {
-        Assert.That(actual, Does.Contain(level.ToString()));
-        Assert.That(actual, Does.Contain(category.Name));
-        Assert.That(actual, Does.Contain(message));
-        Assert.That(actual, Does.Contain(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd")));
+        Assert.Contains(level.ToString(), actual, StringComparison.Ordinal);
+        Assert.Contains(category.Name, actual, StringComparison.Ordinal);
+        Assert.Contains(message, actual, StringComparison.Ordinal);
+        Assert.Contains(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd"), actual, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class LoggerTests : IDisposable
 
         RealmLogger.Default.Log(LogLevel.Warn, LogCategory.Realm.SDK, "This is very dangerous!");
 
-        Assert.That(messages.Count, Is.EqualTo(1));
+        Assert.Equal(1, messages.Count);
         AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "This is very dangerous!");
     }
 
@@ -82,7 +82,7 @@ public class LoggerTests : IDisposable
 
         RealmLogger.Default.Log(LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
 
-        Assert.That(messages.Count, Is.EqualTo(1));
+        Assert.Equal(1, messages.Count);
         AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
     }
 
@@ -94,7 +94,7 @@ public class LoggerTests : IDisposable
 
         RealmLogger.Default.Log(LogLevel.Debug, "This is a debug message!");
 
-        Assert.That(messages.Count, Is.EqualTo(0));
+        Assert.Equal(0, messages.Count);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class LoggerTests : IDisposable
         foreach (var category in categories)
         {
             RealmLogger.SetLogLevel(LogLevel.All, category);
-            Assert.That(RealmLogger.GetLogLevel(category), Is.EqualTo(LogLevel.All));
+            Assert.Equal(LogLevel.All, RealmLogger.GetLogLevel(category));
         }
     }
 
@@ -120,13 +120,13 @@ public class LoggerTests : IDisposable
         };
         foreach (var category in storageCategories)
         {
-            Assert.That(RealmLogger.GetLogLevel(category), Is.Not.EqualTo(LogLevel.Error));
+            Assert.NotEqual(LogLevel.Error, RealmLogger.GetLogLevel(category));
         }
 
         RealmLogger.SetLogLevel(LogLevel.Error, LogCategory.Realm.Storage);
         foreach (var category in storageCategories)
         {
-            Assert.That(RealmLogger.GetLogLevel(category), Is.EqualTo(LogLevel.Error));
+            Assert.Equal(LogLevel.Error, RealmLogger.GetLogLevel(category));
         }
     }
 
@@ -147,7 +147,7 @@ public class LoggerTests : IDisposable
             RealmLogger.Default.Log(level, category, "This is at the same level");
             RealmLogger.Default.Log(level + 1, category, "This is at level + 1");
 
-            Assert.That(messages.Count, Is.EqualTo(2));
+            Assert.Equal(2, messages.Count);
             AssertLogMessageContains(messages[0], level, category, "This is at the same level");
             AssertLogMessageContains(messages[1], level + 1, category, "This is at level + 1");
         }
@@ -164,7 +164,7 @@ public class LoggerTests : IDisposable
 
             RealmLogger.Default.Log(LogLevel.Warn, category, "A log message");
 
-            Assert.That(messages.Count, Is.EqualTo(1));
+            Assert.Equal(1, messages.Count);
             AssertLogMessageContains(messages[0], LogLevel.Warn, category, "A log message");
         }
     }
@@ -177,7 +177,7 @@ public class LoggerTests : IDisposable
 
         RealmLogger.Default.Log(LogLevel.Warn, "A log message");
 
-        Assert.That(messages.Count, Is.EqualTo(1));
+        Assert.Equal(1, messages.Count);
         AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
     }
 
@@ -189,7 +189,7 @@ public class LoggerTests : IDisposable
 
         RealmLogger.Default.Log(LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
 
-        Assert.That(messages.Count, Is.EqualTo(1));
+        Assert.Equal(1, messages.Count);
         AssertLogMessageContains(messages[0], LogLevel.Warn, LogCategory.Realm.SDK, "A log message");
     }
 
@@ -199,12 +199,12 @@ public class LoggerTests : IDisposable
         var coreCategoryNames = SharedRealmHandle.GetLogCategoryNames();
         var sdkCategoriesMap = LogCategory.NameToCategory;
 
-        Assert.That(sdkCategoriesMap.Count, Is.EqualTo(coreCategoryNames.Length));
+        Assert.Equal(coreCategoryNames.Length, sdkCategoriesMap.Count);
         foreach (var name in coreCategoryNames)
         {
-            Assert.That(sdkCategoriesMap.TryGetValue(name, out var category), Is.True);
-            Assert.That(category!.Name, Is.EqualTo(name));
-            Assert.That(LogCategory.FromName(name), Is.SameAs(category));
+            Assert.True(sdkCategoriesMap.TryGetValue(name, out var category));
+            Assert.Equal(name, category!.Name);
+            Assert.Same(category, LogCategory.FromName(name));
         }
     }
 
@@ -214,7 +214,7 @@ public class LoggerTests : IDisposable
         var nonExistentNames = new[] { "realm", "Realm.app", string.Empty };
         foreach (var name in nonExistentNames)
         {
-            Assert.That(() => LogCategory.FromName(name), Throws.TypeOf<ArgumentException>().And.Message.Contains($"Unexpected category name: '{name}'"));
+            Assert.Contains($"Unexpected category name: '{name}'", Assert.Throws<ArgumentException>(() => LogCategory.FromName(name)).Message, StringComparison.Ordinal);
         }
     }
 
@@ -237,18 +237,18 @@ public class LoggerTests : IDisposable
 
         var loggedStrings = File.ReadAllLines(tempFilePath);
 
-        Assert.That(loggedStrings.Length, Is.EqualTo(3));
+        Assert.Equal(3, loggedStrings.Length);
 
-        Assert.That(loggedStrings[0], Does.Contain(LogLevel.Warn.ToString()));
-        Assert.That(loggedStrings[0], Does.Contain(timeString));
-        Assert.That(loggedStrings[0], Does.Contain(warnMessage));
+        Assert.Contains(LogLevel.Warn.ToString(), loggedStrings[0], StringComparison.Ordinal);
+        Assert.Contains(timeString, loggedStrings[0], StringComparison.Ordinal);
+        Assert.Contains(warnMessage, loggedStrings[0], StringComparison.Ordinal);
 
-        Assert.That(loggedStrings[1], Does.Contain(LogLevel.Debug.ToString()));
-        Assert.That(loggedStrings[1], Does.Contain(timeString));
-        Assert.That(loggedStrings[1], Does.Contain(debugMessage));
+        Assert.Contains(LogLevel.Debug.ToString(), loggedStrings[1], StringComparison.Ordinal);
+        Assert.Contains(timeString, loggedStrings[1], StringComparison.Ordinal);
+        Assert.Contains(debugMessage, loggedStrings[1], StringComparison.Ordinal);
 
-        Assert.That(loggedStrings[2], Does.Contain(LogLevel.Error.ToString()));
-        Assert.That(loggedStrings[2], Does.Contain(timeString));
-        Assert.That(loggedStrings[2], Does.Contain(errorMessage));
+        Assert.Contains(LogLevel.Error.ToString(), loggedStrings[2], StringComparison.Ordinal);
+        Assert.Contains(timeString, loggedStrings[2], StringComparison.Ordinal);
+        Assert.Contains(errorMessage, loggedStrings[2], StringComparison.Ordinal);
     }
 }

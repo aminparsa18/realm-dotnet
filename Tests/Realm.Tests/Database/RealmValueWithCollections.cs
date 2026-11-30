@@ -82,12 +82,12 @@ public class RealmValueWithCollections : RealmInstanceTest
             rv = PersistAndFind(rv).RealmValueProperty;
         }
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.List));
-        Assert.That(rv != RealmValue.Null);
+        Assert.Equal(RealmValueType.List, rv.Type);
+        Assert.True(rv != RealmValue.Null);
 
-        Assert.That(rv.AsList(), Is.EqualTo(originalList).Using(_rvComparer));
-        Assert.That(rv.AsAny(), Is.EqualTo(originalList).Using(_rvComparer));
-        Assert.That(rv.As<IList<RealmValue>>(), Is.EqualTo(originalList).Using(_rvComparer));
+        Assert.Equal(originalList, rv.AsList(), _rvComparer);
+        Assert.Equal(originalList, (IList<RealmValue>?)rv.AsAny(), _rvComparer);
+        Assert.Equal(originalList, rv.As<IList<RealmValue>>(), _rvComparer);
     }
 
     [Theory]
@@ -143,17 +143,17 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         // ReSharper disable once EqualExpressionComparison
 #pragma warning disable CS1718 // Comparison made to same variable
-        Assert.That(rv == rv, Is.True);
+        Assert.True(rv == rv);
 #pragma warning restore CS1718 // Comparison made to same variable
-        Assert.That(rv.Equals(rv), Is.True);
+        Assert.True(rv.Equals(rv));
 
         // They contain the same values, but the collections do not point to the same object reference
-        Assert.That(rv == rv2, Is.False);
-        Assert.That(rv.Equals(rv2), Is.False);
+        Assert.False(rv == rv2);
+        Assert.False(rv.Equals(rv2));
 
         // If the object is unmanaged, the RealmValue just wraps the collection
-        Assert.That(rv == originalList, isManaged ? Is.False : Is.True);
-        Assert.That(rv.Equals(originalList), isManaged ? Is.False : Is.True);
+        Assert.Equal(!isManaged, rv == originalList);
+        Assert.Equal(!isManaged, rv.Equals(originalList));
     }
 
     [Theory]
@@ -179,8 +179,8 @@ public class RealmValueWithCollections : RealmInstanceTest
         var retrievedList = rv.AsList()[0];
         var retrievedDict = rv.AsList()[1];
 
-        Assert.That(retrievedList.AsList(), Is.EqualTo(innerList));
-        Assert.That(retrievedDict.AsDictionary(), Is.EquivalentTo(innerDict));
+        Assert.Equal(innerList, retrievedList.AsList());
+        AssertEx.Equivalent(innerDict, retrievedDict.AsDictionary());
     }
 
     [Theory]
@@ -200,9 +200,9 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rv2 = isManaged ? PersistAndFind(rv).RealmValueProperty : newObj.RealmValueProperty;
 
-        Assert.That(rv.AsList(), Is.EqualTo(rv2.AsList()));
-        Assert.That(rv.AsList(), Is.EqualTo(originalList));
-        Assert.That(rv2.AsList(), Is.EqualTo(originalList));
+        Assert.Equal(rv2.AsList(), rv.AsList());
+        Assert.Equal(originalList, rv.AsList());
+        Assert.Equal(originalList, rv2.AsList());
     }
 
     [Theory]
@@ -224,10 +224,10 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvArray = PersistAndFind(rvCreate).RealmValueProperty;
         }
 
-        Assert.That(rvOperator.AsList(), Is.EqualTo(originalList));
-        Assert.That(rvConstructor.AsList(), Is.EqualTo(originalList));
-        Assert.That(rvCreate.AsList(), Is.EqualTo(originalList));
-        Assert.That(rvArray.AsList(), Is.EqualTo(originalList));
+        Assert.Equal(originalList, rvOperator.AsList());
+        Assert.Equal(originalList, rvConstructor.AsList());
+        Assert.Equal(originalList, rvCreate.AsList());
+        Assert.Equal(originalList, rvArray.AsList());
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         rv = PersistAndFind(rv).RealmValueProperty;
         var retrievedList = rv.AsList();
 
-        Assert.That(ReferenceEquals(originalList, retrievedList), Is.False);
+        Assert.False(ReferenceEquals(originalList, retrievedList));
     }
 
     [Fact]
@@ -250,7 +250,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         RealmValue rv = originalList;
         var retrievedList = rv.AsList();
 
-        Assert.That(ReferenceEquals(originalList, retrievedList), Is.True);
+        Assert.True(ReferenceEquals(originalList, retrievedList));
     }
 
     [Theory]
@@ -268,7 +268,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             });
         }
 
-        Assert.That(rvo.RealmValueProperty == stringVal);
+        Assert.True(rvo.RealmValueProperty == stringVal);
 
         var listVal = ListGenerator(1);
 
@@ -277,7 +277,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvo.RealmValueProperty = listVal;
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList());
 
         var newStringVal = "Luigi";
 
@@ -286,7 +286,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvo.RealmValueProperty = newStringVal;
         });
 
-        Assert.That(rvo.RealmValueProperty == newStringVal);
+        Assert.True(rvo.RealmValueProperty == newStringVal);
     }
 
     [Theory]
@@ -305,7 +305,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualList = rvo.RealmValueProperty;
-        Assert.That(initialList, Is.EqualTo(actualList).Using(_rvComparer));
+        Assert.Equal(actualList, initialList, _rvComparer);
 
         var updatedList = (RealmValue)new List<RealmValue> { 4, 5 };
         _realm.Write(() =>
@@ -314,7 +314,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualList = rvo.RealmValueProperty;
-        Assert.That(updatedList, Is.EqualTo(actualList).Using(_rvComparer));
+        Assert.Equal(actualList, updatedList, _rvComparer);
     }
 
     [Theory]
@@ -333,7 +333,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualEmbeddedList = rvo.RealmValueProperty.AsList()[0];
-        Assert.That(initialList, Is.EqualTo(actualEmbeddedList).Using(_rvComparer));
+        Assert.Equal(actualEmbeddedList, initialList, _rvComparer);
 
         var updatedList = (RealmValue)new List<RealmValue> { 4, 5, 6 };
         _realm.Write(() =>
@@ -342,7 +342,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualEmbeddedList = rvo.RealmValueProperty.AsList()[0];
-        Assert.That(updatedList, Is.EqualTo(actualEmbeddedList).Using(_rvComparer));
+        Assert.Equal(actualEmbeddedList, updatedList, _rvComparer);
     }
 
     [Theory]
@@ -361,7 +361,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualDictionary = rvo.RealmValueProperty.AsList()[0];
-        Assert.That(initialDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
+        Assert.Equal(actualDictionary, initialDictionary, _rvComparer);
 
         var updatedDictionary = (RealmValue)new Dictionary<string, RealmValue> { { "key2", 2 } };
         _realm.Write(() =>
@@ -370,7 +370,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualDictionary = rvo.RealmValueProperty.AsList()[0];
-        Assert.That(updatedDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
+        Assert.Equal(actualDictionary, updatedDictionary, _rvComparer);
     }
 
     [Fact]
@@ -386,7 +386,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal[1] = "Mario"; // To keep both list updated
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList());
 
         _realm.Write(() =>
         {
@@ -394,7 +394,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.RemoveAt(2);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList());
 
         _realm.Write(() =>
         {
@@ -402,7 +402,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.Add("newVal");
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
     }
 
     [Theory]
@@ -422,7 +422,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal[1] = c1;
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
 
         // Insert
         var c2 = collectionGenerator(2);
@@ -433,7 +433,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.Insert(1, c2);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
 
         // Add
         var c3 = collectionGenerator(3);
@@ -444,7 +444,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.Add(c3);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
 
         // Move
         _realm.Write(() =>
@@ -453,7 +453,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.Move(0, 1);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
 
         // Remove
         _realm.Write(() =>
@@ -462,7 +462,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             listVal.RemoveAt(2);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsList(), Is.EqualTo(listVal).Using(_rvComparer));
+        Assert.Equal(listVal, rvo.RealmValueProperty.AsList(), _rvComparer);
     }
 
     [Fact]
@@ -482,8 +482,8 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         _realm.Write(() =>
         {
-            Assert.That(rvo.RealmValueProperty.AsList().Remove(innerList), Is.False);
-            Assert.That(rvo.RealmValueProperty.AsList().Remove(innerDict), Is.False);
+            Assert.False(rvo.RealmValueProperty.AsList().Remove(innerList));
+            Assert.False(rvo.RealmValueProperty.AsList().Remove(innerDict));
         });
     }
 
@@ -501,7 +501,7 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rvp = rvo.DynamicApi.Get<RealmValue>(nameof(RealmValueObject.RealmValueProperty));
 
-        Assert.That(rvp.AsList(), Is.EqualTo(originalList));
+        Assert.Equal(originalList, rvp.AsList());
     }
 
     [Fact]
@@ -518,7 +518,7 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rvp = rvo.RealmValueProperty;
 
-        Assert.That(rvp.AsList(), Is.EqualTo(originalList));
+        Assert.Equal(originalList, rvp.AsList());
     }
 
     [Fact]
@@ -543,8 +543,8 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
-        Assert.That(callbacks[0].ModifiedIndices, Is.EqualTo(new[] { 0 }));
+        Assert.Equal(1, callbacks.Count);
+        Assert.Equal(new[] { 0 }, callbacks[0].ModifiedIndices);
 
         callbacks.Clear();
 
@@ -554,8 +554,8 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
-        Assert.That(callbacks[0].ModifiedIndices, Is.EqualTo(new[] { 1 }));
+        Assert.Equal(1, callbacks.Count);
+        Assert.Equal(new[] { 1 }, callbacks[0].ModifiedIndices);
 
         callbacks.Clear();
 
@@ -565,8 +565,8 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
-        Assert.That(callbacks[0].ModifiedIndices, Is.EqualTo(new[] { 2 }));
+        Assert.Equal(1, callbacks.Count);
+        Assert.Equal(new[] { 2 }, callbacks[0].ModifiedIndices);
 
         callbacks.Clear();
     }
@@ -607,12 +607,12 @@ public class RealmValueWithCollections : RealmInstanceTest
             rv = PersistAndFind(rv).RealmValueProperty;
         }
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Dictionary));
-        Assert.That(rv != RealmValue.Null, "Different than null");
+        Assert.Equal(RealmValueType.Dictionary, rv.Type);
+        Assert.True(rv != RealmValue.Null, "Different than null");
 
-        Assert.That(rv.AsDictionary(), Is.EquivalentTo(originalDict).Using(_rvComparer));
-        Assert.That(rv.AsAny(), Is.EquivalentTo(originalDict).Using(_rvComparer));
-        Assert.That(rv.As<IDictionary<string, RealmValue>>(), Is.EquivalentTo(originalDict).Using(_rvComparer));
+        AssertEx.Equivalent(originalDict, rv.AsDictionary(), _rvComparer);
+        AssertEx.Equivalent(originalDict, (IDictionary<string, RealmValue>?)rv.AsAny(), _rvComparer);
+        AssertEx.Equivalent(originalDict, rv.As<IDictionary<string, RealmValue>>(), _rvComparer);
     }
 
     [Theory]
@@ -646,17 +646,17 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         // ReSharper disable once EqualExpressionComparison
 #pragma warning disable CS1718 // Comparison made to same variable
-        Assert.That(rv == rv, Is.True);
+        Assert.True(rv == rv);
 #pragma warning restore CS1718 // Comparison made to same variable
-        Assert.That(rv.Equals(rv), Is.True);
+        Assert.True(rv.Equals(rv));
 
         // They contain the same values, but the collections do not point to the same object reference
-        Assert.That(rv == rv2, Is.False);
-        Assert.That(rv.Equals(rv2), Is.False);
+        Assert.False(rv == rv2);
+        Assert.False(rv.Equals(rv2));
 
         // If the object is unmanaged, the RealmValue just wraps the collection
-        Assert.That(rv == originalDict, isManaged ? Is.False : Is.True);
-        Assert.That(rv.Equals(originalDict), isManaged ? Is.False : Is.True);
+        Assert.Equal(!isManaged, rv == originalDict);
+        Assert.Equal(!isManaged, rv.Equals(originalDict));
     }
 
     [Theory]
@@ -682,14 +682,14 @@ public class RealmValueWithCollections : RealmInstanceTest
         var retrievedList = rv.AsDictionary().ElementAt(0).Value;
         var retrievedDict = rv.AsDictionary().ElementAt(1).Value;
 
-        Assert.That(retrievedList.AsList(), Is.EqualTo(innerList));
-        Assert.That(retrievedDict.AsDictionary(), Is.EquivalentTo(innerDict));
+        Assert.Equal(innerList, retrievedList.AsList());
+        AssertEx.Equivalent(innerDict, retrievedDict.AsDictionary());
 
         var retrievedList2 = rv.AsDictionary()["0"];
         var retrievedDict2 = rv.AsDictionary()["1"];
 
-        Assert.That(retrievedList2.AsList(), Is.EqualTo(innerList));
-        Assert.That(retrievedDict2.AsDictionary(), Is.EquivalentTo(innerDict));
+        Assert.Equal(innerList, retrievedList2.AsList());
+        AssertEx.Equivalent(innerDict, retrievedDict2.AsDictionary());
     }
 
     [Theory]
@@ -709,9 +709,9 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rv2 = isManaged ? PersistAndFind(rv).RealmValueProperty : newObj.RealmValueProperty;
 
-        Assert.That(rv.AsDictionary(), Is.EqualTo(rv2.AsDictionary()));
-        Assert.That(rv.AsDictionary(), Is.EqualTo(originalDict));
-        Assert.That(rv2.AsDictionary(), Is.EqualTo(originalDict));
+        Assert.Equal(rv2.AsDictionary(), rv.AsDictionary());
+        Assert.Equal(originalDict, rv.AsDictionary());
+        Assert.Equal(originalDict, rv2.AsDictionary());
     }
 
     [Theory]
@@ -731,9 +731,9 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvCreate = PersistAndFind(rvCreate).RealmValueProperty;
         }
 
-        Assert.That(rvOperator.AsDictionary(), Is.EqualTo(originalDict));
-        Assert.That(rvConstructor.AsDictionary(), Is.EqualTo(originalDict));
-        Assert.That(rvCreate.AsDictionary(), Is.EqualTo(originalDict));
+        Assert.Equal(originalDict, rvOperator.AsDictionary());
+        Assert.Equal(originalDict, rvConstructor.AsDictionary());
+        Assert.Equal(originalDict, rvCreate.AsDictionary());
     }
 
     [Fact]
@@ -745,7 +745,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         rv = PersistAndFind(rv).RealmValueProperty;
         var retrievedDict = rv.AsDictionary();
 
-        Assert.That(ReferenceEquals(originalDict, retrievedDict), Is.False);
+        Assert.False(ReferenceEquals(originalDict, retrievedDict));
     }
 
     [Fact]
@@ -756,7 +756,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         RealmValue rv = originalDict;
         var retrievedDict = rv.AsDictionary();
 
-        Assert.That(ReferenceEquals(originalDict, retrievedDict), Is.True);
+        Assert.True(ReferenceEquals(originalDict, retrievedDict));
     }
 
     [Theory]
@@ -774,7 +774,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             });
         }
 
-        Assert.That(rvo.RealmValueProperty == stringVal);
+        Assert.True(rvo.RealmValueProperty == stringVal);
 
         var dictVal = DictGenerator(1);
 
@@ -783,7 +783,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvo.RealmValueProperty = dictVal;
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary());
 
         var newStringVal = "Luigi";
 
@@ -792,7 +792,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             rvo.RealmValueProperty = newStringVal;
         });
 
-        Assert.That(rvo.RealmValueProperty == newStringVal);
+        Assert.True(rvo.RealmValueProperty == newStringVal);
     }
 
     [Theory]
@@ -811,7 +811,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualDictionary = rvo.RealmValueProperty;
-        Assert.That(initialDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
+        Assert.Equal(actualDictionary, initialDictionary, _rvComparer);
 
         var updatedDictionary = (RealmValue)new Dictionary<string, RealmValue> { { "key2", 2 } };
         _realm.Write(() =>
@@ -820,7 +820,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualDictionary = rvo.RealmValueProperty;
-        Assert.That(updatedDictionary, Is.EqualTo(actualDictionary).Using(_rvComparer));
+        Assert.Equal(actualDictionary, updatedDictionary, _rvComparer);
     }
 
     [Theory]
@@ -842,7 +842,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualEmbeddedList = rvo.RealmValueProperty.AsDictionary()["key"].AsList();
-        Assert.That(initialList, Is.EqualTo(actualEmbeddedList).Using(_rvComparer));
+        Assert.Equal(actualEmbeddedList, initialList, _rvComparer);
 
         var updatedList = (RealmValue)new List<RealmValue> { 4, 5, 6 };
         _realm.Write(() =>
@@ -851,7 +851,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualEmbeddedList = rvo.RealmValueProperty.AsDictionary()["key"].AsList();
-        Assert.That(actualEmbeddedList.Count, Is.EqualTo(updatedList.AsList().Count));
+        Assert.Equal(updatedList.AsList().Count, actualEmbeddedList.Count);
     }
 
     [Theory]
@@ -873,7 +873,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         }
 
         var actualEmbedded = rvo.RealmValueProperty.AsDictionary()["key"].AsDictionary();
-        Assert.That(embeddedDictionary, Is.EqualTo(actualEmbedded).Using(_rvComparer));
+        AssertEx.Equivalent(actualEmbedded, embeddedDictionary, _rvComparer);
 
         var updatedDictionary = new Dictionary<string, RealmValue> { { "key2", 2 } };
         _realm.Write(() =>
@@ -882,7 +882,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         actualEmbedded = rvo.RealmValueProperty.AsDictionary()["key"].AsDictionary();
-        Assert.That(updatedDictionary, Is.EqualTo(actualEmbedded).Using(_rvComparer));
+        AssertEx.Equivalent(actualEmbedded, updatedDictionary, _rvComparer);
     }
 
     [Fact]
@@ -898,7 +898,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal["s1"] = "Mario"; // To keep both list updated
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary());
 
         _realm.Write(() =>
         {
@@ -906,7 +906,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal.Remove("s2");
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary());
 
         _realm.Write(() =>
         {
@@ -914,7 +914,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal.Add("s4", "newVal");
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary());
     }
 
     [Theory]
@@ -934,7 +934,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal["s1"] = c1;
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal).Using(_rvComparer));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary(), _rvComparer);
 
         // Add
         var c3 = collectionGenerator(3);
@@ -945,7 +945,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal.Add("s4", c3);
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal).Using(_rvComparer));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary(), _rvComparer);
 
         // Remove
         _realm.Write(() =>
@@ -954,7 +954,7 @@ public class RealmValueWithCollections : RealmInstanceTest
             dictVal.Remove("s4");
         });
 
-        Assert.That(rvo.RealmValueProperty.AsDictionary(), Is.EquivalentTo(dictVal).Using(_rvComparer));
+        AssertEx.Equivalent(dictVal, rvo.RealmValueProperty.AsDictionary(), _rvComparer);
     }
 
     [Fact]
@@ -974,8 +974,8 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         _realm.Write(() =>
         {
-            Assert.That(rvo.RealmValueProperty.AsDictionary().Remove(new KeyValuePair<string, RealmValue>("s1", innerList)), Is.False);
-            Assert.That(rvo.RealmValueProperty.AsDictionary().Remove(new KeyValuePair<string, RealmValue>("s3", innerDict)), Is.False);
+            Assert.False(rvo.RealmValueProperty.AsDictionary().Remove(new KeyValuePair<string, RealmValue>("s1", innerList)));
+            Assert.False(rvo.RealmValueProperty.AsDictionary().Remove(new KeyValuePair<string, RealmValue>("s3", innerDict)));
         });
     }
 
@@ -993,7 +993,7 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rvp = rvo.DynamicApi.Get<RealmValue>(nameof(RealmValueObject.RealmValueProperty));
 
-        Assert.That(rvp.AsDictionary(), Is.EqualTo(dictVal));
+        Assert.Equal(dictVal, rvp.AsDictionary());
     }
 
     [Fact]
@@ -1010,7 +1010,7 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         var rvp = rvo.RealmValueProperty;
 
-        Assert.That(rvp.AsDictionary(), Is.EqualTo(dictVal));
+        Assert.Equal(dictVal, rvp.AsDictionary());
     }
 
     [Fact]
@@ -1035,7 +1035,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
+        Assert.Equal(1, callbacks.Count);
 
         callbacks.Clear();
 
@@ -1045,7 +1045,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
+        Assert.Equal(1, callbacks.Count);
 
         callbacks.Clear();
 
@@ -1055,7 +1055,7 @@ public class RealmValueWithCollections : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(callbacks.Count, Is.EqualTo(1));
+        Assert.Equal(1, callbacks.Count);
 
         callbacks.Clear();
     }
@@ -1079,19 +1079,19 @@ public class RealmValueWithCollections : RealmInstanceTest
         var rvos = _realm.All<RealmValueObject>();
 
         var q = rvos.Filter("RealmValueProperty.@size <= 2");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob3.Id, ob4.Id }));
+        AssertEx.Equivalent(new[] { ob3.Id, ob4.Id }, q.ToList().Select(i => i.Id));
 
         q = rvos.Filter("RealmValueProperty.@count > 2");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id }));
+        AssertEx.Equivalent(new[] { ob2.Id }, q.ToList().Select(i => i.Id));
 
         q = rvos.Filter("RealmValueProperty.@type == 'dictionary'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob4.Id }));
+        AssertEx.Equivalent(new[] { ob4.Id }, q.ToList().Select(i => i.Id));
 
         q = rvos.Filter("RealmValueProperty.@type == 'list'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob3.Id }));
+        AssertEx.Equivalent(new[] { ob2.Id, ob3.Id }, q.ToList().Select(i => i.Id));
 
         q = rvos.Filter("RealmValueProperty.@type == 'collection'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob3.Id, ob4.Id }));
+        AssertEx.Equivalent(new[] { ob2.Id, ob3.Id, ob4.Id }, q.ToList().Select(i => i.Id));
     }
 
     [Fact]
@@ -1113,14 +1113,14 @@ public class RealmValueWithCollections : RealmInstanceTest
         var rvos = _realm.All<RealmValueObject>();
 
         var q = rvos.Filter("ANY RealmValueProperty[*].@type == 'string'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob3.Id }));
+        AssertEx.Equivalent(new[] { ob2.Id, ob3.Id }, q.ToList().Select(i => i.Id));
 
         // NONE and ALL match both also on "empty lists", that's why they match also on ob1
         q = rvos.Filter("NONE RealmValueProperty[*].@type == 'string'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob1.Id, ob4.Id }));
+        AssertEx.Equivalent(new[] { ob1.Id, ob4.Id }, q.ToList().Select(i => i.Id));
 
         q = rvos.Filter("ALL RealmValueProperty[*].@type == 'string'");
-        Assert.That(q.ToList().Select(i => i.Id), Is.EquivalentTo(new[] { ob2.Id, ob1.Id }));
+        AssertEx.Equivalent(new[] { ob2.Id, ob1.Id }, q.ToList().Select(i => i.Id));
     }
 
     [Fact]
@@ -1152,9 +1152,9 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         RealmValue rv = obj.RealmValueProperty;
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.List));
-        Assert.That(rv != RealmValue.Null);
-        Assert.That(rv.AsList(), Is.EqualTo(originalList).Using(_rvComparer));
+        Assert.Equal(RealmValueType.List, rv.Type);
+        Assert.True(rv != RealmValue.Null);
+        Assert.Equal(originalList, rv.AsList(), _rvComparer);
 
         var originalDict = new Dictionary<string, RealmValue>
         {
@@ -1181,12 +1181,12 @@ public class RealmValueWithCollections : RealmInstanceTest
 
         rv = obj.RealmValueProperty;
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Dictionary));
-        Assert.That(rv != RealmValue.Null, "Different than null");
+        Assert.Equal(RealmValueType.Dictionary, rv.Type);
+        Assert.True(rv != RealmValue.Null, "Different than null");
 
-        Assert.That(rv.AsDictionary(), Is.EqualTo(originalDict).Using(_rvComparer));
-        Assert.That(rv.AsAny(), Is.EqualTo(originalDict).Using(_rvComparer));
-        Assert.That(rv.As<IDictionary<string, RealmValue>>(), Is.EqualTo(originalDict).Using(_rvComparer));
+        AssertEx.Equivalent(originalDict, rv.AsDictionary(), _rvComparer);
+        AssertEx.Equivalent(originalDict, (IDictionary<string, RealmValue>?)rv.AsAny(), _rvComparer);
+        AssertEx.Equivalent(originalDict, rv.As<IDictionary<string, RealmValue>>(), _rvComparer);
     }
 
     #endregion

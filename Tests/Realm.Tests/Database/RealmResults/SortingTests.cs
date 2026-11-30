@@ -55,10 +55,10 @@ public class SortingTests : PeopleTestsBase
     public void AllSortOneLevel()
     {
         var s0 = _realm.All<Person>().OrderBy(p => p.Score).ToList().Select(p => p.Score);
-        Assert.That(s0, Is.EqualTo(new[] { -0.9907f, 42.42f, 100.0f, 100.0f }));
+        Assert.Equal(new[] { -0.9907f, 42.42f, 100.0f, 100.0f }, s0);
 
         var s1 = _realm.All<Person>().OrderByDescending(p => p.Latitude).ToList().Select(p => p.Latitude);
-        Assert.That(s1, Is.EqualTo(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }));
+        Assert.Equal(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }, s1);
     }
 
     [Fact]
@@ -68,9 +68,9 @@ public class SortingTests : PeopleTestsBase
             .OrderBy(p => p.FirstName)
             .ThenBy(p => p.Latitude).ToList();
         var sortAAname = sortAA.Select(p => p.FirstName);
-        Assert.That(sortAAname, Is.EqualTo(new[] { "John", "John", "John", "Peter" }));
+        Assert.Equal(new[] { "John", "John", "John", "Peter" }, sortAAname);
         var sortAAlat = sortAA.Select(p => p.Latitude);
-        Assert.That(sortAAlat, Is.EqualTo(new[] { 40.7637286, 40.7637286, 51.508530, 37.7798657 }));
+        Assert.Equal(new[] { 40.7637286, 40.7637286, 51.508530, 37.7798657 }, sortAAlat);
     }
 
     [Fact]
@@ -80,9 +80,9 @@ public class SortingTests : PeopleTestsBase
             .OrderByDescending(p => p.FirstName)
             .ThenBy(p => p.Latitude).ToList();
         var sortDAname = sortDA.Select(p => p.FirstName);
-        Assert.That(sortDAname, Is.EqualTo(new[] { "Peter", "John", "John", "John" }));
+        Assert.Equal(new[] { "Peter", "John", "John", "John" }, sortDAname);
         var sortDAlat = sortDA.Select(p => p.Latitude);
-        Assert.That(sortDAlat, Is.EqualTo(new[] { 37.7798657, 40.7637286, 40.7637286, 51.508530 }));
+        Assert.Equal(new[] { 37.7798657, 40.7637286, 40.7637286, 51.508530 }, sortDAlat);
     }
 
     [Fact]
@@ -92,9 +92,9 @@ public class SortingTests : PeopleTestsBase
             .OrderBy(p => p.FirstName)
             .ThenByDescending(p => p.Latitude).ToList();
         var sortADname = sortAD.Select(p => p.FirstName);
-        Assert.That(sortADname, Is.EqualTo(new[] { "John", "John", "John", "Peter" }));
+        Assert.Equal(new[] { "John", "John", "John", "Peter" }, sortADname);
         var sortADlat = sortAD.Select(p => p.Latitude);
-        Assert.That(sortADlat, Is.EqualTo(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }));
+        Assert.Equal(new[] { 51.508530, 40.7637286, 40.7637286, 37.7798657 }, sortADlat);
     }
 
     [Fact]
@@ -104,9 +104,9 @@ public class SortingTests : PeopleTestsBase
             .OrderByDescending(p => p.FirstName)
             .ThenByDescending(p => p.Latitude).ToList();
         var sortDDname = sortDD.Select(p => p.FirstName);
-        Assert.That(sortDDname, Is.EqualTo(new[] { "Peter", "John", "John", "John" }));
+        Assert.Equal(new[] { "Peter", "John", "John", "John" }, sortDDname);
         var sortDDlat = sortDD.Select(p => p.Latitude);
-        Assert.That(sortDDlat, Is.EqualTo(new[] { 37.7798657, 51.508530, 40.7637286, 40.7637286 }));
+        Assert.Equal(new[] { 37.7798657, 51.508530, 40.7637286, 40.7637286 }, sortDDlat);
     }
 
     [Fact]
@@ -115,17 +115,17 @@ public class SortingTests : PeopleTestsBase
         // use OrderByDescending because standard sample numbers happen to be created ascending
         var s0gen = _realm.All<Person>().Where(p => p.IsInteresting).OrderByDescending(p => p.Score).ToList();
         var s0 = s0gen.Select(p => p.Score);
-        Assert.That(s0, Is.EqualTo(new[] { 100.0f, 42.42f, -0.9907f }));
+        Assert.Equal(new[] { 100.0f, 42.42f, -0.9907f }, s0);
 
         var s1 = _realm.All<Person>().Where(p => p.IsInteresting).OrderBy(p => p.Latitude).ToList().Select(p => p.Latitude);
-        Assert.That(s1, Is.EqualTo(new[] { 37.7798657, 40.7637286, 51.508530 }));
+        Assert.Equal(new[] { 37.7798657, 40.7637286, 51.508530 }, s1);
     }
 
     [Fact]
     public void QuerySortOneLevelStrings()
     {
         var s0 = _realm.All<Person>().Where(p => p.IsInteresting).OrderBy(p => p.LastName).ToList().Select(p => p.LastName).ToList();
-        Assert.That(s0, Is.EqualTo(new[] { "Jameson", "Jamez", "Smith" }));
+        Assert.Equal(new[] { "Jameson", "Jamez", "Smith" }, s0);
     }
 
     [Fact]
@@ -135,9 +135,9 @@ public class SortingTests : PeopleTestsBase
             .OrderBy(p => p.FirstName)
             .ThenBy(p => p.Latitude).ToList();
         var sortAAname = sortAA.Select(p => p.FirstName);
-        Assert.That(sortAAname, Is.EqualTo(new[] { "John", "John", "Peter" }));
+        Assert.Equal(new[] { "John", "John", "Peter" }, sortAAname);
         var sortAAlat = sortAA.Select(p => p.Latitude);
-        Assert.That(sortAAlat, Is.EqualTo(new[] { 40.7637286, 51.508530, 37.7798657 }));
+        Assert.Equal(new[] { 40.7637286, 51.508530, 37.7798657 }, sortAAlat);
     }
 
     [Fact]
@@ -147,9 +147,9 @@ public class SortingTests : PeopleTestsBase
             .OrderByDescending(p => p.FirstName)
             .ThenBy(p => p.Latitude).ToList();
         var sortDAname = sortDA.Select(p => p.FirstName);
-        Assert.That(sortDAname, Is.EqualTo(new[] { "Peter", "John", "John" }));
+        Assert.Equal(new[] { "Peter", "John", "John" }, sortDAname);
         var sortDAlat = sortDA.Select(p => p.Latitude);
-        Assert.That(sortDAlat, Is.EqualTo(new[] { 37.7798657, 40.7637286, 51.508530 }));
+        Assert.Equal(new[] { 37.7798657, 40.7637286, 51.508530 }, sortDAlat);
     }
 
     [Fact]
@@ -159,9 +159,9 @@ public class SortingTests : PeopleTestsBase
             .OrderBy(p => p.FirstName)
             .ThenByDescending(p => p.Latitude).ToList();
         var sortADname = sortAD.Select(p => p.FirstName);
-        Assert.That(sortADname, Is.EqualTo(new[] { "John", "John", "Peter" }));
+        Assert.Equal(new[] { "John", "John", "Peter" }, sortADname);
         var sortADlat = sortAD.Select(p => p.Latitude);
-        Assert.That(sortADlat, Is.EqualTo(new[] { 51.508530, 40.7637286, 37.7798657 }));
+        Assert.Equal(new[] { 51.508530, 40.7637286, 37.7798657 }, sortADlat);
     }
 
     [Fact]
@@ -171,16 +171,15 @@ public class SortingTests : PeopleTestsBase
             .OrderByDescending(p => p.FirstName)
             .ThenByDescending(p => p.Latitude).ToList();
         var sortDDname = sortDD.Select(p => p.FirstName);
-        Assert.That(sortDDname, Is.EqualTo(new[] { "Peter", "John", "John" }));
+        Assert.Equal(new[] { "Peter", "John", "John" }, sortDDname);
         var sortDDlat = sortDD.Select(p => p.Latitude);
-        Assert.That(sortDDlat, Is.EqualTo(new[] { 37.7798657, 51.508530, 40.7637286 }));
+        Assert.Equal(new[] { 37.7798657, 51.508530, 40.7637286 }, sortDDlat);
     }
 
     [Fact]
     public void OrderBy_OverAComplexExpression_Throws()
     {
-        Assert.Throws<NotSupportedException>(() => _realm.All<Person>().OrderBy(p => p.Latitude > 100).ToList(),
-            "If you use an expression other than simple property specifier it throws.");
+        Assert.Throws<NotSupportedException>(() => _realm.All<Person>().OrderBy(p => p.Latitude > 100).ToList());
     }
 
     [Fact]
@@ -206,8 +205,8 @@ public class SortingTests : PeopleTestsBase
 
         for (var i = 0; i < expectedOrder.Length; i++)
         {
-            Assert.That(queryOrder[i], Is.EqualTo(expectedOrder[i]));
-            Assert.That(queryOrderDesc[i], Is.EqualTo(expectedOrder[i]));
+            Assert.Equal(expectedOrder[i], queryOrder[i]);
+            Assert.Equal(expectedOrder[i], queryOrderDesc[i]);
         }
     }
 
@@ -220,22 +219,22 @@ public class SortingTests : PeopleTestsBase
                            .OrderBy(l => l.StringValue)
                            .ToArray();
 
-        Assert.That(level1.Select(l => l.StringValue), Is.EqualTo(new[] { "A", "B", "C" }));
+        Assert.Equal(new[] { "A", "B", "C" }, level1.Select(l => l.StringValue));
 
         var level2 = _realm.All<Level1>()
                            .OrderBy(l => l.Level2!.IntValue)
                            .ToArray();
 
-        Assert.That(level2.Select(l => l.StringValue), Is.EqualTo(new[] { "A", "C", "B" }));
-        Assert.That(level2.Select(l => l.Level2!.IntValue), Is.EqualTo(new[] { 1, 2, 3 }));
+        Assert.Equal(new[] { "A", "C", "B" }, level2.Select(l => l.StringValue));
+        Assert.Equal(new[] { 1, 2, 3 }, level2.Select(l => l.Level2!.IntValue));
 
         var level3 = _realm.All<Level1>()
                            .OrderBy(l => l.Level2!.Level3!.DateValue)
                            .ToArray();
 
-        Assert.That(level3.Select(l => l.StringValue), Is.EqualTo(new[] { "C", "A", "B" }));
-        Assert.That(level3.Select(l => l.Level2!.IntValue), Is.EqualTo(new[] { 2, 1, 3 }));
-        Assert.That(level3.Select(l => l.Level2!.Level3!.DateValue), Is.EqualTo(new[] { Date(1000), Date(5000), Date(10000) }));
+        Assert.Equal(new[] { "C", "A", "B" }, level3.Select(l => l.StringValue));
+        Assert.Equal(new[] { 2, 1, 3 }, level3.Select(l => l.Level2!.IntValue));
+        Assert.Equal(new[] { Date(1000), Date(5000), Date(10000) }, level3.Select(l => l.Level2!.Level3!.DateValue));
     }
 
     [Fact]
@@ -247,22 +246,22 @@ public class SortingTests : PeopleTestsBase
                            .OrderByDescending(l => l.StringValue)
                            .ToArray();
 
-        Assert.That(level1.Select(l => l.StringValue), Is.EqualTo(new[] { "C", "B", "A" }));
+        Assert.Equal(new[] { "C", "B", "A" }, level1.Select(l => l.StringValue));
 
         var level2 = _realm.All<Level1>()
                            .OrderByDescending(l => l.Level2!.IntValue)
                            .ToArray();
 
-        Assert.That(level2.Select(l => l.StringValue), Is.EqualTo(new[] { "B", "C", "A" }));
-        Assert.That(level2.Select(l => l.Level2!.IntValue), Is.EqualTo(new[] { 3, 2, 1 }));
+        Assert.Equal(new[] { "B", "C", "A" }, level2.Select(l => l.StringValue));
+        Assert.Equal(new[] { 3, 2, 1 }, level2.Select(l => l.Level2!.IntValue));
 
         var level3 = _realm.All<Level1>()
                            .OrderByDescending(l => l.Level2!.Level3!.DateValue)
                            .ToArray();
 
-        Assert.That(level3.Select(l => l.StringValue), Is.EqualTo(new[] { "B", "A", "C" }));
-        Assert.That(level3.Select(l => l.Level2!.IntValue), Is.EqualTo(new[] { 3, 1, 2 }));
-        Assert.That(level3.Select(l => l.Level2!.Level3!.DateValue), Is.EqualTo(new[] { Date(10000), Date(5000), Date(1000) }));
+        Assert.Equal(new[] { "B", "A", "C" }, level3.Select(l => l.StringValue));
+        Assert.Equal(new[] { 3, 1, 2 }, level3.Select(l => l.Level2!.IntValue));
+        Assert.Equal(new[] { Date(10000), Date(5000), Date(1000) }, level3.Select(l => l.Level2!.Level3!.DateValue));
     }
 
     [Fact]
@@ -275,7 +274,7 @@ public class SortingTests : PeopleTestsBase
                           .ThenByDescending(o => o.Level2!.Level3!.DateValue)
                           .ToArray();
 
-        Assert.That(items.Select(l => l.StringValue), Is.EqualTo(new[] { "C", "A", "B" }));
+        Assert.Equal(new[] { "C", "A", "B" }, items.Select(l => l.StringValue));
     }
 
     [Fact]
@@ -288,49 +287,49 @@ public class SortingTests : PeopleTestsBase
                           .ThenBy(o => o.Level2!.Level3!.DateValue)
                           .ToArray();
 
-        Assert.That(items.Select(l => l.StringValue), Is.EqualTo(new[] { "B", "A", "C" }));
+        Assert.Equal(new[] { "B", "A", "C" }, items.Select(l => l.StringValue));
     }
 
     [Fact]
     public void FirstIsDifferentSorted()
     {
         var highestScore = _realm.All<Person>().OrderByDescending(p => p.Score).First();
-        Assert.That(highestScore.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", highestScore.Email);
 
         var sortedFirstInteresting = _realm.All<Person>().OrderByDescending(p => p.FirstName).First(p => p.IsInteresting);
-        Assert.That(sortedFirstInteresting.Email, Is.EqualTo("peter@jameson.net"));
+        Assert.Equal("peter@jameson.net", sortedFirstInteresting.Email);
 
         var sortedFirst = _realm.All<Person>()
             .Where(p => p.FirstName == "John")
             .OrderBy(p => p.Latitude)
             .First();
-        Assert.That(sortedFirst.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", sortedFirst.Email);
     }
 
     [Fact]
     public void LastIsDifferentSorted()
     {
         var lowestScore = _realm.All<Person>().OrderByDescending(p => p.Score).Last();
-        Assert.That(lowestScore.Email, Is.EqualTo("john@smith.com"));
+        Assert.Equal("john@smith.com", lowestScore.Email);
 
         var sortedLastInteresting = _realm.All<Person>().OrderByDescending(p => p.LastName).Last(p => p.IsInteresting);
-        Assert.That(sortedLastInteresting.Email, Is.EqualTo("peter@jameson.net"));
+        Assert.Equal("peter@jameson.net", sortedLastInteresting.Email);
 
         var sortedLast = _realm.All<Person>()
                                .Where(p => p.FirstName == "John")
                                .OrderBy(p => p.Salary)
                                .Last();
-        Assert.That(sortedLast.Email, Is.EqualTo("john@doe.com"));
+        Assert.Equal("john@doe.com", sortedLast.Email);
     }
 
     [Fact]
     public void ElementAtSorted()
     {
         var lowestScore = _realm.All<Person>().OrderByDescending(p => p.Score).ElementAt(3);
-        Assert.That(lowestScore.Email, Is.EqualTo("john@smith.com"));
+        Assert.Equal("john@smith.com", lowestScore.Email);
 
         var sortedFirstInteresting = _realm.All<Person>().OrderByDescending(p => p.FirstName).Where(p => p.IsInteresting).ElementAt(0);
-        Assert.That(sortedFirstInteresting.Email, Is.EqualTo("peter@jameson.net"));
+        Assert.Equal("peter@jameson.net", sortedFirstInteresting.Email);
     }
 
     [Fact]
@@ -344,7 +343,7 @@ public class SortingTests : PeopleTestsBase
             }
         });
         var sortedCities = _realm.All<Cities>().OrderBy(c => c.Name).ToList().Select(c => c.Name);
-        Assert.That(sortedCities, Is.EqualTo(new[] { "A Place", "A-Place", "Santo Domingo", "Shanghai", "Sydney", "São Paulo", "Åby" }));
+        Assert.Equal(new[] { "A Place", "A-Place", "Santo Domingo", "Shanghai", "Sydney", "São Paulo", "Åby" }, sortedCities);
     }
 
     [Theory]
@@ -364,12 +363,12 @@ public class SortingTests : PeopleTestsBase
         if (ascending)
         {
             var sortedDecimals = _realm.All<DecimalsObject>().OrderBy(d => d.DecimalValue).ToArray().Select(d => d.DecimalValue);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderBy(d => d)));
+            Assert.Equal(data.OrderBy(d => d), sortedDecimals);
         }
         else
         {
             var sortedDecimals = _realm.All<DecimalsObject>().OrderByDescending(d => d.DecimalValue).ToArray().Select(d => d.DecimalValue);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderByDescending(d => d)));
+            Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
         }
     }
 
@@ -390,12 +389,12 @@ public class SortingTests : PeopleTestsBase
         if (ascending)
         {
             var sortedDecimals = _realm.All<DecimalsObject>().OrderBy(d => d.Decimal128Value).ToArray().Select(d => d.Decimal128Value);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderBy(d => d)));
+            Assert.Equal(data.OrderBy(d => d), sortedDecimals);
         }
         else
         {
             var sortedDecimals = _realm.All<DecimalsObject>().OrderByDescending(d => d.Decimal128Value).ToArray().Select(d => d.Decimal128Value);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderByDescending(d => d)));
+            Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
         }
     }
 
@@ -416,12 +415,12 @@ public class SortingTests : PeopleTestsBase
         if (ascending)
         {
             var sortedDecimals = _realm.All<AllTypesObject>().OrderBy(d => d.ObjectIdProperty).ToArray().Select(d => d.ObjectIdProperty);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderBy(d => d)));
+            Assert.Equal(data.OrderBy(d => d), sortedDecimals);
         }
         else
         {
             var sortedDecimals = _realm.All<AllTypesObject>().OrderByDescending(d => d.ObjectIdProperty).ToArray().Select(d => d.ObjectIdProperty);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderByDescending(d => d)));
+            Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
         }
     }
 
@@ -445,12 +444,12 @@ public class SortingTests : PeopleTestsBase
         if (ascending)
         {
             var sortedDecimals = _realm.All<AllTypesObject>().OrderBy(d => d.NullableObjectIdProperty).ToArray().Select(d => d.NullableObjectIdProperty);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderBy(d => d)));
+            Assert.Equal(data.OrderBy(d => d), sortedDecimals);
         }
         else
         {
             var sortedDecimals = _realm.All<AllTypesObject>().OrderByDescending(d => d.NullableObjectIdProperty).ToArray().Select(d => d.NullableObjectIdProperty);
-            Assert.That(sortedDecimals, Is.EqualTo(data.OrderByDescending(d => d)));
+            Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
         }
     }
 

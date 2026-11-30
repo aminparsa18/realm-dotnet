@@ -35,7 +35,7 @@ public class AsyncTests : RealmInstanceTest
     {
         TestHelpers.RunAsyncTest(async () =>
         {
-            Assert.That(SynchronizationContext.Current != null);
+            Assert.True(SynchronizationContext.Current != null);
 
             var obj = _realm.Write(() => _realm.Add(new IntPrimaryKeyWithValueObject()));
 
@@ -51,16 +51,16 @@ public class AsyncTests : RealmInstanceTest
                 });
             }).Wait(); // <- wait to avoid the main thread autoupdating while idle
 
-            Assert.That(obj.StringValue, Is.Null);
+            Assert.Null(obj.StringValue);
 
             var changeTiming = await MeasureTiming(_realm.RefreshAsync);
 
-            Assert.That(obj.StringValue, Is.EqualTo("123"));
+            Assert.Equal("123", obj.StringValue);
 
             // Make sure when there are no changes RefreshAsync completes quickly
             var idleTiming = await MeasureTiming(_realm.RefreshAsync);
 
-            Assert.That(changeTiming, Is.GreaterThan(idleTiming));
+            Assert.True(changeTiming > idleTiming, $"Expected {changeTiming} > {idleTiming}");
 
             static async Task<long> MeasureTiming(Func<Task> func)
             {
@@ -86,16 +86,16 @@ public class AsyncTests : RealmInstanceTest
             var bgTask = Task.Run(async () =>
             {
                 using var realm = GetRealm(_realm.Config);
-                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
+                Assert.Equal(0, realm.All<IntPrimaryKeyWithValueObject>().Count());
 
                 tcsBgRealmOpened.TrySetResult();
                 tcsWriteComplete.Task.Wait();
 
-                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
+                Assert.Equal(0, realm.All<IntPrimaryKeyWithValueObject>().Count());
 
                 await realm.RefreshAsync();
 
-                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(1));
+                Assert.Equal(1, realm.All<IntPrimaryKeyWithValueObject>().Count());
             });
 
             await tcsBgRealmOpened.Task;
@@ -118,15 +118,15 @@ public class AsyncTests : RealmInstanceTest
         {
             var peopleQuery = _realm.All<Person>();
             var personName = "Jonh Wickie";
-            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+            Assert.Equal(0, peopleQuery.Count());
 
             await _realm.WriteAsync(() =>
             {
                 var person = new Person { FullName = personName };
                 _realm.Add(person);
             });
-            Assert.That(peopleQuery.Count(), Is.EqualTo(1));
-            Assert.That(peopleQuery.First().FullName, Is.EqualTo(personName));
+            Assert.Equal(1, peopleQuery.Count());
+            Assert.Equal(personName, peopleQuery.First().FullName);
         });
     }
 
@@ -136,14 +136,14 @@ public class AsyncTests : RealmInstanceTest
         TestHelpers.RunAsyncTest(async () =>
         {
             var peopleQuery = _realm.All<Person>();
-            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+            Assert.Equal(0, peopleQuery.Count());
 
             var transaction = await _realm.BeginWriteAsync();
             var person = new Person { FullName = "Jonh Wickie" };
             _realm.Add(person);
             await transaction.CommitAsync();
 
-            Assert.That(peopleQuery.First(), Is.EqualTo(person));
+            Assert.Equal(person, peopleQuery.First());
         });
     }
 
@@ -159,7 +159,7 @@ public class AsyncTests : RealmInstanceTest
                 transaction.Rollback();
             }
 
-            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+            Assert.Equal(0, _realm.All<Person>().Count());
         });
     }
 
@@ -172,16 +172,16 @@ public class AsyncTests : RealmInstanceTest
             using (var realm = GetRealm(_realm.Config))
             {
                 var peopleQuery = realm.All<Person>();
-                Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+                Assert.Equal(0, peopleQuery.Count());
                 transaction = await realm.BeginWriteAsync();
                 var person = new Person { FullName = "Jonh Wickie" };
                 realm.Add(person);
-                Assert.That(peopleQuery.Count(), Is.EqualTo(1));
+                Assert.Equal(1, peopleQuery.Count());
             }
 
             _realm.Refresh();
-            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
-            Assert.That(transaction.State, Is.EqualTo(TransactionState.RolledBack));
+            Assert.Equal(0, _realm.All<Person>().Count());
+            Assert.Equal(TransactionState.RolledBack, transaction.State);
         });
     }
 
@@ -208,9 +208,9 @@ public class AsyncTests : RealmInstanceTest
             await writeTask;
 
             var peopleQuery = _realm.All<Person>();
-            Assert.That(peopleQuery.Count, Is.EqualTo(2));
-            Assert.That(peopleQuery.ElementAt(0).FirstName, Is.EqualTo("Marco"));
-            Assert.That(peopleQuery.ElementAt(1).FirstName, Is.EqualTo("Giovanni"));
+            Assert.Equal(2, peopleQuery.Count());
+            Assert.Equal("Marco", peopleQuery.ElementAt(0).FirstName);
+            Assert.Equal("Giovanni", peopleQuery.ElementAt(1).FirstName);
         });
     }
 
@@ -230,7 +230,7 @@ public class AsyncTests : RealmInstanceTest
 
             // assert that this thread can access a managed object that was created
             // within an async write transaction
-            Assert.That(() => person.FullName, Throws.Nothing);
+            Assert.Null(Record.Exception(() => person.FullName));
         });
     }
 
@@ -240,7 +240,7 @@ public class AsyncTests : RealmInstanceTest
         TestHelpers.RunAsyncTest(async () =>
         {
             var peopleQuery = _realm.All<Person>();
-            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+            Assert.Equal(0, peopleQuery.Count());
 
             var person = await _realm.WriteAsync(() =>
             {
@@ -249,7 +249,7 @@ public class AsyncTests : RealmInstanceTest
                 return person;
             });
 
-            Assert.That(peopleQuery.Single(), Is.EqualTo(person));
+            Assert.Equal(person, peopleQuery.Single());
         });
     }
 
@@ -271,7 +271,7 @@ public class AsyncTests : RealmInstanceTest
                 ex = e;
             }
 
-            Assert.That(ex!.Message, Is.EqualTo("User exception"));
+            Assert.Equal("User exception", ex!.Message);
         });
     }
 
@@ -294,7 +294,7 @@ public class AsyncTests : RealmInstanceTest
 
             await Task.WhenAll(tasks);
 
-            Assert.That(acquisitionOrder, Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
+            Assert.Equal(new[] { 0, 1, 2, 3, 4 }, acquisitionOrder);
         });
     }
 
@@ -348,7 +348,7 @@ public class AsyncTests : RealmInstanceTest
 
             await Task.WhenAll(tasks);
             realm.Refresh();
-            Assert.That(realm.All<Person>().Count, Is.EqualTo(4));
+            Assert.Equal(4, realm.All<Person>().Count());
             realm.Dispose();
         });
     }
@@ -363,7 +363,7 @@ public class AsyncTests : RealmInstanceTest
             _realm.Add(person);
             transaction.Commit();
 
-            Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
+            Assert.Equal(person, _realm.All<Person>().Single());
         });
     }
 
@@ -377,7 +377,7 @@ public class AsyncTests : RealmInstanceTest
             _realm.Add(person);
             await transaction.CommitAsync();
 
-            Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
+            Assert.Equal(person, _realm.All<Person>().Single());
         });
     }
 
@@ -414,7 +414,7 @@ public class AsyncTests : RealmInstanceTest
             }));
 
             await Task.WhenAll(syncTask, asyncTask);
-            Assert.That(taskCancelled, Is.EqualTo(true));
+            Assert.True(taskCancelled);
         });
     }
 
@@ -453,7 +453,7 @@ public class AsyncTests : RealmInstanceTest
             }));
 
             await Task.WhenAll(syncTask, asyncTask);
-            Assert.That(taskCancelled, Is.EqualTo(true));
+            Assert.True(taskCancelled);
         });
     }
 
@@ -477,11 +477,11 @@ public class AsyncTests : RealmInstanceTest
     {
         TestHelpers.RunAsyncTest(async () =>
         {
-            Assert.That(_realm.All<Person>(), Is.Empty);
+            Assert.Empty(_realm.All<Person>());
 
             await Task.Run(async () =>
             {
-                Assert.That(SynchronizationContext.Current, Is.Null);
+                Assert.Null(SynchronizationContext.Current);
 
                 using var realm = GetRealm(_realm.Config);
                 await realm.WriteAsync(() =>
@@ -493,8 +493,8 @@ public class AsyncTests : RealmInstanceTest
             _realm.Refresh();
 
             var people = _realm.All<Person>().ToArray();
-            Assert.That(people.Length, Is.EqualTo(1));
-            Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
+            Assert.Equal(1, people.Length);
+            Assert.Equal("Peter", people.Single().FirstName);
         });
     }
 
@@ -503,11 +503,11 @@ public class AsyncTests : RealmInstanceTest
     {
         TestHelpers.RunAsyncTest(async () =>
         {
-            Assert.That(_realm.All<Person>(), Is.Empty);
+            Assert.Empty(_realm.All<Person>());
 
             await Task.Run(async () =>
             {
-                Assert.That(SynchronizationContext.Current, Is.Null);
+                Assert.Null(SynchronizationContext.Current);
 
                 using var realm = GetRealm(_realm.Config);
                 var transaction = await realm.BeginWriteAsync();
@@ -520,8 +520,8 @@ public class AsyncTests : RealmInstanceTest
             _realm.Refresh();
 
             var people = _realm.All<Person>().ToArray();
-            Assert.That(people.Length, Is.EqualTo(1));
-            Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
+            Assert.Equal(1, people.Length);
+            Assert.Equal("Peter", people.Single().FirstName);
         });
     }
 
@@ -538,7 +538,7 @@ public class AsyncTests : RealmInstanceTest
                 cts.Cancel();
             }, cts.Token));
 
-            Assert.That(_realm.All<Person>(), Is.Empty);
+            Assert.Empty(_realm.All<Person>());
         });
     }
 }

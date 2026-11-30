@@ -124,7 +124,7 @@ public abstract class RealmTest : IAsyncLifetime
         _realms.DrainQueue(realm =>
         {
             // TODO: this should be an assertion but fails on our migration tests due to https://github.com/realm/realm-core/issues/4605.
-            // Assert.That(DeleteRealmWithRetries(realm.Config), Is.True, "Couldn't delete a Realm on teardown.");
+            // Assert.True(DeleteRealmWithRetries(realm.Config), "Couldn't delete a Realm on teardown.");
             DeleteRealmWithRetries(realm.Config);
         });
     }

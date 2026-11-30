@@ -49,7 +49,7 @@ public class DateTimeTests : RealmInstanceTest
         // perform a db fetch
         var turingAgain = _realm.All<Person>().First();
 
-        Assert.That(turingAgain.Birthday, Is.EqualTo(turingsBirthday));
+        Assert.Equal(turingsBirthday, turingAgain.Birthday);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class DateTimeTests : RealmInstanceTest
         var prevB = default(DateTimeOffset);
         foreach (var t in sortedTurings)
         {
-            Assert.That(t.Birthday, Is.GreaterThan(prevB));
+            Assert.True(t.Birthday > prevB, $"Expected {t.Birthday} > {prevB}");
             prevB = t.Birthday;
         }
     }
@@ -94,10 +94,10 @@ public class DateTimeTests : RealmInstanceTest
         }
 
         // Assert
-        Assert.That(_realm.All<Person>().Count(p => p.Birthday < birthday), Is.EqualTo(1));
-        Assert.That(_realm.All<Person>().Count(p => p.Birthday == birthday), Is.EqualTo(1));
-        Assert.That(_realm.All<Person>().Count(p => p.Birthday >= birthday), Is.EqualTo(2));
-        Assert.That(_realm.All<Person>().Count(p => p.Birthday > birthday), Is.EqualTo(1));
+        Assert.Equal(1, _realm.All<Person>().Count(p => p.Birthday < birthday));
+        Assert.Equal(1, _realm.All<Person>().Count(p => p.Birthday == birthday));
+        Assert.Equal(2, _realm.All<Person>().Count(p => p.Birthday >= birthday));
+        Assert.Equal(1, _realm.All<Person>().Count(p => p.Birthday > birthday));
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class DateTimeTests : RealmInstanceTest
         _realm.Write(() => { _realm.Add(p); });
 
         // Assert
-        Assert.That(p.Birthday.Ticks, Is.EqualTo(Ticks));
+        Assert.Equal(Ticks, p.Birthday.Ticks);
     }
 }
 

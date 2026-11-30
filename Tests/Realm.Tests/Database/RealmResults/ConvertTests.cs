@@ -95,340 +95,340 @@ public class ConvertTests : RealmInstanceTest
     public void Equal_WhenUsingBroaderType_Byte()
     {
         var byteQuery = _realm.All<AllTypesObject>().Where(o => o.ByteProperty == LongOne).ToArray();
-        Assert.That(byteQuery.Length, Is.EqualTo(1));
-        Assert.That(byteQuery[0].Int64Property, Is.EqualTo(LongOne));
+        Assert.Equal(1, byteQuery.Length);
+        Assert.Equal(LongOne, byteQuery[0].Int64Property);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Int16()
     {
         var int16Query = _realm.All<AllTypesObject>().Where(o => o.Int16Property == LongOne).ToArray();
-        Assert.That(int16Query.Length, Is.EqualTo(1));
-        Assert.That(int16Query[0].Int64Property, Is.EqualTo(LongOne));
+        Assert.Equal(1, int16Query.Length);
+        Assert.Equal(LongOne, int16Query[0].Int64Property);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Int32()
     {
         var int32Query = _realm.All<AllTypesObject>().Where(o => o.Int32Property == LongOne).ToArray();
-        Assert.That(int32Query.Length, Is.EqualTo(1));
-        Assert.That(int32Query[0].Int64Property, Is.EqualTo(LongOne));
+        Assert.Equal(1, int32Query.Length);
+        Assert.Equal(LongOne, int32Query[0].Int64Property);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Single()
     {
         var singleQuery = _realm.All<AllTypesObject>().Where(o => o.SingleProperty == DoubleOne).ToArray();
-        Assert.That(singleQuery.Length, Is.EqualTo(1));
-        Assert.That(singleQuery[0].DoubleProperty, Is.EqualTo(DoubleOne));
+        Assert.Equal(1, singleQuery.Length);
+        Assert.Equal(DoubleOne, singleQuery[0].DoubleProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Decimal()
     {
         var singleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == Decimal128One).ToArray();
-        Assert.That(singleQuery.Length, Is.EqualTo(1));
-        Assert.That(singleQuery[0].DoubleProperty, Is.EqualTo(DoubleOne));
+        Assert.Equal(1, singleQuery.Length);
+        Assert.Equal(DoubleOne, singleQuery[0].DoubleProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_ByteInteger()
     {
         var byteIntegerQuery = _realm.All<CounterObject>().Where(o => o.ByteProperty == LongOne).ToArray();
-        Assert.That(byteIntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(byteIntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, byteIntegerQuery.Length);
+        Assert.Equal(1, byteIntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Int16Integer()
     {
         var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int16Property == LongOne).ToArray();
-        Assert.That(int16IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int16IntegerQuery.Length);
+        Assert.Equal(1, int16IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenUsingBroaderType_Int32Integer()
     {
         var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int32Property == LongOne).ToArray();
-        Assert.That(int32IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int32IntegerQuery.Length);
+        Assert.Equal(1, int32IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int16()
     {
         var int16Query = _realm.All<AllTypesObject>().Where(o => o.Int16Property == ByteOne).ToArray();
-        Assert.That(int16Query.Length, Is.EqualTo(1));
-        Assert.That(int16Query[0].ByteProperty, Is.EqualTo(ByteOne));
+        Assert.Equal(1, int16Query.Length);
+        Assert.Equal(ByteOne, int16Query[0].ByteProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int32()
     {
         var int32Query = _realm.All<AllTypesObject>().Where(o => o.Int32Property == ByteOne).ToArray();
-        Assert.That(int32Query.Length, Is.EqualTo(1));
-        Assert.That(int32Query[0].ByteProperty, Is.EqualTo(ByteOne));
+        Assert.Equal(1, int32Query.Length);
+        Assert.Equal(ByteOne, int32Query[0].ByteProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int64()
     {
         var longQuery = _realm.All<AllTypesObject>().Where(o => o.Int64Property == ByteOne).ToArray();
-        Assert.That(longQuery.Length, Is.EqualTo(1));
-        Assert.That(longQuery[0].ByteProperty, Is.EqualTo(ByteOne));
+        Assert.Equal(1, longQuery.Length);
+        Assert.Equal(ByteOne, longQuery[0].ByteProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Double()
     {
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.DoubleProperty == FloatOne).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].DoubleProperty, Is.EqualTo(1.0));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(1.0, doubleQuery[0].DoubleProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Decimal()
     {
         var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == ByteOne).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].DecimalProperty, Is.EqualTo(DecimalOne));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(DecimalOne, decimalQuery[0].DecimalProperty);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Decimal128()
     {
         var decimalByDecimalQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == DecimalOne).ToArray();
-        Assert.That(decimalByDecimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalByDecimalQuery[0].Decimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalByDecimalQuery.Length);
+        Assert.Equal(Decimal128One, decimalByDecimalQuery[0].Decimal128Property);
 
         var decimalByLongQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == LongOne).ToArray();
-        Assert.That(decimalByLongQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalByLongQuery[0].Decimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalByLongQuery.Length);
+        Assert.Equal(Decimal128One, decimalByLongQuery[0].Decimal128Property);
 
         var decimalByByteQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == ByteOne).ToArray();
-        Assert.That(decimalByByteQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalByByteQuery[0].Decimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalByByteQuery.Length);
+        Assert.Equal(Decimal128One, decimalByByteQuery[0].Decimal128Property);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int16Integer()
     {
         var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int16Property == ByteOne).ToArray();
-        Assert.That(int16IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int16IntegerQuery.Length);
+        Assert.Equal(1, int16IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int32Integer()
     {
         var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int32Property == ByteOne).ToArray();
-        Assert.That(int32IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int32IntegerQuery.Length);
+        Assert.Equal(1, int32IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenUsingNarrowerType_Int64Integer()
     {
         var int64IntegerQuery = _realm.All<CounterObject>().Where(o => o.Int64Property == ByteOne).ToArray();
-        Assert.That(int64IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int64IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int64IntegerQuery.Length);
+        Assert.Equal(1, int64IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Bool()
     {
         var boolQuery = _realm.All<AllTypesObject>().Where(o => o.NullableBooleanProperty == true).ToArray();
-        Assert.That(boolQuery.Length, Is.EqualTo(1));
-        Assert.That(boolQuery[0].NullableBooleanProperty, Is.EqualTo(true));
+        Assert.Equal(1, boolQuery.Length);
+        Assert.Equal(true, boolQuery[0].NullableBooleanProperty);
 
         boolQuery = _realm.All<AllTypesObject>().Where(o => o.NullableBooleanProperty != null).ToArray();
-        Assert.That(boolQuery.Length, Is.EqualTo(1));
-        Assert.That(boolQuery[0].NullableBooleanProperty, Is.EqualTo(true));
+        Assert.Equal(1, boolQuery.Length);
+        Assert.Equal(true, boolQuery[0].NullableBooleanProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Byte()
     {
         var byteQuery = _realm.All<AllTypesObject>().Where(o => o.NullableByteProperty == ByteOne).ToArray();
-        Assert.That(byteQuery.Length, Is.EqualTo(1));
-        Assert.That(byteQuery[0].NullableByteProperty, Is.EqualTo(ByteOne));
+        Assert.Equal(1, byteQuery.Length);
+        Assert.Equal(ByteOne, byteQuery[0].NullableByteProperty);
 
         byteQuery = _realm.All<AllTypesObject>().Where(o => o.NullableByteProperty != null).ToArray();
-        Assert.That(byteQuery.Length, Is.EqualTo(1));
-        Assert.That(byteQuery[0].NullableByteProperty, Is.EqualTo(ByteOne));
+        Assert.Equal(1, byteQuery.Length);
+        Assert.Equal(ByteOne, byteQuery[0].NullableByteProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Char()
     {
         var charQuery = _realm.All<AllTypesObject>().Where(o => o.NullableCharProperty == 'a').ToArray();
-        Assert.That(charQuery.Length, Is.EqualTo(1));
-        Assert.That(charQuery[0].NullableCharProperty, Is.EqualTo('a'));
+        Assert.Equal(1, charQuery.Length);
+        Assert.Equal('a', charQuery[0].NullableCharProperty);
 
         charQuery = _realm.All<AllTypesObject>().Where(o => o.NullableCharProperty != null).ToArray();
-        Assert.That(charQuery.Length, Is.EqualTo(1));
-        Assert.That(charQuery[0].NullableCharProperty, Is.EqualTo('a'));
+        Assert.Equal(1, charQuery.Length);
+        Assert.Equal('a', charQuery[0].NullableCharProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Date()
     {
         var dateQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDateTimeOffsetProperty == TwoThousandSeventeen).ToArray();
-        Assert.That(dateQuery.Length, Is.EqualTo(1));
-        Assert.That(dateQuery[0].NullableDateTimeOffsetProperty, Is.EqualTo(TwoThousandSeventeen));
+        Assert.Equal(1, dateQuery.Length);
+        Assert.Equal(TwoThousandSeventeen, dateQuery[0].NullableDateTimeOffsetProperty);
 
         dateQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDateTimeOffsetProperty != null).ToArray();
-        Assert.That(dateQuery.Length, Is.EqualTo(1));
-        Assert.That(dateQuery[0].NullableDateTimeOffsetProperty, Is.EqualTo(TwoThousandSeventeen));
+        Assert.Equal(1, dateQuery.Length);
+        Assert.Equal(TwoThousandSeventeen, dateQuery[0].NullableDateTimeOffsetProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Double()
     {
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDoubleProperty == 1.0).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].NullableDoubleProperty, Is.EqualTo(1.0));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(1.0, doubleQuery[0].NullableDoubleProperty);
 
         doubleQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDoubleProperty != null).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].NullableDoubleProperty, Is.EqualTo(1.0));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(1.0, doubleQuery[0].NullableDoubleProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Decimal()
     {
         var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty == DecimalOne).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimalProperty, Is.EqualTo(1));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty == LongOne).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimalProperty, Is.EqualTo(1));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty == Decimal128One).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimalProperty, Is.EqualTo(1));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty != null).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimalProperty, Is.EqualTo(1));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Decimal128()
     {
         var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == Decimal128One).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == DecimalOne).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == LongOne).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
 
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property != null).ToArray();
-        Assert.That(decimalQuery.Length, Is.EqualTo(1));
-        Assert.That(decimalQuery[0].NullableDecimal128Property, Is.EqualTo(Decimal128One));
+        Assert.Equal(1, decimalQuery.Length);
+        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int16()
     {
         var shortQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt16Property == ShortOne).ToArray();
-        Assert.That(shortQuery.Length, Is.EqualTo(1));
-        Assert.That(shortQuery[0].NullableInt16Property, Is.EqualTo(ShortOne));
+        Assert.Equal(1, shortQuery.Length);
+        Assert.Equal(ShortOne, shortQuery[0].NullableInt16Property);
 
         shortQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt16Property != null).ToArray();
-        Assert.That(shortQuery.Length, Is.EqualTo(1));
-        Assert.That(shortQuery[0].NullableInt16Property, Is.EqualTo(ShortOne));
+        Assert.Equal(1, shortQuery.Length);
+        Assert.Equal(ShortOne, shortQuery[0].NullableInt16Property);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int32()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property == 1).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
 
         intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property != null).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int64()
     {
         var longQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt64Property == 1L).ToArray();
-        Assert.That(longQuery.Length, Is.EqualTo(1));
-        Assert.That(longQuery[0].NullableInt64Property, Is.EqualTo(1L));
+        Assert.Equal(1, longQuery.Length);
+        Assert.Equal(1L, longQuery[0].NullableInt64Property);
 
         longQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt64Property != null).ToArray();
-        Assert.That(longQuery.Length, Is.EqualTo(1));
-        Assert.That(longQuery[0].NullableInt64Property, Is.EqualTo(1L));
+        Assert.Equal(1, longQuery.Length);
+        Assert.Equal(1L, longQuery[0].NullableInt64Property);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Float()
     {
         var floatQuery = _realm.All<AllTypesObject>().Where(o => o.NullableSingleProperty == 1f).ToArray();
-        Assert.That(floatQuery.Length, Is.EqualTo(1));
-        Assert.That(floatQuery[0].NullableSingleProperty, Is.EqualTo(1f));
+        Assert.Equal(1, floatQuery.Length);
+        Assert.Equal(1f, floatQuery[0].NullableSingleProperty);
 
         floatQuery = _realm.All<AllTypesObject>().Where(o => o.NullableSingleProperty != null).ToArray();
-        Assert.That(floatQuery.Length, Is.EqualTo(1));
-        Assert.That(floatQuery[0].NullableSingleProperty, Is.EqualTo(1f));
+        Assert.Equal(1, floatQuery.Length);
+        Assert.Equal(1f, floatQuery[0].NullableSingleProperty);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_ByteInteger()
     {
         var byteIntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableByteProperty != null).ToArray();
-        Assert.That(byteIntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(byteIntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, byteIntegerQuery.Length);
+        Assert.Equal(1, byteIntegerQuery[0].Id);
 
         byteIntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableByteProperty == ByteOne).ToArray();
-        Assert.That(byteIntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(byteIntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, byteIntegerQuery.Length);
+        Assert.Equal(1, byteIntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int16Integer()
     {
         var int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt16Property != null).ToArray();
-        Assert.That(int16IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int16IntegerQuery.Length);
+        Assert.Equal(1, int16IntegerQuery[0].Id);
 
         int16IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt16Property == ShortOne).ToArray();
-        Assert.That(int16IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int16IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int16IntegerQuery.Length);
+        Assert.Equal(1, int16IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int32Integer()
     {
         var int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt32Property != null).ToArray();
-        Assert.That(int32IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int32IntegerQuery.Length);
+        Assert.Equal(1, int32IntegerQuery[0].Id);
 
         int32IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt32Property == 1).ToArray();
-        Assert.That(int32IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int32IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int32IntegerQuery.Length);
+        Assert.Equal(1, int32IntegerQuery[0].Id);
     }
 
     [Fact]
     public void Equal_WhenPropertyIsNullable_Int64Integer()
     {
         var int64IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt64Property != null).ToArray();
-        Assert.That(int64IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int64IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int64IntegerQuery.Length);
+        Assert.Equal(1, int64IntegerQuery[0].Id);
 
         int64IntegerQuery = _realm.All<CounterObject>().Where(o => o.NullableInt64Property == 1L).ToArray();
-        Assert.That(int64IntegerQuery.Length, Is.EqualTo(1));
-        Assert.That(int64IntegerQuery[0].Id, Is.EqualTo(1));
+        Assert.Equal(1, int64IntegerQuery.Length);
+        Assert.Equal(1, int64IntegerQuery[0].Id);
     }
 
     [Fact]
@@ -436,8 +436,8 @@ public class ConvertTests : RealmInstanceTest
     {
         bool? boolValue = true;
         var boolQuery = _realm.All<AllTypesObject>().Where(o => o.BooleanProperty == boolValue).ToArray();
-        Assert.That(boolQuery.Length, Is.EqualTo(1));
-        Assert.That(boolQuery[0].BooleanProperty, Is.EqualTo(true));
+        Assert.Equal(1, boolQuery.Length);
+        Assert.True(boolQuery[0].BooleanProperty);
     }
 
     [Fact]
@@ -445,8 +445,8 @@ public class ConvertTests : RealmInstanceTest
     {
         byte? byteValue = 1;
         var byteQuery = _realm.All<AllTypesObject>().Where(o => o.ByteProperty == byteValue).ToArray();
-        Assert.That(byteQuery.Length, Is.EqualTo(1));
-        Assert.That(byteQuery[0].ByteProperty, Is.EqualTo(byteValue));
+        Assert.Equal(1, byteQuery.Length);
+        Assert.Equal(byteValue, byteQuery[0].ByteProperty);
     }
 
     [Fact]
@@ -454,8 +454,8 @@ public class ConvertTests : RealmInstanceTest
     {
         char? charValue = 'a';
         var charQuery = _realm.All<AllTypesObject>().Where(o => o.CharProperty == charValue).ToArray();
-        Assert.That(charQuery.Length, Is.EqualTo(1));
-        Assert.That(charQuery[0].CharProperty, Is.EqualTo('a'));
+        Assert.Equal(1, charQuery.Length);
+        Assert.Equal('a', charQuery[0].CharProperty);
     }
 
     [Fact]
@@ -463,8 +463,8 @@ public class ConvertTests : RealmInstanceTest
     {
         DateTimeOffset? dateValue = TwoThousandSeventeen;
         var dateQuery = _realm.All<AllTypesObject>().Where(o => o.DateTimeOffsetProperty == dateValue).ToArray();
-        Assert.That(dateQuery.Length, Is.EqualTo(1));
-        Assert.That(dateQuery[0].DateTimeOffsetProperty, Is.EqualTo(dateValue));
+        Assert.Equal(1, dateQuery.Length);
+        Assert.Equal(dateValue, dateQuery[0].DateTimeOffsetProperty);
     }
 
     [Fact]
@@ -472,8 +472,8 @@ public class ConvertTests : RealmInstanceTest
     {
         double? doubleValue = 1.0;
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.DoubleProperty == doubleValue).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].DoubleProperty, Is.EqualTo(doubleValue));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(doubleValue, doubleQuery[0].DoubleProperty);
     }
 
     [Fact]
@@ -481,8 +481,8 @@ public class ConvertTests : RealmInstanceTest
     {
         decimal? decimalValue = 1M;
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == decimalValue).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].DecimalProperty, Is.EqualTo(decimalValue));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(decimalValue, doubleQuery[0].DecimalProperty);
     }
 
     [Fact]
@@ -490,8 +490,8 @@ public class ConvertTests : RealmInstanceTest
     {
         Decimal128? decimalValue = 1;
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == decimalValue).ToArray();
-        Assert.That(doubleQuery.Length, Is.EqualTo(1));
-        Assert.That(doubleQuery[0].Decimal128Property, Is.EqualTo(decimalValue));
+        Assert.Equal(1, doubleQuery.Length);
+        Assert.Equal(decimalValue, doubleQuery[0].Decimal128Property);
     }
 
     [Fact]
@@ -499,8 +499,8 @@ public class ConvertTests : RealmInstanceTest
     {
         short? shortValue = 1;
         var shortQuery = _realm.All<AllTypesObject>().Where(o => o.Int16Property == shortValue).ToArray();
-        Assert.That(shortQuery.Length, Is.EqualTo(1));
-        Assert.That(shortQuery[0].Int16Property, Is.EqualTo(shortValue));
+        Assert.Equal(1, shortQuery.Length);
+        Assert.Equal(shortValue, shortQuery[0].Int16Property);
     }
 
     [Fact]
@@ -508,8 +508,8 @@ public class ConvertTests : RealmInstanceTest
     {
         int? intValue = 1;
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property == intValue).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].Int32Property);
     }
 
     [Fact]
@@ -517,8 +517,8 @@ public class ConvertTests : RealmInstanceTest
     {
         long? longValue = 1;
         var longQuery = _realm.All<AllTypesObject>().Where(o => o.Int64Property == longValue).ToArray();
-        Assert.That(longQuery.Length, Is.EqualTo(1));
-        Assert.That(longQuery[0].Int64Property, Is.EqualTo(longValue));
+        Assert.Equal(1, longQuery.Length);
+        Assert.Equal(longValue, longQuery[0].Int64Property);
     }
 
     [Fact]
@@ -526,8 +526,8 @@ public class ConvertTests : RealmInstanceTest
     {
         float? floatValue = 1;
         var floatQuery = _realm.All<AllTypesObject>().Where(o => o.SingleProperty == floatValue).ToArray();
-        Assert.That(floatQuery.Length, Is.EqualTo(1));
-        Assert.That(floatQuery[0].SingleProperty, Is.EqualTo(floatValue));
+        Assert.Equal(1, floatQuery.Length);
+        Assert.Equal(floatValue, floatQuery[0].SingleProperty);
     }
 
     [Fact]
@@ -535,24 +535,24 @@ public class ConvertTests : RealmInstanceTest
     {
         var one = MyEnum.One;
         var enumQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property == (int)one).ToArray();
-        Assert.That(enumQuery.Length, Is.EqualTo(1));
-        Assert.That(enumQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, enumQuery.Length);
+        Assert.Equal(1, enumQuery[0].Int32Property);
 
         var reverseCastEnumQuery = _realm.All<AllTypesObject>().Where(o => (MyEnum)o.Int32Property == one).ToArray();
-        Assert.That(reverseCastEnumQuery.Length, Is.EqualTo(1));
-        Assert.That(reverseCastEnumQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, reverseCastEnumQuery.Length);
+        Assert.Equal(1, reverseCastEnumQuery[0].Int32Property);
     }
 
     [Fact]
     public void Equal_WhenVariableIsInlineEnum()
     {
         var enumQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property == (int)MyEnum.One).ToArray();
-        Assert.That(enumQuery.Length, Is.EqualTo(1));
-        Assert.That(enumQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, enumQuery.Length);
+        Assert.Equal(1, enumQuery[0].Int32Property);
 
         var reverseCastEnumQuery = _realm.All<AllTypesObject>().Where(o => (MyEnum)o.Int32Property == MyEnum.One).ToArray();
-        Assert.That(reverseCastEnumQuery.Length, Is.EqualTo(1));
-        Assert.That(reverseCastEnumQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, reverseCastEnumQuery.Length);
+        Assert.Equal(1, reverseCastEnumQuery[0].Int32Property);
     }
 
     [Fact]
@@ -567,88 +567,88 @@ public class ConvertTests : RealmInstanceTest
     {
         int one = new MyOneClass();
         var classQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property == one).ToArray();
-        Assert.That(classQuery.Length, Is.EqualTo(1));
-        Assert.That(classQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, classQuery.Length);
+        Assert.Equal(1, classQuery[0].Int32Property);
     }
 
     [Fact]
     public void GreaterThan_WhenPropertyIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property > 0).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void GreaterThanOrEqual_WhenPropertyIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property >= 1).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void LessThan_WhenPropertyIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property < 2).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void LessThanOrEqual_WhenPropertyIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property <= 1).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void NotEqual_WhenPropertyIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.NullableInt32Property != 1).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].NullableInt32Property, Is.EqualTo(null));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Null(intQuery[0].NullableInt32Property);
     }
 
     [Fact]
     public void GreaterThan_WhenVariableIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property > NullableZero).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].Int32Property);
     }
 
     [Fact]
     public void GreaterThanOrEqual_WhenVariableIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property >= NullableOne).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].Int32Property);
     }
 
     [Fact]
     public void LessThan_WhenVariableIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property < NullableOne).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(0));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(0, intQuery[0].Int32Property);
     }
 
     [Fact]
     public void LessThanOrEqual_WhenVariableIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property <= NullableZero).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(0));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(0, intQuery[0].Int32Property);
     }
 
     [Fact]
     public void NotEqual_WhenVariableIsNullable()
     {
         var intQuery = _realm.All<AllTypesObject>().Where(o => o.Int32Property != NullableZero).ToArray();
-        Assert.That(intQuery.Length, Is.EqualTo(1));
-        Assert.That(intQuery[0].Int32Property, Is.EqualTo(1));
+        Assert.Equal(1, intQuery.Length);
+        Assert.Equal(1, intQuery[0].Int32Property);
     }
 
     private enum MyEnum

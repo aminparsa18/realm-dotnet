@@ -31,9 +31,9 @@ public class TestHelpersTests
         {
             var threadId = Environment.CurrentManagedThreadId;
             await Task.Delay(50);
-            Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
+            Assert.Equal(Environment.CurrentManagedThreadId, threadId);
             await Task.Delay(50);
-            Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
+            Assert.Equal(Environment.CurrentManagedThreadId, threadId);
         });
     }
 

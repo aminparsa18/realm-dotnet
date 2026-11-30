@@ -32,7 +32,7 @@ public class WriteOverloads : RealmInstanceTest
             return 2;
         });
 
-        Assert.That(primitive, Is.EqualTo(2));
+        Assert.Equal(2, primitive);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class WriteOverloads : RealmInstanceTest
         });
 
         var queried = _realm.Find<IntPrimaryKeyWithValueObject>(1);
-        Assert.That(queried, Is.EqualTo(pko));
+        Assert.Equal(pko, queried);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class WriteOverloads : RealmInstanceTest
         });
 
         var queried = _realm.All<IntPrimaryKeyWithValueObject>();
-        Assert.That(queried, Is.EqualTo(queryable));
+        Assert.Equal(queryable, queried);
     }
 
     [Fact]
@@ -99,6 +99,6 @@ public class WriteOverloads : RealmInstanceTest
         });
 
         var queried = _realm.All<Owner>().First().ListOfDogs;
-        Assert.That(queried, Is.EqualTo(dogs));
+        Assert.Equal(dogs, queried);
     }
 }

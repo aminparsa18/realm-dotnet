@@ -114,8 +114,8 @@ public class PrimaryKeyTests : RealmInstanceTest
 
         var foundObj = FindByPKDynamic(type, primaryKeyValue, pkType);
 
-        Assert.That(foundObj, Is.Not.Null);
-        Assert.That(pkProperty.GetValue(foundObj), Is.EqualTo(primaryKeyValue));
+        Assert.NotNull(foundObj);
+        Assert.Equal(primaryKeyValue, pkProperty.GetValue(foundObj));
     }
 
     [Theory]
@@ -123,7 +123,7 @@ public class PrimaryKeyTests : RealmInstanceTest
     public void FailToFindByPrimaryKeyDynamicTests(Type type, object primaryKeyValue, PKType pkType)
     {
         var foundObj = FindByPKDynamic(type, primaryKeyValue, pkType);
-        Assert.That(foundObj, Is.Null);
+        Assert.Null(foundObj);
     }
 
     [Theory]
@@ -137,13 +137,13 @@ public class PrimaryKeyTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(obj));
 
         // Setting the PK to the original value should be a no-op
-        Assert.DoesNotThrow(() =>
+        Assert.Null(Record.Exception(() =>
         {
             _realm.Write(() =>
             {
                 obj.DynamicApi.Set(obj.ObjectSchema!.PrimaryKeyProperty!.Value.Name, Operator.Convert<RealmValue>(firstValue));
             });
-        });
+        }));
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
         {
@@ -153,19 +153,19 @@ public class PrimaryKeyTests : RealmInstanceTest
             });
         })!;
 
-        Assert.That(ex.Message, Does.Contain("Once set, primary key properties may not be modified."));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(firstValue).ToString()));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(secondValue).ToString()));
+        Assert.Contains("Once set, primary key properties may not be modified.", ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(firstValue).ToString(), ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(secondValue).ToString(), ex.Message, StringComparison.Ordinal);
 
         dynamic dynamicObj = obj;
 
-        Assert.DoesNotThrow(() => SetDynamicValue(firstValue));
+        Assert.Null(Record.Exception(() => SetDynamicValue(firstValue)));
 
         ex = Assert.Throws<InvalidOperationException>(() => SetDynamicValue(secondValue))!;
 
-        Assert.That(ex.Message, Does.Contain("Once set, primary key properties may not be modified."));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(firstValue).ToString()));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(secondValue).ToString()));
+        Assert.Contains("Once set, primary key properties may not be modified.", ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(firstValue).ToString(), ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(secondValue).ToString(), ex.Message, StringComparison.Ordinal);
 
         void SetDynamicValue(object? value)
         {
@@ -213,10 +213,10 @@ public class PrimaryKeyTests : RealmInstanceTest
     {
         _realm.Write(() => CreateObjectWithPK(type, primaryKeyValue, pkType));
 
-        Assert.That(() =>
+        Assert.Throws<RealmDuplicatePrimaryKeyValueException>(() =>
         {
             _realm.Write(() => CreateObjectWithPK(type, primaryKeyValue, pkType));
-        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+        });
     }
 
     [Theory]
@@ -229,12 +229,12 @@ public class PrimaryKeyTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(first));
 
-        Assert.That(() =>
+        Assert.Throws<RealmDuplicatePrimaryKeyValueException>(() =>
         {
             var second = (IRealmObject)Activator.CreateInstance(type)!;
             pkProperty.SetValue(second, primaryKeyValue);
             _realm.Write(() => _realm.Add(second));
-        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+        });
     }
 
     private IRealmObject? FindByPKDynamic(Type type, object? primaryKeyValue, PKType pkType)
@@ -293,8 +293,8 @@ public class PrimaryKeyTests : RealmInstanceTest
 
         var foundObj = FindByPKGeneric(type, primaryKeyValue, pkType);
 
-        Assert.That(foundObj, Is.Not.Null);
-        Assert.That(pkProperty.GetValue(foundObj), Is.EqualTo(primaryKeyValue));
+        Assert.NotNull(foundObj);
+        Assert.Equal(primaryKeyValue, pkProperty.GetValue(foundObj));
     }
 
     [Theory]
@@ -302,7 +302,7 @@ public class PrimaryKeyTests : RealmInstanceTest
     public void FailToFindByPrimaryKeyGenericTests(Type type, object? primaryKeyValue, PKType pkType)
     {
         var foundObj = FindByPKGeneric(type, primaryKeyValue, pkType);
-        Assert.That(foundObj, Is.Null);
+        Assert.Null(foundObj);
     }
 
     [Theory]
@@ -316,13 +316,13 @@ public class PrimaryKeyTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(obj));
 
         // Setting the PK to the original value should be a no-op
-        Assert.DoesNotThrow(() =>
+        Assert.Null(Record.Exception(() =>
         {
             _realm.Write(() =>
             {
                 pkProperty.SetValue(obj, firstValue);
             });
-        });
+        }));
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
         {
@@ -341,9 +341,9 @@ public class PrimaryKeyTests : RealmInstanceTest
             });
         })!;
 
-        Assert.That(ex.Message, Does.Contain("Once set, primary key properties may not be modified."));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(firstValue).ToString()));
-        Assert.That(ex.Message, Does.Contain(Operator.Convert<RealmValue>(secondValue).ToString()));
+        Assert.Contains("Once set, primary key properties may not be modified.", ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(firstValue).ToString(), ex.Message, StringComparison.Ordinal);
+        Assert.Contains(Operator.Convert<RealmValue>(secondValue).ToString(), ex.Message, StringComparison.Ordinal);
     }
 
     private IRealmObjectBase FindByPKGeneric(Type type, object? primaryKeyValue, PKType pkType)
@@ -426,27 +426,27 @@ public class PrimaryKeyTests : RealmInstanceTest
         {
             var keyType = GetPKType(pk);
 
-            Assert.That(() => FindByPKGeneric(typeof(T), pk, keyType), Throws.TypeOf<RealmException>().With.Message.Contains("Property type mismatch"));
-            Assert.That(() => FindByPKDynamic(typeof(T), pk, keyType), Throws.TypeOf<RealmException>().With.Message.Contains("Property type mismatch"));
+            Assert.Contains("Property type mismatch", Assert.Throws<RealmException>(() => FindByPKGeneric(typeof(T), pk, keyType)).Message, StringComparison.Ordinal);
+            Assert.Contains("Property type mismatch", Assert.Throws<RealmException>(() => FindByPKDynamic(typeof(T), pk, keyType)).Message, StringComparison.Ordinal);
         }
     }
 
     [Fact]
     public void ExceptionIfNoPrimaryKeyDeclared()
     {
-        Assert.That(() => _realm.Find<Person>("Zaphod"), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.Find<Person>(42), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.Find<Person>(ObjectId.GenerateNewId()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.Find<Person>(Guid.NewGuid()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.Find<Person>("Zaphod"));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.Find<Person>(42));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.Find<Person>(ObjectId.GenerateNewId()));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.Find<Person>(Guid.NewGuid()));
     }
 
     [Fact]
     public void ExceptionIfNoDynamicPrimaryKeyDeclared()
     {
-        Assert.That(() => _realm.DynamicApi.Find("Person", "Zaphod"), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.DynamicApi.Find("Person", 23), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.DynamicApi.Find("Person", ObjectId.GenerateNewId()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
-        Assert.That(() => _realm.DynamicApi.Find("Person", Guid.NewGuid()), Throws.TypeOf<RealmClassLacksPrimaryKeyException>());
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.DynamicApi.Find("Person", "Zaphod"));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.DynamicApi.Find("Person", 23));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.DynamicApi.Find("Person", ObjectId.GenerateNewId()));
+        Assert.Throws<RealmClassLacksPrimaryKeyException>(() => _realm.DynamicApi.Find("Person", Guid.NewGuid()));
     }
 
     [Fact]
@@ -469,7 +469,7 @@ public class PrimaryKeyTests : RealmInstanceTest
                 foundValue = foundObj.Id;
             });
 
-            Assert.That(foundValue, Is.EqualTo(42000042));
+            Assert.Equal(42000042, foundValue);
         });
     }
 
@@ -481,13 +481,13 @@ public class PrimaryKeyTests : RealmInstanceTest
             _realm.Add(new PrimaryKeyStringObject { Id = "Zaphod" });
         });
 
-        Assert.That(() =>
+        Assert.Throws<RealmDuplicatePrimaryKeyValueException>(() =>
         {
             _realm.Write(() =>
             {
                 _realm.Add(new PrimaryKeyStringObject { Id = "Zaphod" }); // deliberately reuse id
             });
-        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+        });
     }
 
     [Fact]
@@ -499,7 +499,7 @@ public class PrimaryKeyTests : RealmInstanceTest
             _realm.Add(new PrimaryKeyNullableInt64Object { Id = 123 });
         });
 
-        Assert.That(_realm.All<PrimaryKeyNullableInt64Object>().Count, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<PrimaryKeyNullableInt64Object>().Count());
 
         _realm.Write(() =>
         {
@@ -507,7 +507,7 @@ public class PrimaryKeyTests : RealmInstanceTest
             _realm.Add(new PrimaryKeyStringObject { Id = null });
         });
 
-        Assert.That(_realm.All<PrimaryKeyStringObject>().Count, Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<PrimaryKeyStringObject>().Count());
     }
 
     [Fact]
@@ -517,13 +517,13 @@ public class PrimaryKeyTests : RealmInstanceTest
         conf.Schema = new[] { typeof(Person) };
 
         using var skinny = GetRealm(conf);
-        Assert.That(() => skinny.Find<PrimaryKeyInt64Object>(42), Throws.TypeOf<KeyNotFoundException>());
+        Assert.Throws<KeyNotFoundException>(() => skinny.Find<PrimaryKeyInt64Object>(42));
     }
 
     [Fact]
     public void StringPrimaryKey_WhenRequiredDoesntAllowNull()
     {
-        Assert.That(() => _realm.Write(() => _realm.Add(new RequiredPrimaryKeyStringObject())), Throws.TypeOf<ArgumentException>());
+        Assert.Throws<ArgumentException>(() => _realm.Write(() => _realm.Add(new RequiredPrimaryKeyStringObject())));
     }
 
     private static PKType GetPKType(object obj)

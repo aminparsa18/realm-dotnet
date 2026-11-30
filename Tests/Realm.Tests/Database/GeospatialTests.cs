@@ -52,7 +52,7 @@ public partial class GeospatialTests : RealmInstanceTest
         PopulateCompanies();
 
         var matches = _realm.All<Company>().Filter("Location geoWithin $0", shape);
-        Assert.That(matches.ToArray().Select(m => m.Name), Is.EquivalentTo(expectedMatches));
+        AssertEx.Equivalent(expectedMatches, matches.ToArray().Select(m => m.Name));
     }
 
     [Theory]
@@ -62,7 +62,7 @@ public partial class GeospatialTests : RealmInstanceTest
         PopulateCompanies();
 
         var matches = _realm.All<Company>().Where(c => QueryMethods.GeoWithin(c.Location, shape));
-        Assert.That(matches.ToArray().Select(m => m.Name), Is.EquivalentTo(expectedMatches));
+        AssertEx.Equivalent(expectedMatches, matches.ToArray().Select(m => m.Name));
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public partial class GeospatialTests : RealmInstanceTest
         {
             var shape = new GeoCircle((0, 0), 10);
 
-            var ex = Assert.Throws<RealmException>(() => _realm.All<T>().Filter($"{property} geowithin $0", shape).ToArray(), $"Expected an error when querying {typeof(T).Name}.{property}")!;
-            Assert.That(ex.Message, Does.Contain(expectedError));
+            var ex = Assert.Throws<RealmException>(() => _realm.All<T>().Filter($"{property} geowithin $0", shape).ToArray())!;
+            Assert.Contains(expectedError, ex.Message, StringComparison.Ordinal);
         }
     }
 
@@ -124,11 +124,11 @@ public partial class GeospatialTests : RealmInstanceTest
         if (expectedParamError != null)
         {
             var ex = Assert.Throws<ArgumentException>(() => new GeoPoint(latitude, longitude))!;
-            Assert.That(ex.ParamName, Is.EqualTo(expectedParamError.ToLower()));
+            Assert.Equal(expectedParamError.ToLower(), ex.ParamName);
         }
         else
         {
-            Assert.DoesNotThrow(() => new GeoPoint(latitude, longitude));
+            Assert.Null(Record.Exception(() => new GeoPoint(latitude, longitude)));
         }
     }
 
@@ -136,7 +136,7 @@ public partial class GeospatialTests : RealmInstanceTest
     public void GeoCircle_ArgumentValidation()
     {
         var ex = Assert.Throws<ArgumentException>(() => new GeoCircle((10, 10), -1))!;
-        Assert.That(ex.ParamName, Is.EqualTo("radiusInRadians"));
+        Assert.Equal("radiusInRadians", ex.ParamName);
     }
 
     public static object[] GeoPolygonTests =
@@ -204,7 +204,7 @@ public partial class GeospatialTests : RealmInstanceTest
 
         var circle = new GeoCircle(point, Distance.FromDegrees(0.5));
         var query = _realm.All<Company>().Filter("ANY Offices GEOWITHIN $0", circle);
-        Assert.That(query.ToArray().Select(c => c.Name), Is.EquivalentTo(expectedMatches));
+        AssertEx.Equivalent(expectedMatches, query.ToArray().Select(c => c.Name));
     }
 
     [Fact]
@@ -213,12 +213,13 @@ public partial class GeospatialTests : RealmInstanceTest
         const double EarthCircumferenceKM = 40075;
         var distance = Distance.FromKilometers(EarthCircumferenceKM);
 
-        Assert.That(distance.Radians, Is.EqualTo(Math.PI * 2).Within(1).Percent);
+        // Within 1% of a full circle.
+        Assert.Equal(Math.PI * 2, distance.Radians, Math.PI * 2 * 0.01);
 
         var ex = Assert.Throws<ArgumentException>(() => Distance.FromKilometers(-1))!;
-        Assert.That(ex.ParamName, Is.EqualTo("kilometers"));
+        Assert.Equal("kilometers", ex.ParamName);
 
-        Assert.DoesNotThrow(() => Distance.FromKilometers(0));
+        Assert.Null(Record.Exception(() => Distance.FromKilometers(0)));
     }
 
     [Fact]
@@ -227,24 +228,25 @@ public partial class GeospatialTests : RealmInstanceTest
         const double EarthCircumferenceMi = 24901;
         var distance = Distance.FromMiles(EarthCircumferenceMi);
 
-        Assert.That(distance.Radians, Is.EqualTo(Math.PI * 2).Within(1).Percent);
+        // Within 1% of a full circle.
+        Assert.Equal(Math.PI * 2, distance.Radians, Math.PI * 2 * 0.01);
 
         var ex = Assert.Throws<ArgumentException>(() => Distance.FromMiles(-1))!;
-        Assert.That(ex.ParamName, Is.EqualTo("miles"));
+        Assert.Equal("miles", ex.ParamName);
 
-        Assert.DoesNotThrow(() => Distance.FromMiles(0));
+        Assert.Null(Record.Exception(() => Distance.FromMiles(0)));
     }
 
     [Fact]
     public void Distance_FromRadians_Test()
     {
         var distance = Distance.FromRadians(Math.PI);
-        Assert.That(distance.Radians, Is.EqualTo(Math.PI));
+        Assert.Equal(Math.PI, distance.Radians);
 
         var ex = Assert.Throws<ArgumentException>(() => Distance.FromRadians(-1))!;
-        Assert.That(ex.ParamName, Is.EqualTo("radians"));
+        Assert.Equal("radians", ex.ParamName);
 
-        Assert.DoesNotThrow(() => Distance.FromRadians(0));
+        Assert.Null(Record.Exception(() => Distance.FromRadians(0)));
     }
 
     [Fact]
@@ -255,31 +257,31 @@ public partial class GeospatialTests : RealmInstanceTest
         GeoPoint point3 = (1.234, 5.678);
         var unequalPoint = new GeoPoint(10, 10);
 
-        Assert.That(point1.Equals(point2));
-        Assert.That(point1.Equals(point3));
-        Assert.That(point1.Equals(unequalPoint), Is.False);
+        Assert.True(point1.Equals(point2));
+        Assert.True(point1.Equals(point3));
+        Assert.False(point1.Equals(unequalPoint));
 
-        Assert.That(point1.Equals((object)point2));
-        Assert.That(point1.Equals((object)point3));
-        Assert.That(point1.Equals((object)unequalPoint), Is.False);
+        Assert.True(point1.Equals((object)point2));
+        Assert.True(point1.Equals((object)point3));
+        Assert.False(point1.Equals((object)unequalPoint));
 
-        Assert.That(point1, Is.EqualTo(point2));
-        Assert.That(point1, Is.EqualTo(point3));
-        Assert.That(point1, Is.Not.EqualTo(unequalPoint));
+        Assert.Equal(point2, point1);
+        Assert.Equal(point3, point1);
+        Assert.NotEqual(unequalPoint, point1);
 
-        Assert.That(point1 == point2);
-        Assert.That(point1 == point3);
-        Assert.That(point1 == unequalPoint, Is.False);
+        Assert.True(point1 == point2);
+        Assert.True(point1 == point3);
+        Assert.False(point1 == unequalPoint);
 
-        Assert.That(point1 != point2, Is.False);
-        Assert.That(point1 != point3, Is.False);
-        Assert.That(point1 != unequalPoint);
+        Assert.False(point1 != point2);
+        Assert.False(point1 != point3);
+        Assert.True(point1 != unequalPoint);
 
         var regularObject = new object();
         object tuple = (1.234, 5.678);
 
-        Assert.That(point1.Equals(regularObject), Is.False);
-        Assert.That(point1.Equals(tuple), Is.False);
+        Assert.False(point1.Equals(regularObject));
+        Assert.False(point1.Equals(tuple));
     }
 
     [Fact]
@@ -290,16 +292,16 @@ public partial class GeospatialTests : RealmInstanceTest
         GeoPoint point3 = (1.234, 5.678);
         var unequalPoint = new GeoPoint(10, 10);
 
-        Assert.That(point1.GetHashCode(), Is.EqualTo(point2.GetHashCode()));
-        Assert.That(point1.GetHashCode(), Is.EqualTo(point3.GetHashCode()));
-        Assert.That(point1.GetHashCode(), Is.Not.EqualTo(unequalPoint.GetHashCode()));
+        Assert.Equal(point2.GetHashCode(), point1.GetHashCode());
+        Assert.Equal(point3.GetHashCode(), point1.GetHashCode());
+        Assert.NotEqual(unequalPoint.GetHashCode(), point1.GetHashCode());
     }
 
     [Fact]
     public void NativeGeoPoint_ToString()
     {
         var point = new GeoPoint(1, 2);
-        Assert.That(point.ToNative().ToString(), Is.EqualTo("[1, 2]"));
+        Assert.Equal("[1, 2]", point.ToNative().ToString());
     }
 
     [Fact]
@@ -307,12 +309,14 @@ public partial class GeospatialTests : RealmInstanceTest
     {
         var box = new GeoBox((1, 2), (3, 4));
         var (nativeBox, handles) = box.ToNative();
-        Assert.That(nativeBox.ToString(), Does.Contain("Box").And.Contains("{ 2, 3, 4, 1 }"));
+        Assert.Contains("Box", nativeBox.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ 2, 3, 4, 1 }", nativeBox.ToString(), StringComparison.Ordinal);
         handles?.Dispose();
 
         QueryArgument arg = box;
         var (nativeArg, argHandles) = arg.ToNative();
-        Assert.That(nativeArg.ToString(), Does.Contain("QueryArgument").And.Contains("{ 2, 3, 4, 1 }"));
+        Assert.Contains("QueryArgument", nativeArg.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ 2, 3, 4, 1 }", nativeArg.ToString(), StringComparison.Ordinal);
         argHandles?.Dispose();
     }
 
@@ -321,12 +325,16 @@ public partial class GeospatialTests : RealmInstanceTest
     {
         var circle = new GeoCircle((1, 2), 5);
         var (nativeCircle, handles) = circle.ToNative();
-        Assert.That(nativeCircle.ToString(), Does.Contain("Circle").And.Contains("center: [1, 2]").And.Contains("radius: 5"));
+        Assert.Contains("Circle", nativeCircle.ToString(), StringComparison.Ordinal);
+        Assert.Contains("center: [1, 2]", nativeCircle.ToString(), StringComparison.Ordinal);
+        Assert.Contains("radius: 5", nativeCircle.ToString(), StringComparison.Ordinal);
         handles?.Dispose();
 
         QueryArgument arg = circle;
         var (nativeArg, argHandles) = arg.ToNative();
-        Assert.That(nativeArg.ToString(), Does.Contain("QueryArgument").And.Contains("center: [1, 2]").And.Contains("radius: 5"));
+        Assert.Contains("QueryArgument", nativeArg.ToString(), StringComparison.Ordinal);
+        Assert.Contains("center: [1, 2]", nativeArg.ToString(), StringComparison.Ordinal);
+        Assert.Contains("radius: 5", nativeArg.ToString(), StringComparison.Ordinal);
         argHandles?.Dispose();
     }
 
@@ -338,12 +346,16 @@ public partial class GeospatialTests : RealmInstanceTest
         var hole2 = new GeoPoint[] { (3, 3), (3.5, 4), (4, 4), (5, 4), (3, 3) };
         var polygon = new GeoPolygon(outerRing, hole1, hole2);
         var (nativePolygon, handles) = polygon.ToNative();
-        Assert.That(nativePolygon.ToString(), Does.Contain("Polygon").And.Contains("{ size: 4 }").And.Contains("{ size: 5 }"));
+        Assert.Contains("Polygon", nativePolygon.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ size: 4 }", nativePolygon.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ size: 5 }", nativePolygon.ToString(), StringComparison.Ordinal);
         handles?.Dispose();
 
         QueryArgument arg = polygon;
         var (nativeArg, argHandles) = arg.ToNative();
-        Assert.That(nativeArg.ToString(), Does.Contain("QueryArgument").And.Contains("{ size: 4 }").And.Contains("{ size: 5 }"));
+        Assert.Contains("QueryArgument", nativeArg.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ size: 4 }", nativeArg.ToString(), StringComparison.Ordinal);
+        Assert.Contains("{ size: 5 }", nativeArg.ToString(), StringComparison.Ordinal);
         argHandles?.Dispose();
     }
 
@@ -482,7 +494,7 @@ public partial class GeospatialTests : RealmInstanceTest
         }
     }
 
-    // This class is only needed in order to override .ToString, otherwise NUnit can't differentiate between tests
+    // This class is only needed in order to override .ToString, otherwise the test runner can't differentiate between tests
     // that have the same number of elements in the holes array.
     public class GeoPolygonValidationData
     {

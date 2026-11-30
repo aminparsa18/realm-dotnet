@@ -38,7 +38,7 @@ namespace Realms.Tests.Database
             var config = RealmConfiguration.DefaultConfiguration;
 
             // Assert
-            Assert.That(Path.IsPathRooted(config.DatabasePath));
+            Assert.True(Path.IsPathRooted(config.DatabasePath));
         }
 
         [Fact]
@@ -48,8 +48,8 @@ namespace Realms.Tests.Database
             var config = ((RealmConfiguration)RealmConfiguration.DefaultConfiguration).ConfigWithPath("jan" + Path.DirectorySeparatorChar + "docs" + Path.DirectorySeparatorChar);
 
             // Assert
-            Assert.That(Path.IsPathRooted(config.DatabasePath));
-            Assert.That(config.DatabasePath, Does.EndWith(Path.Combine("jan", "docs", "default.realm")));
+            Assert.True(Path.IsPathRooted(config.DatabasePath));
+            Assert.EndsWith(Path.Combine("jan", "docs", "default.realm"), config.DatabasePath, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -59,9 +59,9 @@ namespace Realms.Tests.Database
             var config = ((RealmConfiguration)RealmConfiguration.DefaultConfiguration).ConfigWithPath(Path.Combine("..", "Documents", "fred.realm"));
 
             // Assert
-            Assert.That(Path.IsPathRooted(config.DatabasePath));
-            Assert.That(config.DatabasePath, Does.EndWith(Path.Combine("Documents", "fred.realm")));
-            Assert.That(config.DatabasePath, Does.Not.Contain(".."));  // our use of relative up and down again was normalised out
+            Assert.True(Path.IsPathRooted(config.DatabasePath));
+            Assert.EndsWith(Path.Combine("Documents", "fred.realm"), config.DatabasePath, StringComparison.Ordinal);
+            Assert.DoesNotContain("..", config.DatabasePath, StringComparison.Ordinal);  // our use of relative up and down again was normalised out
         }
 
         [Fact]
@@ -72,7 +72,7 @@ namespace Realms.Tests.Database
             var config2 = config.ConfigWithPath("fred.realm");
 
             // Assert
-            Assert.That(config2.DatabasePath, Does.EndWith("fred.realm"));
+            Assert.EndsWith("fred.realm", config2.DatabasePath, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -83,7 +83,7 @@ namespace Realms.Tests.Database
             RealmConfiguration.DefaultConfiguration = config.ConfigWithPath("fred.realm");
 
             // Assert
-            Assert.That(RealmConfiguration.DefaultConfiguration.DatabasePath, Does.EndWith("fred.realm"));
+            Assert.EndsWith("fred.realm", RealmConfiguration.DefaultConfiguration.DatabasePath, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -95,8 +95,8 @@ namespace Realms.Tests.Database
             var bigKey = new byte[656];
 
             // Assert
-            Assert.That(() => config.EncryptionKey = smallKey, Throws.TypeOf<FormatException>());
-            Assert.That(() => config.EncryptionKey = bigKey, Throws.TypeOf<FormatException>());
+            Assert.Throws<FormatException>(() => config.EncryptionKey = smallKey);
+            Assert.Throws<FormatException>(() => config.EncryptionKey = bigKey);
         }
 
         [Fact]
@@ -106,8 +106,8 @@ namespace Realms.Tests.Database
             var config = new RealmConfiguration();
 
             // Assert
-            Assert.That(() => config.EncryptionKey = TestHelpers.GetEncryptionKey(), Throws.Nothing);
-            Assert.That(() => config.EncryptionKey = null, Throws.Nothing);
+            Assert.Null(Record.Exception(() => config.EncryptionKey = TestHelpers.GetEncryptionKey()));
+            Assert.Null(Record.Exception(() => config.EncryptionKey = null));
         }
 
         [Fact]
@@ -122,7 +122,7 @@ namespace Realms.Tests.Database
             _configuration.EncryptionKey = null;
 
             // Assert
-            Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
+            Assert.Throws<RealmInvalidDatabaseException>(() => GetRealm(_configuration));
         }
 
         [Fact]
@@ -136,7 +136,7 @@ namespace Realms.Tests.Database
             _configuration.EncryptionKey = TestHelpers.GetEncryptionKey();
 
             // Assert
-            Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
+            Assert.Throws<RealmInvalidDatabaseException>(() => GetRealm(_configuration));
         }
 
         [Fact]
@@ -152,7 +152,7 @@ namespace Realms.Tests.Database
             _configuration.EncryptionKey[0] = 42;
 
             // Assert
-            Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmInvalidDatabaseException>());
+            Assert.Throws<RealmInvalidDatabaseException>(() => GetRealm(_configuration));
         }
 
         [Fact]
@@ -171,12 +171,12 @@ namespace Realms.Tests.Database
             };
 
             // Assert
-            Assert.That(() =>
+            Assert.Null(Record.Exception(() =>
             {
                 using (GetRealm(config2))
                 {
                 }
-            }, Throws.Nothing);
+            }));
         }
 
         [Fact]
@@ -186,7 +186,7 @@ namespace Realms.Tests.Database
             _configuration.IsReadOnly = true;
 
             // Assert
-            Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmFileNotFoundException>());
+            Assert.Throws<RealmFileNotFoundException>(() => GetRealm(_configuration));
         }
 
         [Fact]
@@ -198,7 +198,7 @@ namespace Realms.Tests.Database
             TestHelpers.CopyBundledFileToDocuments("ForMigrationsToCopyAndMigrate.realm", Path.GetFileName(_configuration.DatabasePath));
 
             // Assert
-            Assert.That(() => GetRealm(_configuration), Throws.TypeOf<RealmMigrationNeededException>());
+            Assert.Throws<RealmMigrationNeededException>(() => GetRealm(_configuration));
         }
 
         [Fact]
@@ -217,13 +217,13 @@ namespace Realms.Tests.Database
 
             using var openedReadonly = GetRealm(_configuration);
 
-            Assert.That(() =>
+            Assert.Throws<RealmInvalidTransactionException>(() =>
             {
                 openedReadonly.Write(() =>
                 {
                     openedReadonly.Add(new Person());
                 });
-            }, Throws.TypeOf<RealmInvalidTransactionException>());
+            });
         }
 
         [Fact]
@@ -238,8 +238,8 @@ namespace Realms.Tests.Database
                 }
             })!;
 
-            Assert.That(ex.Message, Does.Contain("Foo.DuplicateClass"));
-            Assert.That(ex.Message, Does.Contain("Bar.DuplicateClass"));
+            Assert.Contains("Foo.DuplicateClass", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("Bar.DuplicateClass", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]

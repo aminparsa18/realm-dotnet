@@ -46,16 +46,16 @@ public class InMemoryTests : RealmTest
                 Int = 42
             }));
 
-            Assert.That(File.Exists(_config.DatabasePath));
-            Assert.That(realm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+            Assert.True(File.Exists(_config.DatabasePath));
+            Assert.Equal(42, realm.All<IntPropertyObject>().Single().Int);
         }
 
-        Assert.That(File.Exists(_config.DatabasePath), Is.False);
+        Assert.False(File.Exists(_config.DatabasePath));
 
         using (var realm = GetRealm(_config))
         {
-            Assert.That(File.Exists(_config.DatabasePath));
-            Assert.That(realm.All<IntPropertyObject>(), Is.Empty);
+            Assert.True(File.Exists(_config.DatabasePath));
+            Assert.Empty(realm.All<IntPropertyObject>());
         }
     }
 
@@ -90,10 +90,10 @@ public class InMemoryTests : RealmTest
 
             var backgroundChanges = await tcs.Task;
 
-            Assert.That(backgroundChanges.InsertedIndices, Is.Not.Empty);
-            Assert.That(backgroundChanges.DeletedIndices, Is.Empty);
-            Assert.That(backgroundChanges.ModifiedIndices, Is.Empty);
-            Assert.That(backgroundChanges.InsertedIndices[0], Is.EqualTo(0));
+            Assert.NotEmpty(backgroundChanges.InsertedIndices);
+            Assert.Empty(backgroundChanges.DeletedIndices);
+            Assert.Empty(backgroundChanges.ModifiedIndices);
+            Assert.Equal(0, backgroundChanges.InsertedIndices[0]);
         });
     }
 
@@ -108,17 +108,17 @@ public class InMemoryTests : RealmTest
             Int = 42
         }));
 
-        Assert.That(File.Exists(_config.DatabasePath));
-        Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+        Assert.True(File.Exists(_config.DatabasePath));
+        Assert.Equal(42, second.All<IntPropertyObject>().Single().Int);
 
         first.Dispose();
 
-        Assert.That(File.Exists(_config.DatabasePath));
-        Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+        Assert.True(File.Exists(_config.DatabasePath));
+        Assert.Equal(42, second.All<IntPropertyObject>().Single().Int);
 
         second.Dispose();
 
-        Assert.That(File.Exists(_config.DatabasePath), Is.False);
+        Assert.False(File.Exists(_config.DatabasePath));
     }
 
     [Fact]
@@ -140,10 +140,10 @@ public class InMemoryTests : RealmTest
             // Sometimes it takes a little while for the file to be deleted
             await Task.Delay(200);
 
-            Assert.That(File.Exists(_config.DatabasePath), Is.False);
+            Assert.False(File.Exists(_config.DatabasePath));
 
             using var realm2 = GetRealm(_config);
-            Assert.That(realm2.All<IntPropertyObject>(), Is.Empty);
+            Assert.Empty(realm2.All<IntPropertyObject>());
         });
     }
 
@@ -162,16 +162,16 @@ public class InMemoryTests : RealmTest
         frozenObj.Realm!.Dispose();
         realm.Dispose();
 
-        Assert.That(frozenObj.Realm.IsClosed, Is.True);
-        Assert.That(realm.IsClosed, Is.True);
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(_config));
+        Assert.True(frozenObj.Realm.IsClosed);
+        Assert.True(realm.IsClosed);
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(_config)));
     }
 
     [Fact]
     public void InMemoryConfiguration_Identifier_ReturnsSuppliedValue()
     {
         var config = new InMemoryConfiguration("foo-bar");
-        Assert.That(config.Identifier, Is.EqualTo("foo-bar"));
+        Assert.Equal("foo-bar", config.Identifier);
     }
 
     [Fact]
@@ -186,10 +186,10 @@ public class InMemoryTests : RealmTest
                 Int = 42
             }));
 
-            Assert.That(File.Exists(_config.DatabasePath));
+            Assert.True(File.Exists(_config.DatabasePath));
 
             var syncRealm = GetRealm(_config);
-            Assert.That(syncRealm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+            Assert.Equal(42, syncRealm.All<IntPropertyObject>().Single().Int);
         });
     }
 }

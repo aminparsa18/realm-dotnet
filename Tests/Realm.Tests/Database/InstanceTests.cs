@@ -53,7 +53,7 @@ public class InstanceTests : RealmTest
         config.IsReadOnly = true;
 
         realm = GetRealm(config);
-        Assert.That(() => realm.Refresh(), Throws.TypeOf<RealmInvalidTransactionException>().And.Message.Contains("Can't refresh an immutable Realm."));
+        Assert.Contains("Can't refresh an immutable Realm.", Assert.Throws<RealmInvalidTransactionException>(() => realm.Refresh()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class InstanceTests : RealmTest
         config.IsReadOnly = true;
 
         _ = GetRealm(config);
-        Assert.DoesNotThrow(() => GetRealm(config));
+        Assert.Null(Record.Exception(() => GetRealm(config)));
     }
 
     [Fact]
@@ -75,10 +75,10 @@ public class InstanceTests : RealmTest
         Realm temp;
         using (temp = GetRealm())
         {
-            Assert.That(!temp.IsClosed);
+            Assert.True(!temp.IsClosed);
         }
 
-        Assert.That(temp.IsClosed);
+        Assert.True(temp.IsClosed);
     }
 
     [Fact]
@@ -102,9 +102,9 @@ public class InstanceTests : RealmTest
         openRealm.Dispose();
 
         // Assert
-        Assert.That(File.Exists(config.DatabasePath));
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
-        Assert.That(File.Exists(config.DatabasePath), Is.False);
+        Assert.True(File.Exists(config.DatabasePath));
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(config)));
+        Assert.False(File.Exists(config.DatabasePath));
     }
 
     [Fact]
@@ -118,10 +118,10 @@ public class InstanceTests : RealmTest
         openRealm.Dispose();
 
         // Assert
-        Assert.That(File.Exists(config.DatabasePath));
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
-        Assert.That(File.Exists(config.DatabasePath), Is.False);
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
+        Assert.True(File.Exists(config.DatabasePath));
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(config)));
+        Assert.False(File.Exists(config.DatabasePath));
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(config)));
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class InstanceTests : RealmTest
         var nonExistingRealm = Path.Combine(dbFolder, "idontexist", "my.realm");
         var newConfig = new RealmConfiguration(nonExistingRealm);
 
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(newConfig));
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(newConfig)));
     }
 
     [Fact]
@@ -154,9 +154,9 @@ public class InstanceTests : RealmTest
                 });
 
                 // Assert
-                Assert.That(ReferenceEquals(realm1, realm2), Is.False, "ReferenceEquals");
-                Assert.That(realm1.IsSameInstance(realm2), Is.False, "IsSameInstance");
-                Assert.That(realm1, Is.EqualTo(realm2), "IsEqualTo");  // equal and same Realm but not same instance
+                Assert.False(ReferenceEquals(realm1, realm2), "ReferenceEquals");
+                Assert.False(realm1.IsSameInstance(realm2), "IsSameInstance");
+                Assert.Equal(realm2, realm1);  // equal and same Realm but not same instance
             }
             finally
             {
@@ -174,10 +174,10 @@ public class InstanceTests : RealmTest
         using var realm2 = GetRealm();
 
         // Assert
-        Assert.That(ReferenceEquals(realm1, realm2), Is.False);
-        Assert.That(realm1, Is.EqualTo(realm1));  // check equality with self
-        Assert.That(realm1.IsSameInstance(realm2));
-        Assert.That(realm1, Is.EqualTo(realm2));
+        Assert.False(ReferenceEquals(realm1, realm2));
+        Assert.Equal(realm1, realm1);  // check equality with self
+        Assert.True(realm1.IsSameInstance(realm2));
+        Assert.Equal(realm2, realm1);
     }
 
     [Fact]
@@ -188,9 +188,9 @@ public class InstanceTests : RealmTest
         using var realm2 = GetRealm();
 
         // Assert
-        Assert.That(ReferenceEquals(realm1, realm2), Is.False);
-        Assert.That(realm1.GetHashCode(), Is.Not.EqualTo(0));
-        Assert.That(realm1.GetHashCode(), Is.Not.EqualTo(realm2.GetHashCode()));
+        Assert.False(ReferenceEquals(realm1, realm2));
+        Assert.NotEqual(0, realm1.GetHashCode());
+        Assert.NotEqual(realm2.GetHashCode(), realm1.GetHashCode());
     }
 
     [Fact]
@@ -201,12 +201,12 @@ public class InstanceTests : RealmTest
         using var ts1 = realm1.BeginWrite();
 
         // Assert
-        Assert.That(ts1.State, Is.EqualTo(TransactionState.Running));
+        Assert.Equal(TransactionState.Running, ts1.State);
         ts1.Commit();
-        Assert.That(ts1.State, Is.EqualTo(TransactionState.Committed));
+        Assert.Equal(TransactionState.Committed, ts1.State);
         using var ts2 = realm1.BeginWrite();
         ts2.Rollback();
-        Assert.That(ts2.State, Is.EqualTo(TransactionState.RolledBack));
+        Assert.Equal(TransactionState.RolledBack, ts2.State);
     }
 
     [Fact]
@@ -218,18 +218,18 @@ public class InstanceTests : RealmTest
             using var ts = realm.BeginWrite();
             ts.Dispose();
 
-            Assert.That(ts.State, Is.EqualTo(TransactionState.RolledBack));
+            Assert.Equal(TransactionState.RolledBack, ts.State);
             var ex = Assert.Throws<Exception>(() => ts.Commit())!;
-            Assert.That(ex.Message, Does.Contain("Cannot commit"));
+            Assert.Contains("Cannot commit", ex.Message, StringComparison.Ordinal);
 
             ex = Assert.Throws<Exception>(() => ts.Rollback())!;
-            Assert.That(ex.Message, Does.Contain("Cannot roll back"));
+            Assert.Contains("Cannot roll back", ex.Message, StringComparison.Ordinal);
 
             ex = await TestHelpers.AssertThrows<Exception>(() => ts.CommitAsync());
-            Assert.That(ex.Message, Does.Contain("Cannot commit"));
+            Assert.Contains("Cannot commit", ex.Message, StringComparison.Ordinal);
 
             // Double dispose should be a no-op
-            Assert.DoesNotThrow(() => ts.Dispose());
+            Assert.Null(Record.Exception(() => ts.Dispose()));
         });
     }
 
@@ -243,9 +243,9 @@ public class InstanceTests : RealmTest
             var ts = await realm.BeginWriteAsync();
 
             // Assert
-            Assert.That(ts.State, Is.EqualTo(TransactionState.Running));
+            Assert.Equal(TransactionState.Running, ts.State);
             await ts.CommitAsync();
-            Assert.That(ts.State, Is.EqualTo(TransactionState.Committed));
+            Assert.Equal(TransactionState.Committed, ts.State);
         });
     }
 
@@ -285,7 +285,7 @@ public class InstanceTests : RealmTest
         });
 
         // Assert
-        Assert.That(lonelyRealm.All<LoneClass>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, lonelyRealm.All<LoneClass>().Count());
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public class InstanceTests : RealmTest
         // Can't create an object with a class not included in this Realm
         lonelyRealm.Write(() =>
         {
-            Assert.That(() => lonelyRealm.Add(new Person()), Throws.TypeOf<ArgumentException>());
+            Assert.Throws<ArgumentException>(() => lonelyRealm.Add(new Person()));
         });
     }
 
@@ -313,8 +313,8 @@ public class InstanceTests : RealmTest
             Schema = new[] { typeof(LoneClass), typeof(object) }
         })!;
 
-        Assert.That(ex.Message, Does.Contain("System.Object"));
-        Assert.That(ex.Message, Does.Contain("must descend directly from either RealmObject or EmbeddedObject"));
+        Assert.Contains("System.Object", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("must descend directly from either RealmObject or EmbeddedObject", ex.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -339,14 +339,14 @@ public class InstanceTests : RealmTest
         }
 
         var initialSize = new FileInfo(config.DatabasePath).Length;
-        Assert.That(Realm.Compact(config));
+        Assert.True(Realm.Compact(config));
 
         var finalSize = new FileInfo(config.DatabasePath).Length;
-        Assert.That(initialSize >= finalSize);
+        Assert.True(initialSize >= finalSize);
 
         using (var realm = GetRealm(config))
         {
-            Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(populate ? DummyDataSize / 2 : 0));
+            Assert.Equal(populate ? DummyDataSize / 2 : 0, realm.All<IntPrimaryKeyWithValueObject>().Count());
         }
     }
 
@@ -354,13 +354,13 @@ public class InstanceTests : RealmTest
     public void Compact_WhenInTransaction_ShouldThrow()
     {
         using var realm = GetRealm();
-        Assert.That(() =>
+        Assert.Throws<RealmInvalidTransactionException>(() =>
         {
             realm.Write(() =>
             {
                 Realm.Compact();
             });
-        }, Throws.TypeOf<RealmInvalidTransactionException>());
+        });
     }
 
     [Fact]
@@ -378,10 +378,10 @@ public class InstanceTests : RealmTest
                 isCompacted = Realm.Compact(realm.Config);
             });
 
-            Assert.That(isCompacted, Is.False);
+            Assert.False(isCompacted);
             var finalSize = new FileInfo(realm.Config.DatabasePath).Length;
 
-            Assert.That(finalSize, Is.EqualTo(initialSize));
+            Assert.Equal(initialSize, finalSize);
         });
     }
 
@@ -391,9 +391,9 @@ public class InstanceTests : RealmTest
         using var realm = GetRealm();
 
         var initialSize = new FileInfo(realm.Config.DatabasePath).Length;
-        Assert.That(() => Realm.Compact(), Is.True);
+        Assert.True(Realm.Compact());
         var finalSize = new FileInfo(realm.Config.DatabasePath).Length;
-        Assert.That(finalSize, Is.LessThanOrEqualTo(initialSize));
+        Assert.True(finalSize <= initialSize, $"Expected {finalSize} <= {initialSize}");
 
         // Test that the Realm instance is still valid and we can write to it
         realm.Write(() =>
@@ -412,7 +412,7 @@ public class InstanceTests : RealmTest
             Console.WriteLine(changes?.InsertedIndices);
         });
 
-        Assert.That(() => Realm.Compact(), Is.False);
+        Assert.False(Realm.Compact());
         token.Dispose();
     }
 
@@ -433,12 +433,12 @@ public class InstanceTests : RealmTest
             });
         }
 
-        Assert.That(Realm.Compact(config), Is.True);
+        Assert.True(Realm.Compact(config));
 
         using (var realm = GetRealm(config))
         {
-            Assert.That(realm.All<Person>().Count(), Is.EqualTo(1));
-            Assert.That(realm.All<Person>().Single().FirstName, Is.EqualTo("Peter"));
+            Assert.Equal(1, realm.All<Person>().Count());
+            Assert.Equal("Peter", realm.All<Person>().Single().FirstName);
         }
     }
 
@@ -469,11 +469,11 @@ public class InstanceTests : RealmTest
 
             await Task.Delay(50);
 
-            Assert.That(changed1, Is.EqualTo(1));
-            Assert.That(changed2, Is.EqualTo(1));
+            Assert.Equal(1, changed1);
+            Assert.Equal(1, changed2);
 
-            Assert.That(realm1.All<Person>().Count(), Is.EqualTo(1));
-            Assert.That(realm2.All<Person>().Count(), Is.EqualTo(1));
+            Assert.Equal(1, realm1.All<Person>().Count());
+            Assert.Equal(1, realm2.All<Person>().Count());
 
             realm2.Write(() =>
             {
@@ -482,11 +482,11 @@ public class InstanceTests : RealmTest
 
             await Task.Delay(50);
 
-            Assert.That(changed1, Is.EqualTo(2));
-            Assert.That(changed2, Is.EqualTo(2));
+            Assert.Equal(2, changed1);
+            Assert.Equal(2, changed2);
 
-            Assert.That(realm1.All<Person>().Count(), Is.EqualTo(2));
-            Assert.That(realm2.All<Person>().Count(), Is.EqualTo(2));
+            Assert.Equal(2, realm1.All<Person>().Count());
+            Assert.Equal(2, realm2.All<Person>().Count());
         });
     }
 
@@ -503,7 +503,7 @@ public class InstanceTests : RealmTest
 
         var people = realm2.All<Person>();
 
-        Assert.That(people.Count(), Is.EqualTo(1));
+        Assert.Equal(1, people.Count());
 
         realm2.Dispose();
     }
@@ -524,7 +524,7 @@ public class InstanceTests : RealmTest
 
         var people = realm2.All<Person>();
 
-        Assert.That(people.Count(), Is.EqualTo(1));
+        Assert.Equal(1, people.Count());
 
         realm2.Dispose();
     }
@@ -549,7 +549,7 @@ public class InstanceTests : RealmTest
 
             var people = realm1.All<Person>();
 
-            Assert.That(people.Count(), Is.EqualTo(1));
+            Assert.Equal(1, people.Count());
 
             realm1.Dispose();
         });
@@ -563,22 +563,22 @@ public class InstanceTests : RealmTest
             var realm = GetRealm();
             realm.Dispose();
 
-            Assert.That(realm.IsClosed);
+            Assert.True(realm.IsClosed);
 
             var other = GetRealm();
 
-            Assert.That(() => realm.Add(new Person()), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.All<Person>(), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.DynamicApi.All(nameof(Person)), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.BeginWrite(), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.DynamicApi.CreateObject(nameof(Person)), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.Find<Person>(0), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.GetHashCode(), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.IsSameInstance(other), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.Refresh(), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.Remove(new Person()), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.RemoveAll<Person>(), Throws.TypeOf<ObjectDisposedException>());
-            Assert.That(() => realm.Write(() => { }), Throws.TypeOf<ObjectDisposedException>());
+            Assert.Throws<ObjectDisposedException>(() => realm.Add(new Person()));
+            Assert.Throws<ObjectDisposedException>(() => realm.All<Person>());
+            Assert.Throws<ObjectDisposedException>(() => realm.DynamicApi.All(nameof(Person)));
+            Assert.Throws<ObjectDisposedException>(() => realm.BeginWrite());
+            Assert.Throws<ObjectDisposedException>(() => realm.DynamicApi.CreateObject(nameof(Person)));
+            Assert.Throws<ObjectDisposedException>(() => realm.Find<Person>(0));
+            Assert.Throws<ObjectDisposedException>(() => realm.GetHashCode());
+            Assert.Throws<ObjectDisposedException>(() => realm.IsSameInstance(other));
+            Assert.Throws<ObjectDisposedException>(() => realm.Refresh());
+            Assert.Throws<ObjectDisposedException>(() => realm.Remove(new Person()));
+            Assert.Throws<ObjectDisposedException>(() => realm.RemoveAll<Person>());
+            Assert.Throws<ObjectDisposedException>(() => realm.Write(() => { }));
 
             await TestHelpers.AssertThrows<ObjectDisposedException>(() => realm.WriteAsync(() => { }));
             await TestHelpers.AssertThrows<ObjectDisposedException>(() => realm.RefreshAsync());
@@ -598,7 +598,7 @@ public class InstanceTests : RealmTest
 
             using (var firstRealm = GetRealm(config))
             {
-                Assert.That(firstRealm.All<IntPrimaryKeyWithValueObject>().Count(), Is.Zero);
+                Assert.Equal(0, firstRealm.All<IntPrimaryKeyWithValueObject>().Count());
             }
 
             var threadId = Environment.CurrentManagedThreadId;
@@ -606,7 +606,7 @@ public class InstanceTests : RealmTest
             config.SchemaVersion = 2;
             config.MigrationCallback = (migration, _) =>
             {
-                Assert.That(Environment.CurrentManagedThreadId, Is.Not.EqualTo(threadId));
+                Assert.NotEqual(threadId, Environment.CurrentManagedThreadId);
                 Task.Delay(300).Wait();
                 migration.NewRealm.Add(new IntPrimaryKeyWithValueObject
                 {
@@ -622,9 +622,9 @@ public class InstanceTests : RealmTest
 
             sw.Stop();
 
-            Assert.That(hasCompletedMigration);
-            Assert.That(sw.ElapsedMilliseconds, Is.GreaterThanOrEqualTo(200));
-            Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(1));
+            Assert.True(hasCompletedMigration);
+            Assert.True(sw.ElapsedMilliseconds >= 200, $"Expected {sw.ElapsedMilliseconds} >= {200}");
+            Assert.Equal(1, realm.All<IntPrimaryKeyWithValueObject>().Count());
         });
     }
 
@@ -661,8 +661,8 @@ public class InstanceTests : RealmTest
             using (var copy = GetRealm(copyConfig))
             {
                 var copiedPerson = copy.All<Person>().Single();
-                Assert.That(copiedPerson.FirstName, Is.EqualTo("John"));
-                Assert.That(copiedPerson.LastName, Is.EqualTo("Doe"));
+                Assert.Equal("John", copiedPerson.FirstName);
+                Assert.Equal("Doe", copiedPerson.LastName);
             }
 
             if (copyEncrypted)
@@ -672,7 +672,7 @@ public class InstanceTests : RealmTest
                     EncryptionKey = originalConfig.EncryptionKey
                 };
 
-                Assert.That(() => GetRealm(invalidConfig), Throws.TypeOf<RealmInvalidDatabaseException>());
+                Assert.Throws<RealmInvalidDatabaseException>(() => GetRealm(invalidConfig));
             }
         });
     }
@@ -684,14 +684,14 @@ public class InstanceTests : RealmTest
     {
         var config = new RealmConfiguration(Guid.NewGuid().ToString());
 
-        Assert.That(config.EnableCache, Is.True);
+        Assert.True(config.EnableCache);
 
         config.EnableCache = enableCache;
 
         var stateAccessor = typeof(Realm).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic)!;
         using var first = GetRealm(config);
         using var second = GetRealm(config);
-        Assert.That(enableCache == ReferenceEquals(stateAccessor.GetValue(first), stateAccessor.GetValue(second)));
+        Assert.True(enableCache == ReferenceEquals(stateAccessor.GetValue(first), stateAccessor.GetValue(second)));
     }
 
     [Fact]
@@ -724,35 +724,35 @@ public class InstanceTests : RealmTest
         config.IsDynamic = true;
 
         using var dynamicRealm = GetRealm(config);
-        Assert.That(dynamicRealm.Schema.Count, Is.EqualTo(6));
+        Assert.Equal(6, dynamicRealm.Schema.Count);
 
-        Assert.That(dynamicRealm.Schema.TryFindObjectSchema(nameof(AllTypesObject), out var allTypesSchema), Is.True);
-        Assert.That(allTypesSchema, Is.Not.Null);
-        Assert.That(allTypesSchema!.BaseType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
+        Assert.True(dynamicRealm.Schema.TryFindObjectSchema(nameof(AllTypesObject), out var allTypesSchema));
+        Assert.NotNull(allTypesSchema);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, allTypesSchema!.BaseType);
 
         var hasExpectedProp = allTypesSchema.TryFindProperty(nameof(AllTypesObject.RequiredStringProperty), out var requiredStringProp);
-        Assert.That(hasExpectedProp);
-        Assert.That(requiredStringProp.Type, Is.EqualTo(PropertyType.String));
+        Assert.True(hasExpectedProp);
+        Assert.Equal(PropertyType.String, requiredStringProp.Type);
 
         var ato = dynamicRealm.DynamicApi.All(nameof(AllTypesObject)).Single();
-        Assert.That(ato.DynamicApi.Get<string>(nameof(AllTypesObject.RequiredStringProperty)), Is.EqualTo("This is required!"));
+        Assert.Equal("This is required!", ato.DynamicApi.Get<string>(nameof(AllTypesObject.RequiredStringProperty)));
 
         dynamic dynamicAto = dynamicRealm.DynamicApi.All(nameof(AllTypesObject)).Single();
-        Assert.That(dynamicAto.RequiredStringProperty, Is.EqualTo("This is required!"));
+        Assert.Equal("This is required!", dynamicAto.RequiredStringProperty);
 
-        Assert.That(dynamicRealm.Schema.TryFindObjectSchema(nameof(EmbeddedAllTypesObject), out var embeddedAllTypesSchema), Is.True);
-        Assert.That(embeddedAllTypesSchema, Is.Not.Null);
-        Assert.That(embeddedAllTypesSchema!.BaseType, Is.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
+        Assert.True(dynamicRealm.Schema.TryFindObjectSchema(nameof(EmbeddedAllTypesObject), out var embeddedAllTypesSchema));
+        Assert.NotNull(embeddedAllTypesSchema);
+        Assert.Equal(ObjectSchema.ObjectType.EmbeddedObject, embeddedAllTypesSchema!.BaseType);
 
-        Assert.That(embeddedAllTypesSchema.TryFindProperty(nameof(EmbeddedAllTypesObject.StringProperty), out var stringProp), Is.True);
-        Assert.That(stringProp.Type, Is.EqualTo(PropertyType.String | PropertyType.Nullable));
+        Assert.True(embeddedAllTypesSchema.TryFindProperty(nameof(EmbeddedAllTypesObject.StringProperty), out var stringProp));
+        Assert.Equal(PropertyType.String | PropertyType.Nullable, stringProp.Type);
 
         var embeddedParent = dynamicRealm.DynamicApi.All(nameof(ObjectWithEmbeddedProperties)).Single();
         var embeddedChild = embeddedParent.DynamicApi.Get<IEmbeddedObject>(nameof(ObjectWithEmbeddedProperties.AllTypesObject));
-        Assert.That(embeddedChild.DynamicApi.Get<string>(nameof(EmbeddedAllTypesObject.StringProperty)), Is.EqualTo("This is not required!"));
+        Assert.Equal("This is not required!", embeddedChild.DynamicApi.Get<string>(nameof(EmbeddedAllTypesObject.StringProperty)));
 
         dynamic dynamicEmbeddedParent = dynamicRealm.DynamicApi.All(nameof(ObjectWithEmbeddedProperties)).Single();
-        Assert.That(dynamicEmbeddedParent.AllTypesObject.StringProperty, Is.EqualTo("This is not required!"));
+        Assert.Equal("This is not required!", dynamicEmbeddedParent.AllTypesObject.StringProperty);
     }
 
     [Fact]
@@ -765,10 +765,10 @@ public class InstanceTests : RealmTest
 
         TestHelpers.CopyBundledFileToDocuments("v6db.realm", config.DatabasePath);
 
-        Assert.DoesNotThrow(() =>
+        Assert.Null(Record.Exception(() =>
         {
             using var realm = GetRealm(config);
-        });
+        }));
     }
 
     [Fact]
@@ -780,7 +780,7 @@ public class InstanceTests : RealmTest
         };
 
         using var realm = GetRealm(config);
-        Assert.That(realm.Schema, Is.Empty);
+        Assert.Empty(realm.Schema);
     }
 
     [Theory]
@@ -800,7 +800,7 @@ public class InstanceTests : RealmTest
 
         using var realm = GetRealm(config);
         realm.Write(() => realm.Add(new Person()));
-        Assert.That(realm.All<Person>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, realm.All<Person>().Count());
     }
 
     [Fact]
@@ -823,16 +823,16 @@ public class InstanceTests : RealmTest
         });
 
         using var frozenRealm = realm.Freeze();
-        Assert.That(frozenRealm.IsFrozen);
+        Assert.True(frozenRealm.IsFrozen);
 
         var query = frozenRealm.All<Owner>();
-        Assert.That(query.AsRealmCollection().IsFrozen);
+        Assert.True(query.AsRealmCollection().IsFrozen);
 
         var owner = query.Single();
-        Assert.That(owner.IsFrozen);
-        Assert.That(owner.TopDog!.IsFrozen);
-        Assert.That(owner.ListOfDogs.AsRealmCollection().IsFrozen);
-        Assert.That(owner.ListOfDogs[0].IsFrozen);
+        Assert.True(owner.IsFrozen);
+        Assert.True(owner.TopDog!.IsFrozen);
+        Assert.True(owner.ListOfDogs.AsRealmCollection().IsFrozen);
+        Assert.True(owner.ListOfDogs[0].IsFrozen);
     }
 
     [Fact]
@@ -866,10 +866,10 @@ public class InstanceTests : RealmTest
         });
 
         var owners = frozenRealm.All<Owner>();
-        Assert.That(owners.Count(), Is.EqualTo(1));
+        Assert.Equal(1, owners.Count());
 
         var frozenGeorge = owners.Single();
-        Assert.That(frozenGeorge.Name, Is.EqualTo("George"));
+        Assert.Equal("George", frozenGeorge.Name);
     }
 
     [Fact]
@@ -919,14 +919,14 @@ public class InstanceTests : RealmTest
             var georgeOnThreadTwo = await Task.Run(() =>
             {
                 var bgGeorge = frozenRealm.All<Owner>().Single();
-                Assert.That(bgGeorge.Name, Is.EqualTo("George"));
-                Assert.That(georgeOnThreadOne.IsValid);
-                Assert.That(georgeOnThreadOne.Name, Is.EqualTo("George"));
+                Assert.Equal("George", bgGeorge.Name);
+                Assert.True(georgeOnThreadOne.IsValid);
+                Assert.Equal("George", georgeOnThreadOne.Name);
                 return bgGeorge;
             });
 
-            Assert.That(georgeOnThreadTwo.IsValid);
-            Assert.That(georgeOnThreadOne.Name, Is.EqualTo(georgeOnThreadTwo.Name));
+            Assert.True(georgeOnThreadTwo.IsValid);
+            Assert.Equal(georgeOnThreadTwo.Name, georgeOnThreadOne.Name);
         });
     }
 
@@ -936,8 +936,8 @@ public class InstanceTests : RealmTest
         using var realm = GetRealm();
         using var frozenRealm = realm.Freeze();
 
-        Assert.That(realm.Schema, Is.SameAs(frozenRealm.Schema));
-        Assert.That(realm.Metadata, Is.SameAs(frozenRealm.Metadata));
+        Assert.Same(frozenRealm.Schema, realm.Schema);
+        Assert.Same(frozenRealm.Metadata, realm.Metadata);
     }
 
     [Fact]
@@ -961,17 +961,17 @@ public class InstanceTests : RealmTest
     {
         var realm = GetRealm();
         using var frozenRealm = realm.Freeze();
-        Assert.That(ReferenceEquals(realm, frozenRealm), Is.False);
+        Assert.False(ReferenceEquals(realm, frozenRealm));
 
         // Freezing a frozen realm should do nothing
         using var deepFrozenRealm = frozenRealm.Freeze();
-        Assert.That(ReferenceEquals(deepFrozenRealm, frozenRealm));
+        Assert.True(ReferenceEquals(deepFrozenRealm, frozenRealm));
 
         // Freezing the same Realm again should return a new instance
         using var anotherFrozenRealm = realm.Freeze();
 
-        Assert.That(ReferenceEquals(realm, anotherFrozenRealm), Is.False);
-        Assert.That(ReferenceEquals(frozenRealm, anotherFrozenRealm), Is.False);
+        Assert.False(ReferenceEquals(realm, anotherFrozenRealm));
+        Assert.False(ReferenceEquals(frozenRealm, anotherFrozenRealm));
     }
 
     [Fact]
@@ -985,7 +985,7 @@ public class InstanceTests : RealmTest
 
         realm = GetRealm(config);
         Realm frozenRealm = null!;
-        Assert.DoesNotThrow(() => frozenRealm = realm.Freeze());
+        Assert.Null(Record.Exception(() => frozenRealm = realm.Freeze()));
         frozenRealm.Dispose();
     }
 
@@ -1004,7 +1004,7 @@ public class InstanceTests : RealmTest
         };
         var realm = GetRealm(config);
 
-        Assert.Throws<RealmInvalidTransactionException>(() => realm.Write(() => { }), "Number of active versions (2) in the Realm exceeded the limit of 1");
+        Assert.Throws<RealmInvalidTransactionException>(() => realm.Write(() => { }));
     }
 
     [Fact]
@@ -1049,14 +1049,14 @@ public class InstanceTests : RealmTest
 
         using var readonlyRealm = GetRealm(readonlyConfig);
         var readonlyAtos = readonlyRealm.All<AllTypesObject>();
-        Assert.That(readonlyAtos.Count(), Is.EqualTo(1));
-        Assert.That(readonlyAtos.Single().RequiredStringProperty, Is.EqualTo("abc"));
+        Assert.Equal(1, readonlyAtos.Count());
+        Assert.Equal("abc", readonlyAtos.Single().RequiredStringProperty);
 
         var readonlyIntObjs = readonlyRealm.All<IntPrimaryKeyWithValueObject>();
-        Assert.That(readonlyIntObjs.Count(), Is.EqualTo(0));
-        Assert.That(readonlyIntObjs.Where(o => o.StringValue == "abc").Count(), Is.EqualTo(0));
-        Assert.That(readonlyIntObjs.Filter("StringValue = 'abc'").Count(), Is.EqualTo(0));
-        Assert.That(readonlyRealm.Find<IntPrimaryKeyWithValueObject>(123), Is.Null);
+        Assert.Equal(0, readonlyIntObjs.Count());
+        Assert.Equal(0, readonlyIntObjs.Where(o => o.StringValue == "abc").Count());
+        Assert.Equal(0, readonlyIntObjs.Filter("StringValue = 'abc'").Count());
+        Assert.Null(readonlyRealm.Find<IntPrimaryKeyWithValueObject>(123));
     }
 
     [Fact]
@@ -1112,15 +1112,15 @@ public class InstanceTests : RealmTest
         var myTypes = realm.DynamicApi.All("MyType");
         var otherObjects = realm.DynamicApi.All("OtherObject");
 
-        Assert.That(myTypes.Count(), Is.EqualTo(2));
-        Assert.That(otherObjects.Count(), Is.EqualTo(1));
+        Assert.Equal(2, myTypes.Count());
+        Assert.Equal(1, otherObjects.Count());
 
         var foundById = realm.DynamicApi.Find("OtherObject", "abc")!;
         Assert.Throws<MissingMemberException>(() => foundById.DynamicApi.Get<int>("hoho"));
         var backlinks = foundById.DynamicApi.GetBacklinks("MyTypes");
 
-        Assert.That(backlinks.Count(), Is.EqualTo(2));
-        Assert.That(backlinks.ToArray().Select(o => o.DynamicApi.Get<int>("IntValue")), Is.EquivalentTo(new[] { 123, 456 }));
+        Assert.Equal(2, backlinks.Count());
+        AssertEx.Equivalent(new[] { 123, 456 }, backlinks.ToArray().Select(o => o.DynamicApi.Get<int>("IntValue")));
     }
 
     [Fact]
@@ -1170,13 +1170,13 @@ public class InstanceTests : RealmTest
         var person = realm.All<Person>().Single();
 
         var sfId = person.DynamicApi.Get<string>("SalesforceId");
-        Assert.That(sfId, Is.EqualTo("sf-123"));
+        Assert.Equal("sf-123", sfId);
 
         var embedded = person.DynamicApi.Get<EmbeddedIntPropertyObject>("EmbeddedInt");
-        Assert.That(embedded, Is.Not.Null);
-        Assert.That(embedded.Int, Is.EqualTo(999));
+        Assert.NotNull(embedded);
+        Assert.Equal(999, embedded.Int);
         var oldLastModified = embedded.DynamicApi.Get<DateTimeOffset>("LastModified");
-        Assert.That(oldLastModified, Is.LessThanOrEqualTo(DateTimeOffset.UtcNow));
+        Assert.True(oldLastModified <= DateTimeOffset.UtcNow, $"Expected {oldLastModified} <= {DateTimeOffset.UtcNow}");
 
         Task.Delay(1).Wait();
 
@@ -1186,8 +1186,8 @@ public class InstanceTests : RealmTest
             embedded.Int = 111;
         });
 
-        Assert.That(embedded.Int, Is.EqualTo(111));
-        Assert.That(embedded.DynamicApi.Get<DateTimeOffset>("LastModified"), Is.GreaterThan(oldLastModified));
+        Assert.Equal(111, embedded.Int);
+        Assert.True(embedded.DynamicApi.Get<DateTimeOffset>("LastModified") > oldLastModified, $"Expected {embedded.DynamicApi.Get<DateTimeOffset>("LastModified")} > {oldLastModified}");
     }
 
     [Fact]
@@ -1209,14 +1209,14 @@ public class InstanceTests : RealmTest
         }));
 
         var exGet = Assert.Throws<MissingMemberException>(() => _ = person.FirstName)!;
-        Assert.That(exGet.Message, Does.Contain(nameof(Person)));
-        Assert.That(exGet.Message, Does.Contain(nameof(Person.FirstName)));
+        Assert.Contains(nameof(Person), exGet.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(Person.FirstName), exGet.Message, StringComparison.Ordinal);
 
         realm.Write(() =>
         {
             var exSet = Assert.Throws<MissingMemberException>(() => person.FirstName = "John")!;
-            Assert.That(exSet.Message, Does.Contain(nameof(Person)));
-            Assert.That(exSet.Message, Does.Contain(nameof(Person.FirstName)));
+            Assert.Contains(nameof(Person), exSet.Message, StringComparison.Ordinal);
+            Assert.Contains(nameof(Person.FirstName), exSet.Message, StringComparison.Ordinal);
         });
     }
 
@@ -1233,9 +1233,9 @@ public class InstanceTests : RealmTest
         frozenObj.Realm!.Dispose();
         realm.Dispose();
 
-        Assert.That(frozenObj.Realm.IsClosed, Is.True);
-        Assert.That(realm.IsClosed, Is.True);
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(config));
+        Assert.True(frozenObj.Realm.IsClosed);
+        Assert.True(realm.IsClosed);
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(config)));
     }
 
     [Fact]
@@ -1244,7 +1244,7 @@ public class InstanceTests : RealmTest
         using var realm = GetRealm();
         using var ts = realm.BeginWrite();
 
-        Assert.That(() => realm.BeginWrite(), Throws.TypeOf<RealmInvalidTransactionException>());
+        Assert.Throws<RealmInvalidTransactionException>(() => realm.BeginWrite());
     }
 
     [Fact]
@@ -1253,11 +1253,11 @@ public class InstanceTests : RealmTest
         var realm = GetRealm();
         var ts = realm.BeginWrite();
 
-        Assert.That(ts.State, Is.EqualTo(TransactionState.Running));
+        Assert.Equal(TransactionState.Running, ts.State);
 
         realm.Dispose();
 
-        Assert.That(ts.State, Is.EqualTo(TransactionState.RolledBack));
+        Assert.Equal(TransactionState.RolledBack, ts.State);
     }
 
     [Fact]
@@ -1268,7 +1268,7 @@ public class InstanceTests : RealmTest
 
         using var realm = GetRealm(Guid.NewGuid().ToString());
 
-        Assert.That(logger.GetLog(), Is.Empty);
+        Assert.Empty(logger.GetLog());
 
         // We're at info level, so we don't expect any statements.
         WriteAndVerifyLogs();
@@ -1294,7 +1294,7 @@ public class InstanceTests : RealmTest
 
             if (expectedRegex == null)
             {
-                Assert.That(logger.GetLog(), Is.Empty);
+                Assert.Empty(logger.GetLog());
             }
             else
             {
@@ -1331,7 +1331,7 @@ public class InstanceTests : RealmTest
         Task.Run(() =>
         {
             var ex = Assert.Throws<RealmException>(() => _ = realm.IsInTransaction)!;
-            Assert.That(ex.Message, Does.Contain("incorrect thread"));
+            Assert.Contains("incorrect thread", ex.Message, StringComparison.Ordinal);
         }).Wait();
     }
 

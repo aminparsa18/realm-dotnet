@@ -16,6 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System;
 using System.Reflection;
 using Realms.Exceptions;
 using Xunit;
@@ -38,8 +39,8 @@ public class ReflectableTypeTests : RealmInstanceTest
         var getter = topDogProperty.GetMethod!;
 
         var topDog = getter.Invoke(owner, null) as Dog;
-        Assert.That(topDog, Is.Not.Null);
-        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+        Assert.NotNull(topDog);
+        Assert.Equal(DogName, topDog!.Name);
     }
 
     [Fact]
@@ -51,8 +52,8 @@ public class ReflectableTypeTests : RealmInstanceTest
         var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
 
         var topDog = topDogProperty.GetValue(owner, null) as Dog;
-        Assert.That(topDog, Is.Not.Null);
-        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+        Assert.NotNull(topDog);
+        Assert.Equal(DogName, topDog!.Name);
     }
 
     [Fact]
@@ -60,8 +61,8 @@ public class ReflectableTypeTests : RealmInstanceTest
     {
         var owner = AddDogAndOwner();
         var topDog = owner.TopDog;
-        Assert.That(topDog, Is.Not.Null);
-        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+        Assert.NotNull(topDog);
+        Assert.Equal(DogName, topDog!.Name);
     }
 
     [Fact]
@@ -79,7 +80,7 @@ public class ReflectableTypeTests : RealmInstanceTest
         var getter = topDogProperty.GetMethod!;
 
         var topDog = getter.Invoke(owner, null);
-        Assert.That(topDog, Is.Null);
+        Assert.Null(topDog);
     }
 
     [Fact]
@@ -96,7 +97,7 @@ public class ReflectableTypeTests : RealmInstanceTest
         var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
 
         var topDog = topDogProperty.GetValue(owner, null);
-        Assert.That(topDog, Is.Null);
+        Assert.Null(topDog);
     }
 
     [Fact]
@@ -123,14 +124,14 @@ public class ReflectableTypeTests : RealmInstanceTest
         var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
 
         var name = nameGetter.Invoke(owner, null);
-        Assert.That(name, Is.EqualTo(OwnerName));
+        Assert.Equal(OwnerName, name);
     }
 
     [Fact]
     public void RegularGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
     {
         var owner = AddDogAndOwner();
-        Assert.That(owner.Name, Is.EqualTo(OwnerName));
+        Assert.Equal(OwnerName, owner.Name);
     }
 
     [Fact]
@@ -146,7 +147,7 @@ public class ReflectableTypeTests : RealmInstanceTest
         var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
 
         var name = nameGetter.Invoke(owner, null);
-        Assert.That(name, Is.EqualTo(default(string)));
+        Assert.Equal(default(string), name);
     }
 
     [Fact]
@@ -176,7 +177,7 @@ public class ReflectableTypeTests : RealmInstanceTest
             nameSetter.Invoke(owner, new[] { "John" });
         });
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -188,7 +189,7 @@ public class ReflectableTypeTests : RealmInstanceTest
 
         nameSetter.Invoke(owner, new[] { "John" });
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -203,7 +204,7 @@ public class ReflectableTypeTests : RealmInstanceTest
             pi.SetValue(owner, "John");
         });
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -215,7 +216,7 @@ public class ReflectableTypeTests : RealmInstanceTest
 
         pi.SetValue(owner, "John");
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -236,13 +237,13 @@ public class ReflectableTypeTests : RealmInstanceTest
         namePi.SetValue(owner, OwnerName);
         _realm.Refresh();
 
-        Assert.That(propertyChanged, Is.Null);
+        Assert.Null(propertyChanged);
 
         var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
         dogPi.SetValue(owner, dog);
         _realm.Refresh();
 
-        Assert.That(propertyChanged, Is.Null);
+        Assert.Null(propertyChanged);
     }
 
     [Fact]
@@ -268,13 +269,13 @@ public class ReflectableTypeTests : RealmInstanceTest
         namePi.SetValue(owner, null);
         _realm.Refresh();
 
-        Assert.That(propertyChanged, Is.Null);
+        Assert.Null(propertyChanged);
 
         var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
         dogPi.SetValue(owner, null);
         _realm.Refresh();
 
-        Assert.That(propertyChanged, Is.Null);
+        Assert.Null(propertyChanged);
     }
 
     [Fact]
@@ -283,10 +284,10 @@ public class ReflectableTypeTests : RealmInstanceTest
         var owner = AddDogAndOwner();
         var setter = owner.GetType().GetProperty(nameof(Owner.Name))!.SetMethod!;
 
-        Assert.That(() =>
+        Assert.IsType<RealmInvalidTransactionException>(Assert.ThrowsAny<Exception>(() =>
         {
             setter.Invoke(owner, new[] { "John" });
-        }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
+        }).InnerException);
     }
 
     [Fact]
@@ -300,7 +301,7 @@ public class ReflectableTypeTests : RealmInstanceTest
             setter.Invoke(owner, new[] { "John" });
         });
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -309,10 +310,10 @@ public class ReflectableTypeTests : RealmInstanceTest
         var owner = AddDogAndOwner();
         var pi = owner.GetType().GetProperty(nameof(Owner.Name))!;
 
-        Assert.That(() =>
+        Assert.IsType<RealmInvalidTransactionException>(Assert.ThrowsAny<Exception>(() =>
         {
             pi.SetValue(owner, "John");
-        }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
+        }).InnerException);
     }
 
     [Fact]
@@ -326,7 +327,7 @@ public class ReflectableTypeTests : RealmInstanceTest
             pi.SetValue(owner, "John");
         });
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -341,13 +342,13 @@ public class ReflectableTypeTests : RealmInstanceTest
         var typeInfo = ((IReflectableType)owner).GetTypeInfo();
         var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
 
-        Assert.That(() =>
+        Assert.IsType<RealmInvalidObjectException>(Assert.ThrowsAny<Exception>(() =>
         {
             _realm.Write(() =>
             {
                 nameSetter.Invoke(owner, new[] { "John" });
             });
-        }, Throws.InnerException.TypeOf<RealmInvalidObjectException>());
+        }).InnerException);
     }
 
     [Fact]
@@ -360,7 +361,7 @@ public class ReflectableTypeTests : RealmInstanceTest
 
         pi.SetValue(owner, "John");
 
-        Assert.That(owner.Name, Is.EqualTo("John"));
+        Assert.Equal("John", owner.Name);
     }
 
     [Fact]
@@ -373,7 +374,7 @@ public class ReflectableTypeTests : RealmInstanceTest
 
         var name = pi.GetValue(owner);
 
-        Assert.That(name, Is.EqualTo(OwnerName));
+        Assert.Equal(OwnerName, name);
     }
 
     [Fact]
@@ -383,7 +384,7 @@ public class ReflectableTypeTests : RealmInstanceTest
         var typeInfo = ((IReflectableType)owner).GetTypeInfo();
         var propName = typeInfo.GetProperty(nameof(Owner.Name))!;
         var declaredPropName = typeInfo.GetDeclaredProperty(nameof(Owner.Name));
-        Assert.That(propName, Is.EqualTo(declaredPropName));
+        Assert.Equal(declaredPropName, propName);
     }
 
     private Owner AddDogAndOwner(bool add = true)

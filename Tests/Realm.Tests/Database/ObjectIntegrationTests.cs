@@ -40,7 +40,7 @@ public class ObjectIntegrationTests : PeopleTestsBase
         _realm.Write(() => _realm.Add(new Person { FirstName = "Some", LastName = "Body" }));
 
         // Assert
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, _realm.All<Person>().Count());
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class ObjectIntegrationTests : PeopleTestsBase
             transaction.Rollback();
         }
 
-        Assert.That(person.FirstName, Is.EqualTo("Mike"));
+        Assert.Equal("Mike", person.FirstName);
     }
 
     [Fact]
@@ -65,19 +65,19 @@ public class ObjectIntegrationTests : PeopleTestsBase
         MakeThreePeople();
         var p1 = _realm.All<Person>().First(p => p.Score >= 100);
         var p2 = _realm.All<Person>().First(p => p.Score >= 100);
-        Assert.That(p1.Equals(p2));
+        Assert.True(p1.Equals(p2));
 
         // Act
         _realm.Write(() =>
         {
             p1.Score = 99.0f;
-            Assert.That(p2.Score, Is.EqualTo(99.0f)); // value propagates despite transaction not finished
-            Assert.That(p1.Equals(p2)); // identity-based comparison holds
+            Assert.Equal(99.0f, p2.Score); // value propagates despite transaction not finished
+            Assert.True(p1.Equals(p2)); // identity-based comparison holds
         });
 
         // Assert
-        Assert.That(p2.Score, Is.EqualTo(99.0f));  // value still holds after transaction finished
-        Assert.That(p1.Equals(p2));  // identity-based comparison holds
+        Assert.Equal(99.0f, p2.Score);  // value still holds after transaction finished
+        Assert.True(p1.Equals(p2));  // identity-based comparison holds
     }
 
     [Fact]
@@ -104,10 +104,10 @@ public class ObjectIntegrationTests : PeopleTestsBase
         var receivedLatitude = p2.Latitude;
 
         // Assert
-        Assert.That(receivedFirstName, Is.EqualTo("John"));
-        Assert.That(receivedIsInteresting, Is.True);
-        Assert.That(receivedScore, Is.EqualTo(-0.9907f));
-        Assert.That(receivedLatitude, Is.EqualTo(51.508530));
+        Assert.Equal("John", receivedFirstName);
+        Assert.True(receivedIsInteresting);
+        Assert.Equal(-0.9907f, receivedScore);
+        Assert.Equal(51.508530, receivedLatitude);
     }
 
     [Fact]
@@ -127,27 +127,27 @@ public class ObjectIntegrationTests : PeopleTestsBase
         var receivedEmail = p.Email;
 
         // Assert
-        Assert.That(receivedEmail, Is.EqualTo("John@a.com"));
+        Assert.Equal("John@a.com", receivedEmail);
     }
 
     [Fact]
     public void CreateObjectOutsideTransactionShouldFail()
     {
         // Arrange, act and assert
-        Assert.That(() => _realm.Add(new Person()), Throws.TypeOf<RealmInvalidTransactionException>());
+        Assert.Throws<RealmInvalidTransactionException>(() => _realm.Add(new Person()));
     }
 
     [Fact]
     public void AddOutsideTransactionShouldFail()
     {
         var obj = new Person();
-        Assert.That(() => _realm.Add(obj), Throws.TypeOf<RealmInvalidTransactionException>());
+        Assert.Throws<RealmInvalidTransactionException>(() => _realm.Add(obj));
     }
 
     [Fact]
     public void AddNullObjectShouldFail()
     {
-        Assert.That(() => _realm.Add((null as Person)!), Throws.TypeOf<ArgumentNullException>());
+        Assert.Throws<ArgumentNullException>(() => _realm.Add((null as Person)!));
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public class ObjectIntegrationTests : PeopleTestsBase
 
         var secondaryConfig = new RealmConfiguration(Guid.NewGuid().ToString());
         using var otherRealm = GetRealm(secondaryConfig);
-        Assert.That(() => otherRealm.Add(p), Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
+        Assert.Throws<RealmObjectManagedByAnotherRealmException>(() => otherRealm.Add(p));
     }
 
     [Fact]
@@ -167,8 +167,8 @@ public class ObjectIntegrationTests : PeopleTestsBase
         _realm.Write(() => _realm.Add(firstObject));
 
         using var realm2 = GetRealm(_realm.Config);
-        Assert.That(firstObject.IsManaged);
-        Assert.That(realm2.IsSameInstance(firstObject.Realm!));
+        Assert.True(firstObject.IsManaged);
+        Assert.True(realm2.IsSameInstance(firstObject.Realm!));
         realm2.Write(() => realm2.Add(firstObject));
     }
 
@@ -179,13 +179,13 @@ public class ObjectIntegrationTests : PeopleTestsBase
         var p = _realm.Write(() => _realm.Add(new Person()));
 
         // Act and assert
-        Assert.That(() => p.FirstName = "John", Throws.TypeOf<RealmInvalidTransactionException>());
+        Assert.Throws<RealmInvalidTransactionException>(() => p.FirstName = "John");
     }
 
     [Fact]
     public void NonAutomaticPropertiesShouldNotBeWoven()
     {
-        Assert.That(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false), Is.Empty);
+        Assert.Empty(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false));
     }
 
     [Fact]
@@ -202,15 +202,15 @@ public class ObjectIntegrationTests : PeopleTestsBase
         });
 
         var vinnie = _realm.All<Person>().ToList().Single();
-        Assert.That(vinnie.FullName, Is.EqualTo("Vincent Adultman"));
-        Assert.That(string.IsNullOrEmpty(vinnie.Nickname));
+        Assert.Equal("Vincent Adultman", vinnie.FullName);
+        Assert.True(string.IsNullOrEmpty(vinnie.Nickname));
     }
 
     [Fact]
     public void CanSimplyCountAll()
     {
         MakeThreePeople();
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<Person>().Count());
     }
 
     [Fact]
@@ -223,11 +223,11 @@ public class ObjectIntegrationTests : PeopleTestsBase
         var emails = new[] { "john@smith.com", "john@doe.com", "peter@jameson.net" };
         foreach (var p in _realm.All<Person>())
         {
-            Assert.That(p.Email, Is.EqualTo(emails[iterCount]));
+            Assert.Equal(emails[iterCount], p.Email);
             iterCount++;
         }
 
-        Assert.That(iterCount, Is.EqualTo(3));
+        Assert.Equal(3, iterCount);
     }
 
     [Fact]
@@ -236,14 +236,14 @@ public class ObjectIntegrationTests : PeopleTestsBase
         _realm.Write(() =>
         {
             var p1 = _realm.Add(new Person());
-            Assert.That(p1.IsValid);
+            Assert.True(p1.IsValid);
 
             _realm.Remove(p1);
-            Assert.That(p1.IsValid, Is.False);
+            Assert.False(p1.IsValid);
         });
 
         // IsValid should always return true for standalone objects
         var p2 = new Person();
-        Assert.That(p2.IsValid);
+        Assert.True(p2.IsValid);
     }
 }

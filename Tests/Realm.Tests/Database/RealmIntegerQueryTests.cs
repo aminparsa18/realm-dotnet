@@ -39,49 +39,49 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.ByteProperty == dotnetZero).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.ByteProperty == realmZero).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.ByteProperty != 0).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.ByteProperty != dotnetZero).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.ByteProperty != realmZero).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         var lessThan = _realm.All<CounterObject>().Where(o => o.ByteProperty < 1).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.ByteProperty < dotnetOne).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.ByteProperty < realmOne).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, lessThan);
+        AssertEx.Equivalent(new[] { zeros }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { zeros }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.ByteProperty > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.ByteProperty > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.ByteProperty > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty >= 0).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty >= dotnetZero).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.ByteProperty >= realmZero).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -98,49 +98,49 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.Int16Property == dotnetZero).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.Int16Property == realmZero).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.Int16Property != 0).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.Int16Property != dotnetZero).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.Int16Property != realmZero).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         var lessThan = _realm.All<CounterObject>().Where(o => o.Int16Property < 1).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.Int16Property < dotnetOne).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.Int16Property < realmOne).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, lessThan);
+        AssertEx.Equivalent(new[] { zeros }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { zeros }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.Int16Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.Int16Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.Int16Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property >= 0).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property >= dotnetZero).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int16Property >= realmZero).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -157,49 +157,49 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.Int32Property == dotnetZero).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.Int32Property == realmZero).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.Int32Property != 0).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.Int32Property != dotnetZero).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.Int32Property != realmZero).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         var lessThan = _realm.All<CounterObject>().Where(o => o.Int32Property < 1).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.Int32Property < dotnetOne).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.Int32Property < realmOne).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, lessThan);
+        AssertEx.Equivalent(new[] { zeros }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { zeros }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.Int32Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.Int32Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.Int32Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property >= 0).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property >= dotnetZero).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int32Property >= realmZero).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -216,49 +216,49 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.Int64Property == dotnetZero).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.Int64Property == realmZero).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.Int64Property != 0).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.Int64Property != dotnetZero).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.Int64Property != realmZero).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         var lessThan = _realm.All<CounterObject>().Where(o => o.Int64Property < 1).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.Int64Property < dotnetOne).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.Int64Property < realmOne).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, lessThan);
+        AssertEx.Equivalent(new[] { zeros }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { zeros }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.Int64Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.Int64Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.Int64Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property >= 0).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property >= dotnetZero).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.Int64Property >= realmZero).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { zeros, ones }));
+        AssertEx.Equivalent(new[] { zeros, ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { zeros, ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -279,50 +279,50 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.NullableByteProperty == dotnetNull).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.NullableByteProperty == realmNull).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.NullableByteProperty != null).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.NullableByteProperty != dotnetNull).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.NullableByteProperty != realmNull).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         // In Realm Query language, null is not < 1
         var lessThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty < 2).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty < dotnetTwo).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty < realmTwo).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { ones }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableByteProperty > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty >= 1).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty >= dotnetOne).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableByteProperty >= realmOne).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -343,50 +343,50 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.NullableInt16Property == dotnetNull).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.NullableInt16Property == realmNull).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.NullableInt16Property != null).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.NullableInt16Property != dotnetNull).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.NullableInt16Property != realmNull).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         // In Realm Query language, null is not < 1
         var lessThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property < 2).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property < dotnetTwo).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property < realmTwo).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { ones }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt16Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property >= 1).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property >= dotnetOne).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt16Property >= realmOne).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -407,50 +407,50 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.NullableInt32Property == dotnetNull).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.NullableInt32Property == realmNull).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.NullableInt32Property != null).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.NullableInt32Property != dotnetNull).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.NullableInt32Property != realmNull).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         // In Realm Query language, null is not < 1
         var lessThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property < 2).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property < dotnetTwo).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property < realmTwo).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { ones }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt32Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property >= 1).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property >= dotnetOne).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt32Property >= realmOne).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThanEqual);
     }
 
     [Fact]
@@ -471,50 +471,50 @@ public class RealmIntegerQueryTests : RealmInstanceTest
         var dotnetEquality = _realm.All<CounterObject>().Where(o => o.NullableInt64Property == dotnetNull).ToArray();
         var realmEquality = _realm.All<CounterObject>().Where(o => o.NullableInt64Property == realmNull).ToArray();
 
-        Assert.That(equality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(dotnetEquality, Is.EquivalentTo(new[] { zeros }));
-        Assert.That(realmEquality, Is.EquivalentTo(new[] { zeros }));
+        AssertEx.Equivalent(new[] { zeros }, equality);
+        AssertEx.Equivalent(new[] { zeros }, dotnetEquality);
+        AssertEx.Equivalent(new[] { zeros }, realmEquality);
 
         var inequality = _realm.All<CounterObject>().Where(o => o.NullableInt64Property != null).ToArray();
         var dotnetInequality = _realm.All<CounterObject>().Where(o => o.NullableInt64Property != dotnetNull).ToArray();
         var realmInequality = _realm.All<CounterObject>().Where(o => o.NullableInt64Property != realmNull).ToArray();
 
-        Assert.That(inequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetInequality, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmInequality, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, inequality);
+        AssertEx.Equivalent(new[] { ones }, dotnetInequality);
+        AssertEx.Equivalent(new[] { ones }, realmInequality);
 
         // In Realm Query language, null is not < 1
         var lessThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property < 2).ToArray();
         var dotnetLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property < dotnetTwo).ToArray();
         var realmLessThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property < realmTwo).ToArray();
 
-        Assert.That(lessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThan);
+        AssertEx.Equivalent(new[] { ones }, realmLessThan);
 
         var lessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property <= 1).ToArray();
         var dotnetLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property <= dotnetOne).ToArray();
         var realmLessThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property <= realmOne).ToArray();
 
-        Assert.That(lessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetLessThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmLessThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, lessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetLessThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmLessThanEqual);
 
         var greaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property > 0).ToArray();
         var dotnetGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property > dotnetZero).ToArray();
         var realmGreaterThan = _realm.All<CounterObject>().Where(o => o.NullableInt64Property > realmZero).ToArray();
 
-        Assert.That(greaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThan, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThan, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThan);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThan);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThan);
 
         var greaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property >= 1).ToArray();
         var dotnetGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property >= dotnetOne).ToArray();
         var realmGreaterThanEqual = _realm.All<CounterObject>().Where(o => o.NullableInt64Property >= realmOne).ToArray();
 
-        Assert.That(greaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(dotnetGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
-        Assert.That(realmGreaterThanEqual, Is.EquivalentTo(new[] { ones }));
+        AssertEx.Equivalent(new[] { ones }, greaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, dotnetGreaterThanEqual);
+        AssertEx.Equivalent(new[] { ones }, realmGreaterThanEqual);
     }
 
     private void AddCounterObjects(out CounterObject zeros, out CounterObject ones)

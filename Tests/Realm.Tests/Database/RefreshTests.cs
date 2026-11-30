@@ -38,7 +38,7 @@ public class RefreshTests : RealmInstanceTest
 
         var q = _realm.All<Person>();
         var ql1 = q.ToList().Select(p => p.FullName);
-        Assert.That(ql1, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
+        AssertEx.Equivalent(new[] { "Person 1", "Person 2" }, ql1);
 
         _realm.Write(() =>
         {
@@ -47,7 +47,7 @@ public class RefreshTests : RealmInstanceTest
         });
 
         var ql2 = q.ToList().Select(p => p.FullName);
-        Assert.That(ql2, Is.EquivalentTo(new[] { "Modified Person", "Person 2", "Person 3" }));
+        AssertEx.Equivalent(new[] { "Modified Person", "Person 2", "Person 3" }, ql2);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class RefreshTests : RealmInstanceTest
             });
 
             var q = _realm.All<Person>();
-            Assert.That(q.Count, Is.EqualTo(1));
+            Assert.Equal(1, q.Count());
 
             await Task.Run(() =>
             {
@@ -74,7 +74,7 @@ public class RefreshTests : RealmInstanceTest
             var ql2 = q.AsEnumerable()
                        .Select(p => p.FullName)
                        .ToArray();
-            Assert.That(ql2, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
+            AssertEx.Equivalent(new[] { "Person 1", "Person 2" }, ql2);
         });
     }
 }

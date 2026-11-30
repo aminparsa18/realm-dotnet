@@ -40,9 +40,9 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherObj = otherRealm.ResolveReference(objReference)!;
 
-                Assert.That(otherObj.IsManaged);
-                Assert.That(otherObj.IsValid);
-                Assert.That(otherObj.Int, Is.EqualTo(12));
+                Assert.True(otherObj.IsManaged);
+                Assert.True(otherObj.IsValid);
+                Assert.Equal(12, otherObj.Int);
             });
         });
     }
@@ -65,9 +65,9 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherList = otherRealm.ResolveReference(listReference)!;
 
-                Assert.That(otherList, Is.InstanceOf(typeof(RealmList<Dog>)));
+                Assert.IsAssignableFrom(typeof(RealmList<Dog>), otherList);
                 var dogNames = otherList.Select(d => d.Name);
-                Assert.That(dogNames, Is.EqualTo(new[] { "1", "2" }));
+                Assert.Equal(new[] { "1", "2" }, dogNames);
             });
         });
     }
@@ -93,7 +93,7 @@ public class ThreadHandoverTests : RealmInstanceTest
             {
                 using var otherRealm = GetRealm(_realm.Config);
                 otherRealm.ResolveReference(objReference);
-                Assert.That(() => otherRealm.ResolveReference(objReference), Throws.InstanceOf<RealmException>().And.Message.Contains("Can only resolve a thread safe reference once."));
+                Assert.Contains("Can only resolve a thread safe reference once.", Assert.ThrowsAny<RealmException>(() => otherRealm.ResolveReference(objReference)).Message, StringComparison.Ordinal);
             });
         });
     }
@@ -103,7 +103,7 @@ public class ThreadHandoverTests : RealmInstanceTest
     {
         var obj = new IntPropertyObject();
 
-        Assert.That(() => ThreadSafeReference.Create(obj), Throws.InstanceOf<RealmException>().And.Message.Contains("unmanaged object"));
+        Assert.Contains("unmanaged object", Assert.ThrowsAny<RealmException>(() => ThreadSafeReference.Create(obj)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class ThreadHandoverTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(obj));
         _realm.Write(() => _realm.Remove(obj));
 
-        Assert.That(() => ThreadSafeReference.Create(obj), Throws.InstanceOf<RealmException>().And.Message.Contains("invalidated object"));
+        Assert.Contains("invalidated object", Assert.ThrowsAny<RealmException>(() => ThreadSafeReference.Create(obj)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -124,9 +124,9 @@ public class ThreadHandoverTests : RealmInstanceTest
         using var otherRealm = GetRealm(_realm.Config);
         var otherObj = otherRealm.ResolveReference(objReference)!;
 
-        Assert.That(otherObj.IsManaged);
-        Assert.That(otherObj.IsValid);
-        Assert.That(otherObj.Int, Is.EqualTo(12));
+        Assert.True(otherObj.IsManaged);
+        Assert.True(otherObj.IsValid);
+        Assert.Equal(12, otherObj.Int);
     }
 
     [Fact]
@@ -136,9 +136,9 @@ public class ThreadHandoverTests : RealmInstanceTest
 
         var otherObj = _realm.ResolveReference(objReference)!;
 
-        Assert.That(otherObj.IsManaged);
-        Assert.That(otherObj.IsValid);
-        Assert.That(otherObj.Int, Is.EqualTo(12));
+        Assert.True(otherObj.IsManaged);
+        Assert.True(otherObj.IsValid);
+        Assert.Equal(12, otherObj.Int);
     }
 
     [Fact]
@@ -149,25 +149,25 @@ public class ThreadHandoverTests : RealmInstanceTest
             new Dog()
         };
 
-        Assert.That(() => ThreadSafeReference.Create(unmanagedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(unmanagedDogs));
 
         _realm.Write(() => _realm.Add(new Dog()));
 
         IList<Dog> managedDogs = _realm.All<Dog>().ToList();
 
-        Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(managedDogs));
     }
 
     [Fact]
     public void QueryReference_WhenQueryIsNotRealmResults_ShouldFail()
     {
         var unmanagedDogs = new[] { new Dog() };
-        Assert.That(() => ThreadSafeReference.Create(unmanagedDogs.AsQueryable()), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(unmanagedDogs.AsQueryable()));
 
         _realm.Write(() => _realm.Add(new Dog()));
 
         var managedDogs = _realm.All<Dog>().ToArray().AsQueryable();
-        Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(managedDogs));
     }
 
     [Fact]
@@ -175,25 +175,25 @@ public class ThreadHandoverTests : RealmInstanceTest
     {
         var unmanagedDogs = new HashSet<Dog> { new Dog() };
 
-        Assert.That(() => ThreadSafeReference.Create(unmanagedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(unmanagedDogs));
 
         _realm.Write(() => _realm.Add(new Dog()));
 
         var managedDogs = new HashSet<Dog>(_realm.All<Dog>());
 
-        Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(managedDogs));
     }
 
     [Fact]
     public void DictionaryReference_WhenDictionaryIsNotRealmResults_ShouldFail()
     {
         var unmanagedDogs = new Dictionary<string, Dog> { ["a"] = new Dog() };
-        Assert.That(() => ThreadSafeReference.Create(unmanagedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(unmanagedDogs));
 
         _realm.Write(() => _realm.Add(new Dog()));
 
         var managedDogs = _realm.All<Dog>().ToDictionary(_ => "a", d => d);
-        Assert.That(() => ThreadSafeReference.Create(managedDogs), Throws.InstanceOf<ArgumentException>());
+        Assert.ThrowsAny<ArgumentException>(() => ThreadSafeReference.Create(managedDogs));
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class ThreadHandoverTests : RealmInstanceTest
                 var config = new RealmConfiguration(Guid.NewGuid().ToString());
                 using var otherRealm = GetRealm(config);
                 var otherObj = otherRealm.ResolveReference(objReference);
-                Assert.That(otherObj, Is.Null);
+                Assert.Null(otherObj);
             });
         });
     }
@@ -227,9 +227,9 @@ public class ThreadHandoverTests : RealmInstanceTest
                 {
                     var otherObj = otherRealm.ResolveReference(objReference)!;
 
-                    Assert.That(otherObj.IsManaged);
-                    Assert.That(otherObj.IsValid);
-                    Assert.That(otherObj.Int, Is.EqualTo(12));
+                    Assert.True(otherObj.IsManaged);
+                    Assert.True(otherObj.IsValid);
+                    Assert.Equal(12, otherObj.Int);
                 });
             });
         });
@@ -253,9 +253,9 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherObj = otherRealm.ResolveReference(objRef)!;
 
-                Assert.That(otherObj.IsManaged);
-                Assert.That(otherObj.IsValid);
-                Assert.That(otherObj.Int, Is.EqualTo(123));
+                Assert.True(otherObj.IsManaged);
+                Assert.True(otherObj.IsValid);
+                Assert.Equal(123, otherObj.Int);
             });
         });
     }
@@ -276,7 +276,7 @@ public class ThreadHandoverTests : RealmInstanceTest
             {
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherObj = otherRealm.ResolveReference(objReference);
-                Assert.That(otherObj, Is.Null);
+                Assert.Null(otherObj);
             });
         });
     }
@@ -301,7 +301,7 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherList = otherRealm.ResolveReference(listReference);
 
-                Assert.That(otherList, Is.Null);
+                Assert.Null(otherList);
             });
         });
     }
@@ -326,7 +326,7 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherSet = otherRealm.ResolveReference(setReference);
 
-                Assert.That(otherSet, Is.Null);
+                Assert.Null(otherSet);
             });
         });
     }
@@ -351,7 +351,7 @@ public class ThreadHandoverTests : RealmInstanceTest
                 using var otherRealm = GetRealm(_realm.Config);
                 var otherDict = otherRealm.ResolveReference(dictReference);
 
-                Assert.That(otherDict, Is.Null);
+                Assert.Null(otherDict);
             });
         });
     }
@@ -425,9 +425,9 @@ public class ThreadHandoverTests : RealmInstanceTest
             using var otherRealm = GetRealm(_realm.Config);
             var otherQuery = otherRealm.ResolveReference(reference);
 
-            Assert.That(otherQuery, Is.InstanceOf(typeof(RealmResults<IntPropertyObject>)));
+            Assert.IsAssignableFrom(typeof(RealmResults<IntPropertyObject>), otherQuery);
             var values = otherQuery.ToArray().Select(q => q.Int);
-            Assert.That(values, Is.EquivalentTo(expected));
+            AssertEx.Equivalent(expected, values);
         });
     }
 }

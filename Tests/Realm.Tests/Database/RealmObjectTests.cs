@@ -43,28 +43,28 @@ public class RealmObjectTests : RealmInstanceTest
             Id = 1
         };
 
-        Assert.That(obj.OnManagedCalled, Is.EqualTo(0));
+        Assert.Equal(0, obj.OnManagedCalled);
 
         _realm.Write(() =>
         {
             _realm.Add(obj);
         });
 
-        Assert.That(obj.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, obj.OnManagedCalled);
 
         var updatedObj = new OnManagedTestClass
         {
             Id = 1
         };
 
-        Assert.That(updatedObj.OnManagedCalled, Is.EqualTo(0));
+        Assert.Equal(0, updatedObj.OnManagedCalled);
 
         _realm.Write(() =>
         {
             _realm.Add(updatedObj, update: true);
         });
 
-        Assert.That(updatedObj.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, updatedObj.OnManagedCalled);
     }
 
     [Fact]
@@ -85,15 +85,15 @@ public class RealmObjectTests : RealmInstanceTest
             Id = 2
         };
 
-        Assert.That(second.OnManagedCalled, Is.EqualTo(0));
+        Assert.Equal(0, second.OnManagedCalled);
 
         _realm.Write(() =>
         {
             first.RelatedObject = second;
         });
 
-        Assert.That(second.OnManagedCalled, Is.EqualTo(1));
-        Assert.That(first.RelatedObject!.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, second.OnManagedCalled);
+        Assert.Equal(1, first.RelatedObject!.OnManagedCalled);
     }
 
     [Fact]
@@ -114,15 +114,15 @@ public class RealmObjectTests : RealmInstanceTest
             Id = 2
         };
 
-        Assert.That(second.OnManagedCalled, Is.EqualTo(0));
+        Assert.Equal(0, second.OnManagedCalled);
 
         _realm.Write(() =>
         {
             first.RelatedCollection.Add(second);
         });
 
-        Assert.That(second.OnManagedCalled, Is.EqualTo(1));
-        Assert.That(first.RelatedCollection[0].OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, second.OnManagedCalled);
+        Assert.Equal(1, first.RelatedCollection[0].OnManagedCalled);
     }
 
     [Fact]
@@ -130,16 +130,16 @@ public class RealmObjectTests : RealmInstanceTest
     {
         var person = new Person();
 
-        Assert.That(person.ObjectSchema, Is.Not.Null);
+        Assert.NotNull(person.ObjectSchema);
         _realm.Write(() =>
         {
             _realm.Add(person);
         });
 
-        Assert.That(person.ObjectSchema, Is.Not.Null);
+        Assert.NotNull(person.ObjectSchema);
 
-        Assert.That(person.ObjectSchema!.TryFindProperty(nameof(Person.FirstName), out var property), Is.True);
-        Assert.That(property.Type, Is.EqualTo(PropertyType.NullableString));
+        Assert.True(person.ObjectSchema!.TryFindProperty(nameof(Person.FirstName), out var property));
+        Assert.Equal(PropertyType.NullableString, property.Type);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public class RealmObjectTests : RealmInstanceTest
         });
 
         var obj = _realm.Find<OnManagedTestClass>(1)!;
-        Assert.That(obj.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, obj.OnManagedCalled);
     }
 
     [Fact]
@@ -175,16 +175,16 @@ public class RealmObjectTests : RealmInstanceTest
 
         foreach (var obj in _realm.All<OnManagedTestClass>())
         {
-            Assert.That(obj.OnManagedCalled, Is.EqualTo(1));
+            Assert.Equal(1, obj.OnManagedCalled);
         }
 
         var elementAt = _realm.All<OnManagedTestClass>().ElementAt(0);
 
-        Assert.That(elementAt.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, elementAt.OnManagedCalled);
 
         var first = _realm.All<OnManagedTestClass>().First(o => o.Id == 2);
 
-        Assert.That(first.OnManagedCalled, Is.EqualTo(1));
+        Assert.Equal(1, first.OnManagedCalled);
     }
 
     [Fact]
@@ -198,12 +198,12 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.Add(peter);
         });
 
-        Assert.That(george, Is.Not.EqualTo(peter));
+        Assert.NotEqual(peter, george);
 
         _realm.Write(() => _realm.Remove(george));
 
-        Assert.That(george, Is.Not.EqualTo(peter));
-        Assert.That(peter, Is.Not.EqualTo(george));
+        Assert.NotEqual(peter, george);
+        Assert.NotEqual(george, peter);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public class RealmObjectTests : RealmInstanceTest
 
         var unmanagedHash = objA.GetHashCode();
 
-        Assert.That(objA.GetHashCode(), Is.EqualTo(unmanagedHash), "The hash code of an unmanaged object should be stable");
+        Assert.True(objA.GetHashCode() == unmanagedHash, "The hash code of an unmanaged object should be stable");
 
         _realm.Write(() =>
         {
@@ -222,8 +222,8 @@ public class RealmObjectTests : RealmInstanceTest
 
         var managedHash = objA.GetHashCode();
 
-        Assert.That(unmanagedHash, Is.Not.EqualTo(managedHash), "The hash code should change after the object is managed");
-        Assert.That(objA.GetHashCode(), Is.EqualTo(managedHash), "The hash code of a managed object should be stable");
+        Assert.True(unmanagedHash != managedHash, "The hash code should change after the object is managed");
+        Assert.True(objA.GetHashCode() == managedHash, "The hash code of a managed object should be stable");
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public class RealmObjectTests : RealmInstanceTest
         var objA = new RequiredPrimaryKeyStringObject { Id = "a" };
         var objB = new RequiredPrimaryKeyStringObject { Id = "b" };
 
-        Assert.That(objB.GetHashCode(), Is.Not.EqualTo(objA.GetHashCode()), "Different unmanaged objects should have different hash codes");
+        Assert.True(objB.GetHashCode() != objA.GetHashCode(), "Different unmanaged objects should have different hash codes");
 
         _realm.Write(() =>
         {
@@ -240,7 +240,7 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.Add(objB);
         });
 
-        Assert.That(objA.GetHashCode(), Is.Not.EqualTo(objB.GetHashCode()), "Different managed objects should have different hashes");
+        Assert.True(objA.GetHashCode() != objB.GetHashCode(), "Different managed objects should have different hashes");
     }
 
     [Fact]
@@ -253,8 +253,8 @@ public class RealmObjectTests : RealmInstanceTest
 
         var objAgain = _realm.Find<RequiredPrimaryKeyStringObject>("a")!;
 
-        Assert.That(objAgain.GetHashCode(), Is.EqualTo(obj.GetHashCode()), "The hash code of multiple managed objects pointing to the same row should be the same");
-        Assert.That(objAgain, Is.EqualTo(obj));
+        Assert.True(objAgain.GetHashCode() == obj.GetHashCode(), "The hash code of multiple managed objects pointing to the same row should be the same");
+        Assert.Equal(obj, objAgain);
     }
 
     [Fact]
@@ -274,8 +274,8 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.Remove(obj);
         });
 
-        Assert.That(obj.GetHashCode(), Is.EqualTo(managedHash), "Object that was just deleted shouldn't change its hash code");
-        Assert.That(objAgain.GetHashCode(), Is.EqualTo(managedHash), "Object that didn't hash its hash code and its row got deleted should still have the same hash code");
+        Assert.True(obj.GetHashCode() == managedHash, "Object that was just deleted shouldn't change its hash code");
+        Assert.True(objAgain.GetHashCode() == managedHash, "Object that didn't hash its hash code and its row got deleted should still have the same hash code");
     }
 
     [Theory]
@@ -330,29 +330,29 @@ public class RealmObjectTests : RealmInstanceTest
 
         foreach (var field in realmTypes.SelectMany(t => t.GetFields(BindingFlags.Instance | BindingFlags.NonPublic)))
         {
-            Assert.That(text, Does.Not.Contains(field.Name));
+            Assert.DoesNotContain(field.Name, text, StringComparison.Ordinal);
         }
 
         foreach (var prop in realmTypes.SelectMany(t => t.GetProperties(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)))
         {
-            Assert.That(text, Does.Not.Contains(prop.Name));
+            Assert.DoesNotContain(prop.Name, text, StringComparison.Ordinal);
         }
 
-        Assert.That(text, Does.Contain(nameof(SerializedObject.IntValue)));
-        Assert.That(text, Does.Contain(nameof(SerializedObject.Name)));
-        Assert.That(text, Does.Contain(obj.Name));
-        Assert.That(text, Does.Contain(obj.IntValue.ToString()));
+        Assert.Contains(nameof(SerializedObject.IntValue), text, StringComparison.Ordinal);
+        Assert.Contains(nameof(SerializedObject.Name), text, StringComparison.Ordinal);
+        Assert.Contains(obj.Name, text, StringComparison.Ordinal);
+        Assert.Contains(obj.IntValue.ToString(), text, StringComparison.Ordinal);
 
         if (expectCollections)
         {
-            Assert.That(text, Does.Contain(nameof(SerializedObject.Set)));
-            Assert.That(text, Does.Contain(nameof(SerializedObject.Dict)));
-            Assert.That(text, Does.Contain(nameof(SerializedObject.List)));
+            Assert.Contains(nameof(SerializedObject.Set), text, StringComparison.Ordinal);
+            Assert.Contains(nameof(SerializedObject.Dict), text, StringComparison.Ordinal);
+            Assert.Contains(nameof(SerializedObject.List), text, StringComparison.Ordinal);
 
-            Assert.That(text, Does.Contain(obj.Set.Single()));
-            Assert.That(text, Does.Contain(obj.List.Single()));
-            Assert.That(text, Does.Contain(obj.Dict.Keys.Single()));
-            Assert.That(text, Does.Contain(obj.Dict.Values.Single().ToString()));
+            Assert.Contains(obj.Set.Single(), text, StringComparison.Ordinal);
+            Assert.Contains(obj.List.Single(), text, StringComparison.Ordinal);
+            Assert.Contains(obj.Dict.Keys.Single(), text, StringComparison.Ordinal);
+            Assert.Contains(obj.Dict.Values.Single().ToString(), text, StringComparison.Ordinal);
         }
     }
 
@@ -384,7 +384,7 @@ public class RealmObjectTests : RealmInstanceTest
     public void RealmObject_Freeze_WhenObjectIsUnmanaged_Throws()
     {
         var owner = new Owner();
-        Assert.Throws<RealmException>(() => Freeze(owner), "Unmanaged objects cannot be frozen.");
+        Assert.Throws<RealmException>(() => Freeze(owner));
     }
 
     [Fact]
@@ -397,10 +397,10 @@ public class RealmObjectTests : RealmInstanceTest
         });
 
         var frozenObj = Freeze(obj);
-        Assert.That(ReferenceEquals(frozenObj, obj), Is.False);
+        Assert.False(ReferenceEquals(frozenObj, obj));
 
         var deepFrozenObj = Freeze(frozenObj);
-        Assert.That(ReferenceEquals(frozenObj, deepFrozenObj));
+        Assert.True(ReferenceEquals(frozenObj, deepFrozenObj));
     }
 
     [Fact]
@@ -413,10 +413,10 @@ public class RealmObjectTests : RealmInstanceTest
         });
 
         var frozenObj = Freeze(obj);
-        Assert.That(frozenObj.IsFrozen);
-        Assert.That(frozenObj.IsValid);
-        Assert.That(obj.IsFrozen, Is.False);
-        Assert.That(obj.IsValid);
+        Assert.True(frozenObj.IsFrozen);
+        Assert.True(frozenObj.IsValid);
+        Assert.False(obj.IsFrozen);
+        Assert.True(obj.IsValid);
     }
 
     [Fact]
@@ -430,7 +430,7 @@ public class RealmObjectTests : RealmInstanceTest
 
         var frozenObj = Freeze(obj);
 
-        Assert.Throws<RealmFrozenException>(() => frozenObj.PropertyChanged += (_, __) => { }, "It is not possible to add a change listener to a frozen RealmObjectBase since it never changes.");
+        Assert.Throws<RealmFrozenException>(() => frozenObj.PropertyChanged += (_, __) => { });
     }
 
     [Fact]
@@ -452,7 +452,7 @@ public class RealmObjectTests : RealmInstanceTest
 
         var frozenPeter = Freeze(livePeter);
 
-        Assert.That(frozenPeter.Name, Is.EqualTo("Peter"));
+        Assert.Equal("Peter", frozenPeter.Name);
 
         _realm.Write(() =>
         {
@@ -460,8 +460,8 @@ public class RealmObjectTests : RealmInstanceTest
             livePeter.TopDog.Name = "Dogsimus";
         });
 
-        Assert.That(frozenPeter.Name, Is.EqualTo("Peter"));
-        Assert.That(frozenPeter.TopDog!.Name, Is.EqualTo("Doggo"));
+        Assert.Equal("Peter", frozenPeter.Name);
+        Assert.Equal("Doggo", frozenPeter.TopDog!.Name);
 
         var frozenPeter2 = Freeze(livePeter);
 
@@ -471,11 +471,11 @@ public class RealmObjectTests : RealmInstanceTest
             livePeter.TopDog.Name = "Doggosaurus";
         });
 
-        Assert.That(frozenPeter.Name, Is.EqualTo("Peter"));
-        Assert.That(frozenPeter.TopDog.Name, Is.EqualTo("Doggo"));
+        Assert.Equal("Peter", frozenPeter.Name);
+        Assert.Equal("Doggo", frozenPeter.TopDog.Name);
 
-        Assert.That(frozenPeter2.Name, Is.EqualTo("Peter II"));
-        Assert.That(frozenPeter2.TopDog!.Name, Is.EqualTo("Dogsimus"));
+        Assert.Equal("Peter II", frozenPeter2.Name);
+        Assert.Equal("Dogsimus", frozenPeter2.TopDog!.Name);
     }
 
     [Fact]
@@ -494,23 +494,23 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.RemoveAll<Owner>();
         });
 
-        Assert.That(_realm.All<Owner>(), Is.Empty);
-        Assert.That(frozenPeter.IsValid);
-        Assert.That(frozenPeter.Name, Is.EqualTo("Peter"));
+        Assert.Empty(_realm.All<Owner>());
+        Assert.True(frozenPeter.IsValid);
+        Assert.Equal("Peter", frozenPeter.Name);
     }
 
     [Fact]
     public void RealmObject_Equals_WhenOtherIsNull_ReturnsFalse()
     {
         var obj = new Person();
-        Assert.That(obj.Equals(null), Is.False);
+        Assert.False(obj.Equals(null));
 
         _realm.Write(() =>
         {
             _realm.Add(obj!);
         });
 
-        Assert.That(obj!.Equals(null), Is.False);
+        Assert.False(obj!.Equals(null));
     }
 
     [Fact]
@@ -529,25 +529,25 @@ public class RealmObjectTests : RealmInstanceTest
         var obj1 = new InitializedFieldObject();
         var obj2 = new InitializedFieldObject();
 
-        Assert.That(obj0.Id, Is.EqualTo(0));
-        Assert.That(obj1.Id, Is.EqualTo(1));
-        Assert.That(obj2.Id, Is.EqualTo(2));
+        Assert.Equal(0, obj0.Id);
+        Assert.Equal(1, obj1.Id);
+        Assert.Equal(2, obj2.Id);
     }
 
     [Fact]
     public void RealmObject_EqualsInvalidObject_WhenValid_ReturnsFalse()
     {
         var obj = new Person();
-        Assert.That(obj.IsValid);
-        Assert.That(obj.Equals(InvalidObject.Instance), Is.False);
+        Assert.True(obj.IsValid);
+        Assert.False(obj.Equals(InvalidObject.Instance));
 
         _realm.Write(() =>
         {
             _realm.Add(obj);
         });
 
-        Assert.That(obj.IsValid);
-        Assert.That(obj.Equals(InvalidObject.Instance), Is.False);
+        Assert.True(obj.IsValid);
+        Assert.False(obj.Equals(InvalidObject.Instance));
     }
 
     [Fact]
@@ -558,16 +558,16 @@ public class RealmObjectTests : RealmInstanceTest
             return _realm.Add(new Person());
         });
 
-        Assert.That(obj.IsValid);
-        Assert.That(obj.Equals(InvalidObject.Instance), Is.False);
+        Assert.True(obj.IsValid);
+        Assert.False(obj.Equals(InvalidObject.Instance));
 
         _realm.Write(() =>
         {
             _realm.Remove(obj);
         });
 
-        Assert.That(obj.IsValid, Is.False);
-        Assert.That(obj.Equals(InvalidObject.Instance), Is.True);
+        Assert.False(obj.IsValid);
+        Assert.True(obj.Equals(InvalidObject.Instance));
     }
 
     [Fact]
@@ -577,46 +577,46 @@ public class RealmObjectTests : RealmInstanceTest
         var owner = new Owner();
 
         // Unmanaged.Equals(Unmanaged)
-        Assert.That(person.Equals(owner), Is.False);
+        Assert.False(person.Equals(owner));
 
         _realm.Write(() =>
         {
             _realm.Add(person);
         });
 
-        Assert.That(person.IsManaged);
-        Assert.That(owner.IsManaged, Is.False);
+        Assert.True(person.IsManaged);
+        Assert.False(owner.IsManaged);
 
         // Unmanaged.Equals(Managed)
-        Assert.That(person.Equals(owner), Is.False);
+        Assert.False(person.Equals(owner));
 
         // Managed.Equals(Unmanaged)
-        Assert.That(owner.Equals(person), Is.False);
+        Assert.False(owner.Equals(person));
 
         _realm.Write(() =>
         {
             _realm.Add(owner);
         });
 
-        Assert.That(person.IsManaged);
-        Assert.That(owner.IsManaged);
+        Assert.True(person.IsManaged);
+        Assert.True(owner.IsManaged);
 
         // Managed.Equals(Managed)
-        Assert.That(person.Equals(owner), Is.False);
+        Assert.False(person.Equals(owner));
     }
 
     [Fact]
     public void RealmObject_Equals_WhenSameInstance_ReturnsTrue()
     {
         var person = new Person();
-        Assert.That(person.Equals(person));
+        Assert.True(person.Equals(person));
 
         _realm.Write(() =>
         {
             _realm.Add(person);
         });
 
-        Assert.That(person.Equals(person));
+        Assert.True(person.Equals(person));
     }
 
     [Fact]
@@ -624,13 +624,13 @@ public class RealmObjectTests : RealmInstanceTest
     {
         var firstWithPK = new PrimaryKeyStringObject { Id = "abc" };
         var secondWithPK = new PrimaryKeyStringObject { Id = "abc" };
-        Assert.That(firstWithPK.Equals(secondWithPK), Is.False);
-        Assert.That(ReferenceEquals(firstWithPK, secondWithPK), Is.False);
+        Assert.False(firstWithPK.Equals(secondWithPK));
+        Assert.False(ReferenceEquals(firstWithPK, secondWithPK));
 
         var firstNoPK = new Person();
         var secondNoPK = new Person();
-        Assert.That(firstNoPK.Equals(secondNoPK), Is.False);
-        Assert.That(ReferenceEquals(firstNoPK, secondNoPK), Is.False);
+        Assert.False(firstNoPK.Equals(secondNoPK));
+        Assert.False(ReferenceEquals(firstNoPK, secondNoPK));
     }
 
     [Fact]
@@ -645,25 +645,25 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.Add(secondWithPK, update: true);
         });
 
-        Assert.That(ReferenceEquals(firstWithPK, secondWithPK), Is.False);
-        Assert.That(firstWithPK.Equals(secondWithPK), Is.True);
+        Assert.False(ReferenceEquals(firstWithPK, secondWithPK));
+        Assert.True(firstWithPK.Equals(secondWithPK));
 
         var firstTsr = ThreadSafeReference.Create(firstWithPK);
         var objResolved = _realm.ResolveReference(firstTsr)!;
 
-        Assert.That(ReferenceEquals(firstWithPK, objResolved), Is.False);
-        Assert.That(ReferenceEquals(objResolved, secondWithPK), Is.False);
+        Assert.False(ReferenceEquals(firstWithPK, objResolved));
+        Assert.False(ReferenceEquals(objResolved, secondWithPK));
 
-        Assert.That(firstWithPK.Equals(objResolved), Is.True);
-        Assert.That(objResolved.Equals(secondWithPK), Is.True);
+        Assert.True(firstWithPK.Equals(objResolved));
+        Assert.True(objResolved.Equals(secondWithPK));
 
         var objFromResults = _realm.All<PrimaryKeyStringObject>().Single();
-        Assert.That(ReferenceEquals(firstWithPK, objFromResults), Is.False);
-        Assert.That(firstWithPK.Equals(objFromResults), Is.True);
+        Assert.False(ReferenceEquals(firstWithPK, objFromResults));
+        Assert.True(firstWithPK.Equals(objFromResults));
 
         var objFromFind = _realm.Find<PrimaryKeyStringObject>("abc")!;
-        Assert.That(ReferenceEquals(secondWithPK, objFromFind), Is.False);
-        Assert.That(objFromFind.Equals(secondWithPK), Is.True);
+        Assert.False(ReferenceEquals(secondWithPK, objFromFind));
+        Assert.True(objFromFind.Equals(secondWithPK));
     }
 
     [Fact]
@@ -679,13 +679,13 @@ public class RealmObjectTests : RealmInstanceTest
         var personTsr = ThreadSafeReference.Create(person);
         var personResolved = _realm.ResolveReference(personTsr);
 
-        Assert.That(ReferenceEquals(person, personResolved), Is.False);
-        Assert.That(person.Equals(personResolved), Is.True);
+        Assert.False(ReferenceEquals(person, personResolved));
+        Assert.True(person.Equals(personResolved));
 
         var personFromResults = _realm.All<Person>().Single();
 
-        Assert.That(ReferenceEquals(person, personFromResults), Is.False);
-        Assert.That(person.Equals(personFromResults), Is.True);
+        Assert.False(ReferenceEquals(person, personFromResults));
+        Assert.True(person.Equals(personFromResults));
     }
 
     [Fact]
@@ -693,14 +693,14 @@ public class RealmObjectTests : RealmInstanceTest
     {
         var unmanaged = new Owner();
 
-        Assert.That(unmanaged.ToString(), Is.EqualTo($"Owner (unmanaged)"));
+        Assert.Equal($"Owner (unmanaged)", unmanaged.ToString());
 
         var unmanagedWithPK = new PrimaryKeyStringObject
         {
             Id = "abc"
         };
 
-        Assert.That(unmanagedWithPK.ToString(), Is.EqualTo($"PrimaryKeyStringObject (unmanaged)"));
+        Assert.Equal($"PrimaryKeyStringObject (unmanaged)", unmanagedWithPK.ToString());
     }
 
     [Fact]
@@ -708,7 +708,7 @@ public class RealmObjectTests : RealmInstanceTest
     {
         var managed = _realm.Write(() => _realm.Add(new Owner()));
 
-        Assert.That(managed.ToString(), Is.EqualTo("Owner"));
+        Assert.Equal("Owner", managed.ToString());
     }
 
     [Fact]
@@ -720,7 +720,7 @@ public class RealmObjectTests : RealmInstanceTest
         }));
 
         // We're printing out the Realm name of the Id, which is _id in this case
-        Assert.That(managedWithPK.ToString(), Is.EqualTo($"PrimaryKeyStringObject (_id = abc)"));
+        Assert.Equal($"PrimaryKeyStringObject (_id = abc)", managedWithPK.ToString());
     }
 
     [Fact]
@@ -736,7 +736,7 @@ public class RealmObjectTests : RealmInstanceTest
             _realm.Remove(obj);
         });
 
-        Assert.That(obj.ToString(), Is.EqualTo($"PrimaryKeyStringObject (removed)"));
+        Assert.Equal($"PrimaryKeyStringObject (removed)", obj.ToString());
     }
 
     [Fact]

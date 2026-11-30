@@ -41,7 +41,7 @@ public class MigrationTests : RealmInstanceTest
         using (var realm = GetRealm())
         {
             // new database doesn't push back a version number
-            Assert.That(realm.Config.SchemaVersion, Is.EqualTo(0));
+            Assert.Equal(0UL, realm.Config.SchemaVersion);
         }
 
         var config2 = config.ConfigWithPath(config.DatabasePath);
@@ -49,7 +49,7 @@ public class MigrationTests : RealmInstanceTest
 
         // same path, different version, should auto-migrate quietly
         using var realm2 = GetRealm(config2);
-        Assert.That(realm2.Config.SchemaVersion, Is.EqualTo(99));
+        Assert.Equal(99UL, realm2.Config.SchemaVersion);
     }
 
     [Fact]
@@ -69,24 +69,24 @@ public class MigrationTests : RealmInstanceTest
             SchemaVersion = 100,
             MigrationCallback = (migration, oldSchemaVersion) =>
             {
-                Assert.That(oldSchemaVersion, Is.EqualTo(99));
+                Assert.Equal(99UL, oldSchemaVersion);
 
                 var oldPeople = migration.OldRealm.DynamicApi.All("Person");
                 var newPeople = migration.NewRealm.All<Person>();
 
-                Assert.That(newPeople.Count(), Is.EqualTo(oldPeople.Count()));
+                Assert.Equal(oldPeople.Count(), newPeople.Count());
 
                 for (var i = 0; i < newPeople.Count(); i++)
                 {
                     var oldPerson = oldPeople.ElementAt(i);
                     var newPerson = newPeople.ElementAt(i);
 
-                    Assert.That(newPerson.LastName, Is.Not.EqualTo(oldPerson.DynamicApi.Get<string>("TriggersSchema")));
+                    Assert.NotEqual(oldPerson.DynamicApi.Get<string>("TriggersSchema"), newPerson.LastName);
                     newPerson.LastName = triggersSchemaFieldValue = oldPerson.DynamicApi.Get<string>("TriggersSchema");
 
                     // Ensure we can still use the dynamic API during migrations
                     dynamic dynamicOldPerson = oldPeople.ElementAt(i);
-                    Assert.That(dynamicOldPerson.TriggersSchema, Is.EqualTo(oldPerson.DynamicApi.Get<string>("TriggersSchema")));
+                    Assert.Equal(oldPerson.DynamicApi.Get<string>("TriggersSchema"), dynamicOldPerson.TriggersSchema);
                 }
             }
         };
@@ -95,7 +95,7 @@ public class MigrationTests : RealmInstanceTest
 
         var realm = GetRealm(configuration);
         var person = realm.All<Person>().Single();
-        Assert.That(person.LastName, Is.EqualTo(triggersSchemaFieldValue));
+        Assert.Equal(triggersSchemaFieldValue, person.LastName);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class MigrationTests : RealmInstanceTest
         TestHelpers.CopyBundledFileToDocuments(FileToMigrate, configuration.DatabasePath);
 
         var ex = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
-        Assert.That(ex.Flatten().InnerException, Is.SameAs(dummyException));
+        Assert.Same(dummyException, ex.Flatten().InnerException);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public class MigrationTests : RealmInstanceTest
 
         using (var realm = GetRealm(newConfig))
         {
-            Assert.That(realm.DynamicApi.All("Person"), Is.Empty);
+            Assert.Empty(realm.DynamicApi.All("Person"));
 
             realm.Write(() =>
             {
@@ -189,7 +189,7 @@ public class MigrationTests : RealmInstanceTest
 
                     var oldValue = oldPerson.DynamicApi.Get<string>("TriggersSchema");
                     var newValue = newPerson.OptionalAddress;
-                    Assert.That(newValue, Is.EqualTo(oldValue));
+                    Assert.Equal(oldValue, newValue);
                 }
             }
         };
@@ -214,7 +214,7 @@ public class MigrationTests : RealmInstanceTest
         TestHelpers.CopyBundledFileToDocuments(FileToMigrate, configuration.DatabasePath);
 
         var ex = Assert.Throws<ArgumentException>(() => GetRealm(configuration))!;
-        Assert.That(ex.Message, Does.Contain("Renamed property 'Person.PropertyNotInNewSchema' does not exist"));
+        Assert.Contains("Renamed property 'Person.PropertyNotInNewSchema' does not exist", ex.Message, StringComparison.Ordinal);
 
         configuration = new RealmConfiguration(configuration.DatabasePath)
         {
@@ -226,7 +226,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         var ex2 = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
-        Assert.That(ex2.Flatten().InnerException!.Message, Does.Contain("Cannot rename property 'Person.PropertyNotInOldSchema' because it does not exist"));
+        Assert.Contains("Cannot rename property 'Person.PropertyNotInOldSchema' because it does not exist", ex2.Flatten().InnerException!.Message, StringComparison.Ordinal);
 
         configuration = new RealmConfiguration(configuration.DatabasePath)
         {
@@ -238,7 +238,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         ex2 = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
-        Assert.That(ex2.Flatten().InnerException!.Message, Does.Contain("Cannot rename properties for type 'NonExistingType' because it does not exist"));
+        Assert.Contains("Cannot rename properties for type 'NonExistingType' because it does not exist", ex2.Flatten().InnerException!.Message, StringComparison.Ordinal);
 
         configuration = new RealmConfiguration(configuration.DatabasePath)
         {
@@ -250,7 +250,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         ex2 = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
-        Assert.That(ex2.Flatten().InnerException!.Message, Does.Contain("Cannot rename property 'Person.TriggersSchema' to 'Birthday' because it would change from type 'string' to 'date'."));
+        Assert.Contains("Cannot rename property 'Person.TriggersSchema' to 'Birthday' because it would change from type 'string' to 'date'.", ex2.Flatten().InnerException!.Message, StringComparison.Ordinal);
 
         configuration = new RealmConfiguration(configuration.DatabasePath)
         {
@@ -262,7 +262,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         ex2 = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
-        Assert.That(ex2.Flatten().InnerException!.Message, Does.Contain("Cannot rename property 'Person.Latitude' to 'Longitude' because the source property still exists."));
+        Assert.Contains("Cannot rename property 'Person.Latitude' to 'Longitude' because the source property still exists.", ex2.Flatten().InnerException!.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         var ex = Assert.Throws<AggregateException>(() => GetRealm(newRealmConfig))!;
-        Assert.That(ex.Flatten().InnerException!.Message, Does.Contain("Attempted to remove type 'Person', that is present in the current schema"));
+        Assert.Contains("Attempted to remove type 'Person', that is present in the current schema", ex.Flatten().InnerException!.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -342,26 +342,26 @@ public class MigrationTests : RealmInstanceTest
                 migrationCallbackCalled = true;
 
                 var migrationResultNotInSchema = migration.RemoveType("NotInSchemaType");
-                Assert.That(migrationResultNotInSchema, Is.False);
+                Assert.False(migrationResultNotInSchema);
 
                 var migrationResult = migration.RemoveType(nameof(Person));
-                Assert.That(migrationResult, Is.True);
+                Assert.True(migrationResult);
 
                 // Removed type in oldRealm is still available for the duration of the migration
                 var oldPeople = migration.OldRealm.DynamicApi.All("Person");
                 var oldPerson = oldPeople.First();
 
-                Assert.That(oldPeople.Count(), Is.EqualTo(1));
-                Assert.That(oldPerson.DynamicApi.Get<string>("FirstName"), Is.EqualTo("Maria"));
+                Assert.Equal(1, oldPeople.Count());
+                Assert.Equal("Maria", oldPerson.DynamicApi.Get<string>("FirstName"));
             }
         };
 
         using (var newRealm = GetRealm(newRealmConfig))
         {
-            Assert.That(migrationCallbackCalled, Is.True);
+            Assert.True(migrationCallbackCalled);
 
             // This just means that "Person" is not in the schema that we pass in the config, but we're not sure it has been removed.
-            Assert.That(newRealm.Schema.TryFindObjectSchema("Person", out _), Is.False);
+            Assert.False(newRealm.Schema.TryFindObjectSchema("Person", out _));
         }
 
         var newRealmDynamicConfig = new RealmConfiguration(oldRealmConfig.DatabasePath)
@@ -373,7 +373,7 @@ public class MigrationTests : RealmInstanceTest
         using var newRealmDynamic = GetRealm(newRealmDynamicConfig);
 
         // This means that "Person" is not in the schema anymore, as we retrieve it directly from core.
-        Assert.That(newRealmDynamic.Schema.TryFindObjectSchema("Person", out _), Is.False);
+        Assert.False(newRealmDynamic.Schema.TryFindObjectSchema("Person", out _));
     }
 
     [Fact]
@@ -424,9 +424,9 @@ public class MigrationTests : RealmInstanceTest
             MigrationCallback = (migration, _) =>
             {
                 standaloneObject = migration.NewRealm.Add(new AllTypesObject { RequiredStringProperty = string.Empty });
-                Assert.That(standaloneObject.IsValid);
-                Assert.That(standaloneObject.IsManaged);
-                Assert.That(standaloneObject.Int32Property, Is.EqualTo(0));
+                Assert.True(standaloneObject.IsValid);
+                Assert.True(standaloneObject.IsManaged);
+                Assert.Equal(0, standaloneObject.Int32Property);
 
                 embeddedObject = new EmbeddedAllTypesObject();
                 migration.NewRealm.Add(new ObjectWithEmbeddedProperties
@@ -434,33 +434,33 @@ public class MigrationTests : RealmInstanceTest
                     AllTypesObject = embeddedObject
                 });
 
-                Assert.That(embeddedObject.IsValid);
-                Assert.That(embeddedObject.IsManaged);
-                Assert.That(embeddedObject.Int32Property, Is.EqualTo(0));
+                Assert.True(embeddedObject.IsValid);
+                Assert.True(embeddedObject.IsManaged);
+                Assert.Equal(0, embeddedObject.Int32Property);
 
                 var collectionObject = migration.NewRealm.Add(new CollectionsObject());
                 list = (RealmList<string>)collectionObject.StringList;
                 list.Add("foo");
-                Assert.That(list.IsValid);
-                Assert.That(list[0], Is.EqualTo("foo"));
-                Assert.That(list.Count, Is.EqualTo(1));
+                Assert.True(list.IsValid);
+                Assert.Equal("foo", list[0]);
+                Assert.Equal(1, list.Count);
 
                 set = (RealmSet<string>)collectionObject.StringSet;
                 set.Add("foo");
-                Assert.That(set.IsValid);
-                Assert.That(set[0], Is.EqualTo("foo"));
-                Assert.That(set.Count, Is.EqualTo(1));
+                Assert.True(set.IsValid);
+                Assert.Equal("foo", set[0]);
+                Assert.Equal(1, set.Count);
 
                 dict = (RealmDictionary<string>)collectionObject.StringDict;
                 dict.Add("foo", "bar");
-                Assert.That(dict.IsValid);
-                Assert.That(dict[0].Key, Is.EqualTo("foo"));
-                Assert.That(dict.Count, Is.EqualTo(1));
+                Assert.True(dict.IsValid);
+                Assert.Equal("foo", dict[0].Key);
+                Assert.Equal(1, dict.Count);
 
                 query = (RealmResults<AllTypesObject>)migration.NewRealm.All<AllTypesObject>();
-                Assert.That(query.IsValid);
-                Assert.That(query[0], Is.Not.Null);
-                Assert.That(query.Count, Is.EqualTo(1));
+                Assert.True(query.IsValid);
+                Assert.NotNull(query[0]);
+                Assert.Equal(1, query.Count);
             }
         };
 
@@ -468,34 +468,34 @@ public class MigrationTests : RealmInstanceTest
         {
             // Here we should see all objects accessed during the migration get disposed, even though
             // newRealm is still open.
-            Assert.That(standaloneObject.IsValid, Is.False);
-            Assert.That(standaloneObject.IsManaged);
+            Assert.False(standaloneObject.IsValid);
+            Assert.True(standaloneObject.IsManaged);
             Assert.Throws<RealmClosedException>(() => _ = standaloneObject.Int32Property);
-            Assert.That(standaloneObject.GetObjectHandle()!.IsClosed);
+            Assert.True(standaloneObject.GetObjectHandle()!.IsClosed);
 
-            Assert.That(embeddedObject.IsValid, Is.False);
-            Assert.That(embeddedObject.IsManaged);
+            Assert.False(embeddedObject.IsValid);
+            Assert.True(embeddedObject.IsManaged);
             Assert.Throws<RealmClosedException>(() => _ = embeddedObject.Int32Property);
-            Assert.That(embeddedObject.GetObjectHandle()!.IsClosed);
+            Assert.True(embeddedObject.GetObjectHandle()!.IsClosed);
 
-            Assert.That(list.IsValid, Is.False);
+            Assert.False(list.IsValid);
             Assert.Throws<RealmClosedException>(() => _ = list[0]);
-            Assert.That(list.Handle.Value.IsClosed);
+            Assert.True(list.Handle.Value.IsClosed);
 
-            Assert.That(set.IsValid, Is.False);
+            Assert.False(set.IsValid);
             Assert.Throws<RealmClosedException>(() => _ = set[0]);
-            Assert.That(set.Handle.Value.IsClosed);
+            Assert.True(set.Handle.Value.IsClosed);
 
-            Assert.That(dict.IsValid, Is.False);
+            Assert.False(dict.IsValid);
             Assert.Throws<RealmClosedException>(() => _ = dict[0]);
-            Assert.That(dict.Handle.Value.IsClosed);
+            Assert.True(dict.Handle.Value.IsClosed);
 
-            Assert.That(query.IsValid, Is.False);
+            Assert.False(query.IsValid);
             Assert.Throws<RealmClosedException>(() => _ = query[0]);
-            Assert.That(query.ResultsHandle.IsClosed);
+            Assert.True(query.ResultsHandle.IsClosed);
         }
 
-        Assert.DoesNotThrow(() => Realm.DeleteRealm(newConfig));
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(newConfig)));
     }
 
     [Fact]
@@ -527,7 +527,7 @@ public class MigrationTests : RealmInstanceTest
         config2.SchemaVersion = 1;
         config2.MigrationCallback = (migration, oldSchemaVersion) =>
         {
-            Assert.That(oldSchemaVersion, Is.EqualTo(0));
+            Assert.Equal(0UL, oldSchemaVersion);
 
             var intObjects = migration.NewRealm.All<IntPropertyObject>();
             var stringObjects = migration.NewRealm.All<RequiredStringObject>();
@@ -548,8 +548,8 @@ public class MigrationTests : RealmInstanceTest
 
         var expected = new[] { 1, 3, 5, 7, 9 };
 
-        Assert.That(realm2.All<IntPropertyObject>().ToArray().Select(o => o.Int), Is.EqualTo(expected));
-        Assert.That(realm2.All<RequiredStringObject>().ToArray().Select(o => int.Parse(o.String)), Is.EqualTo(expected));
+        Assert.Equal(expected, realm2.All<IntPropertyObject>().ToArray().Select(o => o.Int));
+        Assert.Equal(expected, realm2.All<RequiredStringObject>().ToArray().Select(o => int.Parse(o.String)));
     }
 
     [Fact]
@@ -583,9 +583,9 @@ public class MigrationTests : RealmInstanceTest
         var obj123 = realm.Find<IntPrimaryKeyWithValueObject>(123);
         var obj456 = realm.Find<IntPrimaryKeyWithValueObject>(456);
 
-        Assert.That(obj123, Is.Null);
-        Assert.That(obj456, Is.Not.Null);
-        Assert.That(obj456!.StringValue, Is.EqualTo("123"));
+        Assert.Null(obj123);
+        Assert.NotNull(obj456);
+        Assert.Equal("123", obj456!.StringValue);
     }
 
     [Fact]
@@ -619,9 +619,9 @@ public class MigrationTests : RealmInstanceTest
         var obj123 = realm.Find<IntPrimaryKeyWithValueObject>(123);
         var obj456 = realm.Find<IntPrimaryKeyWithValueObject>(456);
 
-        Assert.That(obj123, Is.Null);
-        Assert.That(obj456, Is.Not.Null);
-        Assert.That(obj456!.StringValue, Is.EqualTo("123"));
+        Assert.Null(obj123);
+        Assert.NotNull(obj456);
+        Assert.Equal("123", obj456!.StringValue);
     }
 
     [Fact]
@@ -666,8 +666,8 @@ public class MigrationTests : RealmInstanceTest
 
         using var realm = GetRealm(newRealmConfig);
 
-        Assert.That(realm.All<ObjectV2>().AsEnumerable().Select(o => o.Value), Is.EquivalentTo(new[] { "foo", "bar" }));
-        Assert.That(realm.All<ObjectV2>().AsEnumerable().Select(o => o.Id), Is.EquivalentTo(new[] { "1", "2" }));
+        AssertEx.Equivalent(new[] { "foo", "bar" }, realm.All<ObjectV2>().AsEnumerable().Select(o => o.Value));
+        AssertEx.Equivalent(new[] { "1", "2" }, realm.All<ObjectV2>().AsEnumerable().Select(o => o.Id));
     }
 
     [Fact]
@@ -702,7 +702,7 @@ public class MigrationTests : RealmInstanceTest
         };
 
         var ex = Assert.Throws<RealmMigrationException>(() => GetRealm(newRealmConfig))!;
-        Assert.That(ex.Message, Does.Contain($"{nameof(IntPrimaryKeyWithValueObject)}._id"));
+        Assert.Contains($"{nameof(IntPrimaryKeyWithValueObject)}._id", ex.Message, StringComparison.Ordinal);
 
         // Ensure we haven't messed up the data
         using var oldRealmAgain = GetRealm(oldRealmConfig);
@@ -710,8 +710,8 @@ public class MigrationTests : RealmInstanceTest
         var obj1 = oldRealmAgain.Find<IntPrimaryKeyWithValueObject>(1)!;
         var obj2 = oldRealmAgain.Find<IntPrimaryKeyWithValueObject>(2)!;
 
-        Assert.That(obj1.StringValue, Is.EqualTo("1"));
-        Assert.That(obj2.StringValue, Is.EqualTo("2"));
+        Assert.Equal("1", obj1.StringValue);
+        Assert.Equal("2", obj2.StringValue);
     }
 
     [Fact]
@@ -763,16 +763,16 @@ public class MigrationTests : RealmInstanceTest
         using var newRealm = GetRealm(newRealmConfig);
         var container = newRealm.All<ObjectContainerEmbedded>().Single(c => c.Value == "container1");
 
-        Assert.That(container.Link, Is.Not.Null);
-        Assert.That(container.Link!.Value, Is.EqualTo("foo"));
-        Assert.That(container.List.Select(l => l.Value), Is.EquivalentTo(new[] { "foo", "foo" }));
+        Assert.NotNull(container.Link);
+        Assert.Equal("foo", container.Link!.Value);
+        AssertEx.Equivalent(new[] { "foo", "foo" }, container.List.Select(l => l.Value));
 
         var container2 = newRealm.All<ObjectContainerEmbedded>().Single(c => c.Value == "container2");
-        Assert.That(container2.Link, Is.Not.Null);
-        Assert.That(container2.Link!.Value, Is.EqualTo("foo"));
-        Assert.That(container2.List.Select(l => l.Value), Is.EquivalentTo(new[] { "bar", "bar", "foo" }));
+        Assert.NotNull(container2.Link);
+        Assert.Equal("foo", container2.Link!.Value);
+        AssertEx.Equivalent(new[] { "bar", "bar", "foo" }, container2.List.Select(l => l.Value));
 
-        Assert.That(newRealm.AllEmbedded<ObjectEmbedded>().Count(), Is.EqualTo(7));
+        Assert.Equal(7, newRealm.AllEmbedded<ObjectEmbedded>().Count());
     }
 
     [Fact]
@@ -816,11 +816,11 @@ public class MigrationTests : RealmInstanceTest
         using var newRealm = GetRealm(newRealmConfig);
         var container = newRealm.All<ObjectContainerEmbedded>().Single();
 
-        Assert.That(container.Value, Is.EqualTo("container"));
-        Assert.That(container.Link!.Value, Is.EqualTo("foo"));
+        Assert.Equal("container", container.Value);
+        Assert.Equal("foo", container.Link!.Value);
 
-        Assert.That(newRealm.AllEmbedded<ObjectEmbedded>().Count(), Is.EqualTo(1));
-        Assert.That(newRealm.AllEmbedded<ObjectEmbedded>().Any(e => e.Value == "bar"), Is.False);
+        Assert.Equal(1, newRealm.AllEmbedded<ObjectEmbedded>().Count());
+        Assert.False(newRealm.AllEmbedded<ObjectEmbedded>().Any(e => e.Value == "bar"));
     }
 
     [Fact]
@@ -860,17 +860,17 @@ public class MigrationTests : RealmInstanceTest
                 var new1 = newObjects.First(o => o.IntProp == 1);
                 var new2 = newObjects.First(o => o.IntProp == 2);
 
-                Assert.That(migration.FindInNewRealm<Dotnet_3597>(old1), Is.EqualTo(new1));
-                Assert.That(migration.FindInNewRealm<Dotnet_3597>(old2), Is.EqualTo(new2));
+                Assert.Equal(new1, migration.FindInNewRealm<Dotnet_3597>(old1));
+                Assert.Equal(new2, migration.FindInNewRealm<Dotnet_3597>(old2));
 
                 migration.NewRealm.Remove(new1);
 
-                Assert.That(migration.FindInNewRealm<Dotnet_3597>(old1), Is.Null);
+                Assert.Null(migration.FindInNewRealm<Dotnet_3597>(old1));
             }
         };
 
         var newRealm = GetRealm(newConfig);
-        Assert.That(newRealm.All<Dotnet_3597>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, newRealm.All<Dotnet_3597>().Count());
     }
 
     // Test for https://github.com/realm/realm-dotnet/issues/3597
@@ -926,8 +926,8 @@ public class MigrationTests : RealmInstanceTest
         var newRealm = GetRealm(newConfig);
 
         var obj = newRealm.All<Dotnet_3597>().Single();
-        Assert.That(obj.FloatProp, Is.EqualTo("3.14"));
-        CollectionAssert.AreEqual(obj.FloatList, new[] { "1", "2", "-1.23" });
+        Assert.Equal("3.14", obj.FloatProp);
+        Assert.Equal(obj.FloatList, new[] { "1", "2", "-1.23" });
     }
 }
 

@@ -102,52 +102,52 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Int));
-        Assert.That(rv != RealmValue.Null);
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Int, rv.Type);
+        Assert.True(rv != RealmValue.Null);
 
         // 8 - byte
         var byteValue = (byte)value;
-        Assert.That((byte)rv == byteValue);
-        Assert.That(rv.As<byte>() == byteValue);
-        Assert.That((byte?)rv == byteValue);
-        Assert.That(rv.As<byte?>() == byteValue);
-        Assert.That(rv.AsByte() == byteValue);
-        Assert.That(rv.AsNullableByte() == byteValue);
-        Assert.That(rv.AsByteRealmInteger() == byteValue);
-        Assert.That(rv.AsNullableByteRealmInteger() == byteValue);
+        Assert.True((byte)rv == byteValue);
+        Assert.True(rv.As<byte>() == byteValue);
+        Assert.True((byte?)rv == byteValue);
+        Assert.True(rv.As<byte?>() == byteValue);
+        Assert.True(rv.AsByte() == byteValue);
+        Assert.True(rv.AsNullableByte() == byteValue);
+        Assert.True(rv.AsByteRealmInteger() == byteValue);
+        Assert.True(rv.AsNullableByteRealmInteger() == byteValue);
 
         // 16 - short
         var shortValue = (short)value;
-        Assert.That((short)rv == shortValue);
-        Assert.That(rv.As<short>() == shortValue);
-        Assert.That((short?)rv == shortValue);
-        Assert.That(rv.As<short?>() == shortValue);
-        Assert.That(rv.AsInt16() == shortValue);
-        Assert.That(rv.AsNullableInt16() == shortValue);
-        Assert.That(rv.AsInt16RealmInteger() == shortValue);
-        Assert.That(rv.AsNullableInt16RealmInteger() == shortValue);
+        Assert.True((short)rv == shortValue);
+        Assert.True(rv.As<short>() == shortValue);
+        Assert.True((short?)rv == shortValue);
+        Assert.True(rv.As<short?>() == shortValue);
+        Assert.True(rv.AsInt16() == shortValue);
+        Assert.True(rv.AsNullableInt16() == shortValue);
+        Assert.True(rv.AsInt16RealmInteger() == shortValue);
+        Assert.True(rv.AsNullableInt16RealmInteger() == shortValue);
 
         // 32 - int
         var intValue = (int)value;
-        Assert.That((int)rv == intValue);
-        Assert.That(rv.As<int>() == intValue);
-        Assert.That((int?)rv == intValue);
-        Assert.That(rv.As<int?>() == intValue);
-        Assert.That(rv.AsInt32() == intValue);
-        Assert.That(rv.AsNullableInt32() == intValue);
-        Assert.That(rv.AsInt32RealmInteger() == intValue);
-        Assert.That(rv.AsNullableInt32RealmInteger() == intValue);
+        Assert.True((int)rv == intValue);
+        Assert.True(rv.As<int>() == intValue);
+        Assert.True((int?)rv == intValue);
+        Assert.True(rv.As<int?>() == intValue);
+        Assert.True(rv.AsInt32() == intValue);
+        Assert.True(rv.AsNullableInt32() == intValue);
+        Assert.True(rv.AsInt32RealmInteger() == intValue);
+        Assert.True(rv.AsNullableInt32RealmInteger() == intValue);
 
         // 64 - long
-        Assert.That((long)rv == value);
-        Assert.That(rv.As<long>() == value);
-        Assert.That((long?)rv == value);
-        Assert.That(rv.As<long?>() == value);
-        Assert.That(rv.AsInt64() == value);
-        Assert.That(rv.AsNullableInt64() == value);
-        Assert.That(rv.AsInt64RealmInteger() == value);
-        Assert.That(rv.AsNullableInt64RealmInteger() == value);
+        Assert.True((long)rv == value);
+        Assert.True(rv.As<long>() == value);
+        Assert.True((long?)rv == value);
+        Assert.True(rv.As<long?>() == value);
+        Assert.True(rv.AsInt64() == value);
+        Assert.True(rv.AsNullableInt64() == value);
+        Assert.True(rv.AsInt64RealmInteger() == value);
+        Assert.True(rv.AsNullableInt64RealmInteger() == value);
     }
 
     [Theory]
@@ -164,16 +164,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Float));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Float, rv.Type);
 
-        Assert.That((float)rv == value);
-        Assert.That(rv.As<float>() == value);
-        Assert.That((float?)rv == value);
-        Assert.That(rv.As<float?>() == value);
-        Assert.That(rv.AsFloat() == value);
-        Assert.That(rv.AsNullableFloat() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((float)rv == value);
+        Assert.True(rv.As<float>() == value);
+        Assert.True((float?)rv == value);
+        Assert.True(rv.As<float?>() == value);
+        Assert.True(rv.AsFloat() == value);
+        Assert.True(rv.AsNullableFloat() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -190,16 +190,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Double));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Double, rv.Type);
 
-        Assert.That((double)rv == value);
-        Assert.That(rv.As<double>() == value);
-        Assert.That((double?)rv == value);
-        Assert.That(rv.As<double?>() == value);
-        Assert.That(rv.AsDouble() == value);
-        Assert.That(rv.AsNullableDouble() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((double)rv == value);
+        Assert.True(rv.As<double>() == value);
+        Assert.True((double?)rv == value);
+        Assert.True(rv.As<double?>() == value);
+        Assert.True(rv.AsDouble() == value);
+        Assert.True(rv.AsNullableDouble() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -216,16 +216,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Decimal128));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Decimal128, rv.Type);
 
-        Assert.That((Decimal128)rv == value);
-        Assert.That(rv.As<Decimal128>() == value);
-        Assert.That((Decimal128?)rv == value);
-        Assert.That(rv.As<Decimal128?>() == value);
-        Assert.That(rv.AsDecimal128() == value);
-        Assert.That(rv.AsNullableDecimal128() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((Decimal128)rv == value);
+        Assert.True(rv.As<Decimal128>() == value);
+        Assert.True((Decimal128?)rv == value);
+        Assert.True(rv.As<Decimal128?>() == value);
+        Assert.True(rv.AsDecimal128() == value);
+        Assert.True(rv.AsNullableDecimal128() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -242,16 +242,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Decimal128));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Decimal128, rv.Type);
 
-        Assert.That((decimal)rv == value);
-        Assert.That(rv.As<decimal>() == value);
-        Assert.That((decimal?)rv == value);
-        Assert.That(rv.As<decimal?>() == value);
-        Assert.That(rv.AsDecimal() == value);
-        Assert.That(rv.AsNullableDecimal() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((decimal)rv == value);
+        Assert.True(rv.As<decimal>() == value);
+        Assert.True((decimal?)rv == value);
+        Assert.True(rv.As<decimal?>() == value);
+        Assert.True(rv.AsDecimal() == value);
+        Assert.True(rv.AsNullableDecimal() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -268,16 +268,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Bool));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Bool, rv.Type);
 
-        Assert.That((bool)rv == value);
-        Assert.That(rv.As<bool>() == value);
-        Assert.That((bool?)rv == value);
-        Assert.That(rv.As<bool?>() == value);
-        Assert.That(rv.AsBool() == value);
-        Assert.That(rv.AsNullableBool() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((bool)rv == value);
+        Assert.True(rv.As<bool>() == value);
+        Assert.True((bool?)rv == value);
+        Assert.True(rv.As<bool?>() == value);
+        Assert.True(rv.AsBool() == value);
+        Assert.True(rv.AsNullableBool() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -294,16 +294,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Date));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Date, rv.Type);
 
-        Assert.That((DateTimeOffset)rv == value);
-        Assert.That(rv.As<DateTimeOffset>() == value);
-        Assert.That((DateTimeOffset?)rv == value);
-        Assert.That(rv.As<DateTimeOffset?>() == value);
-        Assert.That(rv.AsDate() == value);
-        Assert.That(rv.AsNullableDate() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((DateTimeOffset)rv == value);
+        Assert.True(rv.As<DateTimeOffset>() == value);
+        Assert.True((DateTimeOffset?)rv == value);
+        Assert.True(rv.As<DateTimeOffset?>() == value);
+        Assert.True(rv.AsDate() == value);
+        Assert.True(rv.AsNullableDate() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -320,16 +320,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.ObjectId));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.ObjectId, rv.Type);
 
-        Assert.That((ObjectId)rv == value);
-        Assert.That(rv.As<ObjectId>() == value);
-        Assert.That((ObjectId?)rv == value);
-        Assert.That(rv.As<ObjectId?>() == value);
-        Assert.That(rv.AsObjectId() == value);
-        Assert.That(rv.AsNullableObjectId() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((ObjectId)rv == value);
+        Assert.True(rv.As<ObjectId>() == value);
+        Assert.True((ObjectId?)rv == value);
+        Assert.True(rv.As<ObjectId?>() == value);
+        Assert.True(rv.AsObjectId() == value);
+        Assert.True(rv.AsNullableObjectId() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -346,16 +346,16 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Guid));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.Guid, rv.Type);
 
-        Assert.That((Guid)rv == value);
-        Assert.That(rv.As<Guid>() == value);
-        Assert.That((Guid?)rv == value);
-        Assert.That(rv.As<Guid?>() == value);
-        Assert.That(rv.AsGuid() == value);
-        Assert.That(rv.AsNullableGuid() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((Guid)rv == value);
+        Assert.True(rv.As<Guid>() == value);
+        Assert.True((Guid?)rv == value);
+        Assert.True(rv.As<Guid?>() == value);
+        Assert.True(rv.AsGuid() == value);
+        Assert.True(rv.AsNullableGuid() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -372,15 +372,15 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == value);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.String));
+        Assert.True(rv == value);
+        Assert.Equal(RealmValueType.String, rv.Type);
 
-        Assert.That((string)rv! == value);
-        Assert.That((string?)rv == value);
-        Assert.That(rv.As<string>() == value);
-        Assert.That(rv.AsString() == value);
-        Assert.That(rv.AsNullableString() == value);
-        Assert.That(rv != RealmValue.Null);
+        Assert.True((string)rv! == value);
+        Assert.True((string?)rv == value);
+        Assert.True(rv.As<string>() == value);
+        Assert.True(rv.AsString() == value);
+        Assert.True(rv.AsNullableString() == value);
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -397,14 +397,14 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Data));
+        Assert.Equal(RealmValueType.Data, rv.Type);
 
-        Assert.That((byte[])rv!, Is.EqualTo(value));
-        Assert.That((byte[]?)rv, Is.EqualTo(value));
-        Assert.That(rv.As<byte[]>(), Is.EqualTo(value));
-        Assert.That(rv.AsData(), Is.EqualTo(value));
-        Assert.That(rv.AsNullableData(), Is.EqualTo(value));
-        Assert.That(rv != RealmValue.Null);
+        Assert.Equal(value, (byte[])rv!);
+        Assert.Equal(value, (byte[]?)rv);
+        Assert.Equal(value, rv.As<byte[]>());
+        Assert.Equal(value, rv.AsData());
+        Assert.Equal(value, rv.AsNullableData());
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Theory]
@@ -421,12 +421,12 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
 
-        Assert.That(rv.As<IRealmObject>(), Is.EqualTo(value));
-        Assert.That(rv.As<IRealmObjectBase>(), Is.EqualTo(value));
-        Assert.That(rv.AsIRealmObject(), Is.EqualTo(value));
-        Assert.That(rv != RealmValue.Null);
+        Assert.Equal(value, rv.As<IRealmObject>());
+        Assert.Equal(value, rv.As<IRealmObjectBase>());
+        Assert.Equal(value, rv.AsIRealmObject());
+        Assert.True(rv != RealmValue.Null);
     }
 
     [Fact]
@@ -548,50 +548,50 @@ public class RealmValueTests : RealmInstanceTest
             rv = retrievedObject.RealmValueProperty;
         }
 
-        Assert.That(rv == RealmValue.Null);
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Null));
+        Assert.True(rv == RealmValue.Null);
+        Assert.Equal(RealmValueType.Null, rv.Type);
 
-        Assert.That(rv.AsNullableBool() == null);
-        Assert.That(rv.AsNullableChar() == null);
-        Assert.That(rv.AsNullableDate() == null);
-        Assert.That(rv.AsNullableDecimal() == null);
-        Assert.That(rv.AsNullableDecimal128() == null);
-        Assert.That(rv.AsNullableDouble() == null);
-        Assert.That(rv.AsNullableFloat() == null);
-        Assert.That(rv.AsNullableGuid() == null);
-        Assert.That(rv.AsNullableObjectId() == null);
-        Assert.That(rv.AsNullableByte() == null);
-        Assert.That(rv.AsNullableByteRealmInteger() == null);
-        Assert.That(rv.AsNullableInt16() == null);
-        Assert.That(rv.AsNullableInt16RealmInteger() == null);
-        Assert.That(rv.AsNullableInt32() == null);
-        Assert.That(rv.AsNullableInt32RealmInteger() == null);
-        Assert.That(rv.AsNullableInt64() == null);
-        Assert.That(rv.AsNullableInt64RealmInteger() == null);
-        Assert.That(rv.AsNullableString() == null);
-        Assert.That(rv.AsNullableData() == null);
-        Assert.That(rv.AsNullableRealmObject() == null);
-        Assert.That(rv.AsNullableIRealmObject() == null);
+        Assert.True(rv.AsNullableBool() == null);
+        Assert.True(rv.AsNullableChar() == null);
+        Assert.True(rv.AsNullableDate() == null);
+        Assert.True(rv.AsNullableDecimal() == null);
+        Assert.True(rv.AsNullableDecimal128() == null);
+        Assert.True(rv.AsNullableDouble() == null);
+        Assert.True(rv.AsNullableFloat() == null);
+        Assert.True(rv.AsNullableGuid() == null);
+        Assert.True(rv.AsNullableObjectId() == null);
+        Assert.True(rv.AsNullableByte() == null);
+        Assert.True(rv.AsNullableByteRealmInteger() == null);
+        Assert.True(rv.AsNullableInt16() == null);
+        Assert.True(rv.AsNullableInt16RealmInteger() == null);
+        Assert.True(rv.AsNullableInt32() == null);
+        Assert.True(rv.AsNullableInt32RealmInteger() == null);
+        Assert.True(rv.AsNullableInt64() == null);
+        Assert.True(rv.AsNullableInt64RealmInteger() == null);
+        Assert.True(rv.AsNullableString() == null);
+        Assert.True(rv.AsNullableData() == null);
+        Assert.True(rv.AsNullableRealmObject() == null);
+        Assert.True(rv.AsNullableIRealmObject() == null);
 
-        Assert.That((bool?)rv == null);
-        Assert.That((DateTimeOffset?)rv == null);
-        Assert.That((decimal?)rv == null);
-        Assert.That((Decimal128?)rv == null);
-        Assert.That((double?)rv == null);
-        Assert.That((float?)rv == null);
-        Assert.That((Guid?)rv == null);
-        Assert.That((ObjectId?)rv == null);
-        Assert.That((byte?)rv == null);
-        Assert.That((RealmInteger<byte>?)rv == null);
-        Assert.That((short?)rv == null);
-        Assert.That((RealmInteger<short>?)rv == null);
-        Assert.That((int?)rv == null);
-        Assert.That((RealmInteger<int>?)rv == null);
-        Assert.That((long?)rv == null);
-        Assert.That((RealmInteger<long>?)rv == null);
-        Assert.That((string?)rv == null);
-        Assert.That((byte[]?)rv == null);
-        Assert.That((RealmObjectBase?)rv == null);
+        Assert.True((bool?)rv == null);
+        Assert.True((DateTimeOffset?)rv == null);
+        Assert.True((decimal?)rv == null);
+        Assert.True((Decimal128?)rv == null);
+        Assert.True((double?)rv == null);
+        Assert.True((float?)rv == null);
+        Assert.True((Guid?)rv == null);
+        Assert.True((ObjectId?)rv == null);
+        Assert.True((byte?)rv == null);
+        Assert.True((RealmInteger<byte>?)rv == null);
+        Assert.True((short?)rv == null);
+        Assert.True((RealmInteger<short>?)rv == null);
+        Assert.True((int?)rv == null);
+        Assert.True((RealmInteger<int>?)rv == null);
+        Assert.True((long?)rv == null);
+        Assert.True((RealmInteger<long>?)rv == null);
+        Assert.True((string?)rv == null);
+        Assert.True((byte[]?)rv == null);
+        Assert.True((RealmObjectBase?)rv == null);
     }
 
     [Fact]
@@ -600,14 +600,14 @@ public class RealmValueTests : RealmInstanceTest
         RealmValue rv = new InternalObject { IntProperty = 10, StringProperty = "brown" };
         var managedObject = PersistAndFind(rv);
 
-        Assert.That(managedObject.RealmValueProperty.ObjectType, Is.EqualTo(nameof(InternalObject)));
+        Assert.Equal(nameof(InternalObject), managedObject.RealmValueProperty.ObjectType);
 
         _realm.Write(() =>
         {
             managedObject.RealmValueProperty = "string";
         });
 
-        Assert.That(managedObject.RealmValueProperty.ObjectType, Is.Null);
+        Assert.Null(managedObject.RealmValueProperty.ObjectType);
     }
 
     [Fact]
@@ -616,11 +616,11 @@ public class RealmValueTests : RealmInstanceTest
         RealmValue rv = new InternalObject { IntProperty = 10, StringProperty = "brown" };
         var managedObject = new RealmValueObject { RealmValueProperty = rv };
 
-        Assert.That(managedObject.RealmValueProperty.ObjectType, Is.EqualTo(nameof(InternalObject)));
+        Assert.Equal(nameof(InternalObject), managedObject.RealmValueProperty.ObjectType);
 
         managedObject.RealmValueProperty = "string";
 
-        Assert.That(managedObject.RealmValueProperty.ObjectType, Is.Null);
+        Assert.Null(managedObject.RealmValueProperty.ObjectType);
     }
 
     [Fact]
@@ -629,21 +629,21 @@ public class RealmValueTests : RealmInstanceTest
         RealmValue rv = 10;
         var retrievedObject = PersistAndFind(rv);
 
-        Assert.That(retrievedObject.RealmValueProperty.AsInt32() == 10);
+        Assert.True(retrievedObject.RealmValueProperty.AsInt32() == 10);
 
         _realm.Write(() =>
         {
             retrievedObject.RealmValueProperty.AsInt32RealmInteger().Increment();
         });
 
-        Assert.That(retrievedObject.RealmValueProperty.AsInt32() == 11);
+        Assert.True(retrievedObject.RealmValueProperty.AsInt32() == 11);
 
         _realm.Write(() =>
         {
             retrievedObject.RealmValueProperty.AsInt32RealmInteger().Decrement();
         });
 
-        Assert.That(retrievedObject.RealmValueProperty.AsInt32() == 10);
+        Assert.True(retrievedObject.RealmValueProperty.AsInt32() == 10);
     }
 
     [Fact]
@@ -651,17 +651,17 @@ public class RealmValueTests : RealmInstanceTest
     {
         RealmValue rv = 10;
 
-        Assert.That(() => rv.AsString(), Throws.Exception.TypeOf<InvalidCastException>());
-        Assert.That(() => rv.AsFloat(), Throws.Exception.TypeOf<InvalidCastException>());
+        Assert.Throws<InvalidCastException>(() => rv.AsString());
+        Assert.Throws<InvalidCastException>(() => rv.AsFloat());
 
         rv = Guid.NewGuid().ToString();
 
-        Assert.That(() => rv.AsInt16(), Throws.Exception.TypeOf<InvalidCastException>());
-        Assert.That(() => rv.AsGuid(), Throws.Exception.TypeOf<InvalidCastException>());
+        Assert.Throws<InvalidCastException>(() => rv.AsInt16());
+        Assert.Throws<InvalidCastException>(() => rv.AsGuid());
 
         rv = true;
 
-        Assert.That(() => rv.AsInt16(), Throws.Exception.TypeOf<InvalidCastException>());
+        Assert.Throws<InvalidCastException>(() => rv.AsInt16());
     }
 
     [Fact]
@@ -684,8 +684,8 @@ public class RealmValueTests : RealmInstanceTest
             rvo.RealmValueProperty = "abc";
         });
 
-        Assert.That(rvo.RealmValueProperty != savedValue);
-        Assert.That(savedValue == 10);
+        Assert.True(rvo.RealmValueProperty != savedValue);
+        Assert.True(savedValue == 10);
     }
 
     [Fact]
@@ -701,14 +701,14 @@ public class RealmValueTests : RealmInstanceTest
             _realm.Add(rvo);
         });
 
-        Assert.That(rvo.RealmValueProperty == 10);
+        Assert.True(rvo.RealmValueProperty == 10);
 
         _realm.Write(() =>
         {
             rvo.RealmValueProperty = "abc";
         });
 
-        Assert.That(rvo.RealmValueProperty == "abc");
+        Assert.True(rvo.RealmValueProperty == "abc");
 
         var guidValue = Guid.NewGuid();
 
@@ -717,14 +717,14 @@ public class RealmValueTests : RealmInstanceTest
             rvo.RealmValueProperty = guidValue;
         });
 
-        Assert.That(rvo.RealmValueProperty == guidValue);
+        Assert.True(rvo.RealmValueProperty == guidValue);
 
         _realm.Write(() =>
         {
             rvo.RealmValueProperty = RealmValue.Null;
         });
 
-        Assert.That(rvo.RealmValueProperty == RealmValue.Null);
+        Assert.True(rvo.RealmValueProperty == RealmValue.Null);
     }
 
     [Fact]
@@ -753,7 +753,7 @@ public class RealmValueTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(RealmValueObject.RealmValueProperty) }));
+        AssertEx.Equivalent(new[] { nameof(RealmValueObject.RealmValueProperty) }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -762,11 +762,11 @@ public class RealmValueTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[]
+        AssertEx.Equivalent(new[]
         {
             nameof(RealmValueObject.RealmValueProperty),
             nameof(RealmValueObject.RealmValueProperty)
-        }));
+        }, notifiedPropertyNames);
     }
 
     [Theory]
@@ -796,7 +796,7 @@ public class RealmValueTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(RealmValueObject.RealmValueProperty) }));
+        AssertEx.Equivalent(new[] { nameof(RealmValueObject.RealmValueProperty) }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -805,11 +805,11 @@ public class RealmValueTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[]
+        AssertEx.Equivalent(new[]
         {
             nameof(RealmValueObject.RealmValueProperty),
             nameof(RealmValueObject.RealmValueProperty)
-        }));
+        }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -818,12 +818,12 @@ public class RealmValueTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[]
+        AssertEx.Equivalent(new[]
         {
             nameof(RealmValueObject.RealmValueProperty),
             nameof(RealmValueObject.RealmValueProperty),
             nameof(RealmValueObject.RealmValueProperty)
-        }));
+        }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -839,8 +839,8 @@ public class RealmValueTests : RealmInstanceTest
 
         var objs = _realm.All<InternalObject>().ToList();
 
-        Assert.That(objs.Count, Is.EqualTo(1));
-        Assert.That(objs[0], Is.EqualTo(value));
+        Assert.Equal(1, objs.Count);
+        Assert.Equal(value, objs[0]);
     }
 
     [Fact]
@@ -861,11 +861,11 @@ public class RealmValueTests : RealmInstanceTest
         var rvo = singleSchemaRealm.All<RealmValueObject>().First();
         var rv = rvo.RealmValueProperty;
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
         var d = rv.AsIRealmObject();
 
-        Assert.That(d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)), Is.EqualTo(10));
-        Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
+        Assert.Equal(10, d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)));
+        Assert.Equal("brown", d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)));
     }
 
     [Fact]
@@ -887,11 +887,11 @@ public class RealmValueTests : RealmInstanceTest
         var rvo = singleSchemaRealm.All<RealmValueObject>().First();
         var rv = rvo.RealmValueList.Single();
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
         var d = rv.AsIRealmObject();
 
-        Assert.That(d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)), Is.EqualTo(10));
-        Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
+        Assert.Equal(10, d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)));
+        Assert.Equal("brown", d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)));
     }
 
     [Fact]
@@ -913,11 +913,11 @@ public class RealmValueTests : RealmInstanceTest
         var rvo = singleSchemaRealm.All<RealmValueObject>().First();
         var rv = rvo.RealmValueSet.Single();
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
         var d = rv.AsIRealmObject();
 
-        Assert.That(d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)), Is.EqualTo(10));
-        Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
+        Assert.Equal(10, d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)));
+        Assert.Equal("brown", d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)));
     }
 
     [Fact]
@@ -939,11 +939,11 @@ public class RealmValueTests : RealmInstanceTest
         var rvo = singleSchemaRealm.All<RealmValueObject>().First();
         var rv = rvo.RealmValueDictionary["foo"];
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
         var d = rv.AsIRealmObject();
 
-        Assert.That(d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)), Is.EqualTo(10));
-        Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
+        Assert.Equal(10, d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)));
+        Assert.Equal("brown", d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)));
     }
 
     [Fact]
@@ -965,14 +965,14 @@ public class RealmValueTests : RealmInstanceTest
         var rvo = singleSchemaRealm.All<RealmValueObject>().First();
 
         // A bit hacky - we take advantage of the fact Values is Results
-        Assert.That(rvo.RealmValueDictionary.Values, Is.TypeOf<RealmResults<RealmValue>>());
+        Assert.IsType<RealmResults<RealmValue>>(rvo.RealmValueDictionary.Values);
         var rv = rvo.RealmValueDictionary.Values.Single();
 
-        Assert.That(rv.Type, Is.EqualTo(RealmValueType.Object));
+        Assert.Equal(RealmValueType.Object, rv.Type);
         var d = rv.AsIRealmObject();
 
-        Assert.That(d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)), Is.EqualTo(10));
-        Assert.That(d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)), Is.EqualTo("brown"));
+        Assert.Equal(10, d.DynamicApi.Get<int>(nameof(InternalObject.IntProperty)));
+        Assert.Equal("brown", d.DynamicApi.Get<string>(nameof(InternalObject.StringProperty)));
     }
 
     #endregion
@@ -1013,8 +1013,8 @@ public class RealmValueTests : RealmInstanceTest
             var q = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty == realmValue).OrderBy(r => r.Id).ToList();
             var f = _realm.All<RealmValueObject>().Filter($"RealmValueProperty == $0", realmValue).OrderBy(r => r.Id).ToList();
 
-            Assert.That(q, Is.EquivalentTo(referenceResult), $"{realmValue.Type}");
-            Assert.That(f, Is.EquivalentTo(referenceResult));
+            AssertEx.Equivalent(referenceResult, q);
+            AssertEx.Equivalent(referenceResult, f);
 
             // Non-Equality
             referenceResult = rvObjects.Where(r => r.RealmValueProperty != realmValue).OrderBy(r => r.Id).ToList();
@@ -1022,8 +1022,8 @@ public class RealmValueTests : RealmInstanceTest
             q = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty != realmValue).OrderBy(r => r.Id).ToList();
             f = _realm.All<RealmValueObject>().Filter($"RealmValueProperty != $0", realmValue).OrderBy(r => r.Id).ToList();
 
-            Assert.That(q, Is.EquivalentTo(referenceResult));
-            Assert.That(f, Is.EquivalentTo(referenceResult));
+            AssertEx.Equivalent(referenceResult, q);
+            AssertEx.Equivalent(referenceResult, f);
         }
 
         foreach (var type in TestHelpers.PrimitiveRealmValueTypes)
@@ -1034,8 +1034,8 @@ public class RealmValueTests : RealmInstanceTest
             var q = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty.Type == type).OrderBy(r => r.Id).ToList();
             var f = _realm.All<RealmValueObject>().Filter($"RealmValueProperty.@type == '{ConvertRealmValueTypeToFilterAttribute(type)}'").OrderBy(r => r.Id).ToList();
 
-            Assert.That(q, Is.EquivalentTo(referenceResult));
-            Assert.That(f, Is.EquivalentTo(referenceResult));
+            AssertEx.Equivalent(referenceResult, q);
+            AssertEx.Equivalent(referenceResult, f);
 
             // Non-Equality on RealmValueType
             referenceResult = rvObjects.Where(r => r.RealmValueProperty.Type != type).OrderBy(r => r.Id).ToList();
@@ -1043,8 +1043,8 @@ public class RealmValueTests : RealmInstanceTest
             q = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty.Type != type).OrderBy(r => r.Id).ToList();
             f = _realm.All<RealmValueObject>().Filter($"RealmValueProperty.@type != '{ConvertRealmValueTypeToFilterAttribute(type)}'").OrderBy(r => r.Id).ToList();
 
-            Assert.That(q, Is.EquivalentTo(referenceResult));
-            Assert.That(f, Is.EquivalentTo(referenceResult));
+            AssertEx.Equivalent(referenceResult, q);
+            AssertEx.Equivalent(referenceResult, f);
         }
     }
 
@@ -1071,20 +1071,20 @@ public class RealmValueTests : RealmInstanceTest
         var n4 = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty == 1.0m).OrderBy(r => r.Id).ToList();
         var n5 = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty == 1.1d).OrderBy(r => r.Id).ToList();
 
-        Assert.That(n1, Is.EquivalentTo(n2));
-        Assert.That(n1, Is.EquivalentTo(n3));
-        Assert.That(n1, Is.EquivalentTo(n4));
-        Assert.That(n1, Is.EquivalentTo(new[] { rvo1, rvo2, rvo3, rvo4 }));
-        Assert.That(n1, Is.Not.EquivalentTo(n5));
-        Assert.That(n5, Is.EquivalentTo(new[] { rvo5 }));
+        AssertEx.Equivalent(n2, n1);
+        AssertEx.Equivalent(n3, n1);
+        AssertEx.Equivalent(n4, n1);
+        AssertEx.Equivalent(new[] { rvo1, rvo2, rvo3, rvo4 }, n1);
+        AssertEx.NotEquivalent(n5, n1);
+        AssertEx.Equivalent(new[] { rvo5 }, n5);
 
         // Bool values are not compared with numbers
         var b1 = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty == true).OrderBy(r => r.Id).ToList();
-        Assert.That(b1, Is.EquivalentTo(new List<RealmValueObject> { rvo6 }));
+        AssertEx.Equivalent(new List<RealmValueObject> { rvo6 }, b1);
 
         // String values are not compared with numbers
         var s1 = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty == "1").OrderBy(r => r.Id).ToList();
-        Assert.That(s1, Is.EquivalentTo(new List<RealmValueObject> { rvo7 }));
+        AssertEx.Equivalent(new List<RealmValueObject> { rvo7 }, s1);
 
         // Types are correctly assessed
         var t1 = _realm.All<RealmValueObject>().Where(r => r.RealmValueProperty.Type == RealmValueType.Int).OrderBy(r => r.Id).ToList();
@@ -1101,19 +1101,19 @@ public class RealmValueTests : RealmInstanceTest
         var f5 = _realm.All<RealmValueObject>().Filter("RealmValueProperty.@type == 'bool'").OrderBy(r => r.Id).ToList();
         var f6 = _realm.All<RealmValueObject>().Filter("RealmValueProperty.@type == 'string'").OrderBy(r => r.Id).ToList();
 
-        Assert.That(t1, Is.EquivalentTo(new[] { rvo1 }));
-        Assert.That(t2, Is.EquivalentTo(new[] { rvo2 }));
-        Assert.That(t3, Is.EquivalentTo(new[] { rvo3, rvo5 }));
-        Assert.That(t4, Is.EquivalentTo(new[] { rvo4 }));
-        Assert.That(t5, Is.EquivalentTo(new[] { rvo6 }));
-        Assert.That(t6, Is.EquivalentTo(new[] { rvo7 }));
+        AssertEx.Equivalent(new[] { rvo1 }, t1);
+        AssertEx.Equivalent(new[] { rvo2 }, t2);
+        AssertEx.Equivalent(new[] { rvo3, rvo5 }, t3);
+        AssertEx.Equivalent(new[] { rvo4 }, t4);
+        AssertEx.Equivalent(new[] { rvo6 }, t5);
+        AssertEx.Equivalent(new[] { rvo7 }, t6);
 
-        Assert.That(f1, Is.EquivalentTo(t1));
-        Assert.That(f2, Is.EquivalentTo(t2));
-        Assert.That(f3, Is.EquivalentTo(t3));
-        Assert.That(f4, Is.EquivalentTo(t4));
-        Assert.That(f5, Is.EquivalentTo(t5));
-        Assert.That(f6, Is.EquivalentTo(t6));
+        AssertEx.Equivalent(t1, f1);
+        AssertEx.Equivalent(t2, f2);
+        AssertEx.Equivalent(t3, f3);
+        AssertEx.Equivalent(t4, f4);
+        AssertEx.Equivalent(t5, f5);
+        AssertEx.Equivalent(t6, f6);
     }
 
     [Fact]
@@ -1133,22 +1133,22 @@ public class RealmValueTests : RealmInstanceTest
         });
 
         var f1 = _realm.All<RealmValueObject>().Filter("RealmValueProperty > 20").OrderBy(r => r.Id).ToList();
-        Assert.That(f1, Is.EquivalentTo(new[] { rvo4 }));
+        AssertEx.Equivalent(new[] { rvo4 }, f1);
 
         var f2 = _realm.All<RealmValueObject>().Filter("RealmValueProperty < 20").OrderBy(r => r.Id).ToList();
-        Assert.That(f2, Is.EquivalentTo(new[] { rvo1, rvo2, rvo3 }));
+        AssertEx.Equivalent(new[] { rvo1, rvo2, rvo3 }, f2);
 
         var f3 = _realm.All<RealmValueObject>().Filter("RealmValueProperty >= 15").OrderBy(r => r.Id).ToList();
-        Assert.That(f3, Is.EquivalentTo(new[] { rvo2, rvo3, rvo4 }));
+        AssertEx.Equivalent(new[] { rvo2, rvo3, rvo4 }, f3);
 
         var f4 = _realm.All<RealmValueObject>().Filter("RealmValueProperty <= 15").OrderBy(r => r.Id).ToList();
-        Assert.That(f4, Is.EquivalentTo(new[] { rvo1, rvo2, rvo3 }));
+        AssertEx.Equivalent(new[] { rvo1, rvo2, rvo3 }, f4);
 
         var f5 = _realm.All<RealmValueObject>().Filter("RealmValueProperty < $0", DateTimeOffset.Now).OrderBy(r => r.Id).ToList();
-        Assert.That(f5, Is.EquivalentTo(new[] { rvo5 }));
+        AssertEx.Equivalent(new[] { rvo5 }, f5);
 
         var f6 = _realm.All<RealmValueObject>().Filter("RealmValueProperty > $0", DateTimeOffset.Now).OrderBy(r => r.Id).ToList();
-        Assert.That(f6, Is.EquivalentTo(new[] { rvo6 }));
+        AssertEx.Equivalent(new[] { rvo6 }, f6);
     }
 
     #endregion

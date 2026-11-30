@@ -42,10 +42,10 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(standalone, update: true);
         });
 
-        Assert.That(standalone.IsManaged, Is.True);
+        Assert.True(standalone.IsManaged);
 
         var queried = _realm.Find<PrimaryKeyObject>(1);
-        Assert.That(queried, Is.EqualTo(standalone));
+        Assert.Equal(standalone, queried);
     }
 
     [Fact]
@@ -74,9 +74,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         });
 
         var queried = _realm.Find<PrimaryKeyObject>(1)!;
-        Assert.That(queried.StringValue, Is.EqualTo("second"));
-        Assert.That(first.StringValue, Is.EqualTo("second"));
-        Assert.That(second.StringValue, Is.EqualTo("second"));
+        Assert.Equal("second", queried.StringValue);
+        Assert.Equal("second", first.StringValue);
+        Assert.Equal("second", second.StringValue);
     }
 
     [Fact]
@@ -102,8 +102,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(noPK2, update: true);
         });
 
-        Assert.That(noPK2, Is.Not.EqualTo(noPK));
-        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.NotEqual(noPK, noPK2);
+        Assert.Equal(2, _realm.All<NonPrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -126,9 +126,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         });
 
         var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-        Assert.That(queried.OtherObject, Is.Not.Null);
-        Assert.That(queried.StringValue, Is.EqualTo("parent"));
-        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child"));
+        Assert.NotNull(queried.OtherObject);
+        Assert.Equal("parent", queried.StringValue);
+        Assert.Equal("child", queried.OtherObject!.StringValue);
     }
 
     [Fact]
@@ -167,15 +167,15 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         });
 
         var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-        Assert.That(queried.OtherObject, Is.Not.Null);
-        Assert.That(queried.StringValue, Is.EqualTo("parent"));
-        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
+        Assert.NotNull(queried.OtherObject);
+        Assert.Equal("parent", queried.StringValue);
+        Assert.Equal("child2", queried.OtherObject!.StringValue);
 
         var child1 = _realm.Find<PrimaryKeyObject>(1)!;
-        Assert.That(child1.StringValue, Is.EqualTo("child"));
+        Assert.Equal("child", child1.StringValue);
 
         var child2 = _realm.Find<PrimaryKeyObject>(2)!;
-        Assert.That(child2.StringValue, Is.EqualTo("child2"));
+        Assert.Equal("child2", child2.StringValue);
     }
 
     [Fact]
@@ -214,12 +214,12 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         });
 
         var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-        Assert.That(queried.OtherObject, Is.Not.Null);
-        Assert.That(queried.StringValue, Is.EqualTo("parent2"));
-        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
+        Assert.NotNull(queried.OtherObject);
+        Assert.Equal("parent2", queried.StringValue);
+        Assert.Equal("child2", queried.OtherObject!.StringValue);
 
         var child1 = _realm.Find<PrimaryKeyObject>(1)!;
-        Assert.That(child1.StringValue, Is.EqualTo("child2"));
+        Assert.Equal("child2", child1.StringValue);
     }
 
     [Fact]
@@ -255,8 +255,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(second.OtherObject, Is.Not.EqualTo(first.OtherObject));
-        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.NotEqual(first.OtherObject, second.OtherObject);
+        Assert.Equal(2, _realm.All<NonPrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -294,9 +294,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(second.OtherObject, Is.EqualTo(first.OtherObject));
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child2"));
+        Assert.Equal(first.OtherObject, second.OtherObject);
+        Assert.Equal(1, _realm.All<PrimaryKeyObject>().Count());
+        Assert.Equal("child2", _realm.Find<PrimaryKeyObject>(1)!.StringValue);
     }
 
     [Fact]
@@ -336,9 +336,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(first.ListValue, Is.EqualTo(second.ListValue));
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("secondChild"));
+        Assert.Equal(second.ListValue, first.ListValue);
+        Assert.Equal(1, _realm.All<PrimaryKeyObject>().Count());
+        Assert.Equal("secondChild", _realm.Find<PrimaryKeyObject>(1)!.StringValue);
     }
 
     // confirm when we do this in a single Write that child objects correctly owned
@@ -372,10 +372,10 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             }
         });
 
-        Assert.That(first!.ListValue.Count, Is.EqualTo(2));  // did the Add keep adding dups?
-        Assert.That(_realm.Find<PrimaryKeyWithPKList>(1)!.ListValue.Count, Is.EqualTo(2));
-        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child"));
-        Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("secondChild"));
+        Assert.Equal(2, first!.ListValue.Count);  // did the Add keep adding dups?
+        Assert.Equal(2, _realm.Find<PrimaryKeyWithPKList>(1)!.ListValue.Count);
+        Assert.Equal("child", _realm.Find<PrimaryKeyObject>(1)!.StringValue);
+        Assert.Equal("secondChild", _realm.Find<PrimaryKeyObject>(2)!.StringValue);
     }
 
     [Fact]
@@ -413,8 +413,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(first.ListValue, Is.Not.EqualTo(second.ListValue));
-        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.NotEqual(second.ListValue, first.ListValue);
+        Assert.Equal(2, _realm.All<NonPrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -460,9 +460,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(updatedFirst, update: true);
         });
 
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(2));
-        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
-        Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("new child"));
+        Assert.Equal(2, _realm.All<PrimaryKeyObject>().Count());
+        Assert.Equal("updated child", _realm.Find<PrimaryKeyObject>(1)!.StringValue);
+        Assert.Equal("new child", _realm.Find<PrimaryKeyObject>(2)!.StringValue);
     }
 
     [Fact]
@@ -498,9 +498,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
+        Assert.Equal(2, _realm.All<NonPrimaryKeyWithPKRelation>().Count());
+        Assert.Equal(1, _realm.All<PrimaryKeyObject>().Count());
+        Assert.Equal("updated child", _realm.Find<PrimaryKeyObject>(1)!.StringValue);
     }
 
     [Fact]
@@ -534,8 +534,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(second, update: true);
         });
 
-        Assert.That(_realm.All<NonPrimaryKeyWithNonPKRelation>().Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<NonPrimaryKeyWithNonPKRelation>().Count());
+        Assert.Equal(2, _realm.All<NonPrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -568,9 +568,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(updatedFirst, update: true);
         });
 
-        Assert.That(first.OtherObject, Is.Null);
-        Assert.That(updatedFirst.OtherObject, Is.Null);
-        Assert.That(_realm.Find<PrimaryKeyWithPKRelation>(1)!.OtherObject, Is.Null);
+        Assert.Null(first.OtherObject);
+        Assert.Null(updatedFirst.OtherObject);
+        Assert.Null(_realm.Find<PrimaryKeyWithPKRelation>(1)!.OtherObject);
     }
 
     [Fact]
@@ -597,12 +597,12 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         var persistedParent = _realm.Find<Parent>(1)!;
         var persistedChild = _realm.Find<Child>(1)!;
 
-        Assert.That(persistedParent.Name, Is.EqualTo("Peter"));
-        Assert.That(persistedChild.Name, Is.EqualTo("Kate"));
-        Assert.That(persistedParent.Child, Is.Not.Null);
-        Assert.That(persistedChild.Parent, Is.Not.Null);
-        Assert.That(persistedChild.Parent!.Name, Is.EqualTo("Peter"));
-        Assert.That(persistedParent.Child!.Name, Is.EqualTo("Kate"));
+        Assert.Equal("Peter", persistedParent.Name);
+        Assert.Equal("Kate", persistedChild.Name);
+        Assert.NotNull(persistedParent.Child);
+        Assert.NotNull(persistedChild.Parent);
+        Assert.Equal("Peter", persistedChild.Parent!.Name);
+        Assert.Equal("Kate", persistedParent.Child!.Name);
     }
 
     [Fact]
@@ -649,15 +649,15 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         });
 
         var persistedParent = _realm.Find<PrimaryKeyWithNonPKChildWithPKGrandChild>(1)!;
-        Assert.That(persistedParent.StringValue, Is.EqualTo("updated parent"));
-        Assert.That(persistedParent.NonPKChild, Is.Not.Null);
-        Assert.That(persistedParent.NonPKChild!.StringValue, Is.EqualTo("new child"));
-        Assert.That(persistedParent.NonPKChild!.OtherObject, Is.Not.Null);
-        Assert.That(persistedParent.NonPKChild!.OtherObject!.StringValue, Is.EqualTo("updated grandchild"));
+        Assert.Equal("updated parent", persistedParent.StringValue);
+        Assert.NotNull(persistedParent.NonPKChild);
+        Assert.Equal("new child", persistedParent.NonPKChild!.StringValue);
+        Assert.NotNull(persistedParent.NonPKChild!.OtherObject);
+        Assert.Equal("updated grandchild", persistedParent.NonPKChild!.OtherObject!.StringValue);
 
-        Assert.That(_realm.All<PrimaryKeyWithNonPKChildWithPKGrandChild>().Count(), Is.EqualTo(1));
-        Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, _realm.All<PrimaryKeyWithNonPKChildWithPKGrandChild>().Count());
+        Assert.Equal(2, _realm.All<NonPrimaryKeyWithPKRelation>().Count());
+        Assert.Equal(1, _realm.All<PrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -677,9 +677,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(second, update: true));
 
-        Assert.That(first.StringValue, Is.EqualTo("second"));
-        Assert.That(second.StringValue, Is.EqualTo("second"));
-        Assert.That(_realm.All<NullablePrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.Equal("second", first.StringValue);
+        Assert.Equal("second", second.StringValue);
+        Assert.Equal(1, _realm.All<NullablePrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -699,9 +699,9 @@ public partial class AddOrUpdateTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(second, update: true));
 
-        Assert.That(first.Value, Is.EqualTo("second"));
-        Assert.That(second.Value, Is.EqualTo("second"));
-        Assert.That(_realm.All<PrimaryKeyStringObject>().Count(), Is.EqualTo(1));
+        Assert.Equal("second", first.Value);
+        Assert.Equal("second", second.Value);
+        Assert.Equal(1, _realm.All<PrimaryKeyStringObject>().Count());
     }
 
     [Fact]
@@ -717,7 +717,7 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             return _realm.Add(first, update: false);
         });
 
-        Assert.That(added, Is.SameAs(first));
+        Assert.Same(first, added);
     }
 
     [Fact]
@@ -734,7 +734,7 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             return _realm.Add(first, update: true);
         });
 
-        Assert.That(firstAdded, Is.SameAs(first));
+        Assert.Same(first, firstAdded);
 
         var second = new PrimaryKeyObject
         {
@@ -747,11 +747,11 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             return _realm.Add(second, update: true);
         });
 
-        Assert.That(secondAdded, Is.SameAs(second));
-        Assert.That(first.StringValue, Is.EqualTo("2"));
-        Assert.That(firstAdded.StringValue, Is.EqualTo("2"));
-        Assert.That(second.StringValue, Is.EqualTo("2"));
-        Assert.That(secondAdded.StringValue, Is.EqualTo("2"));
+        Assert.Same(second, secondAdded);
+        Assert.Equal("2", first.StringValue);
+        Assert.Equal("2", firstAdded.StringValue);
+        Assert.Equal("2", second.StringValue);
+        Assert.Equal("2", secondAdded.StringValue);
     }
 
     [Fact]
@@ -765,8 +765,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             });
         });
 
-        Assert.That(person.IsManaged);
-        Assert.That(person.FirstName, Is.EqualTo("Peter"));
+        Assert.True(person.IsManaged);
+        Assert.Equal("Peter", person.FirstName);
     }
 
     [Fact]
@@ -781,8 +781,8 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             }, update: true);
         });
 
-        Assert.That(item.IsManaged);
-        Assert.That(item.StringValue == "1");
+        Assert.True(item.IsManaged);
+        Assert.True(item.StringValue == "1");
     }
 
     [Theory]
@@ -799,39 +799,39 @@ public partial class AddOrUpdateTests : RealmInstanceTest
     [InlineData(typeof(PrimaryKeyStringObject))]
     public void Add_WhenPKIsDefaultAndDuplicate_ShouldThrow(Type type)
     {
-        Assert.That(() =>
+        Assert.Throws<RealmDuplicatePrimaryKeyValueException>(() =>
         {
             _realm.Write(() =>
             {
                 _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
                 _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
             });
-        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+        });
     }
 
     [Fact]
     public void Add_WhenPKIsNotDefaultButDuplicate_ShouldThrow()
     {
-        Assert.That(() =>
+        Assert.Throws<RealmDuplicatePrimaryKeyValueException>(() =>
         {
             _realm.Write(() =>
             {
                 _realm.Add(new PrimaryKeyStringObject { Id = "1" });
                 _realm.Add(new PrimaryKeyStringObject { Id = "1" });
             });
-        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+        });
     }
 
     [Fact]
     public void Add_WhenRequiredPropertyIsNotSet_ShouldThrow()
     {
-        Assert.That(() =>
+        Assert.Throws<ArgumentException>(() =>
         {
             _realm.Write(() =>
             {
                 _realm.Add(new RequiredStringObject());
             });
-        }, Throws.TypeOf<ArgumentException>());
+        });
     }
 
     [Fact]
@@ -872,10 +872,10 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             Id = 1
         });
 
-        Assert.That(() =>
+        Assert.Null(Record.Exception(() =>
         {
             _realm.Write(() => _realm.Add(second, update: true));
-        }, Throws.Nothing);
+        }));
     }
 
     [Fact]
@@ -886,10 +886,10 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             Id = 42
         };
 
-        Assert.That(() =>
+        Assert.Null(Record.Exception(() =>
         {
             _realm.Write(() => _realm.Add(first, update: true));
-        }, Throws.Nothing);
+        }));
     }
 
     [Fact]
@@ -915,13 +915,13 @@ public partial class AddOrUpdateTests : RealmInstanceTest
         // second.listValue is null, because the getter is never invoked.
         _realm.Write(() => _realm.Add(second, update: true));
 
-        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+        AssertEx.Equivalent(second.ListValue, first.ListValue);
 
         // Verify that the original list was cleared
-        Assert.That(first.ListValue.Count, Is.EqualTo(0));
+        Assert.Equal(0, first.ListValue.Count);
 
         // Verify that clearing the list hasn't deleted the item from the Realm.
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.Equal(1, _realm.All<PrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -958,16 +958,16 @@ public partial class AddOrUpdateTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(second, update: true));
 
-        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+        AssertEx.Equivalent(second.ListValue, first.ListValue);
 
         // Verify that the original list was replaced with the new one.
-        Assert.That(first.ListValue.Count, Is.EqualTo(1));
+        Assert.Equal(1, first.ListValue.Count);
 
         // Verify that the list's sole element has the correct Id.
-        Assert.That(first.ListValue[0].Id, Is.EqualTo(3));
+        Assert.Equal(3, first.ListValue[0].Id);
 
         // Verify that overwriting the list hasn't deleted any elements from the Realm.
-        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<PrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -997,16 +997,16 @@ public partial class AddOrUpdateTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(second, update: true));
 
-        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+        AssertEx.Equivalent(second.ListValue, first.ListValue);
 
         // Verify that the original list was replaced with the new one and not merged with it.
-        Assert.That(first.ListValue.Count, Is.EqualTo(1));
+        Assert.Equal(1, first.ListValue.Count);
 
         // Verify that the list's sole element has the correct String value.
-        Assert.That(first.ListValue[0].StringValue, Is.EqualTo("2"));
+        Assert.Equal("2", first.ListValue[0].StringValue);
 
         // Verify that overwriting the list hasn't deleted any elements from the Realm.
-        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.Equal(2, _realm.All<NonPrimaryKeyObject>().Count());
     }
 
     [Fact]
@@ -1030,11 +1030,11 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             _realm.Add(first, update: true);
         });
 
-        Assert.That(first.IsManaged);
-        Assert.That(second.IsManaged);
-        Assert.That(first.MappedLink, Is.EqualTo(second));
-        Assert.That(first.MappedList, Does.Contain(second));
-        Assert.That(second.MappedBacklink, Does.Contain(first));
+        Assert.True(first.IsManaged);
+        Assert.True(second.IsManaged);
+        Assert.Equal(second, first.MappedLink);
+        Assert.Contains(second, first.MappedList);
+        Assert.Contains(first, second.MappedBacklink);
 
         _realm.Write(() =>
         {
@@ -1049,7 +1049,7 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             }, update: true);
         });
 
-        Assert.That(first.MappedLink.StringValue, Is.EqualTo("Updated"));
+        Assert.Equal("Updated", first.MappedLink.StringValue);
     }
 
     [Fact]
@@ -1060,12 +1060,12 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             Id = 1
         };
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentException>(() =>
         {
             _realm.Write(() => _realm.Add(first));
             _realm.Write(() => _realm.Remove(first));
             _realm.Write(() => _realm.Add(first));
-        }, Throws.TypeOf<ArgumentException>());
+        });
     }
 
     [Fact]
@@ -1076,7 +1076,7 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             Id = 1
         };
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentException>(() =>
         {
             _realm.Write(() => _realm.Add(first));
             _realm.Write(() => _realm.Remove(first));
@@ -1084,7 +1084,7 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             {
                 ListValue = { first }
             }));
-        }, Throws.TypeOf<ArgumentException>());
+        });
     }
 
     [Fact]
@@ -1095,12 +1095,12 @@ public partial class AddOrUpdateTests : RealmInstanceTest
             Id = 1
         };
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentException>(() =>
         {
             _realm.Write(() => _realm.Add(first));
             _realm.Write(() => _realm.Remove(first));
             _realm.Write(() => _realm.Add(new[] { first }));
-        }, Throws.TypeOf<ArgumentException>());
+        });
     }
 
     public partial class Parent : TestRealmObject

@@ -71,7 +71,7 @@ public class RelationshipTests : RealmInstanceTest
     public void TimHasATopDog()
     {
         var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
-        Assert.That(tim.TopDog!.Name, Is.EqualTo("Bilbo Fleabaggins"));
+        Assert.Equal("Bilbo Fleabaggins", tim.TopDog!.Name);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class RelationshipTests : RealmInstanceTest
             dogNames.Add(dog.Name);
         }
 
-        Assert.That(dogNames, Is.EquivalentTo(new[] { "Bilbo Fleabaggins", "Earl Yippington III" }));
+        AssertEx.Equivalent(new[] { "Bilbo Fleabaggins", "Earl Yippington III" }, dogNames);
     }
 
     /// <summary>
@@ -103,17 +103,17 @@ public class RelationshipTests : RealmInstanceTest
             dogNames.Add(dog.Name);
         }
 
-        Assert.That(dogNames, Is.EquivalentTo(new[] { "Bilbo Fleabaggins", "Earl Yippington III" }));
+        AssertEx.Equivalent(new[] { "Bilbo Fleabaggins", "Earl Yippington III" }, dogNames);
     }
 
     [Fact]
     public void TimsIterableDogsThrowExceptions()
     {
         var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
-        Assert.That(() => tim.ListOfDogs.CopyTo(null!, 0), Throws.TypeOf<ArgumentNullException>());
+        Assert.Throws<ArgumentNullException>(() => tim.ListOfDogs.CopyTo(null!, 0));
         var copiedDogs = new Dog[2];
-        Assert.That(() => tim.ListOfDogs.CopyTo(copiedDogs, -1), Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => tim.ListOfDogs.CopyTo(copiedDogs, 1), Throws.TypeOf<ArgumentException>()); // insufficient room
+        Assert.Throws<ArgumentOutOfRangeException>(() => tim.ListOfDogs.CopyTo(copiedDogs, -1));
+        Assert.Throws<ArgumentException>(() => tim.ListOfDogs.CopyTo(copiedDogs, 1)); // insufficient room
     }
 
     [Fact]
@@ -127,14 +127,14 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().First(p => p.Name == "Tim");
-        Assert.That(tim2.TopDog, Is.Null);  // the dog departure was saved
+        Assert.Null(tim2.TopDog);  // the dog departure was saved
     }
 
     [Fact]
     public void TimAddsADogLater()
     {
         var tim = _realm.All<Owner>().First(p => p.Name == "Tim");
-        Assert.That(tim.ListOfDogs.Count, Is.EqualTo(2));
+        Assert.Equal(2, tim.ListOfDogs.Count);
         using (var trans = _realm.BeginWrite())
         {
             var dog3 = _realm.All<Dog>().Where(p => p.Name == "Maggie Mongrel").First();
@@ -143,15 +143,15 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().First(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(3));
-        Assert.That(tim2.ListOfDogs[2].Name, Is.EqualTo("Maggie Mongrel"));
+        Assert.Equal(3, tim2.ListOfDogs.Count);
+        Assert.Equal("Maggie Mongrel", tim2.ListOfDogs[2].Name);
     }
 
     [Fact]
     public void TimAddsADogByInsert()
     {
         var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");  // use Single for a change
-        Assert.That(tim.ListOfDogs.Count, Is.EqualTo(2));
+        Assert.Equal(2, tim.ListOfDogs.Count);
         using (var trans = _realm.BeginWrite())
         {
             var dog3 = _realm.All<Dog>().First(p => p.Name == "Maggie Mongrel");
@@ -160,16 +160,16 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(3));
-        Assert.That(tim2.ListOfDogs[1].Name, Is.EqualTo("Maggie Mongrel"));
-        Assert.That(tim2.ListOfDogs[2].Name, Is.EqualTo("Earl Yippington III"));
+        Assert.Equal(3, tim2.ListOfDogs.Count);
+        Assert.Equal("Maggie Mongrel", tim2.ListOfDogs[1].Name);
+        Assert.Equal("Earl Yippington III", tim2.ListOfDogs[2].Name);
     }
 
     [Fact]
     public void TimLosesHisDogsByOrder()
     {
         var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim.ListOfDogs.Count, Is.EqualTo(2));
+        Assert.Equal(2, tim.ListOfDogs.Count);
         using (var trans = _realm.BeginWrite())
         {
             tim.ListOfDogs.RemoveAt(0);
@@ -177,8 +177,8 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(1));
-        Assert.That(tim2.ListOfDogs[0].Name, Is.EqualTo("Earl Yippington III"));
+        Assert.Equal(1, tim2.ListOfDogs.Count);
+        Assert.Equal("Earl Yippington III", tim2.ListOfDogs[0].Name);
         using (var trans = _realm.BeginWrite())
         {
             tim.ListOfDogs.RemoveAt(0);
@@ -186,15 +186,15 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim3 = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(0));
-        Assert.That(tim3.ListOfDogs.Count, Is.EqualTo(0)); // reloaded object has same empty related set
+        Assert.Equal(0, tim2.ListOfDogs.Count);
+        Assert.Equal(0, tim3.ListOfDogs.Count); // reloaded object has same empty related set
     }
 
     [Fact]
     public void TimLosesHisDogsInOneClear()
     {
         var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim.ListOfDogs.Count, Is.EqualTo(2));
+        Assert.Equal(2, tim.ListOfDogs.Count);
         using (var trans = _realm.BeginWrite())
         {
             tim.ListOfDogs.Clear();
@@ -202,7 +202,7 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(0));
+        Assert.Equal(0, tim2.ListOfDogs.Count);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public class RelationshipTests : RealmInstanceTest
     {
         var bilbo = _realm.All<Dog>().First(p => p.Name == "Bilbo Fleabaggins");
         var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim.ListOfDogs.Count, Is.EqualTo(2));
+        Assert.Equal(2, tim.ListOfDogs.Count);
         using (var trans = _realm.BeginWrite())
         {
             tim.ListOfDogs.Remove(bilbo);
@@ -218,41 +218,41 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var tim2 = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(tim2.ListOfDogs.Count, Is.EqualTo(1));
-        Assert.That(tim2.ListOfDogs[0].Name, Is.EqualTo("Earl Yippington III"));
+        Assert.Equal(1, tim2.ListOfDogs.Count);
+        Assert.Equal("Earl Yippington III", tim2.ListOfDogs[0].Name);
     }
 
     [Fact]
     public void DaniHasNoTopDog()
     {
         var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").First();
-        Assert.That(dani.TopDog, Is.Null);
+        Assert.Null(dani.TopDog);
     }
 
     [Fact]
     public void DaniHasNoDogs()
     {
         var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").Single();
-        Assert.That(dani.ListOfDogs.Count, Is.EqualTo(0));  // ToMany relationships always return a _realmList
+        Assert.Equal(0, dani.ListOfDogs.Count);  // ToMany relationships always return a _realmList
         var dogsIterated = 0;
         foreach (var d in dani.ListOfDogs)
         {
             dogsIterated++;
         }
 
-        Assert.That(dogsIterated, Is.EqualTo(0));
+        Assert.Equal(0, dogsIterated);
     }
 
     [Fact]
     public void TestExceptionsFromEmptyListOutOfRange()
     {
         var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").First();
-        Assert.That(() => dani.ListOfDogs.RemoveAt(0), Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => dani.ListOfDogs.RemoveAt(0));
         var bilbo = _realm.All<Dog>().Single(p => p.Name == "Bilbo Fleabaggins");
         Dog scratch;  // for assignment in following getters
-        Assert.That(() => dani.ListOfDogs.Insert(-1, bilbo), Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => dani.ListOfDogs.Insert(1, bilbo), Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => scratch = dani.ListOfDogs[0], Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => dani.ListOfDogs.Insert(-1, bilbo));
+        Assert.Throws<ArgumentOutOfRangeException>(() => dani.ListOfDogs.Insert(1, bilbo));
+        Assert.Throws<ArgumentOutOfRangeException>(() => scratch = dani.ListOfDogs[0]);
     }
 
     [Fact]
@@ -260,23 +260,23 @@ public class RelationshipTests : RealmInstanceTest
     {
         var dani = _realm.All<Owner>().Where(p => p.Name == "Dani").Single();
         var iter = dani.ListOfDogs.GetEnumerator();
-        Assert.That(iter, Is.Not.Null);
+        Assert.NotNull(iter);
         var movedOnToFirstItem = iter.MoveNext();
-        Assert.That(movedOnToFirstItem, Is.False);
+        Assert.False(movedOnToFirstItem);
         Dog currentDog;
-        Assert.That(() => currentDog = iter.Current, Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => currentDog = iter.Current);
     }
 
     [Fact]
     public void TestExceptionsFromTimsDogsOutOfRange()
     {
         var tim = _realm.All<Owner>().Single(p => p.Name == "Tim");
-        Assert.That(() => tim.ListOfDogs.RemoveAt(4), Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => tim.ListOfDogs.RemoveAt(4));
         var bilbo = _realm.All<Dog>().Single(p => p.Name == "Bilbo Fleabaggins");
         Dog scratch;  // for assignment in following getters
-        Assert.That(() => tim.ListOfDogs.Insert(-1, bilbo), Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => tim.ListOfDogs.Insert(3, bilbo), Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => scratch = tim.ListOfDogs[99], Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => tim.ListOfDogs.Insert(-1, bilbo));
+        Assert.Throws<ArgumentOutOfRangeException>(() => tim.ListOfDogs.Insert(3, bilbo));
+        Assert.Throws<ArgumentOutOfRangeException>(() => scratch = tim.ListOfDogs[99]);
     }
 
     [Fact]
@@ -292,8 +292,8 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var dogAgain = _realm.All<Dog>().Single(d => d.Name == "Astro");
-        Assert.That(dogAgain, Is.Not.Null);
-        Assert.That(dog.IsManaged);
+        Assert.NotNull(dogAgain);
+        Assert.True(dog.IsManaged);
     }
 
     [Fact]
@@ -309,8 +309,8 @@ public class RelationshipTests : RealmInstanceTest
         }
 
         var dogAgain = _realm.All<Dog>().Single(d => d.Name == "Astro");
-        Assert.That(dogAgain, Is.Not.Null);
-        Assert.That(dog.IsManaged);
+        Assert.NotNull(dogAgain);
+        Assert.True(dog.IsManaged);
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public class RelationshipTests : RealmInstanceTest
             }
         };
 
-        Assert.That(person.Friends is List<Person>);
+        Assert.True(person.Friends is List<Person>);
 
         using (var trans = _realm.BeginWrite())
         {
@@ -334,9 +334,8 @@ public class RelationshipTests : RealmInstanceTest
             trans.Commit();
         }
 
-        Assert.That(person.Friends is RealmList<Person>);
-        Assert.That(_realm.All<Person>().ToList().Select(p => p.FirstName),
-                    Is.EquivalentTo(new[] { "Jack", "Christian", "Frederick" }));
+        Assert.True(person.Friends is RealmList<Person>);
+        AssertEx.Equivalent(new[] { "Jack", "Christian", "Frederick" }, _realm.All<Person>().ToList().Select(p => p.FirstName));
     }
 
     [Fact]
@@ -369,8 +368,7 @@ public class RelationshipTests : RealmInstanceTest
             trans.Commit();
         }
 
-        Assert.That(_realm.All<Person>().ToList().Select(p => p.FirstName),
-                    Is.EquivalentTo(new[] { "Alice", "Joan", "Krystal", "Sally", "Sally" }));
+        AssertEx.Equivalent(new[] { "Alice", "Joan", "Krystal", "Sally", "Sally" }, _realm.All<Person>().ToList().Select(p => p.FirstName));
     }
 
     [Fact]
@@ -399,8 +397,7 @@ public class RelationshipTests : RealmInstanceTest
             trans.Commit();
         }
 
-        Assert.That(_realm.All<Person>().ToList().Select(p => p.FirstName),
-                    Is.EquivalentTo(new[] { "Alice", "Joan", "Krystal", "Sally" }));
+        AssertEx.Equivalent(new[] { "Alice", "Joan", "Krystal", "Sally" }, _realm.All<Person>().ToList().Select(p => p.FirstName));
     }
 
     [Fact]
@@ -409,15 +406,15 @@ public class RelationshipTests : RealmInstanceTest
         var tim = _realm.All<Owner>().Single(o => o.Name == "Tim");
         foreach (var dog in tim.ListOfDogs)
         {
-            Assert.That(dog.Owners, Is.EquivalentTo(new[] { tim }));
+            AssertEx.Equivalent(new[] { tim }, dog.Owners);
         }
 
         var dani = _realm.All<Owner>().Single(o => o.Name == "Dani");
         var maggie = _realm.All<Dog>().Single(d => d.Name == "Maggie Mongrel");
-        Assert.That(maggie.Owners, Is.Empty);
+        Assert.Empty(maggie.Owners);
 
         _realm.Write(() => dani.ListOfDogs.Add(maggie));
-        Assert.That(maggie.Owners, Is.EquivalentTo(new[] { dani }));
+        AssertEx.Equivalent(new[] { dani }, maggie.Owners);
     }
 
     [Fact]
@@ -440,8 +437,8 @@ public class RelationshipTests : RealmInstanceTest
         });
 
         // We check both Count() and FirstOrDefault() due to a bug we had with queries
-        Assert.That(doggy.Owners.Count(), Is.EqualTo(0));
-        Assert.That(doggy.Owners.FirstOrDefault(), Is.Null);
+        Assert.Equal(0, doggy.Owners.Count());
+        Assert.Null(doggy.Owners.FirstOrDefault());
 
         var sally = new Owner
         {
@@ -455,24 +452,24 @@ public class RelationshipTests : RealmInstanceTest
             john.ListOfDogs.Add(doggy);
         });
 
-        Assert.That(doggy.Owners.Count(), Is.EqualTo(1));
-        Assert.That(doggy.Owners.Single(), Is.EqualTo(john));
+        Assert.Equal(1, doggy.Owners.Count());
+        Assert.Equal(john, doggy.Owners.Single());
 
         _realm.Write(() =>
         {
             sally.ListOfDogs.Add(doggy);
         });
 
-        Assert.That(doggy.Owners.Count(), Is.EqualTo(2));
+        Assert.Equal(2, doggy.Owners.Count());
 
         var alphabeticalOwners = doggy.Owners.OrderBy(o => o.Name);
         var reverseAlphabeticalOwners = doggy.Owners.OrderByDescending(o => o.Name);
 
-        Assert.That(alphabeticalOwners.ElementAt(0), Is.EqualTo(john));
-        Assert.That(reverseAlphabeticalOwners.ElementAt(1), Is.EqualTo(john));
+        Assert.Equal(john, alphabeticalOwners.ElementAt(0));
+        Assert.Equal(john, reverseAlphabeticalOwners.ElementAt(1));
 
-        Assert.That(reverseAlphabeticalOwners.ElementAt(0), Is.EqualTo(sally));
-        Assert.That(alphabeticalOwners.ElementAt(1), Is.EqualTo(sally));
+        Assert.Equal(sally, reverseAlphabeticalOwners.ElementAt(0));
+        Assert.Equal(sally, alphabeticalOwners.ElementAt(1));
     }
 
     [Fact]
@@ -494,8 +491,8 @@ public class RelationshipTests : RealmInstanceTest
             _realm.Add(parent);
         });
 
-        Assert.That(parent.Children.Count(), Is.EqualTo(0));
-        Assert.That(parent.Children.FirstOrDefault(), Is.Null);
+        Assert.Equal(0, parent.Children.Count());
+        Assert.Null(parent.Children.FirstOrDefault());
 
         var child2 = new RecursiveBacklinksObject
         {
@@ -509,8 +506,8 @@ public class RelationshipTests : RealmInstanceTest
             child1.Parent = parent;
         });
 
-        Assert.That(parent.Children.Count(), Is.EqualTo(1));
-        Assert.That(parent.Children.Single(), Is.EqualTo(child1));
+        Assert.Equal(1, parent.Children.Count());
+        Assert.Equal(child1, parent.Children.Single());
 
         _realm.Write(() =>
         {
@@ -520,11 +517,11 @@ public class RelationshipTests : RealmInstanceTest
         var orderedChildren = parent.Children.OrderBy(o => o.Id);
         var reverseOrderedChildren = parent.Children.OrderByDescending(o => o.Id);
 
-        Assert.That(orderedChildren.ElementAt(0), Is.EqualTo(child1));
-        Assert.That(reverseOrderedChildren.ElementAt(1), Is.EqualTo(child1));
+        Assert.Equal(child1, orderedChildren.ElementAt(0));
+        Assert.Equal(child1, reverseOrderedChildren.ElementAt(1));
 
-        Assert.That(reverseOrderedChildren.ElementAt(0), Is.EqualTo(child2));
-        Assert.That(orderedChildren.ElementAt(1), Is.EqualTo(child2));
+        Assert.Equal(child2, reverseOrderedChildren.ElementAt(0));
+        Assert.Equal(child2, orderedChildren.ElementAt(1));
     }
 
     [Fact]
@@ -536,9 +533,9 @@ public class RelationshipTests : RealmInstanceTest
         };
 
         owner.ListOfDogs.Add(new Dog());
-        Assert.That(owner.BacklinksCount, Is.EqualTo(0));
-        Assert.That(owner.TopDog.BacklinksCount, Is.EqualTo(0));
-        Assert.That(owner.ListOfDogs[0].BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, owner.BacklinksCount);
+        Assert.Equal(0, owner.TopDog.BacklinksCount);
+        Assert.Equal(0, owner.ListOfDogs[0].BacklinksCount);
     }
 
     [Fact]
@@ -548,31 +545,31 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(doggo));
 
         // Nobody refers to doggo yet
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
 
         var firstOwner = new Owner();
         firstOwner.ListOfDogs.Add(doggo);
         _realm.Write(() => _realm.Add(firstOwner));
 
         // Just firstOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         var secondOwner = new Owner();
         secondOwner.ListOfDogs.Add(doggo);
         _realm.Write(() => _realm.Add(secondOwner));
 
         // firstOwner and secondOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         _realm.Write(() => _realm.Remove(secondOwner));
 
         // Just firstOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         _realm.Write(() => firstOwner.ListOfDogs.Remove(doggo));
 
         // Nobody refers to doggo anymore
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
     }
 
     [Fact]
@@ -582,7 +579,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(doggo));
 
         // Nobody refers to doggo yet
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
 
         var firstOwner = new Owner
         {
@@ -591,7 +588,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(firstOwner));
 
         // Just firstOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         var secondOwner = new Owner
         {
@@ -600,17 +597,17 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(secondOwner));
 
         // firstOwner and secondOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         _realm.Write(() => _realm.Remove(secondOwner));
 
         // Just firstOwner
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         _realm.Write(() => firstOwner.TopDog = null);
 
         // Nobody refers to doggo anymore
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
     }
 
     [Fact]
@@ -620,7 +617,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(doggo));
 
         // Nobody refers to doggo yet
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
 
         var firstOwner = new Owner
         {
@@ -631,7 +628,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(firstOwner));
 
         // FirstOwner via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         var secondOwner = new Owner
         {
@@ -640,27 +637,27 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(secondOwner));
 
         // firstOwner via TopDog and Dogs and secondOwner via TopDog
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(3));
+        Assert.Equal(3, doggo.BacklinksCount);
 
         _realm.Write(() => secondOwner.ListOfDogs.Add(doggo));
 
         // firstOwner via TopDog and Dogs and secondOwner via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(4));
+        Assert.Equal(4, doggo.BacklinksCount);
 
         _realm.Write(() => _realm.Remove(firstOwner));
 
         // secondOwner via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         _realm.Write(() => secondOwner.TopDog = null);
 
         // secondOwner via Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         _realm.Write(() => secondOwner.ListOfDogs.Clear());
 
         // Nobody refers to doggo anymore
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
     }
 
     [Fact]
@@ -670,7 +667,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(doggo));
 
         // Nobody refers to doggo yet
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
 
         var owner = new Owner
         {
@@ -681,7 +678,7 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(owner));
 
         // owner via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         var walker = new Walker
         {
@@ -690,27 +687,27 @@ public class RelationshipTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(walker));
 
         // owner via TopDog and Dogs and walker via TopDog
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(3));
+        Assert.Equal(3, doggo.BacklinksCount);
 
         _realm.Write(() => walker.ListOfDogs.Add(doggo));
 
         // owner via TopDog and Dogs and walker via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(4));
+        Assert.Equal(4, doggo.BacklinksCount);
 
         _realm.Write(() => _realm.Remove(owner));
 
         // walker via TopDog and Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(2));
+        Assert.Equal(2, doggo.BacklinksCount);
 
         _realm.Write(() => walker.TopDog = null);
 
         // walker via Dogs
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(1, doggo.BacklinksCount);
 
         _realm.Write(() => walker.ListOfDogs.Clear());
 
         // Nobody refers to doggo anymore
-        Assert.That(doggo.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, doggo.BacklinksCount);
     }
 
     #region DeleteRelated
@@ -746,8 +743,8 @@ public class RelationshipTests : RealmInstanceTest
 
         var delId = 1;
         var delP = _realm.All<Product>().First(p => p.Id == delId);
-        Assert.That(delP, Is.Not.Null);
-        Assert.That(delP.Reports.Count, Is.EqualTo(5));
+        Assert.NotNull(delP);
+        Assert.Equal(5, delP.Reports.Count);
 
         _realm.Write(() =>
         {
@@ -758,7 +755,7 @@ public class RelationshipTests : RealmInstanceTest
             }
         });
 
-        Assert.That(delP.Reports.Count, Is.EqualTo(0));
+        Assert.Equal(0, delP.Reports.Count);
     }
 
     #endregion

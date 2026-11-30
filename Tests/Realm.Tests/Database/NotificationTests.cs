@@ -43,7 +43,7 @@ public class NotificationTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(new Person()));
 
         // Assert
-        Assert.That(wasNotified, "RealmChanged notification was not triggered");
+        Assert.True(wasNotified, "RealmChanged notification was not triggered");
     }
 
     [Fact]
@@ -53,7 +53,8 @@ public class NotificationTests : RealmInstanceTest
         RealmLogger.Default = logger;
         _realm.NotifyError(new Exception());
 
-        Assert.That(logger.GetLog(), Does.Contain("exception").And.Contains("Realm.Error"));
+        Assert.Contains("exception", logger.GetLog(), StringComparison.Ordinal);
+        Assert.Contains("Realm.Error", logger.GetLog(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -68,8 +69,8 @@ public class NotificationTests : RealmInstanceTest
             _realm.Write(() => _realm.Add(new Person()));
 
             _realm.Refresh();
-            Assert.That(changes, Is.Not.Null);
-            Assert.That(changes!.InsertedIndices, Is.EquivalentTo(new int[] { 0 }));
+            Assert.NotNull(changes);
+            AssertEx.Equivalent(new int[] { 0 }, changes!.InsertedIndices);
         }
     }
 
@@ -80,21 +81,21 @@ public class NotificationTests : RealmInstanceTest
         var actualChanges = new List<ChangeSet?>();
         void OnNotification(IRealmCollection<TestNotificationObject> collection, ChangeSet? changes) => actualChanges.Add(changes);
 
-        Assert.That(query.Count, Is.EqualTo(0));
+        Assert.Equal(0, query.Count());
 
         using (query.SubscribeForNotifications(OnNotification))
         {
             _realm.Refresh();
 
             // Notification from subscribing.
-            Assert.That(actualChanges.Count, Is.EqualTo(1));
+            Assert.Equal(1, actualChanges.Count);
 
             var testObject = _realm.Write(() => _realm.Add(new TestNotificationObject()));
 
             _realm.Refresh();
-            Assert.That(actualChanges.Count, Is.EqualTo(2));
-            Assert.That(actualChanges[1], Is.Not.Null);
-            Assert.That(actualChanges[1]!.InsertedIndices, Is.EquivalentTo(new[] { 0 }));
+            Assert.Equal(2, actualChanges.Count);
+            Assert.NotNull(actualChanges[1]);
+            AssertEx.Equivalent(new[] { 0 }, actualChanges[1]!.InsertedIndices);
 
             _realm.Write(() =>
             {
@@ -102,10 +103,10 @@ public class NotificationTests : RealmInstanceTest
             });
 
             _realm.Refresh();
-            Assert.That(actualChanges.Count, Is.EqualTo(3));
-            Assert.That(actualChanges[2], Is.Not.Null);
-            Assert.That(actualChanges[2]!.NewModifiedIndices, Is.EquivalentTo(new[] { 0 }));
-            Assert.That(actualChanges[2]!.ModifiedIndices, Is.EquivalentTo(new[] { 0 }));
+            Assert.Equal(3, actualChanges.Count);
+            Assert.NotNull(actualChanges[2]);
+            AssertEx.Equivalent(new[] { 0 }, actualChanges[2]!.NewModifiedIndices);
+            AssertEx.Equivalent(new[] { 0 }, actualChanges[2]!.ModifiedIndices);
 
             _realm.Write(() =>
             {
@@ -113,10 +114,10 @@ public class NotificationTests : RealmInstanceTest
             });
 
             _realm.Refresh();
-            Assert.That(actualChanges.Count, Is.EqualTo(4));
-            Assert.That(actualChanges[3], Is.Not.Null);
-            Assert.That(actualChanges[3]!.NewModifiedIndices, Is.EquivalentTo(new[] { 0 }));
-            Assert.That(actualChanges[3]!.ModifiedIndices, Is.EquivalentTo(new[] { 0 }));
+            Assert.Equal(4, actualChanges.Count);
+            Assert.NotNull(actualChanges[3]);
+            AssertEx.Equivalent(new[] { 0 }, actualChanges[3]!.NewModifiedIndices);
+            AssertEx.Equivalent(new[] { 0 }, actualChanges[3]!.ModifiedIndices);
         }
     }
 
@@ -133,8 +134,8 @@ public class NotificationTests : RealmInstanceTest
             _realm.Write(() => container.Items.Add(new OrderedObject()));
 
             _realm.Refresh();
-            Assert.That(changes, Is.Not.Null);
-            Assert.That(changes!.InsertedIndices, Is.EquivalentTo(new int[] { 0 }));
+            Assert.NotNull(changes);
+            AssertEx.Equivalent(new int[] { 0 }, changes!.InsertedIndices);
         }
     }
 
@@ -155,7 +156,7 @@ public class NotificationTests : RealmInstanceTest
         {
             _realm.Write(() => _realm.Add(new Person()));
             _realm.Refresh();
-            Assert.That(notificationCount, Is.EqualTo(1));
+            Assert.Equal(1, notificationCount);
         }
     }
 
@@ -180,7 +181,7 @@ public class NotificationTests : RealmInstanceTest
         {
             _realm.Write(() => container.ItemsDictionary.Add(Guid.NewGuid().ToString(), new OrderedObject()));
             _realm.Refresh();
-            Assert.That(notificationCount, Is.EqualTo(1));
+            Assert.Equal(1, notificationCount);
         }
     }
 
@@ -200,7 +201,7 @@ public class NotificationTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notificationsCount, Is.EqualTo(1));
+        Assert.Equal(1, notificationsCount);
 
         _realm.Write(() =>
         {
@@ -208,7 +209,7 @@ public class NotificationTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notificationsCount, Is.EqualTo(2));
+        Assert.Equal(2, notificationsCount);
     }
 
     [Fact]
@@ -246,7 +247,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.StringProperty = "foo";
         });
         _realm.Refresh();
-        Assert.That(notificationCount, Is.EqualTo(1));
+        Assert.Equal(1, notificationCount);
     }
 
     [Fact]
@@ -264,21 +265,21 @@ public class NotificationTests : RealmInstanceTest
         {
             notificationCount++;
         };
-        Assert.That(testObject.BacklinksCount, Is.EqualTo(0));
+        Assert.Equal(0, testObject.BacklinksCount);
         _realm.Write(() =>
         {
             targetObject.LinkSameType = testObject;
         });
         _realm.Refresh();
-        Assert.That(notificationCount, Is.EqualTo(0));
-        Assert.That(testObject.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(0, notificationCount);
+        Assert.Equal(1, testObject.BacklinksCount);
         _realm.Write(() =>
         {
             targetObject.StringProperty = "foo";
         });
         _realm.Refresh();
-        Assert.That(notificationCount, Is.EqualTo(0));
-        Assert.That(testObject.BacklinksCount, Is.EqualTo(1));
+        Assert.Equal(0, notificationCount);
+        Assert.Equal(1, testObject.BacklinksCount);
     }
 
     [Fact]
@@ -302,7 +303,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.DictionaryDifferentType.Add("foo", person);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Update primitive property while inserting
         _realm.Write(() =>
@@ -311,8 +312,8 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListDifferentType.Add(person);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(1));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "StringProperty" }));
+        Assert.Equal(1, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "StringProperty" }, propertyEventArgs);
         propertyEventArgs.Clear();
 
         // Modifications
@@ -321,7 +322,7 @@ public class NotificationTests : RealmInstanceTest
             person.Nickname = "foo1";
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Moving
         _realm.Write(() =>
@@ -329,7 +330,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListDifferentType.Move(0, 1);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Removing
         _realm.Write(() =>
@@ -338,7 +339,7 @@ public class NotificationTests : RealmInstanceTest
             _realm.Remove(person);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
     }
 
     [Fact]
@@ -361,7 +362,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.DictionarySameType.Add("foo", targetObject);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Update primitive property while inserting
         _realm.Write(() =>
@@ -370,8 +371,8 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListSameType.Add(targetObject);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(1));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "StringProperty" }));
+        Assert.Equal(1, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "StringProperty" }, propertyEventArgs);
         propertyEventArgs.Clear();
 
         // Modifications
@@ -380,7 +381,7 @@ public class NotificationTests : RealmInstanceTest
             targetObject.StringProperty = "foo1";
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Moving
         _realm.Write(() =>
@@ -388,7 +389,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListSameType.Move(0, 1);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
 
         // Removing
         _realm.Write(() =>
@@ -397,7 +398,7 @@ public class NotificationTests : RealmInstanceTest
             _realm.Remove(targetObject);
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(0));
+        Assert.Equal(0, propertyEventArgs.Count);
     }
 
     [Fact]
@@ -423,8 +424,8 @@ public class NotificationTests : RealmInstanceTest
             testObject.LinkDifferentType!.Nickname = "foobar";
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(1));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "StringProperty" }));
+        Assert.Equal(1, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "StringProperty" }, propertyEventArgs);
         propertyEventArgs.Clear();
 
         _realm.Write(() =>
@@ -433,8 +434,8 @@ public class NotificationTests : RealmInstanceTest
             testObject.LinkDifferentType = new Person();
         });
         _realm.Refresh();
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "LinkDifferentType", "LinkSameType" }));
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "LinkDifferentType", "LinkSameType" }, propertyEventArgs);
     }
 
     [Fact]
@@ -456,9 +457,9 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListSameType.Add(testObject3);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(eventArgs[0].NewItems!.Count, Is.EqualTo(3));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(3, eventArgs[0].NewItems!.Count);
         eventArgs.Clear();
 
         // Modifications
@@ -469,7 +470,7 @@ public class NotificationTests : RealmInstanceTest
             testObject3.StringProperty = "foo3";
         });
         _realm.Refresh();
-        Assert.That(eventArgs, Is.Empty);
+        Assert.Empty(eventArgs);
 
         // Moving
         _realm.Write(() =>
@@ -477,10 +478,10 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListSameType.Move(0, 2);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Move));
-        Assert.That(eventArgs[0].OldStartingIndex, Is.EqualTo(0));
-        Assert.That(eventArgs[0].NewStartingIndex, Is.EqualTo(2));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Move, eventArgs[0].Action);
+        Assert.Equal(0, eventArgs[0].OldStartingIndex);
+        Assert.Equal(2, eventArgs[0].NewStartingIndex);
         eventArgs.Clear();
 
         // Deletion
@@ -491,9 +492,9 @@ public class NotificationTests : RealmInstanceTest
             testObject.ListSameType.Remove(testObject3);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-        Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(3));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Remove, eventArgs[0].Action);
+        Assert.Equal(3, eventArgs[0].OldItems!.Count);
     }
 
     [Fact]
@@ -521,9 +522,9 @@ public class NotificationTests : RealmInstanceTest
             _realm.Add(testObject3);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(eventArgs[0].NewItems!.Count, Is.EqualTo(3));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(3, eventArgs[0].NewItems!.Count);
         eventArgs.Clear();
 
         // Modifications
@@ -535,9 +536,9 @@ public class NotificationTests : RealmInstanceTest
             testObject3.StringProperty = "foo2";
         });
         _realm.Refresh();
-        Assert.That(eventArgs, Is.Empty);
-        Assert.That(eventArgsForFilter.Count, Is.EqualTo(1));
-        Assert.That(eventArgsForFilter[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
+        Assert.Empty(eventArgs);
+        Assert.Equal(1, eventArgsForFilter.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgsForFilter[0].Action);
         eventArgsForFilter.Clear();
 
         // Modifications2
@@ -548,7 +549,7 @@ public class NotificationTests : RealmInstanceTest
             testObject3.StringProperty = "foo3";
         });
         _realm.Refresh();
-        Assert.That(eventArgsForFilter, Is.Empty);
+        Assert.Empty(eventArgsForFilter);
 
         // Deletion
         _realm.Write(() =>
@@ -558,9 +559,9 @@ public class NotificationTests : RealmInstanceTest
             _realm.Remove(testObject3);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-        Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(3));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Remove, eventArgs[0].Action);
+        Assert.Equal(3, eventArgs[0].OldItems!.Count);
     }
 
     [Fact]
@@ -579,9 +580,9 @@ public class NotificationTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(eventArgs[0].NewItems!.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].NewItems!.Count);
         eventArgs.Clear();
 
         // Modifications
@@ -590,7 +591,7 @@ public class NotificationTests : RealmInstanceTest
             testObject.DictionarySameType["1"]!.StringProperty = "foo1";
         });
         _realm.Refresh();
-        Assert.That(eventArgs, Is.Empty);
+        Assert.Empty(eventArgs);
 
         // Deletion
         _realm.Write(() =>
@@ -598,9 +599,9 @@ public class NotificationTests : RealmInstanceTest
             testObject.DictionarySameType.Remove("1");
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-        Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Remove, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].OldItems!.Count);
     }
 
     [Fact]
@@ -618,9 +619,9 @@ public class NotificationTests : RealmInstanceTest
             testObject.SetSameType.Add(targetObject);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(eventArgs[0].NewItems!.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].NewItems!.Count);
         eventArgs.Clear();
 
         // Modifications
@@ -629,7 +630,7 @@ public class NotificationTests : RealmInstanceTest
             targetObject.StringProperty = "foo1";
         });
         _realm.Refresh();
-        Assert.That(eventArgs, Is.Empty);
+        Assert.Empty(eventArgs);
 
         // Deletion
         _realm.Write(() =>
@@ -637,9 +638,9 @@ public class NotificationTests : RealmInstanceTest
             testObject.SetSameType.Remove(targetObject);
         });
         _realm.Refresh();
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-        Assert.That(eventArgs[0].OldItems!.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Remove, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].OldItems!.Count);
     }
 
     [Fact]
@@ -671,7 +672,7 @@ public class NotificationTests : RealmInstanceTest
         query.CollectionChanged += handler;
         query.PropertyChanged += propertyHandler;
 
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
 
         _realm.Write(() =>
         {
@@ -684,11 +685,11 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(error, Is.Null);
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Null(error);
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
 
         _realm.Write(() =>
         {
@@ -701,11 +702,11 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(error, Is.Null);
-        Assert.That(eventArgs.Count, Is.EqualTo(2));
-        Assert.That(eventArgs.All(e => e.Action == NotifyCollectionChangedAction.Add));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(4));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]", "Count", "Item[]" }));
+        Assert.Null(error);
+        Assert.Equal(2, eventArgs.Count);
+        Assert.True(eventArgs.All(e => e.Action == NotifyCollectionChangedAction.Add));
+        Assert.Equal(4, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]", "Count", "Item[]" }, propertyEventArgs);
 
         query.CollectionChanged -= handler;
         query.PropertyChanged -= propertyHandler;
@@ -721,11 +722,11 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(error, Is.Null);
-        Assert.That(eventArgs.Count, Is.EqualTo(2));
-        Assert.That(eventArgs.All(e => e.Action == NotifyCollectionChangedAction.Add));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(4));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]", "Count", "Item[]" }));
+        Assert.Null(error);
+        Assert.Equal(2, eventArgs.Count);
+        Assert.True(eventArgs.All(e => e.Action == NotifyCollectionChangedAction.Add));
+        Assert.Equal(4, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]", "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Fact]
@@ -758,7 +759,7 @@ public class NotificationTests : RealmInstanceTest
         var propertyEventArgs = new List<string>();
         query.PropertyChanged += (sender, e) => propertyEventArgs.Add(e.PropertyName!);
 
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
 
         _realm.Write(() =>
         {
@@ -773,11 +774,11 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(error, Is.Null);
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Reset));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Null(error);
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Reset, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Fact]
@@ -806,10 +807,10 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
 
         collection.CollectionChanged -= handler;
         collection.PropertyChanged -= propertyHandler;
@@ -821,10 +822,10 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Add, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Fact]
@@ -852,10 +853,10 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Reset));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Reset, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Theory]
@@ -893,10 +894,10 @@ public class NotificationTests : RealmInstanceTest
                 oldStartIndex--;
             }
 
-            Assert.That(args.OldStartingIndex, Is.EqualTo(oldStartIndex));
-            Assert.That(args.NewStartingIndex, Is.EqualTo(newStartIndex));
-            Assert.That(args.OldItems, Is.EquivalentTo(new[] { object1, object2 }));
-            Assert.That(args.NewItems, Is.EquivalentTo(new[] { object1, object2 }));
+            Assert.Equal(oldStartIndex, args.OldStartingIndex);
+            Assert.Equal(newStartIndex, args.NewStartingIndex);
+            AssertEx.Equivalent(new[] { object1, object2 }, args.OldItems!.Cast<OrderedObject>());
+            AssertEx.Equivalent(new[] { object1, object2 }, args.NewItems!.Cast<OrderedObject>());
         }
     }
 
@@ -916,10 +917,10 @@ public class NotificationTests : RealmInstanceTest
             items.Move(movedObject, newIndex);
         }, NotifyCollectionChangedAction.Move);
 
-        Assert.That(args.OldStartingIndex, Is.EqualTo(oldIndex));
-        Assert.That(args.NewStartingIndex, Is.EqualTo(newIndex));
-        Assert.That(args.OldItems, Is.EquivalentTo(new[] { movedObject }));
-        Assert.That(args.NewItems, Is.EquivalentTo(new[] { movedObject }));
+        Assert.Equal(oldIndex, args.OldStartingIndex);
+        Assert.Equal(newIndex, args.NewStartingIndex);
+        AssertEx.Equivalent(new[] { movedObject }, args.OldItems!.Cast<OrderedObject>());
+        AssertEx.Equivalent(new[] { movedObject }, args.NewItems!.Cast<OrderedObject>());
     }
 
     [Fact]
@@ -948,22 +949,22 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(NotifyCollectionChangedAction.Replace));
-        Assert.That(eventArgs[0].OldStartingIndex, Is.EqualTo(1));
-        Assert.That(eventArgs[0].NewStartingIndex, Is.EqualTo(1));
-        Assert.That(eventArgs[0].OldItems, Is.EquivalentTo(new[] { InvalidObject.Instance }));
-        Assert.That(eventArgs[0].NewItems, Is.EquivalentTo(new[] { container.Items[4] }));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Replace, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].OldStartingIndex);
+        Assert.Equal(1, eventArgs[0].NewStartingIndex);
+        AssertEx.Equivalent(new[] { InvalidObject.Instance }, eventArgs[0].OldItems!.Cast<InvalidObject>());
+        AssertEx.Equivalent(new[] { container.Items[4] }, eventArgs[0].NewItems!.Cast<OrderedObject>());
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
 
         // Verify that modifying an object doesn't raise notifications
         _realm.Write(() => container.Items[2].Order = 999);
         _realm.Refresh();
 
         // No notifications should have arrived
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(2, propertyEventArgs.Count);
     }
 
     // Adds 5 OrderedObject to a List, executes moveAction and returns the single change notification argument.
@@ -991,10 +992,10 @@ public class NotificationTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
-        Assert.That(eventArgs[0].Action, Is.EqualTo(expectedAction));
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(expectedAction, eventArgs[0].Action);
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
 
         return eventArgs[0];
     }
@@ -1025,7 +1026,7 @@ public class NotificationTests : RealmInstanceTest
         collection.CollectionChanged += (o, e) => eventArgs.Add(e);
         collection.PropertyChanged += (o, e) => propertyEventArgs.Add(e.PropertyName!);
 
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
         _realm.Write(() =>
         {
             if (action == NotifyCollectionChangedAction.Add)
@@ -1052,36 +1053,36 @@ public class NotificationTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
         var arg = eventArgs[0];
         if (action == NotifyCollectionChangedAction.Add)
         {
-            Assert.That(arg.Action == action);
-            Assert.That(arg.NewStartingIndex, Is.EqualTo(initial.Length));
-            Assert.That(arg.NewItems!.Cast<OrderedObject>().Select(o => o.Order), Is.EquivalentTo(change));
+            Assert.True(arg.Action == action);
+            Assert.Equal(initial.Length, arg.NewStartingIndex);
+            AssertEx.Equivalent(change, arg.NewItems!.Cast<OrderedObject>().Select(o => o.Order));
         }
         else if (action == NotifyCollectionChangedAction.Remove)
         {
             if (startIndex < 0)
             {
-                Assert.That(arg.Action == NotifyCollectionChangedAction.Reset);
+                Assert.True(arg.Action == NotifyCollectionChangedAction.Reset);
             }
             else
             {
-                Assert.That(arg.Action == action);
-                Assert.That(arg.OldStartingIndex, Is.EqualTo(startIndex));
-                Assert.That(arg.OldItems!.Count, Is.EqualTo(change.Length));
+                Assert.True(arg.Action == action);
+                Assert.Equal(startIndex, arg.OldStartingIndex);
+                Assert.Equal(change.Length, arg.OldItems!.Count);
             }
         }
         else if (action == NotifyCollectionChangedAction.Reset)
         {
-            Assert.That(arg.Action == NotifyCollectionChangedAction.Reset);
+            Assert.True(arg.Action == NotifyCollectionChangedAction.Reset);
         }
 
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Theory]
@@ -1114,7 +1115,7 @@ public class NotificationTests : RealmInstanceTest
         query.CollectionChanged += (o, e) => eventArgs.Add(e);
         query.PropertyChanged += (o, e) => propertyEventArgs.Add(e.PropertyName!);
 
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
         _realm.Write(() =>
         {
             if (action == NotifyCollectionChangedAction.Add)
@@ -1142,39 +1143,39 @@ public class NotificationTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(error, Is.Null);
+        Assert.Null(error);
 
-        Assert.That(eventArgs.Count, Is.EqualTo(1));
+        Assert.Equal(1, eventArgs.Count);
         var arg = eventArgs[0];
         if (startIndex < 0)
         {
-            Assert.That(arg.Action == NotifyCollectionChangedAction.Reset);
+            Assert.True(arg.Action == NotifyCollectionChangedAction.Reset);
         }
         else
         {
             if (action == NotifyCollectionChangedAction.Reset)
             {
-                Assert.That(arg.Action == NotifyCollectionChangedAction.Remove);
+                Assert.True(arg.Action == NotifyCollectionChangedAction.Remove);
             }
             else
             {
-                Assert.That(arg.Action == action);
+                Assert.True(arg.Action == action);
             }
 
             if (action == NotifyCollectionChangedAction.Add)
             {
-                Assert.That(arg.NewStartingIndex, Is.EqualTo(startIndex));
-                Assert.That(arg.NewItems!.Cast<OrderedObject>().Select(o => o.Order), Is.EquivalentTo(change));
+                Assert.Equal(startIndex, arg.NewStartingIndex);
+                AssertEx.Equivalent(change, arg.NewItems!.Cast<OrderedObject>().Select(o => o.Order));
             }
             else if (action == NotifyCollectionChangedAction.Remove || action == NotifyCollectionChangedAction.Reset)
             {
-                Assert.That(arg.OldStartingIndex, Is.EqualTo(startIndex));
-                Assert.That(arg.OldItems!.Count, Is.EqualTo(change.Length));
+                Assert.Equal(startIndex, arg.OldStartingIndex);
+                Assert.Equal(change.Length, arg.OldItems!.Count);
             }
         }
 
-        Assert.That(propertyEventArgs.Count, Is.EqualTo(2));
-        Assert.That(propertyEventArgs, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+        Assert.Equal(2, propertyEventArgs.Count);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
     }
 
     [Fact]
@@ -1198,8 +1199,8 @@ public class NotificationTests : RealmInstanceTest
 
                 var changes = await tcs.Task.Timeout(2000);
 
-                Assert.That(changes, Is.Not.Null);
-                Assert.That(changes.InsertedIndices, Is.EquivalentTo(new int[] { 0 }));
+                Assert.NotNull(changes);
+                AssertEx.Equivalent(new int[] { 0 }, changes.InsertedIndices);
             }
         });
     }
@@ -1231,19 +1232,19 @@ public class NotificationTests : RealmInstanceTest
             using (d.Friends.SubscribeForNotifications(OnNotification))
             {
                 await Task.Delay(100);
-                Assert.That(initCalls, Is.EqualTo(2));
+                Assert.Equal(2, initCalls);
 
                 using (d.Friends.SubscribeForNotifications(OnNotification))
                 {
                     await Task.Delay(100);
-                    Assert.That(initCalls, Is.EqualTo(3));
+                    Assert.Equal(3, initCalls);
 
                     _realm.Write(() =>
                     {
                         d.Friends.Add(d); // trigger the subscriptions..
                     });
                     await Task.Delay(100);
-                    Assert.That(updateCalls, Is.EqualTo(3));
+                    Assert.Equal(3, updateCalls);
                 }
             }
         });
@@ -1267,8 +1268,8 @@ public class NotificationTests : RealmInstanceTest
         var query = _realm.All<IntPrimaryKeyWithValueObject>().OrderBy(i => i.Id);
         using (query.SubscribeForNotifications(cb))
         {
-            Assert.That(query.ElementAt(0).Equals(toDelete));
-            Assert.That(query.ElementAt(1).Equals(toModify));
+            Assert.True(query.ElementAt(0).Equals(toDelete));
+            Assert.True(query.ElementAt(1).Equals(toModify));
 
             _realm.Write(() =>
             {
@@ -1277,15 +1278,15 @@ public class NotificationTests : RealmInstanceTest
             });
 
             _realm.Refresh();
-            Assert.That(changes, Is.Not.Null);
-            Assert.That(changes!.DeletedIndices, Is.EquivalentTo(new int[] { 0 }));
+            Assert.NotNull(changes);
+            AssertEx.Equivalent(new int[] { 0 }, changes!.DeletedIndices);
 
             // Modified should be in the old collection
-            Assert.That(changes.ModifiedIndices, Is.EquivalentTo(new int[] { 1 }));
+            AssertEx.Equivalent(new int[] { 1 }, changes.ModifiedIndices);
 
             // NewModified should be in the new collection that is just 1 element
-            Assert.That(changes.NewModifiedIndices, Is.EquivalentTo(new int[] { 0 }));
-            Assert.That(query.ElementAt(changes.NewModifiedIndices[0]).Equals(toModify));
+            AssertEx.Equivalent(new int[] { 0 }, changes.NewModifiedIndices);
+            Assert.True(query.ElementAt(changes.NewModifiedIndices[0]).Equals(toModify));
         }
     }
 
@@ -1309,8 +1310,8 @@ public class NotificationTests : RealmInstanceTest
 
             var changeEvent = await eventHelper.GetNextEventAsync();
 
-            Assert.That(changeEvent.Args!.Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-            Assert.That(changeEvent.Args.NewStartingIndex, Is.EqualTo(0));
+            Assert.Equal(NotifyCollectionChangedAction.Add, changeEvent.Args!.Action);
+            Assert.Equal(0, changeEvent.Args.NewStartingIndex);
 
             _realm.Write(() =>
             {
@@ -1320,8 +1321,8 @@ public class NotificationTests : RealmInstanceTest
 
             changeEvent = await eventHelper.GetNextEventAsync();
 
-            Assert.That(changeEvent.Args!.Action, Is.EqualTo(NotifyCollectionChangedAction.Reset));
-            Assert.That(changeEvent.Sender.IsValid, Is.False);
+            Assert.Equal(NotifyCollectionChangedAction.Reset, changeEvent.Args!.Action);
+            Assert.False(changeEvent.Sender.IsValid);
         });
     }
 
@@ -1707,7 +1708,7 @@ public class NotificationTests : RealmInstanceTest
     {
         KeyPath keyPath = "test";
 
-        Assert.That(keyPath.Path, Is.EqualTo("test"));
+        Assert.Equal("test", keyPath.Path);
     }
 
     [Fact]
@@ -1716,20 +1717,18 @@ public class NotificationTests : RealmInstanceTest
         KeyPath keyPath;
 
         keyPath = KeyPath.ForExpression<TestNotificationObject>(t => t.ListSameType);
-        Assert.That(keyPath.Path, Is.EqualTo("ListSameType"));
+        Assert.Equal("ListSameType", keyPath.Path);
 
         keyPath = KeyPath.ForExpression<TestNotificationObject>(t => t.LinkAnotherType!.DictOfDogs);
-        Assert.That(keyPath.Path, Is.EqualTo("LinkAnotherType.DictOfDogs"));
+        Assert.Equal("LinkAnotherType.DictOfDogs", keyPath.Path);
     }
 
     [Fact]
     public void KeyPath_WithInvalidExpressions_ThrowsException()
     {
-        Assert.That(() => KeyPath.ForExpression<TestNotificationObject>(t => t.Equals(this)),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression is not a path to a property"));
+        Assert.Contains("The input expression is not a path to a property", Assert.Throws<ArgumentException>(() => KeyPath.ForExpression<TestNotificationObject>(t => t.Equals(this))).Message, StringComparison.Ordinal);
 
-        Assert.That(() => KeyPath.ForExpression<TestNotificationObject>(null!),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression cannot be null"));
+        Assert.Contains("The input expression cannot be null", Assert.Throws<ArgumentException>(() => KeyPath.ForExpression<TestNotificationObject>(null!)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1770,21 +1769,21 @@ public class NotificationTests : RealmInstanceTest
         AssertKeyPathsCollectionCorrectness(kpc, expected);
 
         kpc = KeyPathsCollection.Shallow;
-        Assert.That(kpc.Type, Is.EqualTo(KeyPathsCollectionType.Shallow));
-        Assert.That(kpc.GetStrings(), Is.Empty);
+        Assert.Equal(KeyPathsCollectionType.Shallow, kpc.Type);
+        Assert.Empty(kpc.GetStrings());
 
         kpc = KeyPathsCollection.Of();
-        Assert.That(kpc.Type, Is.EqualTo(KeyPathsCollectionType.Shallow));
-        Assert.That(kpc.GetStrings(), Is.Empty);
+        Assert.Equal(KeyPathsCollectionType.Shallow, kpc.Type);
+        Assert.Empty(kpc.GetStrings());
 
         kpc = KeyPathsCollection.Full;
-        Assert.That(kpc.Type, Is.EqualTo(KeyPathsCollectionType.Full));
-        Assert.That(kpc.GetStrings(), Is.Empty);
+        Assert.Equal(KeyPathsCollectionType.Full, kpc.Type);
+        Assert.Empty(kpc.GetStrings());
 
         void AssertKeyPathsCollectionCorrectness(KeyPathsCollection k, IEnumerable<string> expected)
         {
-            Assert.That(k.Type, Is.EqualTo(KeyPathsCollectionType.Explicit));
-            Assert.That(k.GetStrings(), Is.EqualTo(expected));
+            Assert.Equal(KeyPathsCollectionType.Explicit, k.Type);
+            Assert.Equal(expected, k.GetStrings());
         }
     }
 
@@ -1802,19 +1801,17 @@ public class NotificationTests : RealmInstanceTest
 
         void AssertKeyPathsCollectionCorrectness(KeyPathsCollection k, IEnumerable<string> expectedStrings)
         {
-            Assert.That(k.Type, Is.EqualTo(KeyPathsCollectionType.Explicit));
-            Assert.That(k.GetStrings(), Is.EqualTo(expectedStrings));
+            Assert.Equal(KeyPathsCollectionType.Explicit, k.Type);
+            Assert.Equal(expectedStrings, k.GetStrings());
         }
     }
 
     [Fact]
     public void KeyPathsCollection_WithInvalidExpressions_ThrowsExceptions()
     {
-        Assert.That(() => KeyPathsCollection.Of<TestNotificationObject>(t => t.ListSameType, null!),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression cannot be null"));
+        Assert.Contains("The input expression cannot be null", Assert.Throws<ArgumentException>(() => KeyPathsCollection.Of<TestNotificationObject>(t => t.ListSameType, null!)).Message, StringComparison.Ordinal);
 
-        Assert.That(() => KeyPathsCollection.Of<TestNotificationObject>(t => t.Equals(this)),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contains("The input expression is not a path to a property"));
+        Assert.Contains("The input expression is not a path to a property", Assert.Throws<ArgumentException>(() => KeyPathsCollection.Of<TestNotificationObject>(t => t.Equals(this))).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -2508,8 +2505,7 @@ public class NotificationTests : RealmInstanceTest
         var exMessage = "Property 'FirstName' in KeyPath 'FirstName.*' " +
             "is not a collection of objects or an object reference, so it cannot be used as an intermediate keypath element.";
 
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("FirstName.*")),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
+        Assert.Equal(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("FirstName.*"))).Message);
     }
 
     [Fact]
@@ -2524,12 +2520,10 @@ public class NotificationTests : RealmInstanceTest
         var exMessage = "not a valid property in Person";
 
         // Top level property
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("unknownProp")),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contain(exMessage));
+        Assert.Contains(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("unknownProp"))).Message, StringComparison.Ordinal);
 
         // Nested property
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("Friends.unknownProp")),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.Contain(exMessage));
+        Assert.Contains(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("Friends.unknownProp"))).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -2543,12 +2537,9 @@ public class NotificationTests : RealmInstanceTest
 
         var exMessage = "A key path cannot be null, empty, or consisting only of white spaces";
 
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of(string.Empty)),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of(" ")),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
-        Assert.That(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("test", null!)),
-            Throws.Exception.TypeOf<ArgumentException>().With.Message.EqualTo(exMessage));
+        Assert.Equal(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of(string.Empty))).Message);
+        Assert.Equal(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of(" "))).Message);
+        Assert.Equal(exMessage, Assert.Throws<ArgumentException>(() => query.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("test", null!))).Message);
     }
 
     [Fact]
@@ -2567,8 +2558,7 @@ public class NotificationTests : RealmInstanceTest
 
         var exMessage = "Key paths can be used only with collections of Realm objects";
 
-        Assert.That(() => list.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("test")),
-            Throws.Exception.TypeOf<InvalidOperationException>().With.Message.EqualTo(exMessage));
+        Assert.Equal(exMessage, Assert.Throws<InvalidOperationException>(() => list.SubscribeForNotifications(OnNotification, KeyPathsCollection.Of("test"))).Message);
     }
 
     [Fact]
@@ -2588,17 +2578,17 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.ObjectList.Add(ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
 
             _realm.Write(() => ipo.Int = 23);
             _realm.Refresh();
-            Assert.That(changes?.ModifiedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.ModifiedIndices);
             changes = null;
 
             _realm.Write(() => ipo.GuidProperty = Guid.NewGuid());
             _realm.Refresh();
-            Assert.That(changes, Is.Null);
+            Assert.Null(changes);
         }
     }
 
@@ -2619,7 +2609,7 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.ListRemappedType.Add(ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
         }
     }
@@ -2641,17 +2631,17 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.ObjectSet.Add(ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
 
             _realm.Write(() => ipo.Int = 23);
             _realm.Refresh();
-            Assert.That(changes?.ModifiedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.ModifiedIndices);
             changes = null;
 
             _realm.Write(() => ipo.GuidProperty = Guid.NewGuid());
             _realm.Refresh();
-            Assert.That(changes, Is.Null);
+            Assert.Null(changes);
         }
     }
 
@@ -2672,7 +2662,7 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.SetRemappedType.Add(ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
         }
     }
@@ -2694,17 +2684,17 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.ObjectDict.Add("main", ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
 
             _realm.Write(() => ipo.Int = 23);
             _realm.Refresh();
-            Assert.That(changes?.ModifiedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.ModifiedIndices);
             changes = null;
 
             _realm.Write(() => ipo.GuidProperty = Guid.NewGuid());
             _realm.Refresh();
-            Assert.That(changes, Is.Null);
+            Assert.Null(changes);
         }
     }
 
@@ -2725,7 +2715,7 @@ public class NotificationTests : RealmInstanceTest
 
             _realm.Write(() => obj1.DictionaryRemappedType.Add("test", ipo));
             _realm.Refresh();
-            Assert.That(changes?.InsertedIndices, Is.EqualTo(new int[] { 0 }));
+            Assert.Equal(new int[] { 0 }, changes?.InsertedIndices);
             changes = null;
         }
     }
@@ -2741,14 +2731,46 @@ public class NotificationTests : RealmInstanceTest
         bool expectedNotifications = true)
     {
         _realm.Refresh();
-        Assert.That(notifications.Count, Is.EqualTo(expectedNotifications ? 1 : 0));
+        Assert.Equal(expectedNotifications ? 1 : 0, notifications.Count);
         if (expectedNotifications)
         {
-            Assert.That(notifications[0].InsertedIndices, expectedInserted == null ? Is.Empty : Is.EquivalentTo(expectedInserted));
-            Assert.That(notifications[0].ModifiedIndices, expectedModified == null ? Is.Empty : Is.EquivalentTo(expectedModified));
-            Assert.That(notifications[0].DeletedIndices, expectedDeleted == null ? Is.Empty : Is.EquivalentTo(expectedDeleted));
-            Assert.That(notifications[0].Moves, expectedMoves == null ? Is.Empty : Is.EquivalentTo(expectedMoves));
-            Assert.That(notifications[0].IsCleared, Is.EqualTo(expectedCleared));
+            if (expectedInserted == null)
+            {
+                Assert.Empty(notifications[0].InsertedIndices);
+            }
+            else
+            {
+                AssertEx.Equivalent(expectedInserted, notifications[0].InsertedIndices);
+            }
+
+            if (expectedModified == null)
+            {
+                Assert.Empty(notifications[0].ModifiedIndices);
+            }
+            else
+            {
+                AssertEx.Equivalent(expectedModified, notifications[0].ModifiedIndices);
+            }
+
+            if (expectedDeleted == null)
+            {
+                Assert.Empty(notifications[0].DeletedIndices);
+            }
+            else
+            {
+                AssertEx.Equivalent(expectedDeleted, notifications[0].DeletedIndices);
+            }
+
+            if (expectedMoves == null)
+            {
+                Assert.Empty(notifications[0].Moves);
+            }
+            else
+            {
+                AssertEx.Equivalent(expectedMoves, notifications[0].Moves);
+            }
+
+            Assert.Equal(expectedCleared, notifications[0].IsCleared);
         }
 
         notifications.Clear();

@@ -43,10 +43,10 @@ public class CollectionTests : RealmInstanceTest
         var container = new ContainerObject();
         _realm.Write(() => _realm.Add(container));
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items.Insert(-1, new IntPropertyObject()));
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
     }
 
     [Fact]
@@ -55,16 +55,16 @@ public class CollectionTests : RealmInstanceTest
         var container = new ContainerObject();
         _realm.Write(() => _realm.Add(container));
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items.Insert(1, new IntPropertyObject()));
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
 
         _realm.Write(() => container.Items.Add(new IntPropertyObject()));
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items.Insert(2, new IntPropertyObject()));
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
     }
 
     [Fact]
@@ -75,9 +75,9 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() =>
         {
-            Assert.That(() => container.Items.Insert(0, null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => container.Items.Add(null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => container.Items[0] = null!, Throws.TypeOf<ArgumentNullException>());
+            Assert.Throws<ArgumentNullException>(() => container.Items.Insert(0, null!));
+            Assert.Throws<ArgumentNullException>(() => container.Items.Add(null!));
+            Assert.Throws<ArgumentNullException>(() => container.Items[0] = null!);
         });
     }
 
@@ -88,9 +88,9 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() =>
         {
-            Assert.That(() => container.EmbeddedObjectList.Insert(0, null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => container.EmbeddedObjectList.Add(null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => container.EmbeddedObjectList[0] = null!, Throws.TypeOf<ArgumentNullException>());
+            Assert.Throws<ArgumentNullException>(() => container.EmbeddedObjectList.Insert(0, null!));
+            Assert.Throws<ArgumentNullException>(() => container.EmbeddedObjectList.Add(null!));
+            Assert.Throws<ArgumentNullException>(() => container.EmbeddedObjectList[0] = null!);
         });
     }
 
@@ -101,8 +101,8 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() =>
         {
-            Assert.That(() => container.ObjectSet.Add(null!), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => container.ObjectSet.UnionWith(new IntPropertyObject[] { null! }), Throws.TypeOf<ArgumentNullException>());
+            Assert.Throws<ArgumentNullException>(() => container.ObjectSet.Add(null!));
+            Assert.Throws<ArgumentNullException>(() => container.ObjectSet.UnionWith(new IntPropertyObject[] { null! }));
         });
     }
 
@@ -114,13 +114,13 @@ public class CollectionTests : RealmInstanceTest
 
         var toInsert1 = new IntPropertyObject();
         _realm.Write(() => container.Items.Insert(0, toInsert1));
-        Assert.That(container.Items.Count, Is.EqualTo(1));
-        Assert.That(container.Items[0], Is.EqualTo(toInsert1));
+        Assert.Equal(1, container.Items.Count);
+        Assert.Equal(toInsert1, container.Items[0]);
 
         var toInsert2 = new IntPropertyObject();
         _realm.Write(() => container.Items.Insert(1, toInsert2));
-        Assert.That(container.Items.Count, Is.EqualTo(2));
-        Assert.That(container.Items[1], Is.EqualTo(toInsert2));
+        Assert.Equal(2, container.Items.Count);
+        Assert.Equal(toInsert2, container.Items[1]);
     }
 
     [Theory]
@@ -142,7 +142,7 @@ public class CollectionTests : RealmInstanceTest
 
         var item = list[from];
         list.Move(item, to);
-        Assert.That(string.Join(string.Empty, list.Select(i => i.Int)), Is.EqualTo(expected));
+        Assert.Equal(expected, string.Join(string.Empty, list.Select(i => i.Int)));
     }
 
     [Theory]
@@ -160,7 +160,7 @@ public class CollectionTests : RealmInstanceTest
         }
 
         var item = list[from];
-        Assert.That(() => list.Move(item, to), Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(item, to));
     }
 
     [Theory]
@@ -181,7 +181,7 @@ public class CollectionTests : RealmInstanceTest
             container.Items.Move(item, to);
         });
 
-        Assert.That(string.Join(string.Empty, container.Items.Select(i => i.Int)), Is.EqualTo(expected));
+        Assert.Equal(expected, string.Join(string.Empty, container.Items.Select(i => i.Int)));
     }
 
     [Theory]
@@ -196,7 +196,7 @@ public class CollectionTests : RealmInstanceTest
         _realm.Write(() =>
         {
             var item = container.Items[from];
-            Assert.That(() => container.Items.Move(item, to), Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.Throws<ArgumentOutOfRangeException>(() => container.Items.Move(item, to));
         });
     }
 
@@ -204,7 +204,7 @@ public class CollectionTests : RealmInstanceTest
     public void IList_IsReadOnly_WhenRealmIsReadOnly_ShouldBeTrue()
     {
         var writeableContainer = GetPopulatedManagedContainerObject();
-        Assert.That(writeableContainer.Items.IsReadOnly, Is.False);
+        Assert.False(writeableContainer.Items.IsReadOnly);
 
         _realm.Dispose();
 
@@ -213,14 +213,14 @@ public class CollectionTests : RealmInstanceTest
 
         using var readonlyRealm = GetRealm(config);
         var readonlyContainer = readonlyRealm.All<ContainerObject>().Single();
-        Assert.That(readonlyContainer.Items.IsReadOnly);
+        Assert.True(readonlyContainer.Items.IsReadOnly);
     }
 
     [Fact]
     public void Results_GetAtIndex_WhenIndexIsOutOfRange_ShouldThrow()
     {
-        Assert.That(() => _realm.All<IntPropertyObject>().AsRealmCollection()[-1], Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => _realm.All<IntPropertyObject>().AsRealmCollection()[0], Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => _realm.All<IntPropertyObject>().AsRealmCollection()[-1]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => _realm.All<IntPropertyObject>().AsRealmCollection()[0]);
     }
 
     [Fact]
@@ -229,8 +229,8 @@ public class CollectionTests : RealmInstanceTest
         var owner = new Owner();
         _realm.Write(() => _realm.Add(owner));
 
-        Assert.That(() => owner.ListOfDogs.AsRealmCollection()[-1], Throws.TypeOf<ArgumentOutOfRangeException>());
-        Assert.That(() => owner.ListOfDogs.AsRealmCollection()[0], Throws.TypeOf<ArgumentOutOfRangeException>());
+        Assert.Throws<ArgumentOutOfRangeException>(() => owner.ListOfDogs.AsRealmCollection()[-1]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => owner.ListOfDogs.AsRealmCollection()[0]);
     }
 
     [Fact]
@@ -238,11 +238,11 @@ public class CollectionTests : RealmInstanceTest
     {
         var container = GetPopulatedManagedContainerObject();
 
-        Assert.That(container.Items.AsRealmCollection().IsValid);
+        Assert.True(container.Items.AsRealmCollection().IsValid);
 
         _realm.Dispose();
 
-        Assert.That(container.Items.AsRealmCollection().IsValid, Is.False);
+        Assert.False(container.Items.AsRealmCollection().IsValid);
     }
 
     [Fact]
@@ -250,11 +250,11 @@ public class CollectionTests : RealmInstanceTest
     {
         var container = GetPopulatedManagedContainerObject();
 
-        Assert.That(container.Items.AsRealmCollection().IsValid);
+        Assert.True(container.Items.AsRealmCollection().IsValid);
 
         _realm.Write(() => _realm.Remove(container));
 
-        Assert.That(container.Items.AsRealmCollection().IsValid, Is.False);
+        Assert.False(container.Items.AsRealmCollection().IsValid);
     }
 
     [Fact]
@@ -262,11 +262,11 @@ public class CollectionTests : RealmInstanceTest
     {
         var items = _realm.All<IntPropertyObject>();
 
-        Assert.That(items.AsRealmCollection().IsValid);
+        Assert.True(items.AsRealmCollection().IsValid);
 
         _realm.Dispose();
 
-        Assert.That(items.AsRealmCollection().IsValid, Is.False);
+        Assert.False(items.AsRealmCollection().IsValid);
     }
 
     [Fact]
@@ -278,7 +278,7 @@ public class CollectionTests : RealmInstanceTest
             item => item.Int += 2);
 
         var items = _realm.All<IntPropertyObject>().ToArray().Select(i => i.Int);
-        Assert.That(items, Is.EquivalentTo(Enumerable.Range(2, 10)));
+        AssertEx.Equivalent(Enumerable.Range(2, 10), items);
     }
 
     [Fact]
@@ -292,10 +292,10 @@ public class CollectionTests : RealmInstanceTest
             () => container.Items,
             item => container.Items.Remove(item));
 
-        Assert.That(container.Items, Is.Empty);
+        Assert.Empty(container.Items);
 
         var items = _realm.All<IntPropertyObject>().ToArray().Select(i => i.Int);
-        Assert.That(items, Is.EquivalentTo(Enumerable.Range(0, 10)));
+        AssertEx.Equivalent(Enumerable.Range(0, 10), items);
     }
 
     [Fact]
@@ -321,12 +321,12 @@ public class CollectionTests : RealmInstanceTest
                 container.Items.RemoveAt(j);
             });
 
-        Assert.That(container.Items, Is.Empty);
+        Assert.Empty(container.Items);
 
         var items = _realm.All<IntPropertyObject>().ToArray().Select(i => i.Int);
         var frozenItems = frozenList.ToArray().Select(i => i.Int);
-        Assert.That(frozenItems, Is.EquivalentTo(Enumerable.Range(0, 10)));
-        Assert.That(items, Is.EquivalentTo(Enumerable.Range(0, 10)));
+        AssertEx.Equivalent(Enumerable.Range(0, 10), frozenItems);
+        AssertEx.Equivalent(Enumerable.Range(0, 10), items);
     }
 
     [Fact]
@@ -340,8 +340,8 @@ public class CollectionTests : RealmInstanceTest
             () => container.Items,
             _realm.Remove);
 
-        Assert.That(container.Items, Is.Empty);
-        Assert.That(_realm.All<IntPropertyObject>(), Is.Empty);
+        Assert.Empty(container.Items);
+        Assert.Empty(_realm.All<IntPropertyObject>());
     }
 
     [Fact(Skip = "Snapshotting primitive lists does not work with Core 6. We should probably freeze the list when that is implemented.")]
@@ -355,7 +355,7 @@ public class CollectionTests : RealmInstanceTest
             () => container.Int32List,
             i => container.Int32List.Remove(i));
 
-        Assert.That(container.Int32List, Is.Empty);
+        Assert.Empty(container.Int32List);
     }
 
     [Fact]
@@ -373,7 +373,7 @@ public class CollectionTests : RealmInstanceTest
 
         var collection = (RealmList<IntPropertyObject>)container.Items;
 
-        Assert.That(collection.IsValid);
+        Assert.True(collection.IsValid);
 
         var counter = 0;
 
@@ -382,11 +382,11 @@ public class CollectionTests : RealmInstanceTest
             counter++;
         }
 
-        Assert.That(counter, Is.EqualTo(1));
+        Assert.Equal(1, counter);
 
         _realm.Write(() => _realm.Remove(container));
 
-        Assert.That(collection.IsValid, Is.False);
+        Assert.False(collection.IsValid);
 
         counter = 0;
 
@@ -395,7 +395,7 @@ public class CollectionTests : RealmInstanceTest
             counter++;
         }
 
-        Assert.That(counter, Is.EqualTo(0));
+        Assert.Equal(0, counter);
     }
 
     [Fact]
@@ -426,14 +426,14 @@ public class CollectionTests : RealmInstanceTest
 
             if (i >= 5)
             {
-                Assert.That(changeSets.Count, Is.EqualTo(i - 4));
+                Assert.Equal(i - 4, changeSets.Count);
 
                 var changeSet = changeSets.Last();
-                Assert.That(changeSet.InsertedIndices.Length, Is.EqualTo(1));
-                Assert.That(changeSet.DeletedIndices, Is.Empty);
-                Assert.That(changeSet.ModifiedIndices, Is.Empty);
+                Assert.Equal(1, changeSet.InsertedIndices.Length);
+                Assert.Empty(changeSet.DeletedIndices);
+                Assert.Empty(changeSet.ModifiedIndices);
 
-                Assert.That(oldDogs.ElementAt(changeSet.InsertedIndices[0]).Age, Is.EqualTo(i));
+                Assert.Equal(i, oldDogs.ElementAt(changeSet.InsertedIndices[0]).Age);
             }
         }
     }
@@ -443,9 +443,7 @@ public class CollectionTests : RealmInstanceTest
     {
         var list = new List<Dog>();
 
-        Assert.That(
-            () => list.AsRealmQueryable(),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("list must be a Realm List property"));
+        Assert.Contains("list must be a Realm List property", Assert.Throws<ArgumentException>(() => list.AsRealmQueryable()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -471,7 +469,7 @@ public class CollectionTests : RealmInstanceTest
         for (var i = 0; i < 5; i++)
         {
             var dog = oldDogs.ElementAt(i);
-            Assert.That(dog.Age, Is.EqualTo(i + 5));
+            Assert.Equal(i + 5, dog.Age);
         }
     }
 
@@ -496,8 +494,8 @@ public class CollectionTests : RealmInstanceTest
             joe.ListOfDogs.Add(new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ToArray().Select(d => d.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
+        Assert.Equal(2, fiDogs.Count());
+        AssertEx.Equivalent(new[] { "Fido", "Fifi" }, fiDogs.ToArray().Select(d => d.Name));
     }
 
     [Fact]
@@ -520,9 +518,9 @@ public class CollectionTests : RealmInstanceTest
             joe.ListOfDogs.Add(new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ElementAt(0).Name, Is.EqualTo("Fifi"));
-        Assert.That(fiDogs.ElementAt(1).Name, Is.EqualTo("Fido"));
+        Assert.Equal(2, fiDogs.Count());
+        Assert.Equal("Fifi", fiDogs.ElementAt(0).Name);
+        Assert.Equal("Fido", fiDogs.ElementAt(1).Name);
     }
 
     [Fact]
@@ -547,14 +545,14 @@ public class CollectionTests : RealmInstanceTest
             joe.ListOfDogs.Add(new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Where(d => d.Vaccinated).OrderBy(d => d.Age);
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0).Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1).Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0).Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1).Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2).Name);
     }
 
     [Fact]
@@ -579,14 +577,14 @@ public class CollectionTests : RealmInstanceTest
             joe.ListOfDogs.Add(new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Filter("Vaccinated = true SORT(Age asc)");
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0).Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1).Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0).Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1).Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2).Name);
     }
 
     [Fact]
@@ -628,32 +626,32 @@ public class CollectionTests : RealmInstanceTest
         var owners = _realm.All<Owner>();
 
         var query = owners.Filter("ListOfDogs[0].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(joe.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(joe.Name, query.Single().Name);
 
         query = owners.Filter("ListOfDogs[FIRST].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(joe.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(joe.Name, query.Single().Name);
 
         query = owners.Filter("ListOfDogs[LAST].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(mark.Name, query.Single().Name);
 
         query = owners.Filter("ListOfDogs[LAST].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(mark.Name, query.Single().Name);
 
         query = owners.Filter("ListOfDogs[*].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(2));
-        Assert.That(query.ToArray().Select(p => p.Name).OrderBy(p => p), Is.EqualTo(new[] { joe.Name, mark.Name }));
+        Assert.Equal(2, query.Count());
+        Assert.Equal(new[] { joe.Name, mark.Name }, query.ToArray().Select(p => p.Name).OrderBy(p => p));
 
         query = owners.Filter("ListOfDogs[SIZE] = $0", 0);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(anton.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(anton.Name, query.Single().Name);
 
         query = owners.Filter("ListOfDogs[SIZE] = $0", 3);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(mark.Name, query.Single().Name);
     }
 
     [Fact]
@@ -661,9 +659,7 @@ public class CollectionTests : RealmInstanceTest
     {
         var list = new List<Dog>();
 
-        Assert.That(
-            () => list.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("list must be a Realm List property"));
+        Assert.Contains("list must be a Realm List property", Assert.Throws<ArgumentException>(() => list.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -676,9 +672,7 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(joe));
 
-        Assert.That(
-            () => joe.ListOfDogs.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
+        Assert.Contains("Invalid predicate", Assert.Throws<ArgumentException>(() => joe.ListOfDogs.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -691,9 +685,7 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(joe));
 
-        Assert.That(
-            () => joe.ListOfDogs.Filter("Name = $0"),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
+        Assert.Contains("Request for argument at index 0 but no arguments are provided", Assert.Throws<ArgumentException>(() => joe.ListOfDogs.Filter("Name = $0")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -702,10 +694,10 @@ public class CollectionTests : RealmInstanceTest
         var container = new ContainerObject();
         _realm.Write(() => _realm.Add(container));
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items[-1] = new IntPropertyObject());
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
     }
 
     [Fact]
@@ -714,16 +706,16 @@ public class CollectionTests : RealmInstanceTest
         var container = new ContainerObject();
         _realm.Write(() => _realm.Add(container));
 
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items[1] = new IntPropertyObject());
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
 
         _realm.Write(() => container.Items.Add(new IntPropertyObject()));
-        Assert.That(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             _realm.Write(() => container.Items[2] = new IntPropertyObject());
-        }, Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
     }
 
     [Fact]
@@ -748,9 +740,9 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => container.Items[0] = objectToSet);
 
-        Assert.That(container.Items.Count, Is.EqualTo(1));
-        Assert.That(container.Items[0], Is.EqualTo(objectToSet));
-        Assert.That(container.Items[0].Int, Is.EqualTo(42));
+        Assert.Equal(1, container.Items.Count);
+        Assert.Equal(objectToSet, container.Items[0]);
+        Assert.Equal(42, container.Items[0].Int);
     }
 
     [Fact]
@@ -773,10 +765,10 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => container.Items[0] = objectToSet);
 
-        Assert.That(objectToSet.IsManaged);
-        Assert.That(container.Items.Count, Is.EqualTo(1));
-        Assert.That(container.Items[0], Is.EqualTo(objectToSet));
-        Assert.That(container.Items[0].Int, Is.EqualTo(42));
+        Assert.True(objectToSet.IsManaged);
+        Assert.Equal(1, container.Items.Count);
+        Assert.Equal(objectToSet, container.Items[0]);
+        Assert.Equal(42, container.Items[0].Int);
     }
 
     [Fact]
@@ -807,14 +799,14 @@ public class CollectionTests : RealmInstanceTest
 
             if (i >= 5)
             {
-                Assert.That(changeSets.Count, Is.EqualTo(i - 4));
+                Assert.Equal(i - 4, changeSets.Count);
 
                 var changeSet = changeSets.Last();
-                Assert.That(changeSet.InsertedIndices.Length, Is.EqualTo(1));
-                Assert.That(changeSet.DeletedIndices, Is.Empty);
-                Assert.That(changeSet.ModifiedIndices, Is.Empty);
+                Assert.Equal(1, changeSet.InsertedIndices.Length);
+                Assert.Empty(changeSet.DeletedIndices);
+                Assert.Empty(changeSet.ModifiedIndices);
 
-                Assert.That(oldDogs.ElementAt(changeSet.InsertedIndices[0]).Age, Is.EqualTo(i));
+                Assert.Equal(i, oldDogs.ElementAt(changeSet.InsertedIndices[0]).Age);
             }
         }
     }
@@ -824,9 +816,7 @@ public class CollectionTests : RealmInstanceTest
     {
         var set = new HashSet<Dog>();
 
-        Assert.That(
-            () => set.AsRealmQueryable(),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("set must be a Realm Set property"));
+        Assert.Contains("set must be a Realm Set property", Assert.Throws<ArgumentException>(() => set.AsRealmQueryable()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -852,7 +842,7 @@ public class CollectionTests : RealmInstanceTest
         for (var i = 0; i < 5; i++)
         {
             var dog = oldDogs.ElementAt(i);
-            Assert.That(dog.Age, Is.EqualTo(i + 5));
+            Assert.Equal(i + 5, dog.Age);
         }
     }
 
@@ -877,8 +867,8 @@ public class CollectionTests : RealmInstanceTest
             joe.SetOfDogs.Add(new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ToArray().Select(d => d.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
+        Assert.Equal(2, fiDogs.Count());
+        AssertEx.Equivalent(new[] { "Fido", "Fifi" }, fiDogs.ToArray().Select(d => d.Name));
     }
 
     [Fact]
@@ -901,9 +891,9 @@ public class CollectionTests : RealmInstanceTest
             joe.SetOfDogs.Add(new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ElementAt(0).Name, Is.EqualTo("Fifi"));
-        Assert.That(fiDogs.ElementAt(1).Name, Is.EqualTo("Fido"));
+        Assert.Equal(2, fiDogs.Count());
+        Assert.Equal("Fifi", fiDogs.ElementAt(0).Name);
+        Assert.Equal("Fido", fiDogs.ElementAt(1).Name);
     }
 
     [Fact]
@@ -928,14 +918,14 @@ public class CollectionTests : RealmInstanceTest
             joe.SetOfDogs.Add(new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Where(d => d.Vaccinated).OrderBy(d => d.Age);
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0).Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1).Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0).Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1).Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2).Name);
     }
 
     [Fact]
@@ -960,14 +950,14 @@ public class CollectionTests : RealmInstanceTest
             joe.SetOfDogs.Add(new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Filter("Vaccinated = true SORT(Age asc)");
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0).Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1).Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2).Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0).Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1).Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2).Name);
     }
 
     [Fact]
@@ -1009,25 +999,22 @@ public class CollectionTests : RealmInstanceTest
         var owners = _realm.All<Owner>();
 
         var query = owners.Filter("SetOfDogs[SIZE] = $0", 0);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(anton.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(anton.Name, query.Single().Name);
 
         query = owners.Filter("SetOfDogs[SIZE] = $0", 3);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(mark.Name, query.Single().Name);
 
         query = owners.Filter("SetOfDogs[*].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(2));
-        Assert.That(query.ToArray().Select(p => p.Name).OrderBy(p => p), Is.EqualTo(new[] { joe.Name, mark.Name }));
+        Assert.Equal(2, query.Count());
+        Assert.Equal(new[] { joe.Name, mark.Name }, query.ToArray().Select(p => p.Name).OrderBy(p => p));
 
-        Assert.That(() => owners.Filter("SetOfDogs[FIRST].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[FIRST] not expected"));
+        Assert.Contains("[FIRST] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("SetOfDogs[FIRST].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
 
-        Assert.That(() => owners.Filter("SetOfDogs[LAST].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[LAST] not expected"));
+        Assert.Contains("[LAST] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("SetOfDogs[LAST].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
 
-        Assert.That(() => owners.Filter("SetOfDogs[2].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[2] not expected"));
+        Assert.Contains("[2] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("SetOfDogs[2].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1035,9 +1022,7 @@ public class CollectionTests : RealmInstanceTest
     {
         var set = new HashSet<Dog>();
 
-        Assert.That(
-            () => set.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("set must be a Realm Set property"));
+        Assert.Contains("set must be a Realm Set property", Assert.Throws<ArgumentException>(() => set.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1050,9 +1035,7 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(joe));
 
-        Assert.That(
-            () => joe.SetOfDogs.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
+        Assert.Contains("Invalid predicate", Assert.Throws<ArgumentException>(() => joe.SetOfDogs.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1065,9 +1048,7 @@ public class CollectionTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(joe));
 
-        Assert.That(
-            () => joe.SetOfDogs.Filter("Name = $0"),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
+        Assert.Contains("Request for argument at index 0 but no arguments are provided", Assert.Throws<ArgumentException>(() => joe.SetOfDogs.Filter("Name = $0")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1097,9 +1078,9 @@ public class CollectionTests : RealmInstanceTest
             _realm.Write(() => container.Items[i] = new IntPropertyObject { Int = i + 5 });
             _realm.Refresh();
 
-            Assert.That(notifications.Count, Is.EqualTo(i + 1));
-            Assert.That(notifications[i].ModifiedIndices, Is.EquivalentTo(new[] { i }));
-            Assert.That(container.Items[i].Int, Is.EqualTo(i + 5));
+            Assert.Equal(i + 1, notifications.Count);
+            AssertEx.Equivalent(new[] { i }, notifications[i].ModifiedIndices);
+            Assert.Equal(i + 5, container.Items[i].Int);
         }
     }
 
@@ -1116,8 +1097,8 @@ public class CollectionTests : RealmInstanceTest
 
         var query = _realm.All<IntPropertyObject>().Filter("Int >= 5");
 
-        Assert.That(query.Count(), Is.EqualTo(5));
-        Assert.That(query.ToArray().All(i => i.Int >= 5));
+        Assert.Equal(5, query.Count());
+        Assert.True(query.ToArray().All(i => i.Int >= 5));
     }
 
     [Fact]
@@ -1139,7 +1120,7 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var query = _realm.All<ObjectWithObjectProperties>().Filter($"{nameof(ObjectWithObjectProperties.StandaloneObject)} = $0", targetObj);
-        Assert.That(query.Count(), Is.EqualTo(5));
+        Assert.Equal(5, query.Count());
 
         _realm.Write(() =>
         {
@@ -1293,7 +1274,7 @@ public class CollectionTests : RealmInstanceTest
 
         var matches = _realm.All<AllTypesObject>().Filter($"{data.PropertyName} = $0", data.MatchingValue);
         var foundVal = propInfo.GetValue(matches.Single());
-        Assert.That(boxedMatch, Is.EqualTo(foundVal));
+        Assert.Equal(foundVal, boxedMatch);
     }
 
     [Theory]
@@ -1312,12 +1293,12 @@ public class CollectionTests : RealmInstanceTest
         var matches = _realm.All<AllTypesObject>().Filter($"{data.PropertyName} = $0", data.ValueToQueryFor);
         if (data.ExpectedMatch)
         {
-            Assert.That(1, Is.EqualTo(matches.Count()));
-            Assert.That(boxedMatch, Is.EqualTo(propInfo.GetValue(matches.Single())));
+            Assert.Equal(matches.Count(), 1);
+            Assert.Equal(propInfo.GetValue(matches.Single()), boxedMatch);
         }
         else
         {
-            Assert.That(0, Is.EqualTo(matches.Count()));
+            Assert.Equal(matches.Count(), 0);
         }
     }
 
@@ -1347,7 +1328,7 @@ public class CollectionTests : RealmInstanceTest
 
         var matches = _realm.All<ObjectWithEmbeddedProperties>().Filter("AllTypesObject = $0", embeddedAllTypesMatch);
         var foundObj = propInfoEmbeddedAllTypes.GetValue(matches.Single().AllTypesObject);
-        Assert.That(boxedMatch, Is.EqualTo(foundObj));
+        Assert.Equal(foundObj, boxedMatch);
     }
 
     [Theory]
@@ -1364,9 +1345,11 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var ex = Assert.Throws<ArgumentException>(() => _realm.All<AllTypesObject>().Filter($"{data.PropertyName} = $0", data.NonMatchingValue))!;
-        Assert.That(ex.Message, Does.Contain($"Cannot compare argument")
-            .Or.Contain("Unsupported comparison")
-            .Or.Contain("Cannot convert"));
+        Assert.True(
+            ex.Message.Contains("Cannot compare argument", StringComparison.Ordinal)
+                || ex.Message.Contains("Unsupported comparison", StringComparison.Ordinal)
+                || ex.Message.Contains("Cannot convert", StringComparison.Ordinal),
+            $"Unexpected message: {ex.Message}");
     }
 
     [Fact]
@@ -1397,7 +1380,7 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var matches = queryList ? _realm.All<Owner>().Filter("ANY ListOfDogs.Name == $0", dog1.Name) : _realm.All<Owner>().Filter("TopDog == $0", dog1);
-        Assert.That(matches.Single(), Is.EqualTo(marioOwner));
+        Assert.Equal(marioOwner, matches.Single());
     }
 
     [Fact]
@@ -1423,7 +1406,7 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var matches = _realm.All<AllTypesObject>().Filter("NullableInt32Property = $0", (int?)null);
-        Assert.That(nullableObjMatch, Is.EqualTo(matches.Single()));
+        Assert.Equal(matches.Single(), nullableObjMatch);
 
         QueryArgument[] argumentsArray = null!;
         Assert.Throws<ArgumentNullException>(() => _realm.All<Dog>().Filter("Name = $0", argumentsArray));
@@ -1441,7 +1424,7 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var matches = _realm.All<AllTypesObject>().Filter("Int32Property == $0 && SingleProperty == $1 && CharProperty == $2 && RequiredStringProperty == $3", 9, 21.0f, 'p', "hello pp");
-        Assert.That(matchingObj, Is.EqualTo(matches.Single()));
+        Assert.Equal(matches.Single(), matchingObj);
     }
 
     [Fact]
@@ -1473,8 +1456,8 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var owners = _realm.All<Owner>().Filter("ListOfDogs.Vaccinated == true");
-        Assert.That(owners.Count(), Is.EqualTo(4));
-        Assert.That(owners.ToArray().All(o => o.ListOfDogs.Any(d => d.Vaccinated)));
+        Assert.Equal(4, owners.Count());
+        Assert.True(owners.ToArray().All(o => o.ListOfDogs.Any(d => d.Vaccinated)));
     }
 
     [Fact]
@@ -1504,8 +1487,8 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var dogs = _realm.All<Dog>().Filter("Owners.Name == 'Person 0'");
-        Assert.That(dogs.Count(), Is.EqualTo(4));
-        Assert.That(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
+        Assert.Equal(4, dogs.Count());
+        Assert.True(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
     }
 
     [Fact]
@@ -1535,8 +1518,8 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var dogs = _realm.All<Dog>().Filter("@links.Owner.ListOfDogs.Name == 'Person 0'");
-        Assert.That(dogs.Count(), Is.EqualTo(4));
-        Assert.That(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
+        Assert.Equal(4, dogs.Count());
+        Assert.True(dogs.ToArray().All(d => d.Owners.Any(o => o.Name == "Person 0")));
     }
 
     [Fact]
@@ -1545,8 +1528,8 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects();
 
         var objects = _realm.All<A>().Filter("B.C.Int < 5");
-        Assert.That(objects.Count(), Is.EqualTo(5));
-        Assert.That(objects.ToArray().All(o => o.B!.C!.Int < 5));
+        Assert.Equal(5, objects.Count());
+        Assert.True(objects.ToArray().All(o => o.B!.C!.Int < 5));
     }
 
     [Fact]
@@ -1555,33 +1538,33 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects(3, 4, 5, 6, 7);
 
         var objects = _realm.All<A>().Filter("B.C.Int < 5");
-        Assert.That(objects.Count(), Is.EqualTo(2));
+        Assert.Equal(2, objects.Count());
 
         var notificationsCount = 0;
 
         using (var token = objects.SubscribeForNotifications(CallbackHandler))
         {
             PopulateAObjects(2);
-            Assert.That(notificationsCount, Is.EqualTo(1));
+            Assert.Equal(1, notificationsCount);
 
             PopulateAObjects(8);
-            Assert.That(notificationsCount, Is.EqualTo(1));
+            Assert.Equal(1, notificationsCount);
 
             PopulateAObjects(1);
-            Assert.That(notificationsCount, Is.EqualTo(2));
+            Assert.Equal(2, notificationsCount);
 
             PopulateAObjects(9);
-            Assert.That(notificationsCount, Is.EqualTo(2));
+            Assert.Equal(2, notificationsCount);
         }
 
-        Assert.That(objects.Count(), Is.EqualTo(4));
+        Assert.Equal(4, objects.Count());
 
         void CallbackHandler(IRealmCollection<A> sender, ChangeSet? changes)
         {
             if (changes != null)
             {
                 notificationsCount++;
-                Assert.That(changes.InsertedIndices.Length, Is.EqualTo(1));
+                Assert.Equal(1, changes.InsertedIndices.Length);
             }
         }
     }
@@ -1592,11 +1575,11 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects();
 
         var objects = _realm.All<A>().Filter("B.C.Int < 6");
-        Assert.That(objects.Count(), Is.EqualTo(6));
+        Assert.Equal(6, objects.Count());
 
         objects = objects.Where(a => a.Value);
-        Assert.That(objects.Count(), Is.EqualTo(3));
-        Assert.That(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
+        Assert.Equal(3, objects.Count());
+        Assert.True(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
     }
 
     [Fact]
@@ -1605,11 +1588,11 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects();
 
         var objects = _realm.All<A>().Where(o => o.Value);
-        Assert.That(objects.Count(), Is.EqualTo(5));
+        Assert.Equal(5, objects.Count());
 
         objects = objects.Filter("B.C.Int < 6");
-        Assert.That(objects.Count(), Is.EqualTo(3));
-        Assert.That(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
+        Assert.Equal(3, objects.Count());
+        Assert.True(objects.ToArray().All(o => o.Value && o.B!.C!.Int < 6));
     }
 
     [Fact]
@@ -1622,9 +1605,9 @@ public class CollectionTests : RealmInstanceTest
         for (var i = 0; i < 10; i++)
         {
             var obj = objects[i]!;
-            Assert.That(obj.Value, Is.EqualTo(i >= 5));
+            Assert.Equal(i >= 5, obj.Value);
 
-            Assert.That(obj.B!.C!.Int, Is.EqualTo(expectedOrder[i]));
+            Assert.Equal(expectedOrder[i], obj.B!.C!.Int);
         }
     }
 
@@ -1634,9 +1617,9 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects();
         var objects = _realm.All<A>().Filter("TRUEPREDICATE SORT(Value ASC) DISTINCT(Value)").AsRealmCollection();
 
-        Assert.That(objects.Count, Is.EqualTo(2));
-        Assert.That(objects[0]!.Value, Is.False);
-        Assert.That(objects[1]!.Value, Is.True);
+        Assert.Equal(2, objects.Count);
+        Assert.False(objects[0]!.Value);
+        Assert.True(objects[1]!.Value);
     }
 
     [Fact]
@@ -1645,17 +1628,15 @@ public class CollectionTests : RealmInstanceTest
         PopulateAObjects();
         var objects = _realm.All<A>().Filter("TRUEPREDICATE SORT(Value ASC) Limit(1)");
 
-        Assert.That(objects.Count(), Is.EqualTo(1));
-        Assert.That(objects.AsRealmCollection().Count, Is.EqualTo(1));
-        Assert.That(objects.Single().Value, Is.False);
+        Assert.Equal(1, objects.Count());
+        Assert.Equal(1, objects.AsRealmCollection().Count);
+        Assert.False(objects.Single().Value);
     }
 
     [Fact]
     public void Results_GetFiltered_WhenPredicateIsInvalid_Throws()
     {
-        Assert.That(
-            () => _realm.All<A>().Filter("Foo == 5"),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("'A' has no property 'Foo'"));
+        Assert.Contains("'A' has no property 'Foo'", Assert.Throws<ArgumentException>(() => _realm.All<A>().Filter("Foo == 5")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1675,7 +1656,7 @@ public class CollectionTests : RealmInstanceTest
             otherRealm.Add(otherRealmDog);
         });
 
-        Assert.That(() => owner.ListOfDogs.IndexOf(otherRealmDog), Throws.InstanceOf<RealmObjectManagedByAnotherRealmException>());
+        Assert.ThrowsAny<RealmObjectManagedByAnotherRealmException>(() => owner.ListOfDogs.IndexOf(otherRealmDog));
     }
 
     [Fact]
@@ -1696,23 +1677,23 @@ public class CollectionTests : RealmInstanceTest
             _realm.Add(obj);
         });
 
-        Assert.That(obj.IsManaged);
+        Assert.True(obj.IsManaged);
 
         var frozenDogs = Freeze(obj.ListOfDogs);
 
-        Assert.That(obj.IsManaged);
-        Assert.That(obj.IsValid);
-        Assert.That(obj.IsFrozen, Is.False);
-        Assert.That(obj.ListOfDogs.AsRealmCollection().IsFrozen, Is.False);
-        Assert.That(obj.Realm!.IsFrozen, Is.False);
+        Assert.True(obj.IsManaged);
+        Assert.True(obj.IsValid);
+        Assert.False(obj.IsFrozen);
+        Assert.False(obj.ListOfDogs.AsRealmCollection().IsFrozen);
+        Assert.False(obj.Realm!.IsFrozen);
 
-        Assert.That(frozenDogs.AsRealmCollection().IsFrozen);
-        Assert.That(frozenDogs.AsRealmCollection().IsValid);
-        Assert.That(frozenDogs.AsRealmCollection().Realm.IsFrozen);
-        Assert.That(frozenDogs[0].IsFrozen);
-        Assert.That(frozenDogs[0].IsValid);
-        Assert.That(frozenDogs[1].IsFrozen);
-        Assert.That(frozenDogs[1].IsValid);
+        Assert.True(frozenDogs.AsRealmCollection().IsFrozen);
+        Assert.True(frozenDogs.AsRealmCollection().IsValid);
+        Assert.True(frozenDogs.AsRealmCollection().Realm.IsFrozen);
+        Assert.True(frozenDogs[0].IsFrozen);
+        Assert.True(frozenDogs[0].IsValid);
+        Assert.True(frozenDogs[1].IsFrozen);
+        Assert.True(frozenDogs[1].IsValid);
     }
 
     [Fact]
@@ -1750,16 +1731,16 @@ public class CollectionTests : RealmInstanceTest
         var query = _realm.All<Dog>().Where(d => d.Name!.StartsWith("B"));
         var frozenQuery = Freeze(query);
 
-        Assert.That(query.AsRealmCollection().IsValid);
-        Assert.That(query.AsRealmCollection().IsFrozen, Is.False);
+        Assert.True(query.AsRealmCollection().IsValid);
+        Assert.False(query.AsRealmCollection().IsFrozen);
 
-        Assert.That(frozenQuery.AsRealmCollection().IsFrozen);
-        Assert.That(frozenQuery.AsRealmCollection().IsValid);
-        Assert.That(frozenQuery.AsRealmCollection().Realm.IsFrozen);
-        Assert.That(frozenQuery.First().IsFrozen);
-        Assert.That(frozenQuery.First().IsValid);
-        Assert.That(frozenQuery.Last().IsFrozen);
-        Assert.That(frozenQuery.Last().IsValid);
+        Assert.True(frozenQuery.AsRealmCollection().IsFrozen);
+        Assert.True(frozenQuery.AsRealmCollection().IsValid);
+        Assert.True(frozenQuery.AsRealmCollection().Realm.IsFrozen);
+        Assert.True(frozenQuery.First().IsFrozen);
+        Assert.True(frozenQuery.First().IsValid);
+        Assert.True(frozenQuery.Last().IsFrozen);
+        Assert.True(frozenQuery.Last().IsValid);
     }
 
     [Fact]
@@ -1787,14 +1768,14 @@ public class CollectionTests : RealmInstanceTest
     public void List_Freeze_WhenUnmanaged_Throws()
     {
         var list = new List<Owner>();
-        Assert.Throws<RealmException>(() => Freeze(list), "Unmanaged lists cannot be frozen.");
+        Assert.Throws<RealmException>(() => Freeze(list));
     }
 
     [Fact]
     public void Query_Freeze_WhenUnmanaged_Throws()
     {
         var query = new List<Owner>().AsQueryable();
-        Assert.Throws<RealmException>(() => Freeze(query), "Unmanaged queries cannot be frozen.");
+        Assert.Throws<RealmException>(() => Freeze(query));
     }
 
     [Fact]
@@ -1807,10 +1788,10 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var frozenList = Freeze(obj.ListOfDogs);
-        Assert.That(ReferenceEquals(frozenList, obj.ListOfDogs), Is.False);
+        Assert.False(ReferenceEquals(frozenList, obj.ListOfDogs));
 
         var deepFrozenList = Freeze(frozenList);
-        Assert.That(ReferenceEquals(frozenList, deepFrozenList));
+        Assert.True(ReferenceEquals(frozenList, deepFrozenList));
     }
 
     [Fact]
@@ -1824,10 +1805,10 @@ public class CollectionTests : RealmInstanceTest
         var query = _realm.All<Owner>();
 
         var frozenQuery = Freeze(query);
-        Assert.That(ReferenceEquals(frozenQuery, query), Is.False);
+        Assert.False(ReferenceEquals(frozenQuery, query));
 
         var deepFrozenQuery = Freeze(frozenQuery);
-        Assert.That(ReferenceEquals(frozenQuery, deepFrozenQuery));
+        Assert.True(ReferenceEquals(frozenQuery, deepFrozenQuery));
     }
 
     [Fact]
@@ -1849,7 +1830,7 @@ public class CollectionTests : RealmInstanceTest
 
         var frozenList = Freeze(obj.ListOfDogs);
 
-        Assert.That(frozenList.Count, Is.EqualTo(2));
+        Assert.Equal(2, frozenList.Count);
 
         _realm.Write(() =>
         {
@@ -1857,9 +1838,9 @@ public class CollectionTests : RealmInstanceTest
             obj.ListOfDogs.Insert(1, new Dog());
         });
 
-        Assert.That(frozenList.Count, Is.EqualTo(2));
-        Assert.That(frozenList[0].Name, Is.EqualTo("Rex"));
-        Assert.That(frozenList[1].Name, Is.EqualTo("Luthor"));
+        Assert.Equal(2, frozenList.Count);
+        Assert.Equal("Rex", frozenList[0].Name);
+        Assert.Equal("Luthor", frozenList[1].Name);
     }
 
     [Fact]
@@ -1873,10 +1854,10 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var frozenQuery = Freeze(_realm.All<Dog>().OrderBy(d => d.Name));
-        Assert.That(frozenQuery.Count(), Is.EqualTo(3));
-        Assert.That(frozenQuery.ElementAt(0).Name, Is.EqualTo("A"));
-        Assert.That(frozenQuery.ElementAt(1).Name, Is.EqualTo("C"));
-        Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
+        Assert.Equal(3, frozenQuery.Count());
+        Assert.Equal("A", frozenQuery.ElementAt(0).Name);
+        Assert.Equal("C", frozenQuery.ElementAt(1).Name);
+        Assert.Equal("E", frozenQuery.ElementAt(2).Name);
 
         _realm.Write(() =>
         {
@@ -1884,10 +1865,10 @@ public class CollectionTests : RealmInstanceTest
             _realm.Add(new Dog { Name = "B" });
         });
 
-        Assert.That(frozenQuery.Count(), Is.EqualTo(3));
-        Assert.That(frozenQuery.ElementAt(0).Name, Is.EqualTo("A"));
-        Assert.That(frozenQuery.ElementAt(1).Name, Is.EqualTo("C"));
-        Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
+        Assert.Equal(3, frozenQuery.Count());
+        Assert.Equal("A", frozenQuery.ElementAt(0).Name);
+        Assert.Equal("C", frozenQuery.ElementAt(1).Name);
+        Assert.Equal("E", frozenQuery.ElementAt(2).Name);
     }
 
     [Fact]
@@ -1901,10 +1882,10 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var frozenQuery = Freeze(_realm.All<Dog>().Filter("TRUEPREDICATE SORT(Name ASC)"));
-        Assert.That(frozenQuery.Count(), Is.EqualTo(3));
-        Assert.That(frozenQuery.ElementAt(0).Name, Is.EqualTo("A"));
-        Assert.That(frozenQuery.ElementAt(1).Name, Is.EqualTo("C"));
-        Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
+        Assert.Equal(3, frozenQuery.Count());
+        Assert.Equal("A", frozenQuery.ElementAt(0).Name);
+        Assert.Equal("C", frozenQuery.ElementAt(1).Name);
+        Assert.Equal("E", frozenQuery.ElementAt(2).Name);
 
         _realm.Write(() =>
         {
@@ -1912,10 +1893,10 @@ public class CollectionTests : RealmInstanceTest
             _realm.Add(new Dog { Name = "B" });
         });
 
-        Assert.That(frozenQuery.Count(), Is.EqualTo(3));
-        Assert.That(frozenQuery.ElementAt(0).Name, Is.EqualTo("A"));
-        Assert.That(frozenQuery.ElementAt(1).Name, Is.EqualTo("C"));
-        Assert.That(frozenQuery.ElementAt(2).Name, Is.EqualTo("E"));
+        Assert.Equal(3, frozenQuery.Count());
+        Assert.Equal("A", frozenQuery.ElementAt(0).Name);
+        Assert.Equal("C", frozenQuery.ElementAt(1).Name);
+        Assert.Equal("E", frozenQuery.ElementAt(2).Name);
     }
 
     [Fact]
@@ -1929,15 +1910,15 @@ public class CollectionTests : RealmInstanceTest
         });
 
         var frozenQuery = Freeze(_realm.All<Dog>().Where(d => d.Name!.StartsWith("R")));
-        Assert.That(frozenQuery.Count(), Is.EqualTo(2));
+        Assert.Equal(2, frozenQuery.Count());
 
         _realm.Write(() =>
         {
             _realm.Add(new Dog { Name = "Randy" });
         });
 
-        Assert.That(frozenQuery.Count(), Is.EqualTo(2));
-        Assert.That(frozenQuery.ToArray().FirstOrDefault(d => d.Name == "Randy"), Is.Null);
+        Assert.Equal(2, frozenQuery.Count());
+        Assert.Null(frozenQuery.ToArray().FirstOrDefault(d => d.Name == "Randy"));
     }
 
     [Fact]
@@ -1958,8 +1939,8 @@ public class CollectionTests : RealmInstanceTest
             obj1.EmbeddedObjectList.Add(embeddedItem);
         });
 
-        Assert.That(() => realm2.Write(() => obj2.ObjectList.Add(item)), Throws.TypeOf<RealmException>().And.Message.Contains("object that is already in another realm"));
-        Assert.That(() => realm2.Write(() => obj2.EmbeddedObjectList.Add(embeddedItem)), Throws.TypeOf<RealmException>().And.Message.Contains("embedded object that is already managed"));
+        Assert.Contains("object that is already in another realm", Assert.Throws<RealmException>(() => realm2.Write(() => obj2.ObjectList.Add(item))).Message, StringComparison.Ordinal);
+        Assert.Contains("embedded object that is already managed", Assert.Throws<RealmException>(() => realm2.Write(() => obj2.EmbeddedObjectList.Add(embeddedItem))).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1985,8 +1966,8 @@ public class CollectionTests : RealmInstanceTest
         {
             var objects = _realm.All<RemappedTypeObject>().Filter($"{columnName} > 0");
 
-            Assert.That(objects.Count(), Is.EqualTo(1));
-            Assert.That(objects.Single().StringValue, Is.EqualTo("cde"));
+            Assert.Equal(1, objects.Count());
+            Assert.Equal("cde", objects.Single().StringValue);
         }
     }
 
@@ -2009,8 +1990,8 @@ public class CollectionTests : RealmInstanceTest
         {
             var objects = list.Filter($"{columnName} = $0", list[0].Id);
 
-            Assert.That(objects.Count(), Is.EqualTo(1));
-            Assert.That(objects.Single().Int, Is.EqualTo(list[0].Int));
+            Assert.Equal(1, objects.Count());
+            Assert.Equal(list[0].Int, objects.Single().Int);
         }
     }
 
@@ -2034,8 +2015,8 @@ public class CollectionTests : RealmInstanceTest
             var toMatch = set.First();
             var objects = set.Filter($"{columnName} = $0", toMatch.Id);
 
-            Assert.That(objects.Count(), Is.EqualTo(1));
-            Assert.That(objects.Single().Int, Is.EqualTo(toMatch.Int));
+            Assert.Equal(1, objects.Count());
+            Assert.Equal(toMatch.Int, objects.Single().Int);
         }
     }
 
@@ -2058,8 +2039,8 @@ public class CollectionTests : RealmInstanceTest
         {
             var objects = dict.Filter($"{columnName} = $0", dict["a"]!.Id);
 
-            Assert.That(objects.Count(), Is.EqualTo(1));
-            Assert.That(objects.Single()!.Int, Is.EqualTo(dict["a"]!.Int));
+            Assert.Equal(1, objects.Count());
+            Assert.Equal(dict["a"]!.Int, objects.Single()!.Int);
         }
     }
 
@@ -2093,10 +2074,10 @@ public class CollectionTests : RealmInstanceTest
         PopulateFtsData();
 
         var summaryMatches = _realm.All<ObjectWithFtsIndex>().Filter($"{nameof(ObjectWithFtsIndex.Summary)} TEXT $0", testData.Query).ToArray().Select(o => o.Title);
-        Assert.That(summaryMatches, Is.EquivalentTo(testData.ExpectedResults));
+        AssertEx.Equivalent(testData.ExpectedResults, summaryMatches);
 
         var nullableSummaryMatches = _realm.All<ObjectWithFtsIndex>().Filter($"{nameof(ObjectWithFtsIndex.NullableSummary)} TEXT $0", testData.Query).ToArray().Select(o => o.Title);
-        Assert.That(nullableSummaryMatches, Is.EquivalentTo(testData.ExpectedResults));
+        AssertEx.Equivalent(testData.ExpectedResults, nullableSummaryMatches);
     }
 
     [Theory]
@@ -2106,10 +2087,10 @@ public class CollectionTests : RealmInstanceTest
         PopulateFtsData();
 
         var summaryMatches = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.Summary, testData.Query)).ToArray().Select(o => o.Title);
-        Assert.That(summaryMatches, Is.EquivalentTo(testData.ExpectedResults));
+        AssertEx.Equivalent(testData.ExpectedResults, summaryMatches);
 
         var nullableSummaryMatches = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.NullableSummary, testData.Query)).ToArray().Select(o => o.Title);
-        Assert.That(nullableSummaryMatches, Is.EquivalentTo(testData.ExpectedResults));
+        AssertEx.Equivalent(testData.ExpectedResults, nullableSummaryMatches);
     }
 
     [Fact]
@@ -2123,139 +2104,139 @@ public class CollectionTests : RealmInstanceTest
     public void Fts_OnNonIndexedProperty_Throws()
     {
         var ex = Assert.Throws<RealmException>(() => _ = _realm.All<ObjectWithFtsIndex>().Where(o => QueryMethods.FullTextSearch(o.Title, "value")).ToArray());
-        Assert.That(ex!.Message, Does.Contain("Column has no fulltext index"));
+        Assert.Contains("Column has no fulltext index", ex!.Message, StringComparison.Ordinal);
 
         ex = Assert.Throws<RealmException>(() => _ = _realm.All<ObjectWithFtsIndex>().Filter($"{nameof(ObjectWithFtsIndex.Title)} TEXT $0", "value").ToArray());
-        Assert.That(ex!.Message, Does.Contain("Column has no fulltext index"));
+        Assert.Contains("Column has no fulltext index", ex!.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void QueryArgument_ToString()
     {
         QueryArgument charArg = 'A';
-        Assert.That(charArg.ToString(), Is.EqualTo(((int)'A').ToString()));
+        Assert.Equal(((int)'A').ToString(), charArg.ToString());
 
         QueryArgument boolArg = true;
-        Assert.That(boolArg.ToString(), Is.EqualTo("True"));
+        Assert.Equal("True", boolArg.ToString());
 
         QueryArgument byteArg = (byte)5;
-        Assert.That(byteArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", byteArg.ToString());
 
         QueryArgument shortArg = (short)10;
-        Assert.That(shortArg.ToString(), Is.EqualTo("10"));
+        Assert.Equal("10", shortArg.ToString());
 
         QueryArgument intArg = -20;
-        Assert.That(intArg.ToString(), Is.EqualTo("-20"));
+        Assert.Equal("-20", intArg.ToString());
 
         QueryArgument longArg = 9999999999999999;
-        Assert.That(longArg.ToString(), Is.EqualTo("9999999999999999"));
+        Assert.Equal("9999999999999999", longArg.ToString());
 
         QueryArgument floatArg = 1.234f;
-        Assert.That(floatArg.ToString(), Is.EqualTo(1.234f.ToString()));
+        Assert.Equal(1.234f.ToString(), floatArg.ToString());
 
         QueryArgument doubleArg = 4.5;
-        Assert.That(doubleArg.ToString(), Is.EqualTo(4.5.ToString()));
+        Assert.Equal(4.5.ToString(), doubleArg.ToString());
 
         var date = new DateTimeOffset(2023, 10, 5, 2, 3, 4, TimeSpan.Zero);
         QueryArgument dateArg = date;
-        Assert.That(dateArg.ToString(), Is.EqualTo(date.ToString()));
+        Assert.Equal(date.ToString(), dateArg.ToString());
 
         QueryArgument decimalArg = 1.23456789123456789M;
-        Assert.That(decimalArg.ToString(), Is.EqualTo(1.23456789123456789M.ToString(CultureInfo.InvariantCulture)));
+        Assert.Equal(1.23456789123456789M.ToString(CultureInfo.InvariantCulture), decimalArg.ToString());
 
         QueryArgument decimal128Arg = (Decimal128)10.20M;
-        Assert.That(decimal128Arg.ToString(), Is.EqualTo(10.20M.ToString(CultureInfo.InvariantCulture)));
+        Assert.Equal(10.20M.ToString(CultureInfo.InvariantCulture), decimal128Arg.ToString());
 
         QueryArgument objectIdArg = new ObjectId("507f1f77bcf86cd799439011");
-        Assert.That(objectIdArg.ToString(), Is.EqualTo("507f1f77bcf86cd799439011"));
+        Assert.Equal("507f1f77bcf86cd799439011", objectIdArg.ToString());
 
         QueryArgument guidArg = new Guid("E30AB544-67B5-42E2-80F7-C2D2E8E01B22");
-        Assert.That(guidArg.ToString(), Is.EqualTo("e30ab544-67b5-42e2-80f7-c2d2e8e01b22"));
+        Assert.Equal("e30ab544-67b5-42e2-80f7-c2d2e8e01b22", guidArg.ToString());
 
         QueryArgument nullableCharArg = (char?)'A';
-        Assert.That(nullableCharArg.ToString(), Is.EqualTo(((int)'A').ToString()));
+        Assert.Equal(((int)'A').ToString(), nullableCharArg.ToString());
 
         QueryArgument nullableBoolArg = (bool?)true;
-        Assert.That(nullableBoolArg.ToString(), Is.EqualTo("True"));
+        Assert.Equal("True", nullableBoolArg.ToString());
 
         QueryArgument nullableByteArg = (byte?)5;
-        Assert.That(nullableByteArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", nullableByteArg.ToString());
 
         QueryArgument nullableShortArg = (short?)10;
-        Assert.That(nullableShortArg.ToString(), Is.EqualTo("10"));
+        Assert.Equal("10", nullableShortArg.ToString());
 
         QueryArgument nullableIntArg = (int?)-20;
-        Assert.That(nullableIntArg.ToString(), Is.EqualTo("-20"));
+        Assert.Equal("-20", nullableIntArg.ToString());
 
         QueryArgument nullableLongArg = (long?)9999999999999999;
-        Assert.That(nullableLongArg.ToString(), Is.EqualTo("9999999999999999"));
+        Assert.Equal("9999999999999999", nullableLongArg.ToString());
 
         QueryArgument nullableFloatArg = (float?)1.234f;
-        Assert.That(nullableFloatArg.ToString(), Is.EqualTo(1.234f.ToString()));
+        Assert.Equal(1.234f.ToString(), nullableFloatArg.ToString());
 
         QueryArgument nullableDoubleArg = (double?)4.5;
-        Assert.That(nullableDoubleArg.ToString(), Is.EqualTo(4.5.ToString()));
+        Assert.Equal(4.5.ToString(), nullableDoubleArg.ToString());
 
         QueryArgument nullableDateArg = (DateTimeOffset?)date;
-        Assert.That(nullableDateArg.ToString(), Is.EqualTo(date.ToString()));
+        Assert.Equal(date.ToString(), nullableDateArg.ToString());
 
         QueryArgument nullableDecimalArg = (decimal?)1.23456789123456789M;
-        Assert.That(nullableDecimalArg.ToString(), Is.EqualTo(1.23456789123456789M.ToString(CultureInfo.InvariantCulture)));
+        Assert.Equal(1.23456789123456789M.ToString(CultureInfo.InvariantCulture), nullableDecimalArg.ToString());
 
         QueryArgument nullableDecimal128Arg = (Decimal128?)10.20M;
-        Assert.That(nullableDecimal128Arg.ToString(), Is.EqualTo(10.20M.ToString(CultureInfo.InvariantCulture)));
+        Assert.Equal(10.20M.ToString(CultureInfo.InvariantCulture), nullableDecimal128Arg.ToString());
 
         QueryArgument nullableObjectIdArg = (ObjectId?)new ObjectId("507f1f77bcf86cd799439011");
-        Assert.That(nullableObjectIdArg.ToString(), Is.EqualTo("507f1f77bcf86cd799439011"));
+        Assert.Equal("507f1f77bcf86cd799439011", nullableObjectIdArg.ToString());
 
         QueryArgument nullableGuidArg = (Guid?)new Guid("E30AB544-67B5-42E2-80F7-C2D2E8E01B22");
-        Assert.That(nullableGuidArg.ToString(), Is.EqualTo("e30ab544-67b5-42e2-80f7-c2d2e8e01b22"));
+        Assert.Equal("e30ab544-67b5-42e2-80f7-c2d2e8e01b22", nullableGuidArg.ToString());
 
         RealmInteger<byte> byteInteger = 5;
         QueryArgument byteIntegerArg = byteInteger;
-        Assert.That(byteIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", byteIntegerArg.ToString());
 
         QueryArgument nullableByteIntegerArg = (RealmInteger<byte>?)byteInteger;
-        Assert.That(nullableByteIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", nullableByteIntegerArg.ToString());
 
         RealmInteger<short> shortInteger = 5;
         QueryArgument shortIntegerArg = shortInteger;
-        Assert.That(shortIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", shortIntegerArg.ToString());
 
         QueryArgument nullableShortIntegerArg = (RealmInteger<short>?)shortInteger;
-        Assert.That(nullableShortIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", nullableShortIntegerArg.ToString());
 
         RealmInteger<int> intInteger = 5;
         QueryArgument intIntegerArg = intInteger;
-        Assert.That(intIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", intIntegerArg.ToString());
 
         QueryArgument nullableIntIntegerArg = (RealmInteger<int>?)intInteger;
-        Assert.That(nullableIntIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", nullableIntIntegerArg.ToString());
 
         RealmInteger<long> longInteger = 5;
         QueryArgument longIntegerArg = longInteger;
-        Assert.That(longIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", longIntegerArg.ToString());
 
         QueryArgument nullableLongIntegerArg = (RealmInteger<long>?)longInteger;
-        Assert.That(nullableLongIntegerArg.ToString(), Is.EqualTo("5"));
+        Assert.Equal("5", nullableLongIntegerArg.ToString());
 
         QueryArgument stringArg = "abc";
-        Assert.That(stringArg.ToString(), Is.EqualTo("abc"));
+        Assert.Equal("abc", stringArg.ToString());
 
         QueryArgument byteArrayArg = new byte[] { 1, 2, 3 };
-        Assert.That(byteArrayArg.ToString(), Is.EqualTo("System.Byte[]"));
+        Assert.Equal("System.Byte[]", byteArrayArg.ToString());
 
         QueryArgument objArg = (RealmObjectBase?)null;
-        Assert.That(objArg.ToString(), Is.EqualTo("<null>"));
+        Assert.Equal("<null>", objArg.ToString());
 
-        Assert.That(stringArg.ToNative().Value.ToString(), Does.Contain("primitive String"));
+        Assert.Contains("primitive String", stringArg.ToNative().Value.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
     public void RealmResults_ICollection_UnsupportedAPI()
     {
         var results = (ICollection<Person>)_realm.All<Person>();
-        Assert.That(results.IsReadOnly);
+        Assert.True(results.IsReadOnly);
 
         Assert.Throws<NotSupportedException>(() => results.Add(new Person()));
         Assert.Throws<NotSupportedException>(() => results.Remove(null!));
@@ -2299,7 +2280,7 @@ public class CollectionTests : RealmInstanceTest
             count++;
         }
 
-        Assert.That(count, Is.EqualTo(10));
+        Assert.Equal(10, count);
     }
 
     private ContainerObject GetPopulatedManagedContainerObject()

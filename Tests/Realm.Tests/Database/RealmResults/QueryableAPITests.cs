@@ -37,8 +37,8 @@ public class QueryableAPITests : PeopleTestsBase
         var filterExpression = Expression.Call(typeof(Queryable), "Where", new Type[] { query.ElementType }, query.Expression, whereClause);
         var result = query.Provider.CreateQuery<Person>(filterExpression).ToArray();
 
-        Assert.That(result.Length, Is.EqualTo(2));
-        Assert.That(result.All(r => r.IsInteresting), "All items in the result are interesting");
+        Assert.Equal(2, result.Length);
+        Assert.True(result.All(r => r.IsInteresting), "All items in the result are interesting");
     }
 
     [Fact]
@@ -55,11 +55,11 @@ public class QueryableAPITests : PeopleTestsBase
         var count = 0;
         foreach (Person? person in result)
         {
-            Assert.That(person!.IsInteresting, "Person is interesting");
+            Assert.True(person!.IsInteresting, "Person is interesting");
             count++;
         }
 
-        Assert.That(count, Is.EqualTo(2));
+        Assert.Equal(2, count);
     }
 
     [Fact]
@@ -73,8 +73,8 @@ public class QueryableAPITests : PeopleTestsBase
         var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
         var result = query.Provider.Execute<Person>(filterExpression);
 
-        Assert.That(result, Is.Not.Null);
-        Assert.That(result.IsInteresting);
+        Assert.NotNull(result);
+        Assert.True(result.IsInteresting);
     }
 
     [Fact]
@@ -88,9 +88,9 @@ public class QueryableAPITests : PeopleTestsBase
         var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
         var result = query.Provider.Execute(filterExpression);
 
-        Assert.That(result, Is.Not.Null);
-        Assert.That(result, Is.TypeOf<Person>());
-        Assert.That(((Person)result!).IsInteresting);
+        Assert.NotNull(result);
+        Assert.IsType<Person>(result);
+        Assert.True(((Person)result!).IsInteresting);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class QueryableAPITests : PeopleTestsBase
         var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
         var result = query.Provider.Execute<Person>(filterExpression);
 
-        Assert.That(result, Is.Null);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -118,6 +118,6 @@ public class QueryableAPITests : PeopleTestsBase
         var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
         var result = query.Provider.Execute(filterExpression);
 
-        Assert.That(result, Is.Null);
+        Assert.Null(result);
     }
 }

@@ -22,7 +22,6 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
-using NUnit.Framework.Constraints;
 using Realms.Exceptions;
 using Xunit;
 
@@ -1043,13 +1042,13 @@ public class RealmDictionaryTests : RealmInstanceTest
         });
 
         var equals = _realm.All<DictionariesObject>().Filter($"{nameof(StringDictionary)}.@keys == 'a'");
-        Assert.That(equals, Is.EquivalentTo(new[] { first }));
+        AssertEx.Equivalent(new[] { first }, equals);
 
         var valueContains = _realm.All<DictionariesObject>().Filter($"{nameof(StringDictionary)}.@values contains 'd'");
-        Assert.That(valueContains, Is.EquivalentTo(new[] { first, second }));
+        AssertEx.Equivalent(new[] { first, second }, valueContains);
 
         var startsWith = _realm.All<DictionariesObject>().Filter($"{nameof(StringDictionary)}.@keys beginswith 'f'");
-        Assert.That(startsWith, Is.Empty);
+        Assert.Empty(startsWith);
     }
 
     [Theory]
@@ -1063,14 +1062,14 @@ public class RealmDictionaryTests : RealmInstanceTest
         _realm.Write(() =>
         {
             var dict = _realm.Add(new DictionariesObject()).StringDictionary;
-            Assert.That(() => dict[key] = "abc", Throws.TypeOf<NotSupportedException>().And.Message.Contains(expectedErrorFragment));
-            Assert.That(() => dict.Add(key, "abc"), Throws.TypeOf<NotSupportedException>().And.Message.Contains(expectedErrorFragment));
-            Assert.That(() => dict.Add(new KeyValuePair<string, string>(key, "abc")), Throws.TypeOf<NotSupportedException>().And.Message.Contains(expectedErrorFragment));
+            Assert.Contains(expectedErrorFragment, Assert.Throws<NotSupportedException>(() => dict[key] = "abc").Message, StringComparison.Ordinal);
+            Assert.Contains(expectedErrorFragment, Assert.Throws<NotSupportedException>(() => dict.Add(key, "abc")).Message, StringComparison.Ordinal);
+            Assert.Contains(expectedErrorFragment, Assert.Throws<NotSupportedException>(() => dict.Add(new KeyValuePair<string, string>(key, "abc"))).Message, StringComparison.Ordinal);
 
             var unmanaged = new DictionariesObject();
             unmanaged.StringDictionary[key] = "foo-bar";
 
-            Assert.That(() => _realm.Add(unmanaged), Throws.TypeOf<NotSupportedException>().And.Message.Contains(expectedErrorFragment));
+            Assert.Contains(expectedErrorFragment, Assert.Throws<NotSupportedException>(() => _realm.Add(unmanaged)).Message, StringComparison.Ordinal);
         });
     }
 
@@ -1080,9 +1079,9 @@ public class RealmDictionaryTests : RealmInstanceTest
         _realm.Write(() =>
         {
             var dict = _realm.Add(new DictionariesObject()).StringDictionary;
-            Assert.That(() => dict[null!] = "abc", Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => dict.Add(null!, "abc"), Throws.TypeOf<ArgumentNullException>());
-            Assert.That(() => dict.Add(new KeyValuePair<string, string>(null!, "abc")), Throws.TypeOf<ArgumentNullException>());
+            Assert.Throws<ArgumentNullException>(() => dict[null!] = "abc");
+            Assert.Throws<ArgumentNullException>(() => dict.Add(null!, "abc"));
+            Assert.Throws<ArgumentNullException>(() => dict.Add(new KeyValuePair<string, string>(null!, "abc")));
         });
     }
 
@@ -1129,8 +1128,8 @@ public class RealmDictionaryTests : RealmInstanceTest
             obj1.EmbeddedObjectDictionary["foo"] = embeddedItem;
         });
 
-        Assert.That(() => realm2.Write(() => obj2.ObjectDictionary["foo"] = item), Throws.TypeOf<RealmException>().And.Message.Contains("object that is already in another realm"));
-        Assert.That(() => realm2.Write(() => obj2.EmbeddedObjectDictionary["foo"] = embeddedItem), Throws.TypeOf<RealmException>().And.Message.Contains("embedded object that is already managed"));
+        Assert.Contains("object that is already in another realm", Assert.Throws<RealmException>(() => realm2.Write(() => obj2.ObjectDictionary["foo"] = item)).Message, StringComparison.Ordinal);
+        Assert.Contains("embedded object that is already managed", Assert.Throws<RealmException>(() => realm2.Write(() => obj2.EmbeddedObjectDictionary["foo"] = embeddedItem)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1159,14 +1158,14 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             if (i >= 5)
             {
-                Assert.That(changeSets.Count, Is.EqualTo(i - 4));
+                Assert.Equal(i - 4, changeSets.Count);
 
                 var insertionSet = changeSets.Last();
-                Assert.That(insertionSet.InsertedIndices.Length, Is.EqualTo(1));
-                Assert.That(insertionSet.DeletedIndices, Is.Empty);
-                Assert.That(insertionSet.ModifiedIndices, Is.Empty);
+                Assert.Equal(1, insertionSet.InsertedIndices.Length);
+                Assert.Empty(insertionSet.DeletedIndices);
+                Assert.Empty(insertionSet.ModifiedIndices);
 
-                Assert.That(oldDogs.ElementAt(insertionSet.InsertedIndices[0])!.Age, Is.EqualTo(i));
+                Assert.Equal(i, oldDogs.ElementAt(insertionSet.InsertedIndices[0])!.Age);
             }
         }
 
@@ -1190,10 +1189,10 @@ public class RealmDictionaryTests : RealmInstanceTest
         _realm.Refresh();
 
         var changeSet = changeSets.Last();
-        Assert.That(changeSet.InsertedIndices.Length, Is.EqualTo(2));
-        Assert.That(changeSet.DeletedIndices.Length, Is.EqualTo(2));
-        Assert.That(changeSet.ModifiedIndices.Length, Is.EqualTo(1));
-        Assert.That(oldDogs.ElementAt(changeSet.NewModifiedIndices[0])!.Name, Is.EqualTo("foo"));
+        Assert.Equal(2, changeSet.InsertedIndices.Length);
+        Assert.Equal(2, changeSet.DeletedIndices.Length);
+        Assert.Equal(1, changeSet.ModifiedIndices.Length);
+        Assert.Equal("foo", oldDogs.ElementAt(changeSet.NewModifiedIndices[0])!.Name);
     }
 
     [Fact]
@@ -1201,9 +1200,7 @@ public class RealmDictionaryTests : RealmInstanceTest
     {
         var dict = new DictionariesObject().ObjectDictionary;
 
-        Assert.That(
-            () => dict.AsRealmQueryable(),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("dictionary must be an instance of RealmDictionary<IntPropertyObject>"));
+        Assert.Contains("dictionary must be an instance of RealmDictionary<IntPropertyObject>", Assert.Throws<ArgumentException>(() => dict.AsRealmQueryable()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1227,7 +1224,7 @@ public class RealmDictionaryTests : RealmInstanceTest
         for (var i = 0; i < 5; i++)
         {
             var dog = oldDogs.ElementAt(i)!;
-            Assert.That(dog.Age, Is.EqualTo(i + 5));
+            Assert.Equal(i + 5, dog.Age);
         }
     }
 
@@ -1250,8 +1247,8 @@ public class RealmDictionaryTests : RealmInstanceTest
             joe.DictOfDogs.Add("go", new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ToArray().Select(d => d!.Name), Is.EquivalentTo(new[] { "Fido", "Fifi" }));
+        Assert.Equal(2, fiDogs.Count());
+        AssertEx.Equivalent(new[] { "Fido", "Fifi" }, fiDogs.ToArray().Select(d => d!.Name));
     }
 
     [Fact]
@@ -1272,9 +1269,9 @@ public class RealmDictionaryTests : RealmInstanceTest
             joe.DictOfDogs.Add("go", new Dog { Name = "Bango" });
         });
 
-        Assert.That(fiDogs.Count(), Is.EqualTo(2));
-        Assert.That(fiDogs.ElementAt(0)!.Name, Is.EqualTo("Fifi"));
-        Assert.That(fiDogs.ElementAt(1)!.Name, Is.EqualTo("Fido"));
+        Assert.Equal(2, fiDogs.Count());
+        Assert.Equal("Fifi", fiDogs.ElementAt(0)!.Name);
+        Assert.Equal("Fido", fiDogs.ElementAt(1)!.Name);
     }
 
     [Fact]
@@ -1297,14 +1294,14 @@ public class RealmDictionaryTests : RealmInstanceTest
             joe.DictOfDogs.Add("go", new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Where(d => d!.Vaccinated).OrderBy(d => d!.Age);
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0)!.Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1)!.Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2)!.Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0)!.Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1)!.Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2)!.Name);
     }
 
     [Fact]
@@ -1327,14 +1324,14 @@ public class RealmDictionaryTests : RealmInstanceTest
             joe.DictOfDogs.Add("go", new Dog { Name = "Bango", Vaccinated = true, Age = 1 });
         });
 
-        Assert.That(rDogs.Count(), Is.EqualTo(4));
+        Assert.Equal(4, rDogs.Count());
 
         rDogs = rDogs.Filter("Vaccinated = true SORT(Age asc)");
 
-        Assert.That(rDogs.Count(), Is.EqualTo(3));
-        Assert.That(rDogs.ElementAt(0)!.Name, Is.EqualTo("Robert"));
-        Assert.That(rDogs.ElementAt(1)!.Name, Is.EqualTo("Rory"));
-        Assert.That(rDogs.ElementAt(2)!.Name, Is.EqualTo("Rick"));
+        Assert.Equal(3, rDogs.Count());
+        Assert.Equal("Robert", rDogs.ElementAt(0)!.Name);
+        Assert.Equal("Rory", rDogs.ElementAt(1)!.Name);
+        Assert.Equal("Rick", rDogs.ElementAt(2)!.Name);
     }
 
     [Fact]
@@ -1342,9 +1339,7 @@ public class RealmDictionaryTests : RealmInstanceTest
     {
         var dict = new Dictionary<string, Dog?>();
 
-        Assert.That(
-            () => dict.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("dictionary must be an instance of RealmDictionary<Dog>"));
+        Assert.Contains("dictionary must be an instance of RealmDictionary<Dog>", Assert.Throws<ArgumentException>(() => dict.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1355,9 +1350,7 @@ public class RealmDictionaryTests : RealmInstanceTest
             return _realm.Add(new Owner { Name = "Joe" });
         });
 
-        Assert.That(
-            () => joe.DictOfDogs.Filter(string.Empty),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Invalid predicate"));
+        Assert.Contains("Invalid predicate", Assert.Throws<ArgumentException>(() => joe.DictOfDogs.Filter(string.Empty)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1368,9 +1361,7 @@ public class RealmDictionaryTests : RealmInstanceTest
             return _realm.Add(new Owner { Name = "Joe" });
         });
 
-        Assert.That(
-            () => joe.DictOfDogs.Filter("Name = $0"),
-            Throws.TypeOf<ArgumentException>().And.Message.Contains("Request for argument at index 0 but no arguments are provided"));
+        Assert.Contains("Request for argument at index 0 but no arguments are provided", Assert.Throws<ArgumentException>(() => joe.DictOfDogs.Filter("Name = $0")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1412,25 +1403,22 @@ public class RealmDictionaryTests : RealmInstanceTest
         var owners = _realm.All<Owner>();
 
         var query = owners.Filter("DictOfDogs[SIZE] = $0", 0);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(anton.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(anton.Name, query.Single().Name);
 
         query = owners.Filter("DictOfDogs[SIZE] = $0", 3);
-        Assert.That(query.Count, Is.EqualTo(1));
-        Assert.That(query.Single().Name, Is.EqualTo(mark.Name));
+        Assert.Equal(1, query.Count());
+        Assert.Equal(mark.Name, query.Single().Name);
 
         query = owners.Filter("DictOfDogs[*].Name = $0", "Fluffy");
-        Assert.That(query.Count, Is.EqualTo(2));
-        Assert.That(query.ToArray().Select(p => p.Name).OrderBy(p => p), Is.EqualTo(new[] { joe.Name, mark.Name }));
+        Assert.Equal(2, query.Count());
+        Assert.Equal(new[] { joe.Name, mark.Name }, query.ToArray().Select(p => p.Name).OrderBy(p => p));
 
-        Assert.That(() => owners.Filter("DictOfDogs[FIRST].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[FIRST] not expected"));
+        Assert.Contains("[FIRST] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("DictOfDogs[FIRST].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
 
-        Assert.That(() => owners.Filter("DictOfDogs[LAST].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[LAST] not expected"));
+        Assert.Contains("[LAST] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("DictOfDogs[LAST].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
 
-        Assert.That(() => owners.Filter("DictOfDogs[2].Name = $0", "Fluffy"), Throws.TypeOf<ArgumentException>()
-            .And.Message.Contains("[2] not expected"));
+        Assert.Contains("[2] not expected", Assert.Throws<ArgumentException>(() => owners.Filter("DictOfDogs[2].Name = $0", "Fluffy")).Message, StringComparison.Ordinal);
     }
 
     private static void RunUnmanagedTests<T>(Func<DictionariesObject, IDictionary<string, T>> accessor, TestCaseData<T> testData)
@@ -1461,7 +1449,7 @@ public class RealmDictionaryTests : RealmInstanceTest
             });
 
             var managedDictionary = accessor(testObject);
-            Assert.That(dictionary, Is.Not.SameAs(managedDictionary));
+            Assert.NotSame(managedDictionary, dictionary);
 
             await RunTestsCore(testData, managedDictionary);
             await testData.AssertThreadSafeReference(managedDictionary);
@@ -1485,7 +1473,7 @@ public class RealmDictionaryTests : RealmInstanceTest
             });
 
             var managedDictionary = accessor(testObject);
-            Assert.That(dictionary, Is.Not.SameAs(managedDictionary));
+            Assert.NotSame(managedDictionary, dictionary);
 
             await testData.AssertNotifications_Realm(managedDictionary);
             await testData.AssertNotifications_CollectionChanged(managedDictionary);
@@ -1562,40 +1550,40 @@ public class RealmDictionaryTests : RealmInstanceTest
         {
             var reference = GetReferenceDictionary();
 
-            Assert.That(target.Count, Is.EqualTo(reference.Count));
-            Assert.That(target, IsEquivalentTo(reference));
+            Assert.Equal(reference.Count, target.Count);
+            AssertEquivalent(reference, target);
         }
 
         public void AssertContainsKey(IDictionary<string, T> target)
         {
             foreach (var (key, _) in InitialValues)
             {
-                Assert.That(target.ContainsKey(key));
+                Assert.True(target.ContainsKey(key));
             }
 
-            Assert.That(target.ContainsKey(Guid.NewGuid().ToString()), Is.False);
+            Assert.False(target.ContainsKey(Guid.NewGuid().ToString()));
         }
 
         public void AssertAccessor(IDictionary<string, T> target)
         {
             foreach (var (key, value) in InitialValues)
             {
-                Assert.That(target[key], IsEqualTo(value));
+                AssertEqual(value, target[key]);
             }
 
             T val;
             var missingKey = Guid.NewGuid().ToString();
-            Assert.Throws<KeyNotFoundException>(() => val = target[missingKey], $"The given key '{missingKey}' was not present in the dictionary.");
+            Assert.Throws<KeyNotFoundException>(() => val = target[missingKey]);
         }
 
         public void AssertKeys(IDictionary<string, T> target)
         {
-            Assert.That(target.Keys, Is.EquivalentTo(InitialValues.Select(x => x.Key)));
+            AssertEx.Equivalent(InitialValues.Select(x => x.Key), target.Keys);
         }
 
         public void AssertValues(IDictionary<string, T> target)
         {
-            Assert.That(target.Values, IsEquivalentTo(InitialValues.Select(x => x.Value)));
+            AssertEquivalent(InitialValues.Select(x => x.Value), target.Values);
         }
 
         public void AssertTryGetValue(IDictionary<string, T> target)
@@ -1603,8 +1591,8 @@ public class RealmDictionaryTests : RealmInstanceTest
             foreach (var (key, value) in InitialValues)
             {
                 var hasKey = target.TryGetValue(key, out var storedValue);
-                Assert.That(hasKey, Is.True);
-                Assert.That(storedValue, IsEqualTo(value));
+                Assert.True(hasKey);
+                AssertEqual(value, storedValue!);
             }
         }
 
@@ -1622,8 +1610,8 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             expectedCount++;
 
-            Assert.That(target.Count, Is.EqualTo(expectedCount));
-            Assert.That(target[key1], IsEqualTo(value1));
+            Assert.Equal(expectedCount, target.Count);
+            AssertEqual(value1, target[key1]);
 
             var key2 = Guid.NewGuid().ToString();
             var value2 = _cloneFunc(target.First().Value);
@@ -1634,8 +1622,8 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             expectedCount++;
 
-            Assert.That(target.Count, Is.EqualTo(expectedCount));
-            Assert.That(target[key2], IsEqualTo(value2));
+            Assert.Equal(expectedCount, target.Count);
+            AssertEqual(value2, target[key2]);
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -1643,7 +1631,7 @@ public class RealmDictionaryTests : RealmInstanceTest
                 {
                     target.Add(key2, SampleValue);
                 });
-            }, target is RealmDictionary<T> ? $"An item with the key '{key2}' has already been added." : "An item with the same key has already been added.");
+            });
         }
 
         public void AssertRemove(IDictionary<string, T> target)
@@ -1662,9 +1650,9 @@ public class RealmDictionaryTests : RealmInstanceTest
                         return target.Remove(new KeyValuePair<string, T>(result.Key, SampleValue));
                     });
 
-                    Assert.That(didRemoveWrongValue, Is.False);
-                    Assert.That(target.ContainsKey(result.Key), Is.True);
-                    Assert.That(target.Count, Is.EqualTo(expectedCount));
+                    Assert.False(didRemoveWrongValue);
+                    Assert.True(target.ContainsKey(result.Key));
+                    Assert.Equal(expectedCount, target.Count);
                 }
 
                 var kvp = target.Last();
@@ -1675,9 +1663,9 @@ public class RealmDictionaryTests : RealmInstanceTest
 
                 expectedCount--;
 
-                Assert.That(didRemoveExisting, Is.True);
-                Assert.That(target.ContainsKey(kvp.Key), Is.False);
-                Assert.That(target.Count, Is.EqualTo(expectedCount));
+                Assert.True(didRemoveExisting);
+                Assert.False(target.ContainsKey(kvp.Key));
+                Assert.Equal(expectedCount, target.Count);
             }
 
             if (target.Any())
@@ -1690,9 +1678,9 @@ public class RealmDictionaryTests : RealmInstanceTest
 
                 expectedCount--;
 
-                Assert.That(didRemoveExisting, Is.True);
-                Assert.That(target.ContainsKey(key), Is.False);
-                Assert.That(target.Count, Is.EqualTo(expectedCount));
+                Assert.True(didRemoveExisting);
+                Assert.False(target.ContainsKey(key));
+                Assert.Equal(expectedCount, target.Count);
             }
 
             var newKey = Guid.NewGuid().ToString();
@@ -1701,18 +1689,18 @@ public class RealmDictionaryTests : RealmInstanceTest
                 return target.Remove(newKey);
             });
 
-            Assert.That(didRemoveNonExisting, Is.False);
-            Assert.That(target.ContainsKey(newKey), Is.False);
-            Assert.That(target.Count, Is.EqualTo(expectedCount));
+            Assert.False(didRemoveNonExisting);
+            Assert.False(target.ContainsKey(newKey));
+            Assert.Equal(expectedCount, target.Count);
 
             didRemoveNonExisting = WriteIfNecessary(target, () =>
             {
                 return target.Remove(new KeyValuePair<string, T>(newKey, SampleValue));
             });
 
-            Assert.That(didRemoveNonExisting, Is.False);
-            Assert.That(target.ContainsKey(newKey), Is.False);
-            Assert.That(target.Count, Is.EqualTo(expectedCount));
+            Assert.False(didRemoveNonExisting);
+            Assert.False(target.ContainsKey(newKey));
+            Assert.Equal(expectedCount, target.Count);
         }
 
         public void AssertSet(IDictionary<string, T> target)
@@ -1727,9 +1715,9 @@ public class RealmDictionaryTests : RealmInstanceTest
                     target[key] = SampleValue;
                 });
 
-                Assert.That(target.ContainsKey(key));
-                Assert.That(target[key], IsEqualTo(SampleValue));
-                Assert.That(target.Count, Is.EqualTo(expectedCount));
+                Assert.True(target.ContainsKey(key));
+                AssertEqual(SampleValue, target[key]);
+                Assert.Equal(expectedCount, target.Count);
             }
 
             var newKey = Guid.NewGuid().ToString();
@@ -1740,9 +1728,9 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             expectedCount++;
 
-            Assert.That(target.ContainsKey(newKey));
-            Assert.That(target[newKey], IsEqualTo(SampleValue));
-            Assert.That(target.Count, Is.EqualTo(expectedCount));
+            Assert.True(target.ContainsKey(newKey));
+            AssertEqual(SampleValue, target[newKey]);
+            Assert.Equal(expectedCount, target.Count);
         }
 
         public void AssertIterator(IDictionary<string, T> target)
@@ -1751,18 +1739,18 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             foreach (var kvp in target)
             {
-                Assert.That(referenceDict.ContainsKey(kvp.Key));
-                Assert.That(referenceDict[kvp.Key], IsEqualTo(kvp.Value));
+                Assert.True(referenceDict.ContainsKey(kvp.Key));
+                AssertEqual(kvp.Value, referenceDict[kvp.Key]);
 
                 referenceDict.Remove(kvp.Key);
             }
 
-            Assert.That(referenceDict, Is.Empty);
+            Assert.Empty(referenceDict);
         }
 
         public async Task AssertKeyNotifications(IDictionary<string, T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmDictionary<T>>());
+            Assert.IsType<RealmDictionary<T>>(target);
 
             Seed(target);
 
@@ -1785,12 +1773,12 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             var changes = await EnsureRefreshed(callbacks, 1);
 
-            Assert.That(changes.DeletedKeys.Length, Is.EqualTo(0));
-            Assert.That(changes.InsertedKeys.Length, Is.EqualTo(1));
-            Assert.That(changes.ModifiedKeys.Length, Is.EqualTo(0));
+            Assert.Equal(0, changes.DeletedKeys.Length);
+            Assert.Equal(1, changes.InsertedKeys.Length);
+            Assert.Equal(0, changes.ModifiedKeys.Length);
 
-            Assert.That(changes.InsertedKeys.Single(), Is.EqualTo(newKey));
-            Assert.That(target[changes.InsertedKeys.Single()], IsEqualTo(SampleValue));
+            Assert.Equal(newKey, changes.InsertedKeys.Single());
+            AssertEqual(SampleValue, target[changes.InsertedKeys.Single()]);
 
             if (!TryGetDifferentValue(target, SampleValue, out var result))
             {
@@ -1805,12 +1793,12 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             changes = await EnsureRefreshed(callbacks, 2);
 
-            Assert.That(changes.DeletedKeys.Length, Is.EqualTo(0));
-            Assert.That(changes.InsertedKeys.Length, Is.EqualTo(0));
-            Assert.That(changes.ModifiedKeys.Length, Is.EqualTo(1));
+            Assert.Equal(0, changes.DeletedKeys.Length);
+            Assert.Equal(0, changes.InsertedKeys.Length);
+            Assert.Equal(1, changes.ModifiedKeys.Length);
 
-            Assert.That(changes.ModifiedKeys.Single(), Is.EqualTo(keyToUpdate));
-            Assert.That(target[changes.ModifiedKeys.Single()], IsEqualTo(SampleValue));
+            Assert.Equal(keyToUpdate, changes.ModifiedKeys.Single());
+            AssertEqual(SampleValue, target[changes.ModifiedKeys.Single()]);
 
             var keyToDelete = result.Key;
             WriteIfNecessary(target, () =>
@@ -1820,12 +1808,12 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             changes = await EnsureRefreshed(callbacks, 3);
 
-            Assert.That(changes.DeletedKeys.Length, Is.EqualTo(1));
-            Assert.That(changes.InsertedKeys.Length, Is.EqualTo(0));
-            Assert.That(changes.ModifiedKeys.Length, Is.EqualTo(0));
+            Assert.Equal(1, changes.DeletedKeys.Length);
+            Assert.Equal(0, changes.InsertedKeys.Length);
+            Assert.Equal(0, changes.ModifiedKeys.Length);
 
-            Assert.That(changes.DeletedKeys.Single(), Is.EqualTo(keyToDelete));
-            Assert.That(target.ContainsKey(keyToDelete), Is.False);
+            Assert.Equal(keyToDelete, changes.DeletedKeys.Single());
+            Assert.False(target.ContainsKey(keyToDelete));
 
             // Verify we stop receiving notifications after we dispose of the token
             token.Dispose();
@@ -1837,12 +1825,12 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             target.AsRealmCollection().Realm.Refresh();
 
-            Assert.That(callbacks.Count, Is.EqualTo(3));
+            Assert.Equal(3, callbacks.Count);
         }
 
         public async Task AssertNotifications_Realm(IDictionary<string, T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmDictionary<T>>());
+            Assert.IsType<RealmDictionary<T>>(target);
 
             Seed(target);
             target.AsRealmCollection().Realm.Refresh();
@@ -1858,29 +1846,29 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             await AssertNotificationsCore(target, callbacks, changes =>
             {
-                Assert.That(changes.InsertedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.ModifiedIndices, Is.Empty);
-                Assert.That(changes.NewModifiedIndices, Is.Empty);
-                Assert.That(changes.DeletedIndices, Is.Empty);
-                Assert.That(changes.Moves, Is.Empty);
+                Assert.Equal(1, changes.InsertedIndices.Length);
+                Assert.Empty(changes.ModifiedIndices);
+                Assert.Empty(changes.NewModifiedIndices);
+                Assert.Empty(changes.DeletedIndices);
+                Assert.Empty(changes.Moves);
 
                 return changes.InsertedIndices[0];
             }, changes =>
             {
-                Assert.That(changes.InsertedIndices, Is.Empty);
-                Assert.That(changes.ModifiedIndices, Is.Empty);
-                Assert.That(changes.NewModifiedIndices, Is.Empty);
-                Assert.That(changes.DeletedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.Moves, Is.Empty);
+                Assert.Empty(changes.InsertedIndices);
+                Assert.Empty(changes.ModifiedIndices);
+                Assert.Empty(changes.NewModifiedIndices);
+                Assert.Equal(1, changes.DeletedIndices.Length);
+                Assert.Empty(changes.Moves);
 
                 return changes.DeletedIndices[0];
             }, changes =>
             {
-                Assert.That(changes.ModifiedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.NewModifiedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.InsertedIndices, Is.Empty);
-                Assert.That(changes.DeletedIndices, Is.Empty);
-                Assert.That(changes.Moves, Is.Empty);
+                Assert.Equal(1, changes.ModifiedIndices.Length);
+                Assert.Equal(1, changes.NewModifiedIndices.Length);
+                Assert.Empty(changes.InsertedIndices);
+                Assert.Empty(changes.DeletedIndices);
+                Assert.Empty(changes.Moves);
 
                 return (changes.ModifiedIndices[0], changes.NewModifiedIndices[0]);
             });
@@ -1888,7 +1876,7 @@ public class RealmDictionaryTests : RealmInstanceTest
 
         public async Task AssertNotifications_CollectionChanged(IDictionary<string, T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmDictionary<T>>());
+            Assert.IsType<RealmDictionary<T>>(target);
 
             Seed(target);
 
@@ -1900,14 +1888,14 @@ public class RealmDictionaryTests : RealmInstanceTest
             // CollectionChangedEventArgs don't communicate object modifications.
             await AssertNotificationsCore(target, callbacks, changes =>
             {
-                Assert.That(changes.Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-                Assert.That(changes.NewItems!.Count, Is.EqualTo(1));
+                Assert.Equal(NotifyCollectionChangedAction.Add, changes.Action);
+                Assert.Equal(1, changes.NewItems!.Count);
 
                 return changes.NewStartingIndex;
             }, changes =>
             {
-                Assert.That(changes.Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-                Assert.That(changes.OldItems!.Count, Is.EqualTo(1));
+                Assert.Equal(NotifyCollectionChangedAction.Remove, changes.Action);
+                Assert.Equal(1, changes.OldItems!.Count);
 
                 return changes.OldStartingIndex;
             }, assertModification: null);
@@ -1916,7 +1904,7 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs? e)
             {
-                Assert.That(sender, Is.EqualTo(target));
+                Assert.Equal(target, sender);
 
                 callbacks.Add(e!);
             }
@@ -1938,11 +1926,11 @@ public class RealmDictionaryTests : RealmInstanceTest
             var changes = await EnsureRefreshed(callbacks, 1);
             var insertedIndex = assertInsertion(changes);
 
-            Assert.That(target.ElementAt(insertedIndex).Key, Is.EqualTo(newKey));
-            Assert.That(target.ElementAt(insertedIndex).Value, IsEqualTo(SampleValue));
+            Assert.Equal(newKey, target.ElementAt(insertedIndex).Key);
+            AssertEqual(SampleValue, target.ElementAt(insertedIndex).Value);
 
-            Assert.That(target.AsRealmCollection()[insertedIndex].Key, Is.EqualTo(newKey));
-            Assert.That(target.AsRealmCollection()[insertedIndex].Value, IsEqualTo(SampleValue));
+            Assert.Equal(newKey, target.AsRealmCollection()[insertedIndex].Key);
+            AssertEqual(SampleValue, target.AsRealmCollection()[insertedIndex].Value);
 
             WriteIfNecessary(target, () =>
             {
@@ -1952,7 +1940,7 @@ public class RealmDictionaryTests : RealmInstanceTest
             changes = await EnsureRefreshed(callbacks, 2);
 
             var deletedIndex = assertDeletion(changes);
-            Assert.That(deletedIndex, Is.EqualTo(insertedIndex));
+            Assert.Equal(insertedIndex, deletedIndex);
 
             if (assertModification == null)
             {
@@ -1976,12 +1964,12 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             var (oldIndex, newIndex) = assertModification(changes);
 
-            Assert.That(oldIndex, Is.EqualTo(result.Index));
-            Assert.That(target.ElementAt(newIndex).Key, Is.EqualTo(keyToUpdate));
-            Assert.That(target.ElementAt(newIndex).Value, IsEqualTo(SampleValue));
+            Assert.Equal(result.Index, oldIndex);
+            Assert.Equal(keyToUpdate, target.ElementAt(newIndex).Key);
+            AssertEqual(SampleValue, target.ElementAt(newIndex).Value);
 
-            Assert.That(target.AsRealmCollection()[newIndex].Key, Is.EqualTo(keyToUpdate));
-            Assert.That(target.AsRealmCollection()[newIndex].Value, IsEqualTo(SampleValue));
+            Assert.Equal(keyToUpdate, target.AsRealmCollection()[newIndex].Key);
+            AssertEqual(SampleValue, target.AsRealmCollection()[newIndex].Value);
         }
 
         public async Task AssertFreeze(IDictionary<string, T> target)
@@ -1993,12 +1981,12 @@ public class RealmDictionaryTests : RealmInstanceTest
                 var frozenDict = target.Freeze();
                 var referenceDict = GetReferenceDictionary();
 
-                Assert.That(frozenDict, IsEquivalentTo(referenceDict));
-                Assert.That(frozenDict, Is.TypeOf<RealmDictionary<T>>());
+                AssertEquivalent(referenceDict, frozenDict);
+                Assert.IsType<RealmDictionary<T>>(frozenDict);
 
                 var frozenCollection = frozenDict.AsRealmCollection();
-                Assert.That(frozenCollection.IsValid);
-                Assert.That(frozenCollection.IsFrozen);
+                Assert.True(frozenCollection.IsValid);
+                Assert.True(frozenCollection.IsFrozen);
 
                 Assert.Throws<RealmFrozenException>(() =>
                 {
@@ -2011,7 +1999,7 @@ public class RealmDictionaryTests : RealmInstanceTest
                 await Task.Run(() =>
                 {
                     // Ensure the frozen collection can be passed between threads
-                    Assert.That(frozenDict, IsEquivalentTo(referenceDict));
+                    AssertEquivalent(referenceDict, frozenDict);
                 });
 
                 var newKey = Guid.NewGuid().ToString();
@@ -2020,8 +2008,8 @@ public class RealmDictionaryTests : RealmInstanceTest
                     target.Add(newKey, SampleValue);
                 });
 
-                Assert.That(frozenDict.ContainsKey(newKey), Is.False);
-                Assert.That(frozenDict.Count, Is.EqualTo(target.Count - 1));
+                Assert.False(frozenDict.ContainsKey(newKey));
+                Assert.Equal(target.Count - 1, frozenDict.Count);
 
                 WriteIfNecessary(target, () =>
                 {
@@ -2039,7 +2027,7 @@ public class RealmDictionaryTests : RealmInstanceTest
 
         public async Task AssertThreadSafeReference(IDictionary<string, T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmDictionary<T>>());
+            Assert.IsType<RealmDictionary<T>>(target);
 
             Seed(target);
 
@@ -2048,31 +2036,31 @@ public class RealmDictionaryTests : RealmInstanceTest
 
             await Task.Run(() =>
             {
-                Assert.That(Environment.CurrentManagedThreadId, Is.Not.EqualTo(originalThreadId));
+                Assert.NotEqual(originalThreadId, Environment.CurrentManagedThreadId);
 
                 using var bgRealm = Realm.GetInstance(target.AsRealmCollection().Realm.Config);
                 var bgDict = bgRealm.ResolveReference(tsr);
 
-                Assert.That(bgDict, IsEquivalentTo(GetReferenceDictionary()));
+                AssertEquivalent(GetReferenceDictionary(), bgDict);
             });
         }
 
         public void AssertNullKeys(IDictionary<string, T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmDictionary<T>>());
+            Assert.IsType<RealmDictionary<T>>(target);
 
-            Assert.Throws<KeyNotFoundException>(() => _ = target[null!], "The given key 'null' was not present in the dictionary.");
-            Assert.Throws<ArgumentNullException>(() => target[null!] = SampleValue, "A persisted dictionary cannot store null keys.");
-            Assert.Throws<ArgumentNullException>(() => target.Add(null!, SampleValue), "A persisted dictionary cannot store null keys.");
-            Assert.Throws<ArgumentNullException>(() => target.Add(new KeyValuePair<string, T>(null!, SampleValue)), "A persisted dictionary cannot store null keys.");
+            Assert.Throws<KeyNotFoundException>(() => _ = target[null!]);
+            Assert.Throws<ArgumentNullException>(() => target[null!] = SampleValue);
+            Assert.Throws<ArgumentNullException>(() => target.Add(null!, SampleValue));
+            Assert.Throws<ArgumentNullException>(() => target.Add(new KeyValuePair<string, T>(null!, SampleValue)));
 
-            Assert.That(target.ContainsKey(null!), Is.False);
-            Assert.That(target.Remove(null!), Is.False);
-            Assert.That(target.Remove(new KeyValuePair<string, T>(null!, SampleValue)), Is.False);
+            Assert.False(target.ContainsKey(null!));
+            Assert.False(target.Remove(null!));
+            Assert.False(target.Remove(new KeyValuePair<string, T>(null!, SampleValue)));
 
             var hasKey = target.TryGetValue(null!, out var foundValue);
-            Assert.That(hasKey, Is.False);
-            Assert.That(foundValue, Is.EqualTo(default(T)));
+            Assert.False(hasKey);
+            Assert.Equal(default(T), foundValue);
         }
 
         public void Seed(IDictionary<string, T> target, IEnumerable<(string Key, T Value)>? values = null)
@@ -2087,38 +2075,40 @@ public class RealmDictionaryTests : RealmInstanceTest
             });
         }
 
-        private EqualConstraint IsEqualTo(T other)
+        private void AssertEqual(T expected, T actual)
         {
             if (_equalityFunc == null)
             {
-                return Is.EqualTo(other);
+                Assert.Equal(expected, actual);
             }
-
-            return Is.EqualTo(other).Using((Comparison<T>)comparison);
-
-            int comparison(T a, T b) => _equalityFunc(a, b) ? 0 : 1;
+            else
+            {
+                Assert.True(_equalityFunc(actual, expected), $"Expected {expected} but was {actual}");
+            }
         }
 
-        private CollectionItemsEqualConstraint IsEquivalentTo(IDictionary<string, T> dict)
+        private void AssertEquivalent(IDictionary<string, T> expected, IEnumerable<KeyValuePair<string, T>>? actual)
         {
             if (_equalityFunc == null)
             {
-                return Is.EquivalentTo(dict);
+                AssertEx.Equivalent(expected, actual);
             }
-
-            var comparer = new Func<KeyValuePair<string, T>, KeyValuePair<string, T>, bool>((first, second) => first.Key == second.Key && _equalityFunc(first.Value, second.Value));
-
-            return Is.EquivalentTo(dict).Using(comparer);
+            else
+            {
+                AssertEx.Equivalent(expected, actual, (first, second) => first.Key == second.Key && _equalityFunc(second.Value, first.Value));
+            }
         }
 
-        private CollectionItemsEqualConstraint IsEquivalentTo(IEnumerable<T> other)
+        private void AssertEquivalent(IEnumerable<T> expected, IEnumerable<T>? actual)
         {
             if (_equalityFunc == null)
             {
-                return Is.EquivalentTo(other);
+                AssertEx.Equivalent(expected, actual);
             }
-
-            return Is.EquivalentTo(other).Using(_equalityFunc);
+            else
+            {
+                AssertEx.Equivalent(expected, actual, (e, a) => _equalityFunc(a, e));
+            }
         }
 
         private static void WriteIfNecessary(IDictionary<string, T> collection, Action writeAction)
@@ -2203,7 +2193,7 @@ public class RealmDictionaryTests : RealmInstanceTest
         {
             await TestHelpers.WaitForConditionAsync(() => callbacks.Count == expectedCallbackCount);
 
-            Assert.That(callbacks.Count, Is.EqualTo(expectedCallbackCount));
+            Assert.Equal(expectedCallbackCount, callbacks.Count);
 
             return callbacks[expectedCallbackCount - 1];
         }

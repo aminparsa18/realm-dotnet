@@ -41,9 +41,9 @@ public class LifetimeTests : RealmTest
                 return (person, realmReference);
             }, x =>
             {
-                Assert.That(x.Reference.IsAlive);
-                Assert.That(((Realm)x.Reference.Target!).IsClosed, Is.False);
-                Assert.That(x.Preserver.IsValid);
+                Assert.True(x.Reference.IsAlive);
+                Assert.False(((Realm)x.Reference.Target!).IsClosed);
+                Assert.True(x.Preserver.IsValid);
             });
         });
     }
@@ -71,7 +71,7 @@ public class LifetimeTests : RealmTest
             });
 
             // Assert
-            Assert.That(person?.IsValid, Is.True);
+            Assert.True(person?.IsValid);
         });
     }
 

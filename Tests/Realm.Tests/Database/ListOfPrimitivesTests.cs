@@ -500,8 +500,8 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
         _realm.Write(() => obj.Strings.Add(string.Empty));
 
-        Assert.That(obj.Strings.Count, Is.EqualTo(1));
-        Assert.That(obj.Strings[0], Is.EqualTo(string.Empty));
+        Assert.Equal(1, obj.Strings.Count);
+        Assert.Equal(string.Empty, obj.Strings[0]);
     }
 
     [Fact]
@@ -511,7 +511,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
         _realm.Write(() => _realm.Add(obj));
 
         var ex = Assert.Throws<ArgumentException>(() => _realm.Write(() => obj.Strings.Add(null!)))!;
-        Assert.That(ex.Message, Does.Contain("Attempted to add null to a list of required values"));
+        Assert.Contains("Attempted to add null to a list of required values", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -522,9 +522,9 @@ public class ListOfPrimitivesTests : RealmInstanceTest
         obj.Strings.Add("strings.NonEmpty");
         _realm.Write(() => _realm.Add(obj));
 
-        Assert.That(obj.Strings.Count, Is.EqualTo(2));
-        Assert.That(obj.Strings[0], Is.Empty);
-        Assert.That(obj.Strings[1], Is.Not.Empty);
+        Assert.Equal(2, obj.Strings.Count);
+        Assert.Empty(obj.Strings[0]);
+        Assert.NotEmpty(obj.Strings[1]);
     }
 
     [Fact]
@@ -534,7 +534,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
         obj.Strings.Add(null!);
         obj.Strings.Add("strings.NonEmpty");
         var ex = Assert.Throws<ArgumentException>(() => _realm.Write(() => _realm.Add(obj)))!;
-        Assert.That(ex.Message, Does.Contain("Attempted to add null to a list of required values"));
+        Assert.Contains("Attempted to add null to a list of required values", ex.Message, StringComparison.Ordinal);
     }
 
     #endregion Managed Tests
@@ -750,7 +750,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             var managedList = listGetter(listObject);
 
-            Assert.That(list, Is.Not.SameAs(managedList));
+            Assert.NotSame(managedList, list);
 
             RunTestsCore(testData, managedList);
 
@@ -816,7 +816,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             var iterator = 0;
             foreach (var item in list)
             {
-                Assert.That(item, Is.EqualTo(referenceList[iterator++]));
+                Assert.Equal(referenceList[iterator++], item);
             }
         }
 
@@ -824,23 +824,23 @@ public class ListOfPrimitivesTests : RealmInstanceTest
         {
             for (var i = 0; i < referenceList.Count; i++)
             {
-                Assert.That(list[i], Is.EqualTo(referenceList[i]));
+                Assert.Equal(referenceList[i], list[i]);
             }
 
-            Assert.That(() => list[-1], Throws.TypeOf<ArgumentOutOfRangeException>());
-            Assert.That(() => list[list.Count], Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.Throws<ArgumentOutOfRangeException>(() => list[-1]);
+            Assert.Throws<ArgumentOutOfRangeException>(() => list[list.Count]);
         }
 
         public void AssertEquality(IList<T> list)
         {
-            Assert.That(list, Is.EquivalentTo(referenceList));
+            AssertEx.Equivalent(referenceList, list);
         }
 
         public void AssertIndexOf(IList<T> list)
         {
             foreach (var val in referenceList)
             {
-                Assert.That(list.IndexOf(val), Is.EqualTo(referenceList.IndexOf(val)));
+                Assert.Equal(referenceList.IndexOf(val), list.IndexOf(val));
             }
         }
 
@@ -849,13 +849,13 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             for (var i = 0; i < referenceList.Count; i++)
             {
                 var rv = referenceList[i];
-                Assert.That(list.Contains(rv), Is.True);
+                Assert.True(list.Contains(rv));
             }
         }
 
         public void AssertCount(IList<T> list)
         {
-            Assert.That(list.Count, Is.EqualTo(referenceList.Count));
+            Assert.Equal(referenceList.Count, list.Count);
         }
 
         public void AssertInsert(IList<T> list)
@@ -874,12 +874,12 @@ public class ListOfPrimitivesTests : RealmInstanceTest
                 list.Insert(0, toInsert);
                 list.Insert(list.Count, toInsert);
 
-                Assert.That(() => list.Insert(-1, toInsert), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.Insert(list.Count + 1, toInsert), Throws.TypeOf<ArgumentOutOfRangeException>());
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Insert(-1, toInsert));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Insert(list.Count + 1, toInsert));
             });
 
-            Assert.That(list.First(), Is.EqualTo(toInsert));
-            Assert.That(list.Last(), Is.EqualTo(toInsert));
+            Assert.Equal(toInsert, list.First());
+            Assert.Equal(toInsert, list.Last());
         }
 
         public void AssertClear(IList<T> list)
@@ -889,7 +889,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
                 list.Clear();
             });
 
-            Assert.That(list.Count, Is.EqualTo(0));
+            Assert.Equal(0, list.Count);
         }
 
         public void AssertSet(IList<T> list)
@@ -908,9 +908,9 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             {
                 list[indexToSet] = valueToSet;
 
-                Assert.That(list[indexToSet], Is.EqualTo(valueToSet));
-                Assert.That(() => list[-1] = valueToSet, Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list[list.Count] = valueToSet, Throws.TypeOf<ArgumentOutOfRangeException>());
+                Assert.Equal(valueToSet, list[indexToSet]);
+                Assert.Throws<ArgumentOutOfRangeException>(() => list[-1] = valueToSet);
+                Assert.Throws<ArgumentOutOfRangeException>(() => list[list.Count] = valueToSet);
             });
         }
 
@@ -930,13 +930,13 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             {
                 list.Move(from, to);
 
-                Assert.That(() => list.Move(-1, to), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.Move(from, -1), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.Move(list.Count + 1, to), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.Move(from, list.Count + 1), Throws.TypeOf<ArgumentOutOfRangeException>());
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(-1, to));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(from, -1));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(list.Count + 1, to));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(from, list.Count + 1));
             });
 
-            Assert.That(list[to], Is.EqualTo(referenceList[from]));
+            Assert.Equal(referenceList[from], list[to]);
         }
 
         public void AssertRemove(IList<T> list)
@@ -957,11 +957,11 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             {
                 list.Remove(toRemove);
 
-                Assert.That(() => list.RemoveAt(-1), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.RemoveAt(list.Count), Throws.TypeOf<ArgumentOutOfRangeException>());
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.RemoveAt(-1));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.RemoveAt(list.Count));
             });
 
-            Assert.That(list, Is.EquivalentTo(copyReferenceList));
+            AssertEx.Equivalent(copyReferenceList, list);
         }
 
         public void AssertRemoveAt(IList<T> list)
@@ -982,30 +982,30 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             {
                 list.RemoveAt(toRemoveIndex);
 
-                Assert.That(() => list.RemoveAt(-1), Throws.TypeOf<ArgumentOutOfRangeException>());
-                Assert.That(() => list.RemoveAt(list.Count), Throws.TypeOf<ArgumentOutOfRangeException>());
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.RemoveAt(-1));
+                Assert.Throws<ArgumentOutOfRangeException>(() => list.RemoveAt(list.Count));
             });
 
-            Assert.That(list, Is.EquivalentTo(copyReferenceList));
+            AssertEx.Equivalent(copyReferenceList, list);
         }
 
         public async Task AssertThreadSafeReference(IList<T> list)
         {
-            Assert.That(list, Is.TypeOf<RealmList<T>>());
+            Assert.IsType<RealmList<T>>(list);
 
             var tsr = ThreadSafeReference.Create(list);
             var originalThreadId = Environment.CurrentManagedThreadId;
 
             await Task.Run(() =>
             {
-                Assert.That(Environment.CurrentManagedThreadId, Is.Not.EqualTo(originalThreadId));
+                Assert.NotEqual(originalThreadId, Environment.CurrentManagedThreadId);
 
                 using var bgRealm = Realm.GetInstance(list.AsRealmCollection().Realm.Config);
                 var backgroundList = bgRealm.ResolveReference(tsr)!;
 
                 for (var i = 0; i < backgroundList.Count; i++)
                 {
-                    Assert.That(backgroundList[i], Is.EqualTo(referenceList[i]));
+                    Assert.Equal(referenceList[i], backgroundList[i]);
                 }
             });
         }
@@ -1017,7 +1017,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
                 return;
             }
 
-            Assert.That(list, Is.TypeOf<RealmList<T>>());
+            Assert.IsType<RealmList<T>>(list);
 
             var realm = list.AsRealmCollection().Realm;
 
@@ -1035,7 +1035,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].InsertedIndices, Is.EquivalentTo(Enumerable.Range(0, referenceList.Count)));
+                AssertEx.Equivalent(Enumerable.Range(0, referenceList.Count), changeSetList[0].InsertedIndices);
             });
 
             // Insert
@@ -1049,7 +1049,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].InsertedIndices, Is.EquivalentTo(new[] { 0, list.Count - 1 }));
+                AssertEx.Equivalent(new[] { 0, list.Count - 1 }, changeSetList[0].InsertedIndices);
             });
 
             // Remove
@@ -1061,7 +1061,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].DeletedIndices, Is.EquivalentTo(new[] { 0, list.Count + 1 }));
+                AssertEx.Equivalent(new[] { 0, list.Count + 1 }, changeSetList[0].DeletedIndices);
             });
 
             // Set
@@ -1076,7 +1076,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].ModifiedIndices, Is.EquivalentTo(new[] { indexToSet }));
+                AssertEx.Equivalent(new[] { indexToSet }, changeSetList[0].ModifiedIndices);
             });
 
             WriteIfNecessary(list, () =>
@@ -1086,7 +1086,7 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].ModifiedIndices, Is.EquivalentTo(new[] { indexToSet }));
+                AssertEx.Equivalent(new[] { indexToSet }, changeSetList[0].ModifiedIndices);
             });
 
             // Move
@@ -1102,19 +1102,19 @@ public class ListOfPrimitivesTests : RealmInstanceTest
             {
                 VerifyNotifications(realm, changeSetList, () =>
                 {
-                    Assert.That(changeSetList[0].Moves.Length, Is.EqualTo(1));
+                    Assert.Equal(1, changeSetList[0].Moves.Length);
                     var move = changeSetList[0].Moves[0];
 
                     // Moves may be reported with swapped from/to arguments if the elements are adjacent
                     if (move.From == to)
                     {
-                        Assert.That(move.From, Is.EqualTo(to));
-                        Assert.That(move.To, Is.EqualTo(from));
+                        Assert.Equal(to, move.From);
+                        Assert.Equal(from, move.To);
                     }
                     else
                     {
-                        Assert.That(move.From, Is.EqualTo(from));
-                        Assert.That(move.To, Is.EqualTo(to));
+                        Assert.Equal(from, move.From);
+                        Assert.Equal(to, move.To);
                     }
                 });
             }
@@ -1127,14 +1127,14 @@ public class ListOfPrimitivesTests : RealmInstanceTest
 
             VerifyNotifications(realm, changeSetList, () =>
             {
-                Assert.That(changeSetList[0].DeletedIndices, Is.EquivalentTo(Enumerable.Range(0, referenceList.Count)));
+                AssertEx.Equivalent(Enumerable.Range(0, referenceList.Count), changeSetList[0].DeletedIndices);
             });
         }
 
         private static void VerifyNotifications(Realm realm, List<ChangeSet> notifications, Action verifier)
         {
             realm.Refresh();
-            Assert.That(notifications.Count, Is.EqualTo(1));
+            Assert.Equal(1, notifications.Count);
             verifier();
             notifications.Clear();
         }

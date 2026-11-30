@@ -42,7 +42,7 @@ public class GuidRepresentationMigrationTests : RealmTest
         NativeCommon.Initialize(); // ensure we can find the wrappers binary
         NativeCommon.flip_guid_for_testing(actual);
 
-        Assert.That(actual, Is.EqualTo(expected));
+        Assert.Equal(expected, actual);
     }
 
     [Theory]
@@ -63,7 +63,7 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = realm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(expected.Length));
+        Assert.Equal(expected.Length, actual.Length);
 
         foreach (var expectedObj in expected)
         {
@@ -72,16 +72,16 @@ public class GuidRepresentationMigrationTests : RealmTest
             AssertEqual(expectedObj, actualObj);
 
             var actualFound = realm.Find<GuidType>(expectedObj.Id);
-            Assert.That(actualObj, Is.EqualTo(actualFound));
+            Assert.Equal(actualFound, actualObj);
         }
 
         if (useLegacyRepresentation)
         {
-            Assert.That(logger.GetLog(), Does.Not.Contain("Guid"));
+            Assert.DoesNotContain("Guid", logger.GetLog(), StringComparison.Ordinal);
         }
         else
         {
-            Assert.That(logger.GetLog(), Does.Contain("found to contain Guid values in little-endian format and was automatically migrated"));
+            Assert.Contains("found to contain Guid values in little-endian format and was automatically migrated", logger.GetLog(), StringComparison.Ordinal);
         }
     }
 
@@ -106,7 +106,7 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = realm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(expected.Length));
+        Assert.Equal(expected.Length, actual.Length);
 
         foreach (var expectedObj in expected)
         {
@@ -115,10 +115,10 @@ public class GuidRepresentationMigrationTests : RealmTest
             AssertEqual(expectedObj, actualObj);
 
             var actualFound = realm.Find<GuidType>(expectedObj.Id);
-            Assert.That(actualObj, Is.EqualTo(actualFound));
+            Assert.Equal(actualFound, actualObj);
         }
 
-        Assert.That(logger.GetLog(), Does.Not.Contain("Guid"));
+        Assert.DoesNotContain("Guid", logger.GetLog(), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -153,25 +153,25 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = realm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(expected.Length));
+        Assert.Equal(expected.Length, actual.Length);
 
         foreach (var expectedObj in expected)
         {
             // We haven't migrated the file, so we don't expect to find the correct
             // value.
-            Assert.That(actual.All(o => o.Id != expectedObj.Id));
+            Assert.True(actual.All(o => o.Id != expectedObj.Id));
 
             var flippedId = FlipGuid(expectedObj.Id);
 
             var actualObj = actual.Single(o => o.Id == flippedId);
-            Assert.That(actualObj.RegularProperty, Is.EqualTo(FlipGuid(expectedObj.RegularProperty)));
+            Assert.Equal(FlipGuid(expectedObj.RegularProperty), actualObj.RegularProperty);
 
             var actualFound = realm.Find<GuidType>(expectedObj.Id);
-            Assert.That(realm.Find<GuidType>(expectedObj.Id), Is.Null);
-            Assert.That(realm.Find<GuidType>(flippedId), Is.EqualTo(actualObj));
+            Assert.Null(realm.Find<GuidType>(expectedObj.Id));
+            Assert.Equal(actualObj, realm.Find<GuidType>(flippedId));
         }
 
-        Assert.That(logger.GetLog(), Does.Contain("may contain legacy Guid values but is opened as readonly so it cannot be migrated"));
+        Assert.Contains("may contain legacy Guid values but is opened as readonly so it cannot be migrated", logger.GetLog(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = readonlyRealm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(expected.Length));
+        Assert.Equal(expected.Length, actual.Length);
 
         foreach (var expectedObj in expected)
         {
@@ -203,10 +203,10 @@ public class GuidRepresentationMigrationTests : RealmTest
             AssertEqual(expectedObj, actualObj);
 
             var actualFound = readonlyRealm.Find<GuidType>(expectedObj.Id);
-            Assert.That(actualObj, Is.EqualTo(actualFound));
+            Assert.Equal(actualFound, actualObj);
         }
 
-        Assert.That(logger.GetLog(), Does.Not.Contain("Guid"));
+        Assert.DoesNotContain("Guid", logger.GetLog(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = realm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(1));
+        Assert.Equal(1, actual.Length);
 
         // This is the guid that we stored. When we migrate, we expect that we won't touch it
         // but we start reading Guids in the new representation, so we should see it getting flipped.
@@ -232,10 +232,10 @@ public class GuidRepresentationMigrationTests : RealmTest
         var expectedGuid = Guid.Parse("28dde607-8e34-4741-a9ce-0b777d2d39a1");
         var actualGuid = actual.Single().Id;
 
-        Assert.That(actualGuid, Is.Not.EqualTo(expectedGuid));
-        Assert.That(actualGuid, Is.EqualTo(FlipGuid(expectedGuid)));
+        Assert.NotEqual(expectedGuid, actualGuid);
+        Assert.Equal(FlipGuid(expectedGuid), actualGuid);
 
-        Assert.That(logger.GetLog(), Does.Contain("not marked as having migrated its Guid values, but none of the values appeared to be in little-endian"));
+        Assert.Contains("not marked as having migrated its Guid values, but none of the values appeared to be in little-endian", logger.GetLog(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -253,20 +253,20 @@ public class GuidRepresentationMigrationTests : RealmTest
 
         var actual = realm.All<GuidType>().ToArray();
 
-        Assert.That(actual.Length, Is.EqualTo(2));
+        Assert.Equal(2, actual.Length);
 
         var expectedBadGuid = Guid.Parse("28dde607-8e34-4741-a9ce-0b777d2d39a1");
         var expectedGoodGuid = Guid.Parse("78e97bb2-e5fa-4256-856f-e6e304e79f3a");
 
         var actualGood = realm.Find<GuidType>(expectedGoodGuid);
-        Assert.That(actualGood, Is.Not.Null);
-        Assert.That(actualGood!.Id, Is.EqualTo(expectedGoodGuid));
+        Assert.NotNull(actualGood);
+        Assert.Equal(expectedGoodGuid, actualGood!.Id);
 
         var actualBad = realm.Find<GuidType>(expectedBadGuid);
-        Assert.That(actualBad, Is.Not.Null);
-        Assert.That(actualBad!.Id, Is.EqualTo(expectedBadGuid));
+        Assert.NotNull(actualBad);
+        Assert.Equal(expectedBadGuid, actualBad!.Id);
 
-        Assert.That(logger.GetLog(), Does.Contain("found to contain Guid values in little-endian format and was automatically migrated"));
+        Assert.Contains("found to contain Guid values in little-endian format and was automatically migrated", logger.GetLog(), StringComparison.Ordinal);
     }
 
     protected override void CustomSetUp()
@@ -285,55 +285,55 @@ public class GuidRepresentationMigrationTests : RealmTest
             guidString = FlipGuid(Guid.Parse(guidString)).ToString();
         }
 
-        Assert.That(query, Does.Contain(guidString));
+        Assert.Contains(guidString, query, StringComparison.Ordinal);
     }
 
     private static void AssertEqual(GuidType expected, GuidType actual)
     {
-        Assert.That(actual.Id, Is.EqualTo(expected.Id));
+        Assert.Equal(expected.Id, actual.Id);
 
-        Assert.That(actual.RegularProperty, Is.EqualTo(expected.RegularProperty));
-        CollectionAssert.AreEqual(actual.GuidList, expected.GuidList);
-        CollectionAssert.AreEquivalent(actual.GuidSet, expected.GuidSet);
-        CollectionAssert.AreEquivalent(actual.GuidDict, expected.GuidDict);
+        Assert.Equal(expected.RegularProperty, actual.RegularProperty);
+        Assert.Equal(actual.GuidList, expected.GuidList);
+        AssertEx.Equivalent(actual.GuidSet, expected.GuidSet);
+        AssertEx.Equivalent(actual.GuidDict, expected.GuidDict);
 
-        Assert.That(actual.OptionalProperty, Is.EqualTo(expected.OptionalProperty));
-        CollectionAssert.AreEqual(actual.OptionalList, expected.OptionalList);
-        CollectionAssert.AreEquivalent(actual.OptionalSet, expected.OptionalSet);
-        CollectionAssert.AreEquivalent(actual.OptionalDict, expected.OptionalDict);
+        Assert.Equal(expected.OptionalProperty, actual.OptionalProperty);
+        Assert.Equal(actual.OptionalList, expected.OptionalList);
+        AssertEx.Equivalent(actual.OptionalSet, expected.OptionalSet);
+        AssertEx.Equivalent(actual.OptionalDict, expected.OptionalDict);
 
-        Assert.That(actual.MixedProperty, Is.EqualTo(expected.MixedProperty));
-        CollectionAssert.AreEqual(actual.MixedList, expected.MixedList);
-        CollectionAssert.AreEquivalent(actual.MixedSet, expected.MixedSet);
-        CollectionAssert.AreEquivalent(actual.MixedDict, expected.MixedDict);
+        Assert.Equal(expected.MixedProperty, actual.MixedProperty);
+        Assert.Equal(actual.MixedList, expected.MixedList);
+        AssertEx.Equivalent(actual.MixedSet, expected.MixedSet);
+        AssertEx.Equivalent(actual.MixedDict, expected.MixedDict);
 
-        Assert.That(actual.LinkProperty?.Id, Is.EqualTo(expected.LinkProperty?.Id));
+        Assert.Equal(expected.LinkProperty?.Id, actual.LinkProperty?.Id);
 
         var actualEmbedded = actual.EmbeddedProperty;
         var expectedEmbedded = expected.EmbeddedProperty;
 
         if (actualEmbedded == null)
         {
-            Assert.That(expectedEmbedded, Is.Null);
+            Assert.Null(expectedEmbedded);
         }
         else
         {
-            Assert.That(actualEmbedded.RegularProperty, Is.EqualTo(expectedEmbedded!.RegularProperty));
-            CollectionAssert.AreEqual(actualEmbedded.GuidList, expectedEmbedded.GuidList);
-            CollectionAssert.AreEquivalent(actualEmbedded.GuidSet, expectedEmbedded.GuidSet);
-            CollectionAssert.AreEquivalent(actualEmbedded.GuidDict, expectedEmbedded.GuidDict);
+            Assert.Equal(expectedEmbedded!.RegularProperty, actualEmbedded.RegularProperty);
+            Assert.Equal(actualEmbedded.GuidList, expectedEmbedded.GuidList);
+            AssertEx.Equivalent(actualEmbedded.GuidSet, expectedEmbedded.GuidSet);
+            AssertEx.Equivalent(actualEmbedded.GuidDict, expectedEmbedded.GuidDict);
 
-            Assert.That(actualEmbedded.OptionalProperty, Is.EqualTo(expectedEmbedded.OptionalProperty));
-            CollectionAssert.AreEqual(actualEmbedded.OptionalList, expectedEmbedded.OptionalList);
-            CollectionAssert.AreEquivalent(actualEmbedded.OptionalSet, expectedEmbedded.OptionalSet);
-            CollectionAssert.AreEquivalent(actualEmbedded.OptionalDict, expectedEmbedded.OptionalDict);
+            Assert.Equal(expectedEmbedded.OptionalProperty, actualEmbedded.OptionalProperty);
+            Assert.Equal(actualEmbedded.OptionalList, expectedEmbedded.OptionalList);
+            AssertEx.Equivalent(actualEmbedded.OptionalSet, expectedEmbedded.OptionalSet);
+            AssertEx.Equivalent(actualEmbedded.OptionalDict, expectedEmbedded.OptionalDict);
 
-            Assert.That(actualEmbedded.MixedProperty, Is.EqualTo(expectedEmbedded.MixedProperty));
-            CollectionAssert.AreEqual(actualEmbedded.MixedList, expectedEmbedded.MixedList);
-            CollectionAssert.AreEquivalent(actualEmbedded.MixedSet, expectedEmbedded.MixedSet);
-            CollectionAssert.AreEquivalent(actualEmbedded.MixedDict, expectedEmbedded.MixedDict);
+            Assert.Equal(expectedEmbedded.MixedProperty, actualEmbedded.MixedProperty);
+            Assert.Equal(actualEmbedded.MixedList, expectedEmbedded.MixedList);
+            AssertEx.Equivalent(actualEmbedded.MixedSet, expectedEmbedded.MixedSet);
+            AssertEx.Equivalent(actualEmbedded.MixedDict, expectedEmbedded.MixedDict);
 
-            Assert.That(actualEmbedded.LinkProperty?.Id, Is.EqualTo(expectedEmbedded.LinkProperty?.Id));
+            Assert.Equal(expectedEmbedded.LinkProperty?.Id, actualEmbedded.LinkProperty?.Id);
         }
     }
 

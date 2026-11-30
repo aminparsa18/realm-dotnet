@@ -39,16 +39,16 @@ public class LINQvariableTests : PeopleTestsBase
     public void FirstNamesEqual(string matchName, int expectFound)
     {
         var c0 = _realm.All<Person>().Count(p => p.FirstName == matchName);
-        Assert.That(c0, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c0);
 
         var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith(matchName));
-        Assert.That(c1, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c1);
 
         var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains(matchName));
-        Assert.That(c2, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c2);
 
         var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith(matchName));
-        Assert.That(c3, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c3);
     }
 
     [Theory]
@@ -58,10 +58,10 @@ public class LINQvariableTests : PeopleTestsBase
     public void SingleLetterStartSearch(string matchName, int expectFound)
     {
         var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith(matchName));
-        Assert.That(c1, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c1);
 
         var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains(matchName));
-        Assert.That(c2, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c2);
     }
 
     [Theory]
@@ -71,10 +71,10 @@ public class LINQvariableTests : PeopleTestsBase
     public void SingleLetterEndSearch(string matchName, int expectFound)
     {
         var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains(matchName));
-        Assert.That(c2, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c2);
 
         var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith(matchName));
-        Assert.That(c3, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c3);
     }
 
     [Theory]
@@ -85,7 +85,7 @@ public class LINQvariableTests : PeopleTestsBase
     public void ScoreWithinRange(float minScore, float maxScore, int expectFound)
     {
         var c0 = _realm.All<Person>().Count(p => p.Score > minScore && p.Score <= maxScore);
-        Assert.That(c0, Is.EqualTo(expectFound));
+        Assert.Equal(expectFound, c0);
     }
 
     [Theory]
@@ -95,16 +95,16 @@ public class LINQvariableTests : PeopleTestsBase
         SeedDecimalData();
 
         var greater = _realm.All<DecimalsObject>().Count(d => d.DecimalValue > value);
-        Assert.That(greater, Is.EqualTo(expectGreater));
+        Assert.Equal(expectGreater, greater);
 
         var greaterEqual = _realm.All<DecimalsObject>().Count(d => d.DecimalValue >= value);
-        Assert.That(greaterEqual, Is.EqualTo(expectGreaterEqual));
+        Assert.Equal(expectGreaterEqual, greaterEqual);
 
         var less = _realm.All<DecimalsObject>().Count(d => d.DecimalValue < value);
-        Assert.That(less, Is.EqualTo(expectLess));
+        Assert.Equal(expectLess, less);
 
         var lessEqual = _realm.All<DecimalsObject>().Count(d => d.DecimalValue <= value);
-        Assert.That(lessEqual, Is.EqualTo(expectLessEqual));
+        Assert.Equal(expectLessEqual, lessEqual);
     }
 
     [Theory]
@@ -114,16 +114,16 @@ public class LINQvariableTests : PeopleTestsBase
         SeedDecimal128Data();
 
         var greater = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value > value);
-        Assert.That(greater, Is.EqualTo(expectGreater));
+        Assert.Equal(expectGreater, greater);
 
         var greaterEqual = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value >= value);
-        Assert.That(greaterEqual, Is.EqualTo(expectGreaterEqual));
+        Assert.Equal(expectGreaterEqual, greaterEqual);
 
         var less = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value < value);
-        Assert.That(less, Is.EqualTo(expectLess));
+        Assert.Equal(expectLess, less);
 
         var lessEqual = _realm.All<DecimalsObject>().Count(d => d.Decimal128Value <= value);
-        Assert.That(lessEqual, Is.EqualTo(expectLessEqual));
+        Assert.Equal(expectLessEqual, lessEqual);
     }
 
     [Fact]
@@ -138,13 +138,13 @@ public class LINQvariableTests : PeopleTestsBase
         });
 
         var matches = _realm.All<AllTypesObject>().Where(o => o.ObjectIdProperty == id);
-        Assert.That(matches.Count(), Is.EqualTo(1));
-        Assert.That(matches.Single().ObjectIdProperty, Is.EqualTo(id));
+        Assert.Equal(1, matches.Count());
+        Assert.Equal(id, matches.Single().ObjectIdProperty);
 
         var nonMatches = _realm.All<AllTypesObject>().Where(o => o.ObjectIdProperty != id);
-        Assert.That(nonMatches.Count(), Is.EqualTo(2));
-        Assert.That(nonMatches.ElementAt(0).ObjectIdProperty, Is.Not.EqualTo(id));
-        Assert.That(nonMatches.ElementAt(1).ObjectIdProperty, Is.Not.EqualTo(id));
+        Assert.Equal(2, nonMatches.Count());
+        Assert.NotEqual(id, nonMatches.ElementAt(0).ObjectIdProperty);
+        Assert.NotEqual(id, nonMatches.ElementAt(1).ObjectIdProperty);
     }
 
     [Fact]
@@ -159,22 +159,22 @@ public class LINQvariableTests : PeopleTestsBase
         });
 
         var idMatches = _realm.All<AllTypesObject>().Where(o => o.NullableObjectIdProperty == id);
-        Assert.That(idMatches.Count(), Is.EqualTo(1));
-        Assert.That(idMatches.Single().NullableObjectIdProperty, Is.EqualTo(id));
+        Assert.Equal(1, idMatches.Count());
+        Assert.Equal(id, idMatches.Single().NullableObjectIdProperty);
 
         var idNonMatches = _realm.All<AllTypesObject>().Where(o => o.NullableObjectIdProperty != id);
-        Assert.That(idNonMatches.Count(), Is.EqualTo(2));
-        Assert.That(idNonMatches.ElementAt(0).NullableObjectIdProperty, Is.Not.EqualTo(id));
-        Assert.That(idNonMatches.ElementAt(1).NullableObjectIdProperty, Is.Not.EqualTo(id));
+        Assert.Equal(2, idNonMatches.Count());
+        Assert.NotEqual(id, idNonMatches.ElementAt(0).NullableObjectIdProperty);
+        Assert.NotEqual(id, idNonMatches.ElementAt(1).NullableObjectIdProperty);
 
         var nullMatches = _realm.All<AllTypesObject>().Where(o => o.NullableObjectIdProperty == null);
-        Assert.That(nullMatches.Count(), Is.EqualTo(1));
-        Assert.That(nullMatches.Single().NullableObjectIdProperty, Is.Null);
+        Assert.Equal(1, nullMatches.Count());
+        Assert.Null(nullMatches.Single().NullableObjectIdProperty);
 
         var nullNonMatches = _realm.All<AllTypesObject>().Where(o => o.NullableObjectIdProperty != null);
-        Assert.That(nullNonMatches.Count(), Is.EqualTo(2));
-        Assert.That(nullNonMatches.ElementAt(0).NullableObjectIdProperty, Is.Not.Null);
-        Assert.That(nullNonMatches.ElementAt(1).NullableObjectIdProperty, Is.Not.Null);
+        Assert.Equal(2, nullNonMatches.Count());
+        Assert.NotNull(nullNonMatches.ElementAt(0).NullableObjectIdProperty);
+        Assert.NotNull(nullNonMatches.ElementAt(1).NullableObjectIdProperty);
     }
 
     [Fact]
@@ -189,13 +189,13 @@ public class LINQvariableTests : PeopleTestsBase
         });
 
         var matches = _realm.All<AllTypesObject>().Where(o => o.GuidProperty == id);
-        Assert.That(matches.Count(), Is.EqualTo(1));
-        Assert.That(matches.Single().GuidProperty, Is.EqualTo(id));
+        Assert.Equal(1, matches.Count());
+        Assert.Equal(id, matches.Single().GuidProperty);
 
         var nonMatches = _realm.All<AllTypesObject>().Where(o => o.GuidProperty != id);
-        Assert.That(nonMatches.Count(), Is.EqualTo(2));
-        Assert.That(nonMatches.ElementAt(0).GuidProperty, Is.Not.EqualTo(id));
-        Assert.That(nonMatches.ElementAt(1).GuidProperty, Is.Not.EqualTo(id));
+        Assert.Equal(2, nonMatches.Count());
+        Assert.NotEqual(id, nonMatches.ElementAt(0).GuidProperty);
+        Assert.NotEqual(id, nonMatches.ElementAt(1).GuidProperty);
     }
 
     [Fact]
@@ -210,22 +210,22 @@ public class LINQvariableTests : PeopleTestsBase
         });
 
         var idMatches = _realm.All<AllTypesObject>().Where(o => o.NullableGuidProperty == id);
-        Assert.That(idMatches.Count(), Is.EqualTo(1));
-        Assert.That(idMatches.Single().NullableGuidProperty, Is.EqualTo(id));
+        Assert.Equal(1, idMatches.Count());
+        Assert.Equal(id, idMatches.Single().NullableGuidProperty);
 
         var idNonMatches = _realm.All<AllTypesObject>().Where(o => o.NullableGuidProperty != id);
-        Assert.That(idNonMatches.Count(), Is.EqualTo(2));
-        Assert.That(idNonMatches.ElementAt(0).NullableGuidProperty, Is.Not.EqualTo(id));
-        Assert.That(idNonMatches.ElementAt(1).NullableGuidProperty, Is.Not.EqualTo(id));
+        Assert.Equal(2, idNonMatches.Count());
+        Assert.NotEqual(id, idNonMatches.ElementAt(0).NullableGuidProperty);
+        Assert.NotEqual(id, idNonMatches.ElementAt(1).NullableGuidProperty);
 
         var nullMatches = _realm.All<AllTypesObject>().Where(o => o.NullableGuidProperty == null);
-        Assert.That(nullMatches.Count(), Is.EqualTo(1));
-        Assert.That(nullMatches.Single().NullableGuidProperty, Is.Null);
+        Assert.Equal(1, nullMatches.Count());
+        Assert.Null(nullMatches.Single().NullableGuidProperty);
 
         var nullNonMatches = _realm.All<AllTypesObject>().Where(o => o.NullableGuidProperty != null);
-        Assert.That(nullNonMatches.Count(), Is.EqualTo(2));
-        Assert.That(nullNonMatches.ElementAt(0).NullableGuidProperty, Is.Not.Null);
-        Assert.That(nullNonMatches.ElementAt(1).NullableGuidProperty, Is.Not.Null);
+        Assert.Equal(2, nullNonMatches.Count());
+        Assert.NotNull(nullNonMatches.ElementAt(0).NullableGuidProperty);
+        Assert.NotNull(nullNonMatches.ElementAt(1).NullableGuidProperty);
     }
 
     // The following test cases exercise both Convert and Member RHS expressions
@@ -235,19 +235,19 @@ public class LINQvariableTests : PeopleTestsBase
     [InlineData("John", 2)]
     public void FirstNamesEqual_TestCaseData(string matchName, int expectFound)
     {
-        var data = new TestCaseData(matchName, expectFound);
+        object?[] data = { matchName, expectFound };
 
-        var c0 = _realm.All<Person>().Count(p => p.FirstName == (string)data.Arguments[0]!);
-        Assert.That(c0, Is.EqualTo(data.Arguments[1]));
+        var c0 = _realm.All<Person>().Count(p => p.FirstName == (string)data[0]!);
+        Assert.Equal((int)data[1]!, c0);
 
-        var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith((string)data.Arguments[0]!));
-        Assert.That(c1, Is.EqualTo(data.Arguments[1]));
+        var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith((string)data[0]!));
+        Assert.Equal((int)data[1]!, c1);
 
-        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data.Arguments[0]!));
-        Assert.That(c2, Is.EqualTo(data.Arguments[1]));
+        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data[0]!));
+        Assert.Equal((int)data[1]!, c2);
 
-        var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith((string)data.Arguments[0]!));
-        Assert.That(c3, Is.EqualTo(data.Arguments[1]));
+        var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith((string)data[0]!));
+        Assert.Equal((int)data[1]!, c3);
     }
 
     [Theory]
@@ -256,13 +256,13 @@ public class LINQvariableTests : PeopleTestsBase
     [InlineData("J", 2)]
     public void SingleLetterStartSearch_TestCaseData(string matchName, int expectFound)
     {
-        var data = new TestCaseData(matchName, expectFound);
+        object?[] data = { matchName, expectFound };
 
-        var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith((string)data.Arguments[0]!));
-        Assert.That(c1, Is.EqualTo(data.Arguments[1]));
+        var c1 = _realm.All<Person>().Count(p => p.FirstName!.StartsWith((string)data[0]!));
+        Assert.Equal((int)data[1]!, c1);
 
-        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data.Arguments[0]!));
-        Assert.That(c2, Is.EqualTo(data.Arguments[1]));
+        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data[0]!));
+        Assert.Equal((int)data[1]!, c2);
     }
 
     [Theory]
@@ -271,13 +271,13 @@ public class LINQvariableTests : PeopleTestsBase
     [InlineData("n", 2)]
     public void SingleLetterEndSearch_TestCaseData(string matchName, int expectFound)
     {
-        var data = new TestCaseData(matchName, expectFound);
+        object?[] data = { matchName, expectFound };
 
-        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data.Arguments[0]!));
-        Assert.That(c2, Is.EqualTo(data.Arguments[1]));
+        var c2 = _realm.All<Person>().Count(p => p.FirstName!.Contains((string)data[0]!));
+        Assert.Equal((int)data[1]!, c2);
 
-        var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith((string)data.Arguments[0]!));
-        Assert.That(c3, Is.EqualTo(data.Arguments[1]));
+        var c3 = _realm.All<Person>().Count(p => p.FirstName!.EndsWith((string)data[0]!));
+        Assert.Equal((int)data[1]!, c3);
     }
 
     [Theory]
@@ -287,10 +287,10 @@ public class LINQvariableTests : PeopleTestsBase
     [InlineData(-1.0f, 0.0f, 1)]
     public void ScoreWithinRange_TestCaseData(float minScore, float maxScore, int expectFound)
     {
-        var data = new TestCaseData(minScore, maxScore, expectFound);
+        object?[] data = { minScore, maxScore, expectFound };
 
-        var c0 = _realm.All<Person>().Count(p => p.Score > (float)data.Arguments[0]! && p.Score <= (float)data.Arguments[1]!);
-        Assert.That(c0, Is.EqualTo(data.Arguments[2]));
+        var c0 = _realm.All<Person>().Count(p => p.Score > (float)data[0]! && p.Score <= (float)data[1]!);
+        Assert.Equal((int)data[2]!, c0);
     }
 
     public static object[] DecimalTestData =

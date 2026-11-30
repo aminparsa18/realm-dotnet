@@ -1241,7 +1241,7 @@ public class RealmSetTests : RealmInstanceTest
             obj1.ObjectSet.Add(item);
         });
 
-        Assert.That(() => realm2.Write(() => obj2.ObjectSet.Add(item)), Throws.TypeOf<RealmException>().And.Message.Contains("object that is already in another realm"));
+        Assert.Contains("object that is already in another realm", Assert.Throws<RealmException>(() => realm2.Write(() => obj2.ObjectSet.Add(item))).Message, StringComparison.Ordinal);
     }
 
     private static void RunUnmanagedTests<T>(Func<CollectionsObject, ISet<T>> accessor, TestCaseData<T> testData)
@@ -1283,14 +1283,14 @@ public class RealmSetTests : RealmInstanceTest
             });
 
             var managedSet = accessor(testObject);
-            Assert.That(set, Is.Not.SameAs(managedSet));
+            Assert.NotSame(managedSet, set);
 
             // Assert RealmCollection.IndexOf
             var managedCollection = managedSet.AsRealmCollection();
             for (var i = 0; i < managedCollection.Count; i++)
             {
                 var element = managedCollection[i];
-                Assert.That(managedCollection.IndexOf(element), Is.EqualTo(i));
+                Assert.Equal(i, managedCollection.IndexOf(element));
             }
 
             // Now we're testing set operations on RealmSet/HashSet
@@ -1392,7 +1392,7 @@ public class RealmSetTests : RealmInstanceTest
             });
 
             var managedSet = accessor(testObject);
-            Assert.That(set, Is.Not.SameAs(managedSet));
+            Assert.NotSame(managedSet, set);
 
             await testData.AssertNotifications_Realm(managedSet, newValue);
             await testData.AssertNotifications_CollectionChanged(managedSet, newValue);
@@ -1435,8 +1435,8 @@ public class RealmSetTests : RealmInstanceTest
             Seed(target);
             var reference = new HashSet<T>(InitialValues, RealmSet<T>.Comparer);
 
-            Assert.That(target.Count, Is.EqualTo(reference.Count));
-            Assert.That(target, Is.EquivalentTo(reference));
+            Assert.Equal(reference.Count, target.Count);
+            AssertEx.Equivalent(reference, target);
         }
 
         public void AssertUnionWith(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1450,7 +1450,7 @@ public class RealmSetTests : RealmInstanceTest
                 target.UnionWith(otherCollection);
             });
 
-            Assert.That(target, Is.EquivalentTo(GetExpected(set => set.UnionWith)));
+            AssertEx.Equivalent(GetExpected(set => set.UnionWith), target);
         }
 
         public void AssertExceptWith(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1464,7 +1464,7 @@ public class RealmSetTests : RealmInstanceTest
                 target.ExceptWith(otherCollection);
             });
 
-            Assert.That(target, Is.EquivalentTo(GetExpected(set => set.ExceptWith)));
+            AssertEx.Equivalent(GetExpected(set => set.ExceptWith), target);
         }
 
         public void AssertIntersectWith(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1478,7 +1478,7 @@ public class RealmSetTests : RealmInstanceTest
                 target.IntersectWith(otherCollection);
             });
 
-            Assert.That(target, Is.EquivalentTo(GetExpected(set => set.IntersectWith)));
+            AssertEx.Equivalent(GetExpected(set => set.IntersectWith), target);
         }
 
         public void AssertIsProperSubsetOf(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1487,7 +1487,7 @@ public class RealmSetTests : RealmInstanceTest
 
             var result = target.IsProperSubsetOf(GetOtherCollection(otherCollection));
 
-            Assert.That(result, Is.EqualTo(GetExpected(set => set.IsProperSubsetOf)));
+            Assert.Equal(GetExpected(set => set.IsProperSubsetOf), result);
         }
 
         public void AssertIsProperSupersetOf(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1496,7 +1496,7 @@ public class RealmSetTests : RealmInstanceTest
 
             var result = target.IsProperSupersetOf(GetOtherCollection(otherCollection));
 
-            Assert.That(result, Is.EqualTo(GetExpected(set => set.IsProperSupersetOf)));
+            Assert.Equal(GetExpected(set => set.IsProperSupersetOf), result);
         }
 
         public void AssertIsSubsetOf(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1505,7 +1505,7 @@ public class RealmSetTests : RealmInstanceTest
 
             var result = target.IsSubsetOf(GetOtherCollection(otherCollection));
 
-            Assert.That(result, Is.EqualTo(GetExpected(set => set.IsSubsetOf)));
+            Assert.Equal(GetExpected(set => set.IsSubsetOf), result);
         }
 
         public void AssertIsSupersetOf(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1514,7 +1514,7 @@ public class RealmSetTests : RealmInstanceTest
 
             var result = target.IsSupersetOf(GetOtherCollection(otherCollection));
 
-            Assert.That(result, Is.EqualTo(GetExpected(set => set.IsSupersetOf)));
+            Assert.Equal(GetExpected(set => set.IsSupersetOf), result);
         }
 
         public void AssertOverlaps(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1523,7 +1523,7 @@ public class RealmSetTests : RealmInstanceTest
 
             var result = target.Overlaps(GetOtherCollection(otherCollection));
 
-            Assert.That(result, Is.EqualTo(GetExpected(set => set.Overlaps)));
+            Assert.Equal(GetExpected(set => set.Overlaps), result);
         }
 
         public void AssertSymmetricExceptWith(ISet<T> target, ICollection<T>? otherCollection = null)
@@ -1537,12 +1537,12 @@ public class RealmSetTests : RealmInstanceTest
                 target.SymmetricExceptWith(otherCollection);
             });
 
-            Assert.That(target, Is.EquivalentTo(GetExpected(set => set.SymmetricExceptWith)));
+            AssertEx.Equivalent(GetExpected(set => set.SymmetricExceptWith), target);
         }
 
         public async Task AssertNotifications_Realm(ISet<T> target, T newValue)
         {
-            Assert.That(target, Is.TypeOf<RealmSet<T>>());
+            Assert.IsType<RealmSet<T>>(target);
 
             Seed(target);
             target.AsRealmCollection().Realm.Refresh();
@@ -1558,20 +1558,20 @@ public class RealmSetTests : RealmInstanceTest
 
             await AssertNotificationsCore(target, newValue, callbacks, changes =>
             {
-                Assert.That(changes.InsertedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.ModifiedIndices, Is.Empty);
-                Assert.That(changes.NewModifiedIndices, Is.Empty);
-                Assert.That(changes.DeletedIndices, Is.Empty);
-                Assert.That(changes.Moves, Is.Empty);
+                Assert.Equal(1, changes.InsertedIndices.Length);
+                Assert.Empty(changes.ModifiedIndices);
+                Assert.Empty(changes.NewModifiedIndices);
+                Assert.Empty(changes.DeletedIndices);
+                Assert.Empty(changes.Moves);
 
                 return changes.InsertedIndices[0];
             }, changes =>
             {
-                Assert.That(changes.InsertedIndices, Is.Empty);
-                Assert.That(changes.ModifiedIndices, Is.Empty);
-                Assert.That(changes.NewModifiedIndices, Is.Empty);
-                Assert.That(changes.DeletedIndices.Length, Is.EqualTo(1));
-                Assert.That(changes.Moves, Is.Empty);
+                Assert.Empty(changes.InsertedIndices);
+                Assert.Empty(changes.ModifiedIndices);
+                Assert.Empty(changes.NewModifiedIndices);
+                Assert.Equal(1, changes.DeletedIndices.Length);
+                Assert.Empty(changes.Moves);
 
                 return changes.DeletedIndices[0];
             });
@@ -1579,7 +1579,7 @@ public class RealmSetTests : RealmInstanceTest
 
         public async Task AssertNotifications_CollectionChanged(ISet<T> target, T newValue)
         {
-            Assert.That(target, Is.TypeOf<RealmSet<T>>());
+            Assert.IsType<RealmSet<T>>(target);
 
             Seed(target);
 
@@ -1590,14 +1590,14 @@ public class RealmSetTests : RealmInstanceTest
 
             await AssertNotificationsCore(target, newValue, callbacks, changes =>
             {
-                Assert.That(changes.Action, Is.EqualTo(NotifyCollectionChangedAction.Add));
-                Assert.That(changes.NewItems!.Count, Is.EqualTo(1));
+                Assert.Equal(NotifyCollectionChangedAction.Add, changes.Action);
+                Assert.Equal(1, changes.NewItems!.Count);
 
                 return changes.NewStartingIndex;
             }, changes =>
             {
-                Assert.That(changes.Action, Is.EqualTo(NotifyCollectionChangedAction.Remove));
-                Assert.That(changes.OldItems!.Count, Is.EqualTo(1));
+                Assert.Equal(NotifyCollectionChangedAction.Remove, changes.Action);
+                Assert.Equal(1, changes.OldItems!.Count);
 
                 return changes.OldStartingIndex;
             });
@@ -1610,25 +1610,25 @@ public class RealmSetTests : RealmInstanceTest
             WriteIfNecessary(target, () => target.Add(newValue));
 
             await TestHelpers.WaitForConditionAsync(() => propertyChangedCallbacks.Count == 2);
-            Assert.That(propertyChangedCallbacks, Is.EquivalentTo(new[] { "Count", "Item[]" }));
+            AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyChangedCallbacks);
 
             WriteIfNecessary(target, () => target.Remove(newValue));
 
             await TestHelpers.WaitForConditionAsync(() => propertyChangedCallbacks.Count == 4);
-            Assert.That(propertyChangedCallbacks, Is.EquivalentTo(new[] { "Count", "Item[]", "Count", "Item[]" }));
+            AssertEx.Equivalent(new[] { "Count", "Item[]", "Count", "Item[]" }, propertyChangedCallbacks);
 
             target.AsRealmCollection().PropertyChanged -= HandlePropertyChanged;
 
             void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs? e)
             {
-                Assert.That(sender, Is.EqualTo(target));
+                Assert.Equal(target, sender);
 
                 callbacks.Add(e!);
             }
 
             void HandlePropertyChanged(object? sender, PropertyChangedEventArgs? e)
             {
-                Assert.That(sender, Is.EqualTo(target));
+                Assert.Equal(target, sender);
 
                 propertyChangedCallbacks.Add(e!.PropertyName!);
             }
@@ -1649,9 +1649,9 @@ public class RealmSetTests : RealmInstanceTest
             var changes = await EnsureRefreshed(1);
             var insertedIndex = assertInsertion(changes);
 
-            Assert.That(target.ElementAt(insertedIndex), Is.EqualTo(newValue));
+            Assert.Equal(newValue, target.ElementAt(insertedIndex));
 
-            Assert.That(target.AsRealmCollection()[insertedIndex], Is.EqualTo(newValue));
+            Assert.Equal(newValue, target.AsRealmCollection()[insertedIndex]);
 
             WriteIfNecessary(target, () =>
             {
@@ -1661,13 +1661,13 @@ public class RealmSetTests : RealmInstanceTest
             changes = await EnsureRefreshed(2);
 
             var deletedIndex = assertDeletion(changes);
-            Assert.That(deletedIndex, Is.EqualTo(insertedIndex));
+            Assert.Equal(insertedIndex, deletedIndex);
 
             async Task<TArgs> EnsureRefreshed(int expectedCallbackCount)
             {
                 await TestHelpers.WaitForConditionAsync(() => callbacks.Count == expectedCallbackCount);
 
-                Assert.That(callbacks.Count, Is.EqualTo(expectedCallbackCount));
+                Assert.Equal(expectedCallbackCount, callbacks.Count);
 
                 return callbacks[expectedCallbackCount - 1];
             }
@@ -1675,7 +1675,7 @@ public class RealmSetTests : RealmInstanceTest
 
         public async Task AssertThreadSafeReference(ISet<T> target)
         {
-            Assert.That(target, Is.TypeOf<RealmSet<T>>());
+            Assert.IsType<RealmSet<T>>(target);
 
             Seed(target);
 
@@ -1684,13 +1684,13 @@ public class RealmSetTests : RealmInstanceTest
 
             await Task.Run(() =>
             {
-                Assert.That(Environment.CurrentManagedThreadId, Is.Not.EqualTo(originalThreadId));
+                Assert.NotEqual(originalThreadId, Environment.CurrentManagedThreadId);
 
                 using var bgRealm = Realm.GetInstance(target.AsRealmCollection().Realm.Config);
                 var bgSet = bgRealm.ResolveReference(tsr);
 
                 var reference = new HashSet<T>(InitialValues, RealmSet<T>.Comparer);
-                Assert.That(bgSet, Is.EquivalentTo(reference));
+                AssertEx.Equivalent(reference, bgSet);
             });
         }
 

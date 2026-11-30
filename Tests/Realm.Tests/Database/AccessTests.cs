@@ -40,7 +40,7 @@ public class AccessTests : RealmInstanceTest
             return result;
         });
 
-        Assert.That(TestHelpers.GetPropertyValue(ato, propertyName), Is.EqualTo(propertyValue));
+        Assert.Equal(propertyValue, TestHelpers.GetPropertyValue(ato, propertyName));
     }
 
     public static object[] SetAndGetValueCases =
@@ -88,14 +88,14 @@ public class AccessTests : RealmInstanceTest
             return result;
         });
 
-        Assert.That(TestHelpers.GetPropertyValue(ato, propertyName), Is.EqualTo(propertyValue));
+        Assert.Equal(propertyValue, TestHelpers.GetPropertyValue(ato, propertyName));
 
         _realm.Write(() =>
         {
             TestHelpers.SetPropertyValue(ato, propertyName, null);
         });
 
-        Assert.That(TestHelpers.GetPropertyValue(ato, propertyName), Is.EqualTo(null));
+        Assert.Null(TestHelpers.GetPropertyValue(ato, propertyName));
     }
 
     public static object[] SetAndReplaceWithNullCases =
@@ -159,7 +159,7 @@ public class AccessTests : RealmInstanceTest
         _realm.Dispose();
 
         Assert.Throws<RealmClosedException>(() => _ = person.FirstName);
-        Assert.DoesNotThrow(() => _ = samePerson.FirstName);
+        Assert.Null(Record.Exception(() => _ = samePerson.FirstName));
     }
 
     private void TestAccessingCollection_WhenRealmIsClosed<T>(Action<CollectionsObject> populate, Func<CollectionsObject, IRealmCollection<T>> getter)
@@ -195,7 +195,7 @@ public class AccessTests : RealmInstanceTest
         _realm.Dispose();
 
         Assert.Throws<RealmClosedException>(() => _ = collection[0]);
-        Assert.DoesNotThrow(() => _ = sameCollection[0]);
+        Assert.Null(Record.Exception(() => _ = sameCollection[0]));
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public class AccessTests : RealmInstanceTest
         _realm.Dispose();
 
         Assert.Throws<RealmClosedException>(() => _ = collection.AsRealmCollection()[0]);
-        Assert.DoesNotThrow(() => _ = sameCollection.ElementAt(0));
+        Assert.Null(Record.Exception(() => _ = sameCollection.ElementAt(0)));
     }
 
     [Fact]
@@ -288,33 +288,33 @@ public class AccessTests : RealmInstanceTest
 
         _realm.Write(() => _realm.Add(obj));
 
-        Assert.That(obj.ByteArrayProperty, Is.EqualTo(default(byte[])));
-        Assert.That(obj.StringProperty, Is.EqualTo(default(string)));
-        Assert.That(obj.BooleanProperty, Is.EqualTo(default(bool)));
-        Assert.That(obj.ByteProperty, Is.EqualTo(default(byte)));
-        Assert.That(obj.CharProperty, Is.EqualTo(default(char)));
-        Assert.That(obj.DateTimeOffsetProperty, Is.EqualTo(default(DateTimeOffset)));
-        Assert.That(obj.SingleProperty, Is.EqualTo(default(float)));
-        Assert.That(obj.DoubleProperty, Is.EqualTo(default(double)));
-        Assert.That(obj.Int16Property, Is.EqualTo(default(short)));
-        Assert.That(obj.Int32Property, Is.EqualTo(default(int)));
-        Assert.That(obj.Int64Property, Is.EqualTo(default(long)));
-        Assert.That(obj.DecimalProperty, Is.EqualTo(default(decimal)));
-        Assert.That(obj.Decimal128Property, Is.EqualTo(default(Decimal128)));
-        Assert.That(obj.ObjectIdProperty, Is.EqualTo(default(ObjectId)));
-        Assert.That(obj.GuidProperty, Is.EqualTo(default(Guid)));
-        Assert.That(obj.NullableBooleanProperty, Is.EqualTo(default(bool?)));
-        Assert.That(obj.NullableByteProperty, Is.EqualTo(default(byte?)));
-        Assert.That(obj.NullableCharProperty, Is.EqualTo(default(char?)));
-        Assert.That(obj.NullableDateTimeOffsetProperty, Is.EqualTo(default(DateTimeOffset?)));
-        Assert.That(obj.NullableSingleProperty, Is.EqualTo(default(float?)));
-        Assert.That(obj.NullableDoubleProperty, Is.EqualTo(default(double?)));
-        Assert.That(obj.NullableInt16Property, Is.EqualTo(default(short?)));
-        Assert.That(obj.NullableInt32Property, Is.EqualTo(default(int?)));
-        Assert.That(obj.NullableInt64Property, Is.EqualTo(default(long?)));
-        Assert.That(obj.NullableDecimalProperty, Is.EqualTo(default(decimal?)));
-        Assert.That(obj.NullableDecimal128Property, Is.EqualTo(default(Decimal128?)));
-        Assert.That(obj.NullableObjectIdProperty, Is.EqualTo(default(ObjectId?)));
-        Assert.That(obj.NullableGuidProperty, Is.EqualTo(default(Guid?)));
+        Assert.Equal(default(byte[]), obj.ByteArrayProperty);
+        Assert.Equal(default(string), obj.StringProperty);
+        Assert.Equal(default(bool), obj.BooleanProperty);
+        Assert.Equal(default(byte), obj.ByteProperty);
+        Assert.Equal(default(char), obj.CharProperty);
+        Assert.Equal(default(DateTimeOffset), obj.DateTimeOffsetProperty);
+        Assert.Equal(default(float), obj.SingleProperty);
+        Assert.Equal(default(double), obj.DoubleProperty);
+        Assert.Equal(default(short), obj.Int16Property);
+        Assert.Equal(default(int), obj.Int32Property);
+        Assert.Equal(default(long), obj.Int64Property);
+        Assert.Equal(default(decimal), obj.DecimalProperty);
+        Assert.Equal(default(Decimal128), obj.Decimal128Property);
+        Assert.Equal(default(ObjectId), obj.ObjectIdProperty);
+        Assert.Equal(default(Guid), obj.GuidProperty);
+        Assert.Equal(default(bool?), obj.NullableBooleanProperty);
+        Assert.Equal(default(byte?), obj.NullableByteProperty);
+        Assert.Equal(default(char?), obj.NullableCharProperty);
+        Assert.Equal(default(DateTimeOffset?), obj.NullableDateTimeOffsetProperty);
+        Assert.Equal(default(float?), obj.NullableSingleProperty);
+        Assert.Equal(default(double?), obj.NullableDoubleProperty);
+        Assert.Equal(default(short?), obj.NullableInt16Property);
+        Assert.Equal(default(int?), obj.NullableInt32Property);
+        Assert.Equal(default(long?), obj.NullableInt64Property);
+        Assert.Equal(default(decimal?), obj.NullableDecimalProperty);
+        Assert.Equal(default(Decimal128?), obj.NullableDecimal128Property);
+        Assert.Equal(default(ObjectId?), obj.NullableObjectIdProperty);
+        Assert.Equal(default(Guid?), obj.NullableGuidProperty);
     }
 }

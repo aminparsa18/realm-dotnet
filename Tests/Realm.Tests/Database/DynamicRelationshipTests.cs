@@ -117,7 +117,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var tim = FindOwner(realm);
-            Assert.That(tim.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)).DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(BilbosName));
+            Assert.Equal(BilbosName, tim.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)).DynamicApi.Get<string>(nameof(DynamicDog.Name)));
         });
     }
 
@@ -127,7 +127,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.TopDog.Name, Is.EqualTo(BilbosName));
+            Assert.Equal(BilbosName, tim.TopDog.Name);
         });
     }
 
@@ -145,7 +145,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
         });
     }
 
@@ -163,7 +163,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog!.Name);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
         });
     }
 
@@ -180,7 +180,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
         });
     }
 
@@ -200,7 +200,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog!.Name);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
         });
     }
 
@@ -217,7 +217,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(tim2.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)), Is.Null);  // the dog departure was saved
+            Assert.Null(tim2.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)));  // the dog departure was saved
         });
     }
 
@@ -233,7 +233,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.TopDog, Is.Null);  // the dog departure was saved
+            Assert.Null(tim2.TopDog);  // the dog departure was saved
         });
     }
 
@@ -243,7 +243,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var tim = FindOwner(realm);
-            Assert.That(GetDogs(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogs(tim).Count);
 
             realm.Write(() =>
             {
@@ -252,8 +252,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(3));
-            Assert.That(GetDogs(tim2)[2].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(MaggiesName));
+            Assert.Equal(3, GetDogs(tim2).Count);
+            Assert.Equal(MaggiesName, GetDogs(tim2)[2].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
         });
     }
 
@@ -263,7 +263,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.Dogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.Dogs.Count);
 
             realm.Write(() =>
             {
@@ -272,8 +272,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(3));
-            Assert.That(tim2.Dogs[2].Name, Is.EqualTo(MaggiesName));
+            Assert.Equal(3, tim2.Dogs.Count);
+            Assert.Equal(MaggiesName, tim2.Dogs[2].Name);
         });
     }
 
@@ -283,7 +283,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var tim = FindOwner(realm);
-            Assert.That(GetDogs(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogs(tim).Count);
 
             realm.Write(() =>
             {
@@ -292,9 +292,9 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(3));
-            Assert.That(GetDogs(tim2)[1].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(MaggiesName));
-            Assert.That(GetDogs(tim2)[2].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(EarlsName));
+            Assert.Equal(3, GetDogs(tim2).Count);
+            Assert.Equal(MaggiesName, GetDogs(tim2)[1].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
+            Assert.Equal(EarlsName, GetDogs(tim2)[2].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
         });
     }
 
@@ -304,7 +304,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.Dogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.Dogs.Count);
 
             realm.Write(() =>
             {
@@ -313,9 +313,9 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(3));
-            Assert.That(tim2.Dogs[1].Name, Is.EqualTo(MaggiesName));
-            Assert.That(tim2.Dogs[2].Name, Is.EqualTo(EarlsName));
+            Assert.Equal(3, tim2.Dogs.Count);
+            Assert.Equal(MaggiesName, tim2.Dogs[1].Name);
+            Assert.Equal(EarlsName, tim2.Dogs[2].Name);
         });
     }
 
@@ -326,7 +326,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
             var timsDogs = GetDogs(tim);
-            Assert.That(timsDogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, timsDogs.Count);
 
             realm.Write(() =>
             {
@@ -334,9 +334,9 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(timsDogs.Count, Is.EqualTo(1));
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(1));
-            Assert.That(GetDogs(tim2)[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(EarlsName));
+            Assert.Equal(1, timsDogs.Count);
+            Assert.Equal(1, GetDogs(tim2).Count);
+            Assert.Equal(EarlsName, GetDogs(tim2)[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
 
             realm.Write(() =>
             {
@@ -344,9 +344,9 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim3 = FindOwner(realm);
-            Assert.That(timsDogs.Count, Is.EqualTo(0));
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(0));
-            Assert.That(GetDogs(tim3).Count, Is.EqualTo(0)); // reloaded object has same empty related set
+            Assert.Equal(0, timsDogs.Count);
+            Assert.Equal(0, GetDogs(tim2).Count);
+            Assert.Equal(0, GetDogs(tim3).Count); // reloaded object has same empty related set
         });
     }
 
@@ -356,7 +356,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.Dogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.Dogs.Count);
 
             realm.Write(() =>
             {
@@ -364,8 +364,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(1));
-            Assert.That(tim2.Dogs[0].Name, Is.EqualTo(EarlsName));
+            Assert.Equal(1, tim2.Dogs.Count);
+            Assert.Equal(EarlsName, tim2.Dogs[0].Name);
 
             realm.Write(() =>
             {
@@ -373,8 +373,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim3 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(0));
-            Assert.That(tim3.Dogs.Count, Is.EqualTo(0)); // reloaded object has same empty related set
+            Assert.Equal(0, tim2.Dogs.Count);
+            Assert.Equal(0, tim3.Dogs.Count); // reloaded object has same empty related set
         });
     }
 
@@ -385,15 +385,15 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
             var timsDogs = GetDogs(tim);
-            Assert.That(timsDogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, timsDogs.Count);
             realm.Write(() =>
             {
                 timsDogs.Clear();
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(timsDogs.Count, Is.EqualTo(0));
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(0));
+            Assert.Equal(0, timsDogs.Count);
+            Assert.Equal(0, GetDogs(tim2).Count);
         });
     }
 
@@ -403,14 +403,14 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.Dogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.Dogs.Count);
             realm.Write(() =>
             {
                 tim.Dogs.Clear();
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(0));
+            Assert.Equal(0, tim2.Dogs.Count);
         });
     }
 
@@ -422,7 +422,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
             var bilbo = FindDog(realm, BilbosName);
             var tim = FindOwner(realm);
             var timsDogs = GetDogs(tim);
-            Assert.That(timsDogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, timsDogs.Count);
 
             realm.Write(() =>
             {
@@ -430,10 +430,10 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             var tim2 = FindOwner(realm);
-            Assert.That(timsDogs.Count, Is.EqualTo(1));
-            Assert.That(timsDogs[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(EarlsName));
-            Assert.That(GetDogs(tim2).Count, Is.EqualTo(1));
-            Assert.That(GetDogs(tim2)[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(EarlsName));
+            Assert.Equal(1, timsDogs.Count);
+            Assert.Equal(EarlsName, timsDogs[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
+            Assert.Equal(1, GetDogs(tim2).Count);
+            Assert.Equal(EarlsName, GetDogs(tim2)[0].DynamicApi.Get<string>(nameof(DynamicDog.Name)));
         });
     }
 
@@ -444,7 +444,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic bilbo = FindDog(realm, BilbosName);
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.Dogs.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.Dogs.Count);
 
             realm.Write(() =>
             {
@@ -452,8 +452,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
             });
 
             dynamic tim2 = FindOwner(realm);
-            Assert.That(tim2.Dogs.Count, Is.EqualTo(1));
-            Assert.That(tim2.Dogs[0].Name, Is.EqualTo(EarlsName));
+            Assert.Equal(1, tim2.Dogs.Count);
+            Assert.Equal(EarlsName, tim2.Dogs[0].Name);
         });
     }
 
@@ -463,7 +463,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var dani = FindOwner(realm, "Dani");
-            Assert.That(dani.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)), Is.Null);
+            Assert.Null(dani.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)));
         });
     }
 
@@ -473,7 +473,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic dani = FindOwner(realm, "Dani");
-            Assert.That(dani.TopDog, Is.Null);
+            Assert.Null(dani.TopDog);
         });
     }
 
@@ -483,14 +483,14 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var dani = FindOwner(realm, "Dani");
-            Assert.That(GetDogs(dani).Count, Is.EqualTo(0));
+            Assert.Equal(0, GetDogs(dani).Count);
             var dogsIterated = 0;
             foreach (var d in GetDogs(dani))
             {
                 dogsIterated++;
             }
 
-            Assert.That(dogsIterated, Is.EqualTo(0));
+            Assert.Equal(0, dogsIterated);
         });
     }
 
@@ -500,14 +500,14 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic dani = FindOwner(realm, "Dani");
-            Assert.That(dani.Dogs.Count, Is.EqualTo(0));  // ToMany relationships always return a RealmList
+            Assert.Equal(0, dani.Dogs.Count);  // ToMany relationships always return a RealmList
             var dogsIterated = 0;
             foreach (var d in dani.Dogs)
             {
                 dogsIterated++;
             }
 
-            Assert.That(dogsIterated, Is.EqualTo(0));
+            Assert.Equal(0, dogsIterated);
         });
     }
 
@@ -532,11 +532,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic dani = FindOwner(realm, "Dani");
-            Assert.Throws<ArgumentOutOfRangeException>(() => dani.Dogs.RemoveAt(0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => { dani.Dogs.RemoveAt(0); });
 
             dynamic bilbo = FindDog(realm, BilbosName);
-            Assert.Throws<ArgumentOutOfRangeException>(() => dani.Dogs.Insert(-1, bilbo));
-            Assert.Throws<ArgumentOutOfRangeException>(() => dani.Dogs.Insert(1, bilbo));
+            Assert.Throws<ArgumentOutOfRangeException>(() => { dani.Dogs.Insert(-1, bilbo); });
+            Assert.Throws<ArgumentOutOfRangeException>(() => { dani.Dogs.Insert(1, bilbo); });
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = dani.Dogs[0]);
         });
     }
@@ -548,10 +548,10 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var dani = FindOwner(realm, "Dani");
             var iter = GetDogs(dani).GetEnumerator();
-            Assert.That((object)iter, Is.Not.Null);
+            Assert.NotNull((object)iter);
 
             var movedOnToFirstItem = iter.MoveNext();
-            Assert.That(movedOnToFirstItem, Is.False);
+            Assert.False(movedOnToFirstItem);
 
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = iter.Current);
         });
@@ -564,10 +564,10 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic dani = FindOwner(realm, "Dani");
             var iter = dani.Dogs.GetEnumerator();
-            Assert.That((object)iter, Is.Not.Null);
+            Assert.NotNull((object)iter);
 
             var movedOnToFirstItem = iter.MoveNext();
-            Assert.That(movedOnToFirstItem, Is.False);
+            Assert.False(movedOnToFirstItem);
 
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = iter.Current);
         });
@@ -595,11 +595,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.Throws<ArgumentOutOfRangeException>(() => tim.Dogs.RemoveAt(4));
+            Assert.Throws<ArgumentOutOfRangeException>(() => { tim.Dogs.RemoveAt(4); });
             dynamic bilbo = FindDog(realm, BilbosName);
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => tim.Dogs.Insert(-1, bilbo));
-            Assert.Throws<ArgumentOutOfRangeException>(() => tim.Dogs.Insert(3, bilbo));
+            Assert.Throws<ArgumentOutOfRangeException>(() => { tim.Dogs.Insert(-1, bilbo); });
+            Assert.Throws<ArgumentOutOfRangeException>(() => { tim.Dogs.Insert(3, bilbo); });
             Assert.Throws<ArgumentOutOfRangeException>(() => _ = tim.Dogs[99]);
         });
     }
@@ -613,20 +613,20 @@ public class DynamicRelationshipTests : RealmInstanceTest
             foreach (var dog in GetDogs(tim))
             {
                 var owners = dog.DynamicApi.GetBacklinks(nameof(DynamicDog.Owners));
-                Assert.That(owners, Is.EquivalentTo(new[] { tim }));
+                AssertEx.Equivalent(new[] { tim }, owners);
             }
 
             var dani = FindOwner(realm, "Dani");
             var maggie = FindDog(realm);
             var maggiesOwners = maggie.DynamicApi.GetBacklinks(nameof(DynamicDog.Owners));
-            Assert.That(maggiesOwners, Is.Empty);
+            Assert.Empty(maggiesOwners);
 
             realm.Write(() =>
             {
                 GetDogs(dani).Add(maggie);
             });
 
-            Assert.That(maggiesOwners, Is.EquivalentTo(new[] { dani }));
+            AssertEx.Equivalent(new[] { dani }, maggiesOwners);
         });
     }
 
@@ -638,19 +638,19 @@ public class DynamicRelationshipTests : RealmInstanceTest
             dynamic tim = FindOwner(realm);
             foreach (var dog in tim.Dogs)
             {
-                Assert.That(dog!.Owners, Is.EquivalentTo(new[] { tim }));
+                AssertEx.Equivalent(new[] { tim }, dog!.Owners);
             }
 
             dynamic dani = FindOwner(realm, "Dani");
             dynamic maggie = FindDog(realm);
-            Assert.That(maggie.Owners, Is.Empty);
+            Assert.Empty(maggie.Owners);
 
             realm.Write(() =>
             {
                 dani.Dogs.Add(maggie);
             });
 
-            Assert.That(maggie.Owners, Is.EquivalentTo(new[] { dani }));
+            AssertEx.Equivalent(new[] { dani }, maggie.Owners);
         });
     }
 
@@ -662,19 +662,19 @@ public class DynamicRelationshipTests : RealmInstanceTest
             var tim = FindOwner(realm);
             var topOwners = tim.DynamicApi.Get<IRealmObject>(nameof(DynamicOwner.TopDog)).DynamicApi.GetBacklinksFromType(nameof(DynamicOwner), nameof(DynamicOwner.TopDog));
 
-            Assert.That(topOwners, Is.EquivalentTo(new[] { tim }));
+            AssertEx.Equivalent(new[] { tim }, topOwners);
 
             var dani = FindOwner(realm, "Dani");
             var maggie = FindDog(realm);
 
-            Assert.That(maggie.DynamicApi.GetBacklinksFromType(nameof(DynamicOwner), nameof(DynamicOwner.TopDog)), Is.Empty);
+            Assert.Empty(maggie.DynamicApi.GetBacklinksFromType(nameof(DynamicOwner), nameof(DynamicOwner.TopDog)));
 
             realm.Write(() =>
             {
                 dani.DynamicApi.Set(nameof(DynamicOwner.TopDog), RealmValue.Object(maggie));
             });
 
-            Assert.That(maggie.DynamicApi.GetBacklinksFromType(nameof(DynamicOwner), nameof(DynamicOwner.TopDog)), Is.EquivalentTo(new[] { dani }));
+            AssertEx.Equivalent(new[] { dani }, maggie.DynamicApi.GetBacklinksFromType(nameof(DynamicOwner), nameof(DynamicOwner.TopDog)));
         });
     }
 
@@ -686,23 +686,23 @@ public class DynamicRelationshipTests : RealmInstanceTest
             var tim = FindOwner(realm);
 
             var timsTags = GetTags(tim);
-            Assert.That(timsTags.Count, Is.EqualTo(0));
+            Assert.Equal(0, timsTags.Count);
 
             realm.Write(() =>
             {
                 timsTags.Add("First");
             });
 
-            Assert.That(timsTags.Count, Is.EqualTo(1));
-            Assert.That(timsTags[0], Is.EqualTo("First"));
-            Assert.That(timsTags.First(), Is.EqualTo("First"));
+            Assert.Equal(1, timsTags.Count);
+            Assert.Equal("First", timsTags[0]);
+            Assert.Equal("First", timsTags.First());
 
             realm.Write(() =>
             {
                 timsTags.Clear();
             });
 
-            Assert.That(timsTags, Is.Empty);
+            Assert.Empty(timsTags);
         });
     }
 
@@ -713,23 +713,23 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic tim = FindOwner(realm);
 
-            Assert.That(tim.Tags.Count, Is.EqualTo(0));
+            Assert.Equal(0, tim.Tags.Count);
 
             realm.Write(() =>
             {
                 tim.Tags.Add("First");
             });
 
-            Assert.That(tim.Tags.Count, Is.EqualTo(1));
-            Assert.That(tim.Tags[0], Is.EqualTo("First"));
-            Assert.That(((IEnumerable<dynamic>)tim.Tags).First(), Is.EqualTo("First"));
+            Assert.Equal(1, tim.Tags.Count);
+            Assert.Equal("First", tim.Tags[0]);
+            Assert.Equal("First", ((IEnumerable<dynamic>)tim.Tags).First());
 
             realm.Write(() =>
             {
                 tim.Tags.Clear();
             });
 
-            Assert.That(tim.Tags, Is.Empty);
+            Assert.Empty(tim.Tags);
         });
     }
 
@@ -742,21 +742,21 @@ public class DynamicRelationshipTests : RealmInstanceTest
 
             var timsDogs = GetDogsDict(tim);
             var hasBilbo = timsDogs.TryGetValue(BilbosName, out var bilbo);
-            Assert.That(hasBilbo, Is.True);
-            Assert.That(bilbo, Is.Not.Null);
+            Assert.True(hasBilbo);
+            Assert.NotNull(bilbo);
 
             var hasPipi = timsDogs.TryGetValue(PipilottasName, out var pipi);
-            Assert.That(hasPipi, Is.False);
-            Assert.That(pipi, Is.Null);
+            Assert.False(hasPipi);
+            Assert.Null(pipi);
 
             var timsTags = GetTagsDict(tim);
             var hasBilbosTag = timsTags.TryGetValue(BilbosName, out var bilbosTag);
-            Assert.That(hasBilbosTag, Is.True);
-            Assert.That(bilbosTag, Is.EqualTo("great"));
+            Assert.True(hasBilbosTag);
+            Assert.Equal("great", bilbosTag);
 
             var hasPipisTag = timsTags.TryGetValue(PipilottasName, out var pipisTag);
-            Assert.That(hasPipisTag, Is.False);
-            Assert.That(pipisTag, Is.Null);
+            Assert.False(hasPipisTag);
+            Assert.Null(pipisTag);
         });
     }
 
@@ -770,20 +770,20 @@ public class DynamicRelationshipTests : RealmInstanceTest
             dynamic tim = FindOwner(realm);
 
             var bilbo = TryGetValue(tim.DogsDictionary, BilbosName, out bool hasBilbo);
-            Assert.That(hasBilbo, Is.True);
-            Assert.That(bilbo, Is.Not.Null);
+            Assert.True(hasBilbo);
+            Assert.NotNull(bilbo);
 
             var pipi = TryGetValue(tim.DogsDictionary, PipilottasName, out bool hasPipi);
-            Assert.That(hasPipi, Is.False);
-            Assert.That(pipi, Is.Null);
+            Assert.False(hasPipi);
+            Assert.Null(pipi);
 
             var bilbosTag = TryGetValue(tim.TagsDictionary, BilbosName, out bool hasBilbosTag);
-            Assert.That(hasBilbosTag, Is.True);
-            Assert.That(bilbosTag, Is.EqualTo("great"));
+            Assert.True(hasBilbosTag);
+            Assert.Equal("great", bilbosTag);
 
             var pipisTag = TryGetValue(tim.TagsDictionary, PipilottasName, out bool hasPipisTag);
-            Assert.That(hasPipisTag, Is.False);
-            Assert.That(pipisTag, Is.Null);
+            Assert.False(hasPipisTag);
+            Assert.Null(pipisTag);
         });
     }
 
@@ -794,8 +794,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(2));
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogsDict(tim).Count);
+            Assert.Equal(2, GetTagsDict(tim).Count);
         });
     }
 
@@ -806,8 +806,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic tim = FindOwner(realm);
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(2));
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.DogsDictionary.Count);
+            Assert.Equal(2, tim.TagsDictionary.Count);
         });
     }
 
@@ -819,11 +819,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
             var tim = FindOwner(realm);
 
             var bilbo = GetDogsDict(tim)[BilbosName]!;
-            Assert.That(bilbo, Is.Not.Null);
-            Assert.That(bilbo.DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(BilbosName));
+            Assert.NotNull(bilbo);
+            Assert.Equal(BilbosName, bilbo.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
 
             var bilbosTag = GetTagsDict(tim)[BilbosName];
-            Assert.That(bilbosTag, Is.EqualTo("great"));
+            Assert.Equal("great", bilbosTag);
 
             Assert.Throws<KeyNotFoundException>(() => _ = GetDogsDict(tim)[PipilottasName]);
             Assert.Throws<KeyNotFoundException>(() => _ = GetTagsDict(tim)[PipilottasName]);
@@ -840,11 +840,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
             dynamic tim = FindOwner(realm);
 
             var bilbo = tim.DogsDictionary[BilbosName];
-            Assert.That(bilbo, Is.Not.Null);
-            Assert.That(bilbo.Name, Is.EqualTo(BilbosName));
+            Assert.NotNull(bilbo);
+            Assert.Equal(BilbosName, bilbo.Name);
 
             var bilbosTag = tim.TagsDictionary[BilbosName];
-            Assert.That(bilbosTag, Is.EqualTo("great"));
+            Assert.Equal("great", bilbosTag);
 
             Assert.Throws<KeyNotFoundException>(() => _ = tim.DogsDictionary[PipilottasName]);
             Assert.Throws<KeyNotFoundException>(() => _ = tim.TagsDictionary[PipilottasName]);
@@ -868,11 +868,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsDict(tim)[PipilottasName] = "cheerful";
             });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsDict(tim)[PipilottasName]!.DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(PipilottasName));
+            Assert.Equal(3, GetDogsDict(tim).Count);
+            Assert.Equal(PipilottasName, GetDogsDict(tim)[PipilottasName]!.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
 
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsDict(tim)[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, GetTagsDict(tim).Count);
+            Assert.Equal("cheerful", GetTagsDict(tim)[PipilottasName]);
 
             realm.Write(() =>
             {
@@ -880,11 +880,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsDict(tim)[PipilottasName] = null;
             });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsDict(tim)[PipilottasName], Is.Null);
+            Assert.Equal(3, GetDogsDict(tim).Count);
+            Assert.Null(GetDogsDict(tim)[PipilottasName]);
 
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsDict(tim)[PipilottasName], Is.Null);
+            Assert.Equal(3, GetTagsDict(tim).Count);
+            Assert.Null(GetTagsDict(tim)[PipilottasName]);
         });
     }
 
@@ -907,11 +907,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsDictionary[pipi.Name] = "cheerful";
             });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.DogsDictionary[PipilottasName].Name, Is.EqualTo(PipilottasName));
+            Assert.Equal(3, tim.DogsDictionary.Count);
+            Assert.Equal(PipilottasName, tim.DogsDictionary[PipilottasName].Name);
 
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.TagsDictionary[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, tim.TagsDictionary.Count);
+            Assert.Equal("cheerful", tim.TagsDictionary[PipilottasName]);
 
             realm.Write(() =>
             {
@@ -919,11 +919,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsDictionary[PipilottasName] = null;
             });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.DogsDictionary[PipilottasName], Is.Null);
+            Assert.Equal(3, tim.DogsDictionary.Count);
+            Assert.Null(tim.DogsDictionary[PipilottasName]);
 
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.TagsDictionary[PipilottasName], Is.Null);
+            Assert.Equal(3, tim.TagsDictionary.Count);
+            Assert.Null(tim.TagsDictionary[PipilottasName]);
         });
     }
 
@@ -944,11 +944,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsDict(tim).Add(PipilottasName, "cheerful");
             });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsDict(tim)[PipilottasName]!.DynamicApi.Get<string>(nameof(DynamicDog.Name)), Is.EqualTo(PipilottasName));
+            Assert.Equal(3, GetDogsDict(tim).Count);
+            Assert.Equal(PipilottasName, GetDogsDict(tim)[PipilottasName]!.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
 
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsDict(tim)[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, GetTagsDict(tim).Count);
+            Assert.Equal("cheerful", GetTagsDict(tim)[PipilottasName]);
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -956,7 +956,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 {
                     GetDogsDict(tim).Add(PipilottasName, null);
                 });
-            }, $"An item with the key 'Pipilotta' has already been added.");
+            });
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -964,13 +964,13 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 {
                     GetTagsDict(tim).Add(PipilottasName, null);
                 });
-            }, $"An item with the key 'Pipilotta' has already been added.");
+            });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsDict(tim)[PipilottasName], Is.Not.Null);
+            Assert.Equal(3, GetDogsDict(tim).Count);
+            Assert.NotNull(GetDogsDict(tim)[PipilottasName]);
 
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsDict(tim)[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, GetTagsDict(tim).Count);
+            Assert.Equal("cheerful", GetTagsDict(tim)[PipilottasName]);
 
             realm.Write(() =>
             {
@@ -978,11 +978,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsDict(tim).Add("Void", null);
             });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(4));
-            Assert.That(GetDogsDict(tim)["Void"], Is.Null);
+            Assert.Equal(4, GetDogsDict(tim).Count);
+            Assert.Null(GetDogsDict(tim)["Void"]);
 
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(4));
-            Assert.That(GetTagsDict(tim)["Void"], Is.Null);
+            Assert.Equal(4, GetTagsDict(tim).Count);
+            Assert.Null(GetTagsDict(tim)["Void"]);
         });
     }
 
@@ -1005,11 +1005,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsDictionary.Add(PipilottasName, "cheerful");
             });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.DogsDictionary[PipilottasName].Name, Is.EqualTo(PipilottasName));
+            Assert.Equal(3, tim.DogsDictionary.Count);
+            Assert.Equal(PipilottasName, tim.DogsDictionary[PipilottasName].Name);
 
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.TagsDictionary[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, tim.TagsDictionary.Count);
+            Assert.Equal("cheerful", tim.TagsDictionary[PipilottasName]);
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -1017,7 +1017,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 {
                     tim.DogsDictionary.Add(PipilottasName, null);
                 });
-            }, $"An item with the key 'Pipilotta' has already been added.");
+            });
 
             Assert.Throws<ArgumentException>(() =>
             {
@@ -1025,13 +1025,13 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 {
                     tim.TagsDictionary.Add(PipilottasName, null);
                 });
-            }, $"An item with the key 'Pipilotta' has already been added.");
+            });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.DogsDictionary[PipilottasName], Is.Not.Null);
+            Assert.Equal(3, tim.DogsDictionary.Count);
+            Assert.NotNull(tim.DogsDictionary[PipilottasName]);
 
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(3));
-            Assert.That(tim.TagsDictionary[PipilottasName], Is.EqualTo("cheerful"));
+            Assert.Equal(3, tim.TagsDictionary.Count);
+            Assert.Equal("cheerful", tim.TagsDictionary[PipilottasName]);
 
             realm.Write(() =>
             {
@@ -1039,11 +1039,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsDictionary.Add("Void", null);
             });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(4));
-            Assert.That(tim.DogsDictionary["Void"], Is.Null);
+            Assert.Equal(4, tim.DogsDictionary.Count);
+            Assert.Null(tim.DogsDictionary["Void"]);
 
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(4));
-            Assert.That(tim.TagsDictionary["Void"], Is.Null);
+            Assert.Equal(4, tim.TagsDictionary.Count);
+            Assert.Null(tim.TagsDictionary["Void"]);
         });
     }
 
@@ -1053,8 +1053,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunTestInAllModes(realm =>
         {
             var tim = FindOwner(realm);
-            Assert.That(GetDogsDict(tim).Keys, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(GetTagsDict(tim).Keys, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, GetDogsDict(tim).Keys);
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, GetTagsDict(tim).Keys);
         });
     }
 
@@ -1064,8 +1064,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         RunDynamicTestInAllModes(realm =>
         {
             dynamic tim = FindOwner(realm);
-            Assert.That(tim.DogsDictionary.Keys, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(tim.TagsDictionary.Keys, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, tim.DogsDictionary.Keys);
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, tim.TagsDictionary.Keys);
         });
     }
 
@@ -1083,8 +1083,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog!.DynamicApi.Get<string>(nameof(DynamicDog.Name)));
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(GetTagsDict(tim).Values, Is.EquivalentTo(new[] { "great", "playful" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "great", "playful" }, GetTagsDict(tim).Values);
         });
     }
 
@@ -1102,8 +1102,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogNames.Add(dog!.Name);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(tim.TagsDictionary.Values, Is.EquivalentTo(new[] { "great", "playful" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "great", "playful" }, tim.TagsDictionary.Values);
         });
     }
 
@@ -1122,8 +1122,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogColors.Add(kvp.Value!.DynamicApi.Get<string>(nameof(DynamicDog.Color)));
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(dogColors, Is.EquivalentTo(new[] { "Black", "White" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "Black", "White" }, dogColors);
 
             var tags = new List<string>();
             dogNames.Clear();
@@ -1134,8 +1134,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tags.Add(kvp.Value!);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(tags, Is.EquivalentTo(new[] { "great", "playful" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "great", "playful" }, tags);
         });
     }
 
@@ -1154,8 +1154,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogColors.Add(kvp.Value.Color);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(dogColors, Is.EquivalentTo(new[] { "Black", "White" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "Black", "White" }, dogColors);
 
             var tags = new List<string>();
             dogNames.Clear();
@@ -1166,8 +1166,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tags.Add(kvp.Value);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(tags, Is.EquivalentTo(new[] { "great", "playful" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "great", "playful" }, tags);
         });
     }
 
@@ -1178,7 +1178,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogsDict(tim).Count);
 
             realm.Write(() =>
             {
@@ -1186,8 +1186,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsDict(tim).Remove(BilbosName);
             });
 
-            Assert.That(GetDogsDict(tim).Count, Is.EqualTo(1));
-            Assert.That(GetTagsDict(tim).Count, Is.EqualTo(1));
+            Assert.Equal(1, GetDogsDict(tim).Count);
+            Assert.Equal(1, GetTagsDict(tim).Count);
         });
     }
 
@@ -1198,7 +1198,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic tim = FindOwner(realm);
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.DogsDictionary.Count);
 
             realm.Write(() =>
             {
@@ -1206,8 +1206,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsDictionary.Remove(BilbosName);
             });
 
-            Assert.That(tim.DogsDictionary.Count, Is.EqualTo(1));
-            Assert.That(tim.TagsDictionary.Count, Is.EqualTo(1));
+            Assert.Equal(1, tim.DogsDictionary.Count);
+            Assert.Equal(1, tim.TagsDictionary.Count);
         });
     }
 
@@ -1218,8 +1218,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
 
-            Assert.That(GetDogsSet(tim).Count, Is.EqualTo(2));
-            Assert.That(GetTagsSet(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogsSet(tim).Count);
+            Assert.Equal(2, GetTagsSet(tim).Count);
         });
     }
 
@@ -1230,8 +1230,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic tim = FindOwner(realm);
 
-            Assert.That(tim.DogsSet.Count, Is.EqualTo(2));
-            Assert.That(tim.TagsSet.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.DogsSet.Count);
+            Assert.Equal(2, tim.TagsSet.Count);
         });
     }
 
@@ -1248,34 +1248,34 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 innerPipi.DynamicApi.Set(nameof(DynamicDog.Name), PipilottasName);
                 innerPipi.DynamicApi.Set(nameof(DynamicDog.Color), "Orange");
 
-                Assert.That(GetDogsSet(tim).Add(innerPipi), Is.True);
-                Assert.That(GetTagsSet(tim).Add("cheerful"), Is.True);
+                Assert.True(GetDogsSet(tim).Add(innerPipi));
+                Assert.True(GetTagsSet(tim).Add("cheerful"));
 
                 return innerPipi;
             });
 
-            Assert.That(GetDogsSet(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsSet(tim).Any(d => d.DynamicApi.Get<string>(nameof(DynamicDog.Name)) == PipilottasName));
-            Assert.That(GetDogsSet(tim).Contains(pipi));
+            Assert.Equal(3, GetDogsSet(tim).Count);
+            Assert.True(GetDogsSet(tim).Any(d => d.DynamicApi.Get<string>(nameof(DynamicDog.Name)) == PipilottasName));
+            Assert.True(GetDogsSet(tim).Contains(pipi));
 
-            Assert.That(GetTagsSet(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsSet(tim).Any(t => t == "cheerful"));
-            Assert.That(GetTagsSet(tim).Contains("cheerful"));
+            Assert.Equal(3, GetTagsSet(tim).Count);
+            Assert.True(GetTagsSet(tim).Any(t => t == "cheerful"));
+            Assert.True(GetTagsSet(tim).Contains("cheerful"));
 
             realm.Write(() =>
             {
                 // These are already added to the sets
-                Assert.That(GetDogsSet(tim).Add(pipi), Is.False);
-                Assert.That(GetTagsSet(tim).Add("cheerful"), Is.False);
+                Assert.False(GetDogsSet(tim).Add(pipi));
+                Assert.False(GetTagsSet(tim).Add("cheerful"));
             });
 
-            Assert.That(GetDogsSet(tim).Count, Is.EqualTo(3));
-            Assert.That(GetDogsSet(tim).Any(d => d.DynamicApi.Get<string>(nameof(DynamicDog.Name)) == PipilottasName));
-            Assert.That(GetDogsSet(tim).Contains(pipi));
+            Assert.Equal(3, GetDogsSet(tim).Count);
+            Assert.True(GetDogsSet(tim).Any(d => d.DynamicApi.Get<string>(nameof(DynamicDog.Name)) == PipilottasName));
+            Assert.True(GetDogsSet(tim).Contains(pipi));
 
-            Assert.That(GetTagsSet(tim).Count, Is.EqualTo(3));
-            Assert.That(GetTagsSet(tim).Any(t => t == "cheerful"));
-            Assert.That(GetTagsSet(tim).Contains("cheerful"));
+            Assert.Equal(3, GetTagsSet(tim).Count);
+            Assert.True(GetTagsSet(tim).Any(t => t == "cheerful"));
+            Assert.True(GetTagsSet(tim).Contains("cheerful"));
         });
     }
 
@@ -1292,34 +1292,34 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 innerPipi.Name = PipilottasName;
                 innerPipi.Color = "Orange";
 
-                Assert.That(tim.DogsSet.Add(innerPipi), Is.True);
-                Assert.That(tim.TagsSet.Add("cheerful"), Is.True);
+                Assert.True(tim.DogsSet.Add(innerPipi));
+                Assert.True(tim.TagsSet.Add("cheerful"));
 
                 return innerPipi;
             });
 
-            Assert.That(tim.DogsSet.Count, Is.EqualTo(3));
-            Assert.That(((IEnumerable<dynamic>)tim.DogsSet).Any(d => d.Name == PipilottasName));
-            Assert.That(tim.DogsSet.Contains(pipi));
+            Assert.Equal(3, tim.DogsSet.Count);
+            Assert.True(((IEnumerable<dynamic>)tim.DogsSet).Any(d => d.Name == PipilottasName));
+            Assert.True(tim.DogsSet.Contains(pipi));
 
-            Assert.That(tim.TagsSet.Count, Is.EqualTo(3));
-            Assert.That(((IEnumerable<dynamic>)tim.TagsSet).Any(t => t == "cheerful"));
-            Assert.That(tim.TagsSet.Contains("cheerful"));
+            Assert.Equal(3, tim.TagsSet.Count);
+            Assert.True(((IEnumerable<dynamic>)tim.TagsSet).Any(t => t == "cheerful"));
+            Assert.True(tim.TagsSet.Contains("cheerful"));
 
             realm.Write(() =>
             {
                 // These are already added to the sets
-                Assert.That(tim.DogsSet.Add(pipi), Is.False);
-                Assert.That(tim.TagsSet.Add("cheerful"), Is.False);
+                Assert.False(tim.DogsSet.Add(pipi));
+                Assert.False(tim.TagsSet.Add("cheerful"));
             });
 
-            Assert.That(tim.DogsSet.Count, Is.EqualTo(3));
-            Assert.That(((IEnumerable<dynamic>)tim.DogsSet).Any(d => d.Name == PipilottasName));
-            Assert.That(tim.DogsSet.Contains(pipi));
+            Assert.Equal(3, tim.DogsSet.Count);
+            Assert.True(((IEnumerable<dynamic>)tim.DogsSet).Any(d => d.Name == PipilottasName));
+            Assert.True(tim.DogsSet.Contains(pipi));
 
-            Assert.That(tim.TagsSet.Count, Is.EqualTo(3));
-            Assert.That(((IEnumerable<dynamic>)tim.TagsSet).Any(t => t == "cheerful"));
-            Assert.That(tim.TagsSet.Contains("cheerful"));
+            Assert.Equal(3, tim.TagsSet.Count);
+            Assert.True(((IEnumerable<dynamic>)tim.TagsSet).Any(t => t == "cheerful"));
+            Assert.True(tim.TagsSet.Contains("cheerful"));
         });
     }
 
@@ -1338,8 +1338,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogColors.Add(dog.DynamicApi.Get<string>(nameof(DynamicDog.Color)));
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(dogColors, Is.EquivalentTo(new[] { "Black", "White" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "Black", "White" }, dogColors);
 
             var tags = new List<string>();
 
@@ -1348,7 +1348,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tags.Add(tag);
             }
 
-            Assert.That(tags, Is.EquivalentTo(new[] { "coffee lover", "responsible" }));
+            AssertEx.Equivalent(new[] { "coffee lover", "responsible" }, tags);
         });
     }
 
@@ -1367,8 +1367,8 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 dogColors.Add(dog.Color);
             }
 
-            Assert.That(dogNames, Is.EquivalentTo(new[] { BilbosName, EarlsName }));
-            Assert.That(dogColors, Is.EquivalentTo(new[] { "Black", "White" }));
+            AssertEx.Equivalent(new[] { BilbosName, EarlsName }, dogNames);
+            AssertEx.Equivalent(new[] { "Black", "White" }, dogColors);
 
             var tags = new List<string>();
 
@@ -1377,7 +1377,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tags.Add(tag);
             }
 
-            Assert.That(tags, Is.EquivalentTo(new[] { "coffee lover", "responsible" }));
+            AssertEx.Equivalent(new[] { "coffee lover", "responsible" }, tags);
         });
     }
 
@@ -1388,7 +1388,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             var tim = FindOwner(realm);
 
-            Assert.That(GetDogsSet(tim).Count, Is.EqualTo(2));
+            Assert.Equal(2, GetDogsSet(tim).Count);
 
             var bilbo = FindDog(realm, BilbosName);
             realm.Write(() =>
@@ -1397,11 +1397,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 GetTagsSet(tim).Remove("responsible");
             });
 
-            Assert.That(GetDogsSet(tim).Count, Is.EqualTo(1));
-            Assert.That(GetDogsSet(tim).Contains(bilbo), Is.False);
+            Assert.Equal(1, GetDogsSet(tim).Count);
+            Assert.False(GetDogsSet(tim).Contains(bilbo));
 
-            Assert.That(GetTagsSet(tim).Count, Is.EqualTo(1));
-            Assert.That(GetTagsSet(tim).Contains("responsible"), Is.False);
+            Assert.Equal(1, GetTagsSet(tim).Count);
+            Assert.False(GetTagsSet(tim).Contains("responsible"));
         });
     }
 
@@ -1412,7 +1412,7 @@ public class DynamicRelationshipTests : RealmInstanceTest
         {
             dynamic tim = FindOwner(realm);
 
-            Assert.That(tim.DogsSet.Count, Is.EqualTo(2));
+            Assert.Equal(2, tim.DogsSet.Count);
 
             dynamic bilbo = FindDog(realm, BilbosName);
             realm.Write(() =>
@@ -1421,11 +1421,11 @@ public class DynamicRelationshipTests : RealmInstanceTest
                 tim.TagsSet.Remove("responsible");
             });
 
-            Assert.That(tim.DogsSet.Count, Is.EqualTo(1));
-            Assert.That(tim.DogsSet.Contains(bilbo), Is.False);
+            Assert.Equal(1, tim.DogsSet.Count);
+            Assert.False(tim.DogsSet.Contains(bilbo));
 
-            Assert.That(tim.TagsSet.Count, Is.EqualTo(1));
-            Assert.That(tim.TagsSet.Contains("responsible"), Is.False);
+            Assert.Equal(1, tim.TagsSet.Count);
+            Assert.False(tim.TagsSet.Contains("responsible"));
         });
     }
 

@@ -21,7 +21,6 @@ using System.Collections;
 using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
-using NUnit.Framework.Constraints;
 using Realms.Helpers;
 using Realms.Schema;
 using Xunit;
@@ -381,8 +380,8 @@ public abstract class SerializationTests : RealmInstanceTest
 
         var deserializedLink = deserializedObj.RealmValueProperty.AsRealmObject<LinksObject>();
 
-        Assert.That(originalLink.Id, Is.EqualTo(deserializedLink.Id));
-        Assert.That(originalLink.Value, Is.Not.EqualTo(deserializedLink.Value));
+        Assert.Equal(deserializedLink.Id, originalLink.Id);
+        Assert.NotEqual(deserializedLink.Value, originalLink.Value);
     }
 
     /*
@@ -402,8 +401,8 @@ public abstract class SerializationTests : RealmInstanceTest
 
         var deserialized = BsonSerializer.Deserialize<LinksObject>(json);
 
-        Assert.That(linksObj.Id, Is.EqualTo(deserialized.Id));
-        Assert.That(linksObj.Value, Is.EqualTo(deserialized.Value));
+        Assert.Equal(deserialized.Id, linksObj.Id);
+        Assert.Equal(deserialized.Value, linksObj.Value);
 
         if (linksObj.Link is not null)
         {
@@ -414,7 +413,7 @@ public abstract class SerializationTests : RealmInstanceTest
         }
 
         var expectedList = linksObj.List.Select(o => new LinksObject(o.Id)).ToList();
-        Assert.That(deserialized.List.Count, Is.EqualTo(expectedList.Count));
+        Assert.Equal(expectedList.Count, deserialized.List.Count);
 
         for (var i = 0; i < expectedList.Count; i++)
         {
@@ -422,13 +421,13 @@ public abstract class SerializationTests : RealmInstanceTest
             AssertPropertyInJson(expectedList[i].Value, expectContains: false);
         }
 
-        Assert.That(deserialized.Dictionary.Count, Is.EqualTo(linksObj.Dictionary.Count));
+        Assert.Equal(linksObj.Dictionary.Count, deserialized.Dictionary.Count);
         foreach (var kvp in linksObj.Dictionary)
         {
-            Assert.That(deserialized.Dictionary.ContainsKey(kvp.Key), Is.True, $"Expected to contain key: {kvp.Key}");
+            Assert.True(deserialized.Dictionary.ContainsKey(kvp.Key), $"Expected to contain key: {kvp.Key}");
             if (kvp.Value is null)
             {
-                Assert.That(deserialized.Dictionary[kvp.Key], Is.Null);
+                Assert.Null(deserialized.Dictionary[kvp.Key]);
             }
             else
             {
@@ -437,7 +436,7 @@ public abstract class SerializationTests : RealmInstanceTest
             }
         }
 
-        Assert.That(deserialized.Set.Count, Is.EqualTo(linksObj.Set.Count));
+        Assert.Equal(linksObj.Set.Count, deserialized.Set.Count);
 
         foreach (var item in linksObj.Set)
         {
@@ -448,13 +447,15 @@ public abstract class SerializationTests : RealmInstanceTest
 
         void AssertPropertyInJson(int value, bool expectContains)
         {
-            var does = new ConstraintExpression();
-            if (!expectContains)
+            var expected = $"\"$numberInt\" : \"{value}\"";
+            if (expectContains)
             {
-                does = does.Not;
+                Assert.Contains(expected, json, StringComparison.Ordinal);
             }
-
-            Assert.That(json, does.Contains($"\"$numberInt\" : \"{value}\""));
+            else
+            {
+                Assert.DoesNotContain(expected, json, StringComparison.Ordinal);
+            }
         }
     }
 
@@ -473,21 +474,21 @@ public abstract class SerializationTests : RealmInstanceTest
         var json = SerializationHelper.ToNativeJson(original);
         var deserialized = BsonSerializer.Deserialize<ObjectWithEmbeddedProperties>(json);
 
-        Assert.That(original.PrimaryKey, Is.EqualTo(deserialized.PrimaryKey));
+        Assert.Equal(deserialized.PrimaryKey, original.PrimaryKey);
 
         AssertAreEqual(deserialized.AllTypesObject, original.AllTypesObject);
         AssertAreEqual(deserialized.RecursiveObject, original.RecursiveObject);
 
-        Assert.That(original.ListOfAllTypesObjects.Count, Is.EqualTo(deserialized.ListOfAllTypesObjects.Count));
+        Assert.Equal(deserialized.ListOfAllTypesObjects.Count, original.ListOfAllTypesObjects.Count);
         for (int i = 0; i < original.ListOfAllTypesObjects.Count; i++)
         {
             AssertAreEqual(original.ListOfAllTypesObjects[i], deserialized.ListOfAllTypesObjects[i]);
         }
 
-        Assert.That(original.DictionaryOfAllTypesObjects.Count, Is.EqualTo(deserialized.DictionaryOfAllTypesObjects.Count));
+        Assert.Equal(deserialized.DictionaryOfAllTypesObjects.Count, original.DictionaryOfAllTypesObjects.Count);
         foreach (var key in original.DictionaryOfAllTypesObjects.Keys)
         {
-            Assert.That(deserialized.DictionaryOfAllTypesObjects.ContainsKey(key), Is.True);
+            Assert.True(deserialized.DictionaryOfAllTypesObjects.ContainsKey(key));
             AssertAreEqual(original.DictionaryOfAllTypesObjects[key], deserialized.DictionaryOfAllTypesObjects[key]);
         }
     }

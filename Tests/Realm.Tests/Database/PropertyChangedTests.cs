@@ -46,7 +46,7 @@ public class PropertyChangedTests : RealmInstanceTest
             // Subscribed - should trigger
             person.FirstName = "Peter";
             await Task.Yield();
-            Assert.That(notifiedPropertyName, Is.EqualTo(nameof(Person.FirstName)));
+            Assert.Equal(nameof(Person.FirstName), notifiedPropertyName);
 
             notifiedPropertyName = null;
             person.PropertyChanged -= handler;
@@ -54,7 +54,7 @@ public class PropertyChangedTests : RealmInstanceTest
             // Unsubscribed - should not trigger
             person.FirstName = "George";
             await Task.Yield();
-            Assert.That(notifiedPropertyName, Is.Null);
+            Assert.Null(notifiedPropertyName);
         });
     }
 
@@ -75,7 +75,7 @@ public class PropertyChangedTests : RealmInstanceTest
         person.FirstName = "Peter";
 
         _realm.Refresh();
-        Assert.That(notifications, Is.EqualTo(1));
+        Assert.Equal(1, notifications);
 
         _realm.Write(() =>
         {
@@ -83,7 +83,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifications, Is.EqualTo(1));
+        Assert.Equal(1, notifications);
 
         _realm.Write(() =>
         {
@@ -91,7 +91,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifications, Is.EqualTo(2));
+        Assert.Equal(2, notifications);
     }
 
     [Fact]
@@ -191,13 +191,13 @@ public class PropertyChangedTests : RealmInstanceTest
                 var otherInstance = otherRealm.All<Person>().First();
                 otherInstance.FirstName = "Peter";
 
-                Assert.That(notifiedPropertyNames, Is.Empty);
+                Assert.Empty(notifiedPropertyNames);
 
                 transaction.Rollback();
             });
 
             _realm.Refresh();
-            Assert.That(notifiedPropertyNames, Is.Empty);
+            Assert.Empty(notifiedPropertyNames);
         });
     }
 
@@ -222,7 +222,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -230,7 +230,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName), nameof(Person.LastName) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName), nameof(Person.LastName) }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -238,7 +238,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName), nameof(Person.LastName), nameof(Person.Score) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName), nameof(Person.LastName), nameof(Person.Score) }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -270,8 +270,8 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(firstNotifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.IsAmbivalent) }));
-        Assert.That(secondNotifiedPropertyNames, Is.Empty);
+        AssertEx.Equivalent(new[] { nameof(Person.IsAmbivalent) }, firstNotifiedPropertyNames);
+        Assert.Empty(secondNotifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -280,8 +280,8 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(firstNotifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.IsAmbivalent) }));
-        Assert.That(secondNotifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.Latitude), nameof(Person.Longitude) }));
+        AssertEx.Equivalent(new[] { nameof(Person.IsAmbivalent) }, firstNotifiedPropertyNames);
+        AssertEx.Equivalent(new[] { nameof(Person.Latitude), nameof(Person.Longitude) }, secondNotifiedPropertyNames);
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
         person.PropertyChanged += (sender, e) =>
         {
-            Assert.That(sender, Is.EqualTo(person));
+            Assert.Equal(person, sender);
             notifiedPropertyNames.Add(e.PropertyName);
         };
 
@@ -306,14 +306,14 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
         _realm.Write(() =>
         {
             _realm.Remove(person);
         });
 
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+        Assert.Equal(0, _realm.All<Person>().Count());
     }
 
     [Fact]
@@ -329,14 +329,14 @@ public class PropertyChangedTests : RealmInstanceTest
 
         var handler1 = new PropertyChangedEventHandler((sender, e) =>
         {
-            Assert.That(sender, Is.EqualTo(person));
+            Assert.Equal(person, sender);
             subscriber1Properties.Add(e.PropertyName);
         });
         person.PropertyChanged += handler1;
 
         person.PropertyChanged += (sender, e) =>
         {
-            Assert.That(sender, Is.EqualTo(person));
+            Assert.Equal(person, sender);
             subscriber2Properties.Add(e.PropertyName);
         };
 
@@ -346,8 +346,8 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(subscriber1Properties, Is.EquivalentTo(new[] { nameof(Person.Birthday) }));
-        Assert.That(subscriber2Properties, Is.EquivalentTo(new[] { nameof(Person.Birthday) }));
+        AssertEx.Equivalent(new[] { nameof(Person.Birthday) }, subscriber1Properties);
+        AssertEx.Equivalent(new[] { nameof(Person.Birthday) }, subscriber2Properties);
 
         person.PropertyChanged -= handler1;
 
@@ -357,8 +357,8 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(subscriber1Properties, Is.EquivalentTo(new[] { nameof(Person.Birthday) }));
-        Assert.That(subscriber2Properties, Is.EquivalentTo(new[] { nameof(Person.Birthday), nameof(Person.IsInteresting) }));
+        AssertEx.Equivalent(new[] { nameof(Person.Birthday) }, subscriber1Properties);
+        AssertEx.Equivalent(new[] { nameof(Person.Birthday), nameof(Person.IsInteresting) }, subscriber2Properties);
     }
 
     [Fact]
@@ -373,7 +373,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
         person.PropertyChanged += (sender, e) =>
         {
-            Assert.That(sender, Is.EqualTo(person));
+            Assert.Equal(person, sender);
             notifiedPropertyNames.Add(e.PropertyName);
         };
 
@@ -383,7 +383,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { "Email_" }));
+        AssertEx.Equivalent(new[] { "Email_" }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -394,13 +394,13 @@ public class PropertyChangedTests : RealmInstanceTest
 
         person.PropertyChanged += (sender, e) =>
         {
-            Assert.That(sender, Is.EqualTo(person));
+            Assert.Equal(person, sender);
             notifiedPropertyNames.Add(e.PropertyName);
         };
 
         person.Email = "peter@gmail.com";
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { "Email_" }));
+        AssertEx.Equivalent(new[] { "Email_" }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -422,7 +422,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
                 // Sanity check
                 _realm.Refresh();
-                Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName) }));
+                AssertEx.Equivalent(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
                 notifiedPropertyNames.Clear();
 
@@ -432,13 +432,13 @@ public class PropertyChangedTests : RealmInstanceTest
             _realm.Write(() =>
             {
                 var peter = _realm.All<Person>().Single();
-                Assert.That(peter.FirstName, Is.EqualTo("Peter"));
+                Assert.Equal("Peter", peter.FirstName);
                 peter.FirstName = "George";
             });
 
             // person was garbage collected, so we should not be notified and no exception should be thrown.
             _realm.Refresh();
-            Assert.That(notifiedPropertyNames, Is.Empty);
+            Assert.Empty(notifiedPropertyNames);
         });
     }
 
@@ -465,7 +465,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }));
+        AssertEx.Equivalent(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -498,7 +498,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
             _realm.Refresh();
 
-            Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }));
+            AssertEx.Equivalent(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }, notifiedPropertyNames);
         });
     }
 
@@ -518,7 +518,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
         item.Birthday = DateTimeOffset.UtcNow.AddYears(-6);
 
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }));
+        AssertEx.Equivalent(new[] { nameof(AgedObject.Birthday), nameof(AgedObject.Age) }, notifiedPropertyNames);
     }
 
     [Fact]
@@ -546,7 +546,7 @@ public class PropertyChangedTests : RealmInstanceTest
 
         // We miss notifications from this transaction because we're subscribing after the
         // transaction has been committed.
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -556,7 +556,7 @@ public class PropertyChangedTests : RealmInstanceTest
         _realm.Refresh();
 
         // We should get subsequent notifications.
-        Assert.That(notifiedPropertyNames, Is.EqualTo(new[] { nameof(Person.FirstName) }));
+        Assert.Equal(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
         person.PropertyChanged -= handler;
     }
@@ -584,7 +584,7 @@ public class PropertyChangedTests : RealmInstanceTest
         }
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -594,7 +594,7 @@ public class PropertyChangedTests : RealmInstanceTest
         _realm.Refresh();
 
         // We should get subsequent notifications.
-        Assert.That(notifiedPropertyNames, Is.EqualTo(new[] { nameof(Person.FirstName) }));
+        Assert.Equal(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
         person.PropertyChanged -= handler;
     }
 
@@ -616,7 +616,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
 
         _realm.Write(() =>
         {
@@ -624,7 +624,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EqualTo(new[] { nameof(Person.FirstName) }));
+        Assert.Equal(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
         person.PropertyChanged -= handler;
     }
 
@@ -649,7 +649,7 @@ public class PropertyChangedTests : RealmInstanceTest
         }
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
         person.PropertyChanged -= handler;
     }
 
@@ -676,7 +676,7 @@ public class PropertyChangedTests : RealmInstanceTest
         });
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
         person.PropertyChanged -= handler;
     }
 
@@ -704,12 +704,12 @@ public class PropertyChangedTests : RealmInstanceTest
         }
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
 
         _realm.Write(() => person.FirstName = "John");
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EqualTo(new[] { nameof(Person.FirstName) }));
+        Assert.Equal(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
         person.PropertyChanged -= handler;
     }
@@ -748,7 +748,7 @@ public class PropertyChangedTests : RealmInstanceTest
             nameof(BacklinkObject.BeforeBacklinks),
             nameof(BacklinkObject.AfterBacklinks)
         };
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(expected));
+        AssertEx.Equivalent(expected, notifiedPropertyNames);
         obj.PropertyChanged -= handler;
     }
 
@@ -774,9 +774,9 @@ public class PropertyChangedTests : RealmInstanceTest
 
         _realm.Refresh();
 
-        Assert.That(notifiedPropertyNames.Count, Is.EqualTo(1));
-        Assert.That(notifiedPropertyNames[0], Is.EqualTo(nameof(IRealmObjectBase.IsValid)));
-        Assert.That(person.IsValid, Is.False);
+        Assert.Equal(1, notifiedPropertyNames.Count);
+        Assert.Equal(nameof(IRealmObjectBase.IsValid), notifiedPropertyNames[0]);
+        Assert.False(person.IsValid);
     }
 
     private async Task TestManagedAsync(Func<Person, string?, Task> writeFirstNameAction)
@@ -797,7 +797,7 @@ public class PropertyChangedTests : RealmInstanceTest
         await writeFirstNameAction(person, "Peter");
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName) }, notifiedPropertyNames);
 
         // Subscribed - setting the same value for the property should trigger again
         // This is different from .NET's usual behavior, but is a limitation due to the fact that we don't
@@ -805,7 +805,7 @@ public class PropertyChangedTests : RealmInstanceTest
         await writeFirstNameAction(person, "Peter");
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.EquivalentTo(new[] { nameof(Person.FirstName), nameof(Person.FirstName) }));
+        AssertEx.Equivalent(new[] { nameof(Person.FirstName), nameof(Person.FirstName) }, notifiedPropertyNames);
 
         notifiedPropertyNames.Clear();
         person.PropertyChanged -= handler;
@@ -814,7 +814,7 @@ public class PropertyChangedTests : RealmInstanceTest
         await writeFirstNameAction(person, "George");
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
     }
 
     private void TestManagedRollback(Action<Person, string?> writeFirstNameAction, Func<Transaction> transactionFactory)
@@ -835,12 +835,12 @@ public class PropertyChangedTests : RealmInstanceTest
         {
             writeFirstNameAction(person, "Peter");
 
-            Assert.That(notifiedPropertyNames, Is.Empty);
+            Assert.Empty(notifiedPropertyNames);
             transaction.Rollback();
         }
 
         _realm.Refresh();
-        Assert.That(notifiedPropertyNames, Is.Empty);
+        Assert.Empty(notifiedPropertyNames);
     }
 }
 

@@ -43,8 +43,8 @@ public class GetPrimaryKeyTests : RealmInstanceTest
         });
 
         var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
-        Assert.That(success, Is.False);
-        Assert.That(pk.AsAny(), Is.Null);
+        Assert.False(success);
+        Assert.Null(pk.AsAny());
     }
 
     [Fact]
@@ -57,8 +57,8 @@ public class GetPrimaryKeyTests : RealmInstanceTest
 
         var success = GetHelper(obj.GetType()).TryGetPrimaryKeyValue(obj, out var pk);
 
-        Assert.That(success, Is.False);
-        Assert.That(pk.AsAny(), Is.Null);
+        Assert.False(success);
+        Assert.Null(pk.AsAny());
     }
 
     [Theory]
@@ -81,8 +81,10 @@ public class GetPrimaryKeyTests : RealmInstanceTest
 
         var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
 
-        Assert.That(success, Is.True);
-        Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
+        Assert.True(success);
+
+        // RealmValue stores every integral type as a long.
+        Assert.Equal(pkValue is char or byte or short or int ? Convert.ToInt64(pkValue) : pkValue, pk.AsAny());
     }
 
     [Theory]
@@ -100,8 +102,10 @@ public class GetPrimaryKeyTests : RealmInstanceTest
 
         var success = GetHelper(objectType).TryGetPrimaryKeyValue(obj, out var pk);
 
-        Assert.That(success, Is.True);
-        Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
+        Assert.True(success);
+
+        // RealmValue stores every integral type as a long.
+        Assert.Equal(pkValue is char or byte or short or int ? Convert.ToInt64(pkValue) : pkValue, pk.AsAny());
     }
 
     private static IRealmObjectHelper GetHelper(IRealmObjectBase obj)

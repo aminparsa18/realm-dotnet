@@ -55,16 +55,16 @@ public class ObjectSchemaTests
     {
         var schema = ObjectSchema.FromType(typeof(RequiredPropertyClass));
 
-        Assert.That(schema.TryFindProperty(nameof(RequiredPropertyClass.FooRequired), out var prop), Is.True);
-        Assert.That(prop.Type.HasFlag(PropertyType.Nullable), Is.False);
+        Assert.True(schema.TryFindProperty(nameof(RequiredPropertyClass.FooRequired), out var prop));
+        Assert.False(prop.Type.HasFlag(PropertyType.Nullable));
     }
 
     [Fact]
     public void Class_WhenExplicit_ShouldNotBeInDefaultSchema()
     {
         var isInSchema = RealmSchema.Default.TryFindObjectSchema(nameof(ExplicitClass), out var schema);
-        Assert.That(isInSchema, Is.False);
-        Assert.That(schema, Is.Null);
+        Assert.False(isInSchema);
+        Assert.Null(schema);
     }
 
     public static FromTypeTestData[] FromTypeTestCases =
@@ -127,30 +127,30 @@ public class ObjectSchemaTests
         if (isPrimaryKey && (collectionModifier != default || !Property.PrimaryKeyTypes.Contains(typeInfo.InherentType & ~PropertyType.Nullable)))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be primary key"));
+            Assert.Contains("cannot be primary key", ex.Message, StringComparison.Ordinal);
         }
         else if (isPrimaryKey && indexType == IndexType.FullText)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("PrimaryKey properties cannot have a FullText index"));
+            Assert.Contains("PrimaryKey properties cannot have a FullText index", ex.Message, StringComparison.Ordinal);
         }
         else if (expectedIndexType == IndexType.General && (collectionModifier != default || !Property.IndexableTypes.Contains(typeInfo.InherentType & ~PropertyType.Nullable)))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be indexed"));
+            Assert.Contains("cannot be indexed", ex.Message, StringComparison.Ordinal);
         }
         else if (expectedIndexType == IndexType.FullText && typeInfo.Type != typeof(string))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot have a FullText index added to it"));
+            Assert.Contains("cannot have a FullText index added to it", ex.Message, StringComparison.Ordinal);
         }
         else
         {
             var property = getProperty();
-            Assert.That(property.Name, Is.EqualTo("foo"));
-            Assert.That(property.IsPrimaryKey, Is.EqualTo(isPrimaryKey), $"Expect property.IsPrimaryKey to be {isPrimaryKey}");
-            Assert.That(property.IndexType, Is.EqualTo(expectedIndexType));
-            Assert.That(property.Type, Is.EqualTo(expectedType | collectionModifier));
+            Assert.Equal("foo", property.Name);
+            Assert.Equal(isPrimaryKey, property.IsPrimaryKey);
+            Assert.Equal(expectedIndexType, property.IndexType);
+            Assert.Equal(expectedType | collectionModifier, property.Type);
         }
     }
 
@@ -180,37 +180,37 @@ public class ObjectSchemaTests
         if (isPrimaryKey)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be primary key"));
+            Assert.Contains("cannot be primary key", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.General)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be indexed"));
+            Assert.Contains("cannot be indexed", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.FullText)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot have a FullText index"));
+            Assert.Contains("cannot have a FullText index", ex.Message, StringComparison.Ordinal);
         }
         else if (isNullable == true && (collectionModifier == PropertyType.Array || collectionModifier == PropertyType.Set))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be nullable"));
+            Assert.Contains("cannot be nullable", ex.Message, StringComparison.Ordinal);
         }
         else if (isNullable == false && (collectionModifier == PropertyType.Dictionary || collectionModifier == default))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be required"));
+            Assert.Contains("cannot be required", ex.Message, StringComparison.Ordinal);
         }
         else
         {
             var nullableModifier = (collectionModifier == PropertyType.Array || collectionModifier == PropertyType.Set) ? default : PropertyType.Nullable;
             var property = getProperty();
-            Assert.That(property.Name, Is.EqualTo("foo"));
-            Assert.That(property.IsPrimaryKey, Is.False);
-            Assert.That(property.IndexType, Is.EqualTo(IndexType.None));
-            Assert.That(property.Type, Is.EqualTo(PropertyType.Object | nullableModifier | collectionModifier));
-            Assert.That(property.ObjectType, Is.EqualTo(typeInfo.ExpectedObjectName));
+            Assert.Equal("foo", property.Name);
+            Assert.False(property.IsPrimaryKey);
+            Assert.Equal(IndexType.None, property.IndexType);
+            Assert.Equal(PropertyType.Object | nullableModifier | collectionModifier, property.Type);
+            Assert.Equal(typeInfo.ExpectedObjectName, property.ObjectType);
         }
     }
 
@@ -243,20 +243,20 @@ public class ObjectSchemaTests
         if (isPrimaryKey && collectionModifier != default)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be primary key"));
+            Assert.Contains("cannot be primary key", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.General && collectionModifier != default)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be indexed"));
+            Assert.Contains("cannot be indexed", ex.Message, StringComparison.Ordinal);
         }
         else
         {
             var property = getProperty();
-            Assert.That(property.Name, Is.EqualTo("foo"));
-            Assert.That(property.IsPrimaryKey, Is.EqualTo(isPrimaryKey), $"Expect property.IsPrimaryKey to be {isPrimaryKey}");
-            Assert.That(property.IndexType, Is.EqualTo(expectedIndexType));
-            Assert.That(property.Type, Is.EqualTo(expectedType | collectionModifier));
+            Assert.Equal("foo", property.Name);
+            Assert.Equal(isPrimaryKey, property.IsPrimaryKey);
+            Assert.Equal(expectedIndexType, property.IndexType);
+            Assert.Equal(expectedType | collectionModifier, property.Type);
         }
     }
 
@@ -279,37 +279,37 @@ public class ObjectSchemaTests
         if (isPrimaryKey)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be primary key"));
+            Assert.Contains("cannot be primary key", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.General)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be indexed"));
+            Assert.Contains("cannot be indexed", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.FullText)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot have a FullText index"));
+            Assert.Contains("cannot have a FullText index", ex.Message, StringComparison.Ordinal);
         }
         else if (isNullable == true && (collectionModifier == PropertyType.Array || collectionModifier == PropertyType.Set))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be nullable"));
+            Assert.Contains("cannot be nullable", ex.Message, StringComparison.Ordinal);
         }
         else if (isNullable == false && (collectionModifier == PropertyType.Dictionary || collectionModifier == default))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be required"));
+            Assert.Contains("cannot be required", ex.Message, StringComparison.Ordinal);
         }
         else
         {
             var nullableModifier = (collectionModifier == PropertyType.Array || collectionModifier == PropertyType.Set) ? default : PropertyType.Nullable;
             var property = getProperty();
-            Assert.That(property.Name, Is.EqualTo("foo"));
-            Assert.That(property.IsPrimaryKey, Is.False);
-            Assert.That(property.IndexType, Is.EqualTo(IndexType.None));
-            Assert.That(property.Type, Is.EqualTo(PropertyType.Object | nullableModifier | collectionModifier));
-            Assert.That(property.ObjectType, Is.EqualTo(nameof(Person)));
+            Assert.Equal("foo", property.Name);
+            Assert.False(property.IsPrimaryKey);
+            Assert.Equal(IndexType.None, property.IndexType);
+            Assert.Equal(PropertyType.Object | nullableModifier | collectionModifier, property.Type);
+            Assert.Equal(nameof(Person), property.ObjectType);
         }
     }
 
@@ -326,7 +326,7 @@ public class ObjectSchemaTests
         if (type == RealmValueType.Null || type == RealmValueType.Object)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain($"can't be {type}"));
+            Assert.Contains($"can't be {type}", ex.Message, StringComparison.Ordinal);
             return;
         }
 
@@ -336,32 +336,32 @@ public class ObjectSchemaTests
         if (isPrimaryKey && !Property.PrimaryKeyTypes.Contains(expectedType & ~PropertyType.Nullable))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be primary key"));
+            Assert.Contains("cannot be primary key", ex.Message, StringComparison.Ordinal);
         }
         else if (isPrimaryKey && indexType == IndexType.FullText)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("PrimaryKey properties cannot have a FullText index"));
+            Assert.Contains("PrimaryKey properties cannot have a FullText index", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.General && !Property.IndexableTypes.Contains(expectedType & ~PropertyType.Nullable))
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot be indexed"));
+            Assert.Contains("cannot be indexed", ex.Message, StringComparison.Ordinal);
         }
         else if (indexType == IndexType.FullText && (expectedType & ~PropertyType.Nullable) != PropertyType.String)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain("cannot have a FullText index"));
+            Assert.Contains("cannot have a FullText index", ex.Message, StringComparison.Ordinal);
         }
         else
         {
             var property = getProperty();
-            Assert.That(property.Name, Is.EqualTo("foo"));
-            Assert.That(property.ObjectType, Is.Null);
-            Assert.That(property.LinkOriginPropertyName, Is.Null);
-            Assert.That(property.IsPrimaryKey, Is.EqualTo(isPrimaryKey), $"Expect property.IsPrimaryKey to be {isPrimaryKey}");
-            Assert.That(property.IndexType, Is.EqualTo(expectedIndexType));
-            Assert.That(property.Type, Is.EqualTo(expectedType));
+            Assert.Equal("foo", property.Name);
+            Assert.Null(property.ObjectType);
+            Assert.Null(property.LinkOriginPropertyName);
+            Assert.Equal(isPrimaryKey, property.IsPrimaryKey);
+            Assert.Equal(expectedIndexType, property.IndexType);
+            Assert.Equal(expectedType, property.Type);
         }
     }
 
@@ -383,19 +383,19 @@ public class ObjectSchemaTests
         if (type == RealmValueType.Null || type == RealmValueType.Object)
         {
             var ex = Assert.Throws<ArgumentException>(() => getProperty())!;
-            Assert.That(ex.Message, Does.Contain($"can't be {type}"));
+            Assert.Contains($"can't be {type}", ex.Message, StringComparison.Ordinal);
             return;
         }
 
         var expectedType = type.ToPropertyType(isNullable) | collectionType;
 
         var property = getProperty();
-        Assert.That(property.Name, Is.EqualTo("foo"));
-        Assert.That(property.IsPrimaryKey, Is.False);
-        Assert.That(property.IndexType, Is.EqualTo(IndexType.None));
-        Assert.That(property.ObjectType, Is.Null);
-        Assert.That(property.LinkOriginPropertyName, Is.Null);
-        Assert.That(property.Type, Is.EqualTo(expectedType));
+        Assert.Equal("foo", property.Name);
+        Assert.False(property.IsPrimaryKey);
+        Assert.Equal(IndexType.None, property.IndexType);
+        Assert.Null(property.ObjectType);
+        Assert.Null(property.LinkOriginPropertyName);
+        Assert.Equal(expectedType, property.Type);
     }
 
     [Theory]
@@ -414,53 +414,53 @@ public class ObjectSchemaTests
         var expectedType = PropertyType.Object | collectionModifier | nullabilityModifier;
 
         var property = getProperty();
-        Assert.That(property.Name, Is.EqualTo("foo"));
-        Assert.That(property.IsPrimaryKey, Is.False);
-        Assert.That(property.IndexType, Is.EqualTo(IndexType.None));
-        Assert.That(property.ObjectType, Is.EqualTo("Bar"));
-        Assert.That(property.LinkOriginPropertyName, Is.Null);
-        Assert.That(property.Type, Is.EqualTo(expectedType));
+        Assert.Equal("foo", property.Name);
+        Assert.False(property.IsPrimaryKey);
+        Assert.Equal(IndexType.None, property.IndexType);
+        Assert.Equal("Bar", property.ObjectType);
+        Assert.Null(property.LinkOriginPropertyName);
+        Assert.Equal(expectedType, property.Type);
     }
 
     [Fact]
     public void Property_Backlinks()
     {
         var property = Property.Backlinks("foo", "Bar", "OriginProperty");
-        Assert.That(property.Name, Is.EqualTo("foo"));
-        Assert.That(property.IsPrimaryKey, Is.False);
-        Assert.That(property.IndexType, Is.EqualTo(IndexType.None));
-        Assert.That(property.ObjectType, Is.EqualTo("Bar"));
-        Assert.That(property.LinkOriginPropertyName, Is.EqualTo("OriginProperty"));
-        Assert.That(property.Type, Is.EqualTo(PropertyType.Array | PropertyType.LinkingObjects));
+        Assert.Equal("foo", property.Name);
+        Assert.False(property.IsPrimaryKey);
+        Assert.Equal(IndexType.None, property.IndexType);
+        Assert.Equal("Bar", property.ObjectType);
+        Assert.Equal("OriginProperty", property.LinkOriginPropertyName);
+        Assert.Equal(PropertyType.Array | PropertyType.LinkingObjects, property.Type);
     }
 
     [Fact]
     public void Property_FromType_InvalidArguments()
     {
         var ex1 = Assert.Throws<ArgumentNullException>(() => Property.FromType(null!, typeof(string)))!;
-        Assert.That(ex1.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex1.ParamName);
 
         var ex2 = Assert.Throws<ArgumentException>(() => Property.FromType(string.Empty, typeof(string)))!;
-        Assert.That(ex2.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex2.ParamName);
 
         var ex3 = Assert.Throws<ArgumentNullException>(() => Property.FromType("foo", null!))!;
-        Assert.That(ex3.ParamName, Is.EqualTo("type"));
+        Assert.Equal("type", ex3.ParamName);
 
         var ex4 = Assert.Throws<ArgumentException>(() => Property.FromType("foo", typeof(Exception)))!;
-        Assert.That(ex4.ParamName, Is.EqualTo("type"));
+        Assert.Equal("type", ex4.ParamName);
     }
 
     [Fact]
     public void Property_FromType_Generic_InvalidArguments()
     {
         var ex1 = Assert.Throws<ArgumentNullException>(() => Property.FromType<string>(null!))!;
-        Assert.That(ex1.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex1.ParamName);
 
         var ex2 = Assert.Throws<ArgumentException>(() => Property.FromType<string>(string.Empty))!;
-        Assert.That(ex2.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex2.ParamName);
 
         var ex3 = Assert.Throws<ArgumentException>(() => Property.FromType<Exception>("foo"))!;
-        Assert.That(ex3.ParamName, Is.EqualTo("type"));
+        Assert.Equal("type", ex3.ParamName);
     }
 
     [Theory]
@@ -476,10 +476,10 @@ public class ObjectSchemaTests
         };
 
         var ex1 = Assert.Throws<ArgumentNullException>(() => getProperty(null!))!;
-        Assert.That(ex1.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex1.ParamName);
 
         var ex2 = Assert.Throws<ArgumentException>(() => getProperty(string.Empty))!;
-        Assert.That(ex2.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex2.ParamName);
     }
 
     [Theory]
@@ -495,78 +495,78 @@ public class ObjectSchemaTests
         };
 
         var ex1 = Assert.Throws<ArgumentNullException>(() => getProperty(null!, "Bar"))!;
-        Assert.That(ex1.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex1.ParamName);
 
         var ex2 = Assert.Throws<ArgumentException>(() => getProperty(string.Empty, "Bar"))!;
-        Assert.That(ex2.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex2.ParamName);
 
         var ex3 = Assert.Throws<ArgumentNullException>(() => getProperty("Foo", null!))!;
-        Assert.That(ex3.ParamName, Is.EqualTo("objectType"));
+        Assert.Equal("objectType", ex3.ParamName);
 
         var ex4 = Assert.Throws<ArgumentException>(() => getProperty("Foo", string.Empty))!;
-        Assert.That(ex4.ParamName, Is.EqualTo("objectType"));
+        Assert.Equal("objectType", ex4.ParamName);
     }
 
     [Fact]
     public void Property_Backlinks_InvalidArguments()
     {
         var ex1 = Assert.Throws<ArgumentNullException>(() => Property.Backlinks(null!, "Bar", "Origin"))!;
-        Assert.That(ex1.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex1.ParamName);
 
         var ex2 = Assert.Throws<ArgumentException>(() => Property.Backlinks(string.Empty, "Bar", "Origin"))!;
-        Assert.That(ex2.ParamName, Is.EqualTo("name"));
+        Assert.Equal("name", ex2.ParamName);
 
         var ex3 = Assert.Throws<ArgumentNullException>(() => Property.Backlinks("Foo", null!, "Origin"))!;
-        Assert.That(ex3.ParamName, Is.EqualTo("originObjectType"));
+        Assert.Equal("originObjectType", ex3.ParamName);
 
         var ex4 = Assert.Throws<ArgumentException>(() => Property.Backlinks("Foo", string.Empty, "Origin"))!;
-        Assert.That(ex4.ParamName, Is.EqualTo("originObjectType"));
+        Assert.Equal("originObjectType", ex4.ParamName);
 
         var ex5 = Assert.Throws<ArgumentNullException>(() => Property.Backlinks("Foo", "Bar", null!))!;
-        Assert.That(ex5.ParamName, Is.EqualTo("originPropertyName"));
+        Assert.Equal("originPropertyName", ex5.ParamName);
 
         var ex6 = Assert.Throws<ArgumentException>(() => Property.Backlinks("Foo", "Bar", string.Empty))!;
-        Assert.That(ex6.ParamName, Is.EqualTo("originPropertyName"));
+        Assert.Equal("originPropertyName", ex6.ParamName);
     }
 
     [Fact]
     public void ObjectSchemaBuilder_FromType_AddsCorrectProperties()
     {
         var builder = new ObjectSchema.Builder(typeof(ClassWithUnqueryableMembers));
-        Assert.That(builder.Name, Is.EqualTo(nameof(ClassWithUnqueryableMembers)));
-        Assert.That(builder.RealmSchemaType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
+        Assert.Equal(nameof(ClassWithUnqueryableMembers), builder.Name);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, builder.RealmSchemaType);
 
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.PublicField)), Is.False);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.PublicMethod)), Is.False);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.IgnoredProperty)), Is.False);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.NonAutomaticProperty)), Is.False);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.PropertyWithOnlyGet)), Is.False);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.StaticProperty)), Is.False);
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.PublicField)));
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.PublicMethod)));
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.IgnoredProperty)));
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.NonAutomaticProperty)));
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.PropertyWithOnlyGet)));
+        Assert.False(builder.Contains(nameof(ClassWithUnqueryableMembers.StaticProperty)));
 
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.RealPropertyToSatisfyWeaver)), Is.True);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.RealmObjectProperty)), Is.True);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.RealmListProperty)), Is.True);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.FirstName)), Is.True);
-        Assert.That(builder.Contains(nameof(ClassWithUnqueryableMembers.BacklinkProperty)), Is.True);
+        Assert.True(builder.Contains(nameof(ClassWithUnqueryableMembers.RealPropertyToSatisfyWeaver)));
+        Assert.True(builder.Contains(nameof(ClassWithUnqueryableMembers.RealmObjectProperty)));
+        Assert.True(builder.Contains(nameof(ClassWithUnqueryableMembers.RealmListProperty)));
+        Assert.True(builder.Contains(nameof(ClassWithUnqueryableMembers.FirstName)));
+        Assert.True(builder.Contains(nameof(ClassWithUnqueryableMembers.BacklinkProperty)));
 
-        Assert.That(builder.Build().Type, Is.EqualTo(typeof(ClassWithUnqueryableMembers)));
+        Assert.Equal(typeof(ClassWithUnqueryableMembers), builder.Build().Type);
     }
 
     [Fact]
     public void ObjectSchemaBuilder_FromType_CanAddProperties()
     {
         var builder = new ObjectSchema.Builder(typeof(PrimaryKeyGuidObject));
-        Assert.That(builder.Name, Is.EqualTo(nameof(PrimaryKeyGuidObject)));
-        Assert.That(builder.RealmSchemaType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
+        Assert.Equal(nameof(PrimaryKeyGuidObject), builder.Name);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, builder.RealmSchemaType);
 
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.Equal(1, builder.Count);
 
         builder.Add(Property.FromType<int>("Foo"));
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder["_id"].Type, Is.EqualTo(PropertyType.Guid));
-        Assert.That(builder["Foo"].Type, Is.EqualTo(PropertyType.Int));
+        Assert.Equal(PropertyType.Guid, builder["_id"].Type);
+        Assert.Equal(PropertyType.Int, builder["Foo"].Type);
     }
 
     [Fact]
@@ -580,19 +580,19 @@ public class ObjectSchemaTests
     public void ObjectSchemaBuilder_FromType_Indexes()
     {
         var builder = new ObjectSchema.Builder(typeof(IndexesClass));
-        Assert.That(builder.Name, Is.EqualTo(nameof(IndexesClass)));
-        Assert.That(builder.Count, Is.EqualTo(8));
+        Assert.Equal(nameof(IndexesClass), builder.Name);
+        Assert.Equal(8, builder.Count);
 
-        Assert.That(builder[nameof(IndexesClass.Id)].IndexType, Is.EqualTo(IndexType.General));
-        Assert.That(builder[nameof(IndexesClass.Id)].IsPrimaryKey, Is.True);
+        Assert.Equal(IndexType.General, builder[nameof(IndexesClass.Id)].IndexType);
+        Assert.True(builder[nameof(IndexesClass.Id)].IsPrimaryKey);
 
-        Assert.That(builder[nameof(IndexesClass.StringFts)].IndexType, Is.EqualTo(IndexType.FullText));
-        Assert.That(builder[nameof(IndexesClass.StringGeneral)].IndexType, Is.EqualTo(IndexType.General));
-        Assert.That(builder[nameof(IndexesClass.StringDefault)].IndexType, Is.EqualTo(IndexType.General));
-        Assert.That(builder[nameof(IndexesClass.StringNone)].IndexType, Is.EqualTo(IndexType.None));
-        Assert.That(builder[nameof(IndexesClass.IntGeneral)].IndexType, Is.EqualTo(IndexType.General));
-        Assert.That(builder[nameof(IndexesClass.IntDefault)].IndexType, Is.EqualTo(IndexType.General));
-        Assert.That(builder[nameof(IndexesClass.IntNone)].IndexType, Is.EqualTo(IndexType.None));
+        Assert.Equal(IndexType.FullText, builder[nameof(IndexesClass.StringFts)].IndexType);
+        Assert.Equal(IndexType.General, builder[nameof(IndexesClass.StringGeneral)].IndexType);
+        Assert.Equal(IndexType.General, builder[nameof(IndexesClass.StringDefault)].IndexType);
+        Assert.Equal(IndexType.None, builder[nameof(IndexesClass.StringNone)].IndexType);
+        Assert.Equal(IndexType.General, builder[nameof(IndexesClass.IntGeneral)].IndexType);
+        Assert.Equal(IndexType.General, builder[nameof(IndexesClass.IntDefault)].IndexType);
+        Assert.Equal(IndexType.None, builder[nameof(IndexesClass.IntNone)].IndexType);
     }
 
     [Fact]
@@ -601,9 +601,9 @@ public class ObjectSchemaTests
         var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.EmbeddedObject);
         var schema = builder.Build();
 
-        Assert.That(schema.Count, Is.Zero);
-        Assert.That(schema.Name, Is.EqualTo("MyClass"));
-        Assert.That(builder.RealmSchemaType, Is.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
+        Assert.Equal(0, schema.Count);
+        Assert.Equal("MyClass", schema.Name);
+        Assert.Equal(ObjectSchema.ObjectType.EmbeddedObject, builder.RealmSchemaType);
     }
 
     [Fact]
@@ -627,8 +627,8 @@ public class ObjectSchemaTests
 
         // Mismatch between provided name and property name
         var ex = Assert.Throws<ArgumentException>(() => builder["Bar"] = Property.Primitive("Foo", RealmValueType.Int))!;
-        Assert.That(ex.Message, Does.Contain("Bar"));
-        Assert.That(ex.Message, Does.Contain("Foo"));
+        Assert.Contains("Bar", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("Foo", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -636,15 +636,15 @@ public class ObjectSchemaTests
     {
         var builder = new ObjectSchema.Builder("MyClass", ObjectSchema.ObjectType.RealmObject);
 
-        Assert.That(builder.Count, Is.Zero);
+        Assert.Equal(0, builder.Count);
 
         var propertyToSet = Property.Primitive("Foo", RealmValueType.Int);
         builder["Foo"] = propertyToSet;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.Equal(1, builder.Count);
 
         var propertyFromGet = builder["Foo"];
-        Assert.That(propertyFromGet, Is.EqualTo(propertyToSet));
+        Assert.Equal(propertyToSet, propertyFromGet);
 
         ValidateBuiltSchema(builder, propertyToSet);
     }
@@ -657,15 +657,15 @@ public class ObjectSchemaTests
         var propertyToSet = Property.Primitive("Foo", RealmValueType.Int);
         builder["Foo"] = propertyToSet;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder["Foo"].Type, Is.EqualTo(PropertyType.Int));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(PropertyType.Int, builder["Foo"].Type);
 
         var propertyToReplace = Property.Primitive("Foo", RealmValueType.String, isNullable: true);
         builder["Foo"] = propertyToReplace;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder["Foo"].Type, Is.EqualTo(PropertyType.NullableString));
-        Assert.That(builder["Foo"], Is.EqualTo(propertyToReplace));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(PropertyType.NullableString, builder["Foo"].Type);
+        Assert.Equal(propertyToReplace, builder["Foo"]);
 
         ValidateBuiltSchema(builder, propertyToReplace);
     }
@@ -681,9 +681,9 @@ public class ObjectSchemaTests
         builder.Add(propertyFoo);
         builder.Add(propertyBar);
 
-        Assert.That(builder.Count, Is.EqualTo(2));
-        Assert.That(builder["Foo"], Is.EqualTo(propertyFoo));
-        Assert.That(builder["Bar"], Is.EqualTo(propertyBar));
+        Assert.Equal(2, builder.Count);
+        Assert.Equal(propertyFoo, builder["Foo"]);
+        Assert.Equal(propertyBar, builder["Bar"]);
 
         ValidateBuiltSchema(builder, propertyFoo, propertyBar);
     }
@@ -701,8 +701,8 @@ public class ObjectSchemaTests
         Assert.Throws<ArgumentException>(() => builder.Add(propertyFoo));
         Assert.Throws<ArgumentException>(() => builder.Add(propertyFooAgain));
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder["Foo"], Is.EqualTo(propertyFoo));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(propertyFoo, builder["Foo"]);
 
         ValidateBuiltSchema(builder, propertyFoo);
     }
@@ -716,7 +716,7 @@ public class ObjectSchemaTests
 
         var returnedBuilder = builder.Add(propertyFoo);
 
-        Assert.That(returnedBuilder, Is.SameAs(builder));
+        Assert.Same(builder, returnedBuilder);
     }
 
     [Fact]
@@ -728,12 +728,12 @@ public class ObjectSchemaTests
         };
 
         // Contains should return true for both the added property and an equivalent one
-        Assert.That(builder.Contains(builder["Foo"]), Is.True);
-        Assert.That(builder.Contains(Property.Primitive("Foo", RealmValueType.Int)), Is.True);
+        Assert.True(builder.Contains(builder["Foo"]));
+        Assert.True(builder.Contains(Property.Primitive("Foo", RealmValueType.Int)));
 
         // Should return false for wrong type or different name
-        Assert.That(builder.Contains(Property.Primitive("Bar", RealmValueType.Int)), Is.False);
-        Assert.That(builder.Contains(Property.Primitive("Foo", RealmValueType.String)), Is.False);
+        Assert.False(builder.Contains(Property.Primitive("Bar", RealmValueType.Int)));
+        Assert.False(builder.Contains(Property.Primitive("Foo", RealmValueType.String)));
     }
 
     [Fact]
@@ -744,8 +744,8 @@ public class ObjectSchemaTests
             Property.Primitive("Foo", RealmValueType.Int)
         };
 
-        Assert.That(builder.Contains("Foo"), Is.True);
-        Assert.That(builder.Contains("Bar"), Is.False);
+        Assert.True(builder.Contains("Foo"));
+        Assert.False(builder.Contains("Bar"));
 
         Assert.Throws<ArgumentNullException>(() => builder.Contains(null!));
     }
@@ -761,10 +761,10 @@ public class ObjectSchemaTests
             propertyToRemove
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove(propertyToRemove), Is.True);
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.True(builder.Remove(propertyToRemove));
+        Assert.Equal(1, builder.Count);
 
         ValidateBuiltSchema(builder, propertyToRemain);
     }
@@ -780,12 +780,12 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove(Property.Primitive("Foo", RealmValueType.Int)), Is.False);
-        Assert.That(builder.Remove(Property.Primitive("FooFoo", RealmValueType.Decimal128)), Is.False);
+        Assert.False(builder.Remove(Property.Primitive("Foo", RealmValueType.Int)));
+        Assert.False(builder.Remove(Property.Primitive("FooFoo", RealmValueType.Decimal128)));
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
         ValidateBuiltSchema(builder, foo, bar);
     }
@@ -801,10 +801,10 @@ public class ObjectSchemaTests
             propertyToRemove
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove("Bar"), Is.True);
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.True(builder.Remove("Bar"));
+        Assert.Equal(1, builder.Count);
 
         ValidateBuiltSchema(builder, propertyToRemain);
     }
@@ -820,11 +820,11 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove("FooFoo"), Is.False);
+        Assert.False(builder.Remove("FooFoo"));
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
         ValidateBuiltSchema(builder, foo, bar);
     }
@@ -839,8 +839,8 @@ public class ObjectSchemaTests
         };
 
         var ex = Assert.Throws<ArgumentException>(() => builder.Build())!;
-        Assert.That(ex.Message, Does.Contain("PK1"));
-        Assert.That(ex.Message, Does.Contain("PK2"));
+        Assert.Contains("PK1", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("PK2", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -854,8 +854,8 @@ public class ObjectSchemaTests
         };
 
         var schema = builder.Build();
-        Assert.That(schema.PrimaryKeyProperty, Is.Not.Null);
-        Assert.That(schema.PrimaryKeyProperty!.Value, Is.EqualTo(builder["PK"]));
+        Assert.NotNull(schema.PrimaryKeyProperty);
+        Assert.Equal(builder["PK"], schema.PrimaryKeyProperty!.Value);
     }
 
     [Fact]
@@ -868,7 +868,7 @@ public class ObjectSchemaTests
         };
 
         var schema = builder.Build();
-        Assert.That(schema.PrimaryKeyProperty, Is.Null);
+        Assert.Null(schema.PrimaryKeyProperty);
     }
 
     [Theory]
@@ -877,9 +877,9 @@ public class ObjectSchemaTests
     {
         var schema = ObjectSchema.FromType(type);
 
-        Assert.That(schema.Name, Is.EqualTo(type.Name));
-        Assert.That(schema.BaseType == ObjectSchema.ObjectType.EmbeddedObject, Is.EqualTo(typeof(IEmbeddedObject).IsAssignableFrom(type)));
-        Assert.That(schema.Type, Is.EqualTo(type));
+        Assert.Equal(type.Name, schema.Name);
+        Assert.Equal(typeof(IEmbeddedObject).IsAssignableFrom(type), schema.BaseType == ObjectSchema.ObjectType.EmbeddedObject);
+        Assert.Equal(type, schema.Type);
     }
 
     [Fact]
@@ -887,11 +887,11 @@ public class ObjectSchemaTests
     {
         var schema = ObjectSchema.FromType(typeof(RemappedTypeObject));
 
-        Assert.That(schema.Name, Is.EqualTo("__RemappedTypeObject"));
-        Assert.That(schema.BaseType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
-        Assert.That(schema.TryFindProperty("__mappedLink", out var remappedProp), Is.True);
-        Assert.That(remappedProp.Type, Is.EqualTo(PropertyType.Object | PropertyType.Nullable));
-        Assert.That(remappedProp.ObjectType, Is.EqualTo("__RemappedTypeObject"));
+        Assert.Equal("__RemappedTypeObject", schema.Name);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, schema.BaseType);
+        Assert.True(schema.TryFindProperty("__mappedLink", out var remappedProp));
+        Assert.Equal(PropertyType.Object | PropertyType.Nullable, remappedProp.Type);
+        Assert.Equal("__RemappedTypeObject", remappedProp.ObjectType);
     }
 
     [Fact]
@@ -899,12 +899,12 @@ public class ObjectSchemaTests
     {
         var schema = ObjectSchema.FromType(typeof(PrimaryKeyStringObject));
 
-        Assert.That(schema.Name, Is.EqualTo(nameof(PrimaryKeyStringObject)));
-        Assert.That(schema.BaseType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
-        Assert.That(schema.PrimaryKeyProperty, Is.Not.Null);
-        Assert.That(schema.PrimaryKeyProperty!.Value.IsPrimaryKey, Is.True);
-        Assert.That(schema.PrimaryKeyProperty.Value.Type, Is.EqualTo(PropertyType.NullableString));
-        Assert.That(schema.PrimaryKeyProperty.Value.Name, Is.EqualTo("_id"));
+        Assert.Equal(nameof(PrimaryKeyStringObject), schema.Name);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, schema.BaseType);
+        Assert.NotNull(schema.PrimaryKeyProperty);
+        Assert.True(schema.PrimaryKeyProperty!.Value.IsPrimaryKey);
+        Assert.Equal(PropertyType.NullableString, schema.PrimaryKeyProperty.Value.Type);
+        Assert.Equal("_id", schema.PrimaryKeyProperty.Value.Name);
     }
 
     [Fact]
@@ -929,7 +929,7 @@ public class ObjectSchemaTests
         var originalSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
         var newlyBuiltSchema = originalSchema.GetBuilder().Build();
 
-        Assert.That(originalSchema, Is.Not.SameAs(newlyBuiltSchema));
+        Assert.NotSame(newlyBuiltSchema, originalSchema);
     }
 
     [Fact]
@@ -938,9 +938,9 @@ public class ObjectSchemaTests
         var originalSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
         var builder = originalSchema.GetBuilder();
 
-        Assert.That(originalSchema, Is.EquivalentTo(builder));
-        Assert.That(originalSchema.Name, Is.EqualTo(builder.Name));
-        Assert.That(originalSchema.BaseType, Is.EqualTo(builder.RealmSchemaType));
+        AssertEx.Equivalent(builder, originalSchema);
+        Assert.Equal(builder.Name, originalSchema.Name);
+        Assert.Equal(builder.RealmSchemaType, originalSchema.BaseType);
     }
 
     [Fact]
@@ -949,16 +949,16 @@ public class ObjectSchemaTests
         var typedSchema = ObjectSchema.FromType(typeof(PrimaryKeyGuidObject));
         var typedBuilder = typedSchema.GetBuilder();
 
-        Assert.That(typedSchema.Type, Is.EqualTo(typedBuilder.Type));
-        Assert.That(typedBuilder.Type, Is.EqualTo(typeof(PrimaryKeyGuidObject)));
+        Assert.Equal(typedBuilder.Type, typedSchema.Type);
+        Assert.Equal(typeof(PrimaryKeyGuidObject), typedBuilder.Type);
 
         var untypedSchema = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject)
         {
             Property.FromType<int>("Bar")
         }.Build();
         var untypedBuilder = untypedSchema.GetBuilder();
-        Assert.That(untypedSchema.Type, Is.EqualTo(untypedBuilder.Type));
-        Assert.That(untypedBuilder.Type, Is.Null);
+        Assert.Equal(untypedBuilder.Type, untypedSchema.Type);
+        Assert.Null(untypedBuilder.Type);
     }
 
     [Fact]
@@ -968,8 +968,8 @@ public class ObjectSchemaTests
         var builder = schema.GetBuilder();
         builder.Add(Property.FromType<int>("Foo"));
 
-        Assert.That(schema, Is.Not.EquivalentTo(builder));
-        Assert.That(schema, Is.Not.EquivalentTo(builder.Build()));
+        AssertEx.NotEquivalent(builder, schema);
+        AssertEx.NotEquivalent(builder.Build(), schema);
     }
 
     [Fact]
@@ -991,7 +991,7 @@ public class ObjectSchemaTests
     {
         // Evaluate default schema, then try to add a class already in there
         _ = RealmSchema.Default;
-        Assert.DoesNotThrow(() => RealmSchema.AddDefaultTypes(new[] { typeof(Person) }));
+        Assert.Null(Record.Exception(() => RealmSchema.AddDefaultTypes(new[] { typeof(Person) })));
     }
 
     [Fact]
@@ -1016,11 +1016,11 @@ public class ObjectSchemaTests
             _ => throw new NotSupportedException(),
         };
 
-        Assert.That(schema.Count, Is.EqualTo(2));
-        Assert.That(schema, Is.EquivalentTo(new[] { atoSchema, personSchema }));
+        Assert.Equal(2, schema.Count);
+        AssertEx.Equivalent(new[] { atoSchema, personSchema }, schema);
 
-        Assert.That(schema.TryFindObjectSchema(nameof(AllTypesObject), out var foundAtoSchema), Is.True);
-        Assert.That(foundAtoSchema, Is.EqualTo(atoSchema));
+        Assert.True(schema.TryFindObjectSchema(nameof(AllTypesObject), out var foundAtoSchema));
+        Assert.Equal(atoSchema, foundAtoSchema);
     }
 
     [Theory]
@@ -1034,7 +1034,7 @@ public class ObjectSchemaTests
             _ => throw new NotSupportedException(),
         };
 
-        Assert.That(schema, Is.Null);
+        Assert.Null(schema);
     }
 
     [Theory]
@@ -1053,7 +1053,7 @@ public class ObjectSchemaTests
             };
         })!;
 
-        Assert.That(ex.Message, Does.Contain("Foo"));
+        Assert.Contains("Foo", ex.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -1087,15 +1087,15 @@ public class ObjectSchemaTests
             _ => throw new NotSupportedException(),
         };
 
-        Assert.That(schema.Count, Is.EqualTo(2));
+        Assert.Equal(2, schema.Count);
 
-        Assert.That(schema.TryFindObjectSchema(nameof(AllTypesObject), out var foundAtoSchema), Is.True);
-        Assert.That(foundAtoSchema, Is.EquivalentTo(ObjectSchema.FromType(atoSchema)));
-        Assert.That(foundAtoSchema!.Type, Is.EqualTo(atoSchema));
+        Assert.True(schema.TryFindObjectSchema(nameof(AllTypesObject), out var foundAtoSchema));
+        AssertEx.Equivalent(ObjectSchema.FromType(atoSchema), foundAtoSchema);
+        Assert.Equal(atoSchema, foundAtoSchema!.Type);
 
-        Assert.That(schema.TryFindObjectSchema(nameof(Person), out var foundPersonSchema), Is.True);
-        Assert.That(foundPersonSchema, Is.EquivalentTo(ObjectSchema.FromType(personSchema)));
-        Assert.That(foundPersonSchema!.Type, Is.EqualTo(personSchema));
+        Assert.True(schema.TryFindObjectSchema(nameof(Person), out var foundPersonSchema));
+        AssertEx.Equivalent(ObjectSchema.FromType(personSchema), foundPersonSchema);
+        Assert.Equal(personSchema, foundPersonSchema!.Type);
     }
 
     [Theory]
@@ -1111,7 +1111,7 @@ public class ObjectSchemaTests
             _ => throw new NotSupportedException(),
         };
 
-        Assert.That(schema, Is.Null);
+        Assert.Null(schema);
     }
 
     [Theory]
@@ -1129,7 +1129,7 @@ public class ObjectSchemaTests
             _ => throw new NotSupportedException(),
         };
 
-        Assert.That(schema.Count, Is.EqualTo(1));
+        Assert.Equal(1, schema.Count);
     }
 
     [Theory]
@@ -1150,7 +1150,7 @@ public class ObjectSchemaTests
             };
         })!;
 
-        Assert.That(ex.Message, Does.Contain("Foo"));
+        Assert.Contains("Foo", ex.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -1177,12 +1177,12 @@ public class ObjectSchemaTests
         RealmSchema.Builder builder = null!;
         RealmSchema schema = builder;
 
-        Assert.That(schema, Is.Null);
+        Assert.Null(schema);
 
         RealmSchema.Builder? nullableBuilder = null;
         RealmSchema? nullableSchema = nullableBuilder;
 
-        Assert.That(nullableSchema, Is.Null);
+        Assert.Null(nullableSchema);
     }
 
     [Fact]
@@ -1191,9 +1191,9 @@ public class ObjectSchemaTests
         var builder = new RealmSchema.Builder(new[] { typeof(Person) });
         RealmSchema schema = builder;
 
-        Assert.That(schema.Count, Is.EqualTo(1));
-        Assert.That(schema.TryFindObjectSchema(nameof(Person), out var personSchema), Is.True);
-        Assert.That(personSchema!.Type, Is.EqualTo(typeof(Person)));
+        Assert.Equal(1, schema.Count);
+        Assert.True(schema.TryFindObjectSchema(nameof(Person), out var personSchema));
+        Assert.Equal(typeof(Person), personSchema!.Type);
     }
 
     [Fact]
@@ -1202,7 +1202,7 @@ public class ObjectSchemaTests
         RealmSchema originalSchema = new[] { typeof(PrimaryKeyGuidObject) };
         var newlyBuiltSchema = originalSchema.GetBuilder().Build();
 
-        Assert.That(originalSchema, Is.Not.SameAs(newlyBuiltSchema));
+        Assert.NotSame(newlyBuiltSchema, originalSchema);
     }
 
     [Fact]
@@ -1212,8 +1212,8 @@ public class ObjectSchemaTests
         RealmSchema originalSchema = types;
         var builder = originalSchema.GetBuilder();
 
-        Assert.That(builder, Is.EquivalentTo(originalSchema));
-        Assert.That(builder.Select(b => b.Name), Is.EquivalentTo(types.Select(t => t.Name)));
+        AssertEx.Equivalent(originalSchema, builder);
+        AssertEx.Equivalent(types.Select(t => t.Name), builder.Select(b => b.Name));
     }
 
     [Fact]
@@ -1223,8 +1223,8 @@ public class ObjectSchemaTests
         var builder = schema.GetBuilder();
         builder.Add(typeof(AllTypesObject));
 
-        Assert.That(schema.Select(t => t.Name), Is.Not.EquivalentTo(builder.Select(t => t.Name)));
-        Assert.That(schema.Select(t => t.Name), Is.Not.EquivalentTo(builder.Build().Select(t => t.Name)));
+        AssertEx.NotEquivalent(builder.Select(t => t.Name), schema.Select(t => t.Name));
+        AssertEx.NotEquivalent(builder.Build().Select(t => t.Name), schema.Select(t => t.Name));
     }
 
     [Fact]
@@ -1233,7 +1233,7 @@ public class ObjectSchemaTests
         var builder = new RealmSchema.Builder();
         var schema = builder.Build();
 
-        Assert.That(schema.Count, Is.Zero);
+        Assert.Equal(0, schema.Count);
     }
 
     [Fact]
@@ -1257,8 +1257,8 @@ public class ObjectSchemaTests
 
         // Mismatch between provided name and property name
         var ex = Assert.Throws<ArgumentException>(() => builder["Bar"] = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build())!;
-        Assert.That(ex.Message, Does.Contain("Bar"));
-        Assert.That(ex.Message, Does.Contain("Foo"));
+        Assert.Contains("Bar", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("Foo", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1266,15 +1266,15 @@ public class ObjectSchemaTests
     {
         var builder = new RealmSchema.Builder();
 
-        Assert.That(builder.Count, Is.Zero);
+        Assert.Equal(0, builder.Count);
 
         var schemaToSet = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
         builder["Foo"] = schemaToSet;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.Equal(1, builder.Count);
 
         var schemaFromGet = builder["Foo"];
-        Assert.That(schemaFromGet, Is.EqualTo(schemaToSet));
+        Assert.Equal(schemaToSet, schemaFromGet);
     }
 
     [Fact]
@@ -1285,17 +1285,17 @@ public class ObjectSchemaTests
         var schemaToSet = ObjectSchema.FromType(typeof(AllTypesObject));
         builder[nameof(AllTypesObject)] = schemaToSet;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder[nameof(AllTypesObject)].Type, Is.EqualTo(typeof(AllTypesObject)));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(typeof(AllTypesObject), builder[nameof(AllTypesObject)].Type);
 
         var schemaToReplace = new ObjectSchema.Builder(nameof(AllTypesObject), ObjectSchema.ObjectType.RealmObject)
             .Add(Property.Primitive("Foo", RealmValueType.String))
             .Build();
         builder[nameof(AllTypesObject)] = schemaToReplace;
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder[nameof(AllTypesObject)], Is.EqualTo(schemaToReplace));
-        Assert.That(builder[nameof(AllTypesObject)].Type, Is.Null);
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(schemaToReplace, builder[nameof(AllTypesObject)]);
+        Assert.Null(builder[nameof(AllTypesObject)].Type);
     }
 
     [Fact]
@@ -1309,9 +1309,9 @@ public class ObjectSchemaTests
         builder.Add(atoSchema);
         builder.Add(personSchema);
 
-        Assert.That(builder.Count, Is.EqualTo(2));
-        Assert.That(builder[nameof(AllTypesObject)], Is.EqualTo(atoSchema));
-        Assert.That(builder[nameof(Person)], Is.EqualTo(personSchema));
+        Assert.Equal(2, builder.Count);
+        Assert.Equal(atoSchema, builder[nameof(AllTypesObject)]);
+        Assert.Equal(personSchema, builder[nameof(Person)]);
     }
 
     [Fact]
@@ -1327,8 +1327,8 @@ public class ObjectSchemaTests
         Assert.Throws<ArgumentException>(() => builder.Add(schemaFoo));
         Assert.Throws<ArgumentException>(() => builder.Add(schemaFooAgain));
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder["Foo"], Is.EqualTo(schemaFoo));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(schemaFoo, builder["Foo"]);
     }
 
     [Fact]
@@ -1340,7 +1340,7 @@ public class ObjectSchemaTests
 
         var returnedBuilder = builder.Add(schemaFoo);
 
-        Assert.That(returnedBuilder, Is.SameAs(builder));
+        Assert.Same(builder, returnedBuilder);
     }
 
     [Fact]
@@ -1361,9 +1361,9 @@ public class ObjectSchemaTests
         builder.Add(fooBuilder);
         builder.Add(barBuilder);
 
-        Assert.That(builder.Count, Is.EqualTo(2));
-        Assert.That(builder["Foo"], Is.EquivalentTo(fooBuilder));
-        Assert.That(builder["Bar"], Is.EquivalentTo(barBuilder));
+        Assert.Equal(2, builder.Count);
+        AssertEx.Equivalent(fooBuilder, builder["Foo"]);
+        AssertEx.Equivalent(barBuilder, builder["Bar"]);
     }
 
     [Fact]
@@ -1383,8 +1383,8 @@ public class ObjectSchemaTests
         Assert.Throws<ArgumentException>(() => builder.Add(fooBuilder));
         Assert.Throws<ArgumentException>(() => builder.Add(fooBuilderAgain));
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder["Foo"], Is.EquivalentTo(fooBuilder));
+        Assert.Equal(1, builder.Count);
+        AssertEx.Equivalent(fooBuilder, builder["Foo"]);
     }
 
     [Fact]
@@ -1396,7 +1396,7 @@ public class ObjectSchemaTests
 
         var returnedBuilder = builder.Add(schemaFoo);
 
-        Assert.That(returnedBuilder, Is.SameAs(builder));
+        Assert.Same(builder, returnedBuilder);
     }
 
     [Fact]
@@ -1410,9 +1410,9 @@ public class ObjectSchemaTests
         builder.Add(atoType);
         builder.Add(personType);
 
-        Assert.That(builder.Count, Is.EqualTo(2));
-        Assert.That(builder[nameof(AllTypesObject)].Type, Is.EqualTo(atoType));
-        Assert.That(builder[nameof(Person)].Type, Is.EqualTo(personType));
+        Assert.Equal(2, builder.Count);
+        Assert.Equal(atoType, builder[nameof(AllTypesObject)].Type);
+        Assert.Equal(personType, builder[nameof(Person)].Type);
     }
 
     [Fact]
@@ -1426,13 +1426,13 @@ public class ObjectSchemaTests
         builder.Add(fooDuplicate);
 
         // Adding the same type should be ignored
-        Assert.DoesNotThrow(() => builder.Add(fooDuplicate));
+        Assert.Null(Record.Exception(() => builder.Add(fooDuplicate)));
         var ex = Assert.Throws<ArgumentException>(() => builder.Add(barDuplicate))!;
-        Assert.That(ex.Message, Does.Contain(fooDuplicate.FullName));
-        Assert.That(ex.Message, Does.Contain(barDuplicate.FullName));
+        Assert.Contains(fooDuplicate.FullName!, ex.Message, StringComparison.Ordinal);
+        Assert.Contains(barDuplicate.FullName!, ex.Message, StringComparison.Ordinal);
 
-        Assert.That(builder.Count, Is.EqualTo(1));
-        Assert.That(builder[nameof(Foo.DuplicateClass)].Type, Is.EqualTo(fooDuplicate));
+        Assert.Equal(1, builder.Count);
+        Assert.Equal(fooDuplicate, builder[nameof(Foo.DuplicateClass)].Type);
     }
 
     [Fact]
@@ -1442,7 +1442,7 @@ public class ObjectSchemaTests
 
         var returnedBuilder = builder.Add(typeof(AllTypesObject));
 
-        Assert.That(returnedBuilder, Is.SameAs(builder));
+        Assert.Same(builder, returnedBuilder);
     }
 
     [Fact]
@@ -1469,11 +1469,11 @@ public class ObjectSchemaTests
         };
 
         // Contains should return true for both the added property and an equivalent one
-        Assert.That(builder.Contains(builder["Foo"]), Is.True);
+        Assert.True(builder.Contains(builder["Foo"]));
 
         // Should return false for different name or different instance
-        Assert.That(builder.Contains(fooBuilder.Build()), Is.False);
-        Assert.That(builder.Contains(new ObjectSchema.Builder("Bar", ObjectSchema.ObjectType.RealmObject).Build()), Is.False);
+        Assert.False(builder.Contains(fooBuilder.Build()));
+        Assert.False(builder.Contains(new ObjectSchema.Builder("Bar", ObjectSchema.ObjectType.RealmObject).Build()));
 
         Assert.Throws<ArgumentNullException>(() => builder.Contains((ObjectSchema)null!));
     }
@@ -1486,8 +1486,8 @@ public class ObjectSchemaTests
             new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject)
         };
 
-        Assert.That(builder.Contains("Foo"), Is.True);
-        Assert.That(builder.Contains("Bar"), Is.False);
+        Assert.True(builder.Contains("Foo"));
+        Assert.False(builder.Contains("Bar"));
 
         Assert.Throws<ArgumentNullException>(() => builder.Contains((null as string)!));
     }
@@ -1503,12 +1503,12 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove(bar), Is.True);
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.True(builder.Remove(bar));
+        Assert.Equal(1, builder.Count);
 
-        Assert.That(builder["Foo"], Is.EqualTo(foo));
+        Assert.Equal(foo, builder["Foo"]);
     }
 
     [Fact]
@@ -1522,13 +1522,13 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
         var fooAgain = new ObjectSchema.Builder("Foo", ObjectSchema.ObjectType.RealmObject).Build();
-        Assert.That(builder.Remove(fooAgain), Is.False);
-        Assert.That(builder.Remove(new ObjectSchema.Builder("FooFoo", ObjectSchema.ObjectType.RealmObject).Build()), Is.False);
+        Assert.False(builder.Remove(fooAgain));
+        Assert.False(builder.Remove(new ObjectSchema.Builder("FooFoo", ObjectSchema.ObjectType.RealmObject).Build()));
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
     }
 
     [Fact]
@@ -1542,12 +1542,12 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove("Bar"), Is.True);
-        Assert.That(builder.Count, Is.EqualTo(1));
+        Assert.True(builder.Remove("Bar"));
+        Assert.Equal(1, builder.Count);
 
-        Assert.That(builder["Foo"], Is.EqualTo(foo));
+        Assert.Equal(foo, builder["Foo"]);
     }
 
     [Fact]
@@ -1561,29 +1561,29 @@ public class ObjectSchemaTests
             bar
         };
 
-        Assert.That(builder.Count, Is.EqualTo(2));
+        Assert.Equal(2, builder.Count);
 
-        Assert.That(builder.Remove("FooFoo"), Is.False);
+        Assert.False(builder.Remove("FooFoo"));
 
-        Assert.That(builder.Count, Is.EqualTo(2));
-        Assert.That(builder["Foo"], Is.EqualTo(foo));
-        Assert.That(builder["Bar"], Is.EqualTo(bar));
+        Assert.Equal(2, builder.Count);
+        Assert.Equal(foo, builder["Foo"]);
+        Assert.Equal(bar, builder["Bar"]);
     }
 
     private static void ValidateBuiltSchema(ObjectSchema.Builder builder, params Property[] expectedProperties)
     {
         var schema = builder.Build();
-        Assert.That(schema.Name, Is.EqualTo("MyClass"));
-        Assert.That(schema.BaseType, Is.Not.EqualTo(ObjectSchema.ObjectType.EmbeddedObject));
-        Assert.That(schema.Count, Is.EqualTo(expectedProperties.Length));
+        Assert.Equal("MyClass", schema.Name);
+        Assert.NotEqual(ObjectSchema.ObjectType.EmbeddedObject, schema.BaseType);
+        Assert.Equal(expectedProperties.Length, schema.Count);
 
         foreach (var prop in expectedProperties)
         {
-            Assert.That(schema.TryFindProperty(prop.Name, out var schemaProperty), Is.True);
-            Assert.That(schemaProperty, Is.EqualTo(prop));
+            Assert.True(schema.TryFindProperty(prop.Name, out var schemaProperty));
+            Assert.Equal(prop, schemaProperty);
         }
 
-        Assert.That(schema, Is.EquivalentTo(expectedProperties));
+        AssertEx.Equivalent(expectedProperties, schema);
     }
 
     public class TypeInfoTestCase

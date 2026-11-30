@@ -34,46 +34,46 @@ public class APITests
     [InlineData(typeof(RealmSet<Person>))]
     public void RealmCollectionContravariance(Type type)
     {
-        Assert.That(typeof(IRealmCollection<IRealmObjectBase>).IsAssignableFrom(type));
+        Assert.True(typeof(IRealmCollection<IRealmObjectBase>).IsAssignableFrom(type));
     }
 
     [Fact]
     public void RealmIntegerApi()
     {
         var five = new RealmInteger<long>(5);
-        Assert.That(five == 5);
-        Assert.That(five != 10);
-        Assert.That(five.Equals(5));
-        Assert.That(five + 5, Is.EqualTo(10));
-        Assert.That(five > 5, Is.False);
-        Assert.That(five < 5, Is.False);
-        Assert.That(five > 3);
-        Assert.That(five < 7);
-        Assert.That(five / 5, Is.EqualTo(1));
-        Assert.That(five * 5, Is.EqualTo(25));
-        Assert.That(five - 3, Is.EqualTo(2));
+        Assert.True(five == 5);
+        Assert.True(five != 10);
+        Assert.True(five.Equals(5));
+        Assert.Equal(10, five + 5);
+        Assert.False(five > 5);
+        Assert.False(five < 5);
+        Assert.True(five > 3);
+        Assert.True(five < 7);
+        Assert.Equal(1, five / 5);
+        Assert.Equal(25, five * 5);
+        Assert.Equal(2, five - 3);
 
-        Assert.That(() => five.Increment(), Throws.TypeOf<NotSupportedException>());
-        Assert.That(() => five.Decrement(), Throws.TypeOf<NotSupportedException>());
-        Assert.That(() => five.Increment(5), Throws.TypeOf<NotSupportedException>());
-        Assert.That(() => five++, Throws.TypeOf<NotSupportedException>());
-        Assert.That(() => five--, Throws.TypeOf<NotSupportedException>());
+        Assert.Throws<NotSupportedException>(() => five.Increment());
+        Assert.Throws<NotSupportedException>(() => five.Decrement());
+        Assert.Throws<NotSupportedException>(() => five.Increment(5));
+        Assert.Throws<NotSupportedException>(() => five++);
+        Assert.Throws<NotSupportedException>(() => five--);
 
         var ten = new RealmInteger<long>(10);
-        Assert.That(five == ten, Is.False);
-        Assert.That(five != ten);
-        Assert.That(five, Is.Not.EqualTo(10));
-        Assert.That(ten > five);
-        Assert.That(ten < five, Is.False);
-        Assert.That(five < ten);
-        Assert.That(five > ten, Is.False);
-        Assert.That(ten + five, Is.EqualTo(15));
-        Assert.That(ten - five, Is.EqualTo(5));
-        Assert.That(five - ten, Is.EqualTo(-5));
-        Assert.That(five * ten, Is.EqualTo(50));
-        Assert.That(ten * five, Is.EqualTo(50));
-        Assert.That(ten / five, Is.EqualTo(2));
-        Assert.That((double)five / ten, Is.EqualTo(0.5));
+        Assert.False(five == ten);
+        Assert.True(five != ten);
+        Assert.NotEqual(10, five);
+        Assert.True(ten > five);
+        Assert.False(ten < five);
+        Assert.True(five < ten);
+        Assert.False(five > ten);
+        Assert.Equal(15, ten + five);
+        Assert.Equal(5, ten - five);
+        Assert.Equal(-5, five - ten);
+        Assert.Equal(50, five * ten);
+        Assert.Equal(50, ten * five);
+        Assert.Equal(2, ten / five);
+        Assert.Equal(0.5, (double)five / ten);
 
         var fifteen = new RealmInteger<long>(15);
 
@@ -84,8 +84,8 @@ public class APITests
             ten
         };
 
-        Assert.That(integers.OrderBy(i => i), Is.EqualTo(new[] { five, ten, fifteen }));
-        Assert.That(integers.OrderByDescending(i => i), Is.EqualTo(new[] { fifteen, ten, five }));
+        Assert.Equal(new[] { five, ten, fifteen }, integers.OrderBy(i => i));
+        Assert.Equal(new[] { fifteen, ten, five }, integers.OrderByDescending(i => i));
     }
 
     [Fact]
@@ -96,19 +96,19 @@ public class APITests
             await TestHelpers.AssertThrows<TimeoutException>(() => GetVoidTask().Timeout(10));
 
             var ex = await TestHelpers.AssertThrows<TimeoutException>(() => GetVoidTask().Timeout(10, detail: "some detail"));
-            Assert.That(ex.Message, Does.Contain("some detail"));
+            Assert.Contains("some detail", ex.Message, StringComparison.Ordinal);
 
             var errorTask = Task.FromException(new ArgumentException("invalid argument"));
             var ex2 = await TestHelpers.AssertThrows<ArgumentException>(() => GetVoidTask().Timeout(10, errorTask));
-            Assert.That(ex2.Message, Does.Contain("invalid argument"));
+            Assert.Contains("invalid argument", ex2.Message, StringComparison.Ordinal);
 
             await TestHelpers.AssertThrows<TimeoutException>(() => GetIntTask().Timeout(10));
 
             var ex3 = await TestHelpers.AssertThrows<TimeoutException>(() => GetIntTask().Timeout(10, detail: "another detail"));
-            Assert.That(ex3.Message, Does.Contain("another detail"));
+            Assert.Contains("another detail", ex3.Message, StringComparison.Ordinal);
 
             var ex4 = await TestHelpers.AssertThrows<ArgumentException>(() => GetFaultedIntTask().Timeout(1000));
-            Assert.That(ex4.Message, Does.Contain("super invalid"));
+            Assert.Contains("super invalid", ex4.Message, StringComparison.Ordinal);
 
             static async Task<int> GetIntTask()
             {
@@ -135,6 +135,6 @@ public class APITests
         Assert.Throws<NotSupportedException>(() => QueryMethods.GeoWithin(null, new GeoCircle((0, 0), 10)));
 
         // Sanity check that we've covered all methods above.
-        Assert.That(typeof(QueryMethods).GetMethods(BindingFlags.Public | BindingFlags.Static).Length, Is.EqualTo(4));
+        Assert.Equal(4, typeof(QueryMethods).GetMethods(BindingFlags.Public | BindingFlags.Static).Length);
     }
 }

@@ -44,7 +44,7 @@ public class RemoveTests : RealmInstanceTest
 
         // Assert
         var allPeople = _realm.All<Person>().ToList();
-        Assert.That(allPeople, Is.EquivalentTo(new List<Person> { p1, p3 }));
+        AssertEx.Equivalent(new List<Person> { p1, p3 }, allPeople);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class RemoveTests : RealmInstanceTest
         var p = _realm.Write(() => _realm.Add(new Person()));
 
         // Act and assert
-        Assert.That(() => _realm.Remove(p), Throws.TypeOf<RealmInvalidTransactionException>());
+        Assert.Throws<RealmInvalidTransactionException>(() => _realm.Remove(p));
     }
 
     [Fact]
@@ -86,8 +86,7 @@ public class RemoveTests : RealmInstanceTest
         _realm.Write(() => _realm.RemoveRange(_realm.All<Person>().Where(p => !p.IsInteresting)));
 
         // Assert
-        Assert.That(_realm.All<Person>().ToList().Select(p => p.FirstName).ToArray(),
-            Is.EqualTo(new[] { "person to keep" }));
+        Assert.Equal(new[] { "person to keep" }, _realm.All<Person>().ToList().Select(p => p.FirstName).ToArray());
     }
 
     [Fact]
@@ -101,13 +100,13 @@ public class RemoveTests : RealmInstanceTest
             _realm.Add(new Person());
         });
 
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<Person>().Count());
 
         // Act
         _realm.Write(() => _realm.RemoveAll<Person>());
 
         // Assert
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+        Assert.Equal(0, _realm.All<Person>().Count());
     }
 
     [Fact]
@@ -121,13 +120,13 @@ public class RemoveTests : RealmInstanceTest
             _realm.Add(new Person());
         });
 
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
+        Assert.Equal(3, _realm.All<Person>().Count());
 
         // Act
         _realm.Write(() => _realm.DynamicApi.RemoveAll(nameof(Person)));
 
         // Assert
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+        Assert.Equal(0, _realm.All<Person>().Count());
     }
 
     [Fact]
@@ -140,16 +139,16 @@ public class RemoveTests : RealmInstanceTest
             _realm.Add(new Person());
             _realm.Add(new AllTypesObject { RequiredStringProperty = string.Empty });
 
-            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(2));
-            Assert.That(_realm.All<AllTypesObject>().Count(), Is.EqualTo(1));
+            Assert.Equal(2, _realm.All<Person>().Count());
+            Assert.Equal(1, _realm.All<AllTypesObject>().Count());
         });
 
         // Act
         _realm.Write(() => _realm.RemoveAll());
 
         // Assert
-        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
-        Assert.That(_realm.All<AllTypesObject>().Count(), Is.EqualTo(0));
+        Assert.Equal(0, _realm.All<Person>().Count());
+        Assert.Equal(0, _realm.All<AllTypesObject>().Count());
     }
 
     [Fact]
@@ -180,7 +179,7 @@ public class RemoveTests : RealmInstanceTest
 
         // Reopen with the complete schema
         r1 = GetRealm(c1);
-        Assert.That(r1.All<Person>(), Is.Empty);
+        Assert.Empty(r1.All<Person>());
     }
 
     [Fact]
@@ -190,8 +189,7 @@ public class RemoveTests : RealmInstanceTest
         {
             var otherPerson = other.Write(() => other.Add(new Person()));
 
-            Assert.That(() => _realm.Write(() => _realm.Remove(otherPerson)),
-                        Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
+            Assert.Throws<RealmObjectManagedByAnotherRealmException>(() => _realm.Write(() => _realm.Remove(otherPerson)));
         });
     }
 
@@ -204,8 +202,7 @@ public class RemoveTests : RealmInstanceTest
 
             var people = other.All<Person>();
 
-            Assert.That(() => _realm.Write(() => _realm.RemoveRange(people)),
-                        Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
+            Assert.Throws<RealmObjectManagedByAnotherRealmException>(() => _realm.Write(() => _realm.RemoveRange(people)));
         });
     }
 
@@ -214,7 +211,7 @@ public class RemoveTests : RealmInstanceTest
     {
         var person = new Person();
 
-        Assert.That(() => _realm.Write(() => _realm.Remove(person)), Throws.TypeOf<ArgumentException>());
+        Assert.Throws<ArgumentException>(() => _realm.Write(() => _realm.Remove(person)));
     }
 
     [Fact]
@@ -224,7 +221,7 @@ public class RemoveTests : RealmInstanceTest
         {
             var otherPerson = other.Write(() => other.Add(new Person()));
 
-            Assert.That(() => _realm.Write(() => _realm.Remove(otherPerson)), Throws.Nothing);
+            Assert.Null(Record.Exception(() => _realm.Write(() => _realm.Remove(otherPerson))));
         });
     }
 
@@ -237,7 +234,7 @@ public class RemoveTests : RealmInstanceTest
 
             var people = other.All<Person>();
 
-            Assert.That(() => _realm.Write(() => _realm.RemoveRange(people)), Throws.Nothing);
+            Assert.Null(Record.Exception(() => _realm.Write(() => _realm.RemoveRange(people))));
         });
     }
 
