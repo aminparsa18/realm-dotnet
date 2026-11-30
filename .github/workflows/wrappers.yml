@@ -88,9 +88,11 @@ jobs:
         if-no-files-found: error
   android:
     name: Android (arm64-v8a)
-    if: needs.check-cache.outputs.wrappers-android-arm64-v8a != 'true'
+    # Runs after iOS. always() keeps it running when iOS was skipped (cache hit); a failed iOS build skips it.
+    if: always() && !cancelled() && needs.check-cache.result == 'success' && needs.ios.result != 'failure' && needs.check-cache.outputs.wrappers-android-arm64-v8a != 'true'
     needs:
     - check-cache
+    - ios
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
