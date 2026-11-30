@@ -23,7 +23,9 @@ esac
 done
 
 function build() {
-  REALM_CMAKE_SUBPLATFORM="Android/$1" bash "$SCRIPT_DIRECTORY"/build.sh -c=$REALM_CMAKE_CONFIGURATION -DCMAKE_TOOLCHAIN_FILE="${ANDROID_NDK_LATEST_HOME}/build/cmake/android.toolchain.cmake" -DANDROID_ABI=$1 $EXTRA_CMAKE_ARGS
+  # Disable pkg-config: FindOpenSSL otherwise reads the *host's* openssl.pc and adds its static
+  # deps (e.g. -l:libjitterentropy.a -lzstd on Ubuntu 26.04) to the prebuilt Android OpenSSL.
+  REALM_CMAKE_SUBPLATFORM="Android/$1" bash "$SCRIPT_DIRECTORY"/build.sh -c=$REALM_CMAKE_CONFIGURATION -DCMAKE_TOOLCHAIN_FILE="${ANDROID_NDK_LATEST_HOME}/build/cmake/android.toolchain.cmake" -DANDROID_ABI=$1 -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON $EXTRA_CMAKE_ARGS
 }
 
 export REALM_CMAKE_CONFIGURATION
