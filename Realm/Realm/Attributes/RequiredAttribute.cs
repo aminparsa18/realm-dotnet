@@ -18,23 +18,22 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that indicates a required property. When persisting, the Realm will validate that the value of the property is not null.
+/// </summary>
+/// <remarks>
+/// This attribute cannot be used with source generated classes when nullability annotations are enabled.
+/// In that case having a non-nullable type has the same effect as using this attribute.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Property)]
+public class RequiredAttribute : Attribute
 {
     /// <summary>
-    /// An attribute that indicates a required property. When persisting, the Realm will validate that the value of the property is not null.
+    /// Initializes a new instance of the <see cref="RequiredAttribute"/> class.
     /// </summary>
-    /// <remarks>
-    /// This attribute cannot be used with source generated classes when nullability annotations are enabled.
-    /// In that case having a non-nullable type has the same effect as using this attribute.
-    /// </remarks>
-    [AttributeUsage(AttributeTargets.Property)]
-    public class RequiredAttribute : Attribute
+    public RequiredAttribute()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RequiredAttribute"/> class.
-        /// </summary>
-        public RequiredAttribute()
-        {
-        }
     }
 }

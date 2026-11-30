@@ -23,34 +23,33 @@ using Realms.Native;
 using Realms.Schema;
 using Realms.Weaving;
 
-namespace Realms
+namespace Realms;
+
+internal class Metadata
 {
-    internal class Metadata
+    internal readonly TableKey TableKey;
+
+    internal readonly IRealmObjectHelper Helper;
+
+    internal readonly IReadOnlyDictionary<string, IntPtr> PropertyIndices;
+
+    internal readonly ObjectSchema Schema;
+
+    public Metadata(TableKey tableKey, IRealmObjectHelper helper, IDictionary<string, IntPtr> propertyIndices, ObjectSchema schema)
     {
-        internal readonly TableKey TableKey;
+        TableKey = tableKey;
+        Helper = helper;
+        PropertyIndices = new ReadOnlyDictionary<string, IntPtr>(propertyIndices);
+        Schema = schema;
+    }
 
-        internal readonly IRealmObjectHelper Helper;
-
-        internal readonly IReadOnlyDictionary<string, IntPtr> PropertyIndices;
-
-        internal readonly ObjectSchema Schema;
-
-        public Metadata(TableKey tableKey, IRealmObjectHelper helper, IDictionary<string, IntPtr> propertyIndices, ObjectSchema schema)
+    public IntPtr GetPropertyIndex(string propertyName)
+    {
+        if (PropertyIndices.TryGetValue(propertyName, out var result))
         {
-            TableKey = tableKey;
-            Helper = helper;
-            PropertyIndices = new ReadOnlyDictionary<string, IntPtr>(propertyIndices);
-            Schema = schema;
+            return result;
         }
 
-        public IntPtr GetPropertyIndex(string propertyName)
-        {
-            if (PropertyIndices.TryGetValue(propertyName, out var result))
-            {
-                return result;
-            }
-
-            throw new MissingMemberException(Schema.Name, propertyName);
-        }
+        throw new MissingMemberException(Schema.Name, propertyName);
     }
 }

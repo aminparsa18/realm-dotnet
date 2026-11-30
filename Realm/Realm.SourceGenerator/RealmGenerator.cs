@@ -18,32 +18,31 @@
 
 using Microsoft.CodeAnalysis;
 
-namespace Realms.SourceGenerator
+namespace Realms.SourceGenerator;
+
+[Generator]
+public class RealmGenerator : ISourceGenerator
 {
-    [Generator]
-    public class RealmGenerator : ISourceGenerator
+    public void Initialize(GeneratorInitializationContext context)
     {
-        public void Initialize(GeneratorInitializationContext context)
+        context.RegisterForSyntaxNotifications(() => new SyntaxContextReceiver());
+    }
+
+    public void Execute(GeneratorExecutionContext context)
+    {
+        if (context.SyntaxContextReceiver is not SyntaxContextReceiver scr)
         {
-            context.RegisterForSyntaxNotifications(() => new SyntaxContextReceiver());
+            return;
         }
 
-        public void Execute(GeneratorExecutionContext context)
-        {
-            if (context.SyntaxContextReceiver is not SyntaxContextReceiver scr)
-            {
-                return;
-            }
+        var generatorConfig = GeneratorConfig.ParseConfig(context.AnalyzerConfigOptions.GlobalOptions);
+        var parser = new Parser(context, generatorConfig);
+        var parsingResults = parser.Parse(scr.RealmClasses);
 
-            var generatorConfig = GeneratorConfig.ParseConfig(context.AnalyzerConfigOptions.GlobalOptions);
-            var parser = new Parser(context, generatorConfig);
-            var parsingResults = parser.Parse(scr.RealmClasses);
+        var diagnosticsEmitter = new DiagnosticsEmitter(context, generatorConfig);
+        diagnosticsEmitter.Emit(parsingResults);
 
-            var diagnosticsEmitter = new DiagnosticsEmitter(context, generatorConfig);
-            diagnosticsEmitter.Emit(parsingResults);
-
-            var codeEmitter = new CodeEmitter(context, generatorConfig);
-            codeEmitter.Emit(parsingResults);
-        }
+        var codeEmitter = new CodeEmitter(context, generatorConfig);
+        codeEmitter.Emit(parsingResults);
     }
 }

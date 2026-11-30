@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when trying to open a file that does not exist.
+/// </summary>
+public class RealmFileNotFoundException : RealmFileAccessErrorException
 {
-    /// <summary>
-    /// Exception thrown when trying to open a file that does not exist.
-    /// </summary>
-    public class RealmFileNotFoundException : RealmFileAccessErrorException
+    internal RealmFileNotFoundException(string message) : base(message)
     {
-        internal RealmFileNotFoundException(string message) : base(message)
-        {
-        }
     }
 }

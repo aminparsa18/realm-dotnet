@@ -19,24 +19,23 @@
 using System;
 using System.ComponentModel;
 
-namespace Realms
-{
-    /// <summary>
-    /// An attribute that indicates that a class has been woven. It is applied automatically by the RealmWeaver and should not be used manually.
-    /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [AttributeUsage(AttributeTargets.Class)]
-    public class WovenAttribute : Attribute
-    {
-        internal Type HelperType { get; private set; }
+namespace Realms;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="WovenAttribute"/> class.
-        /// </summary>
-        /// <param name="helperType">The type of the generated RealmObjectHelper for that class.</param>
-        public WovenAttribute(Type helperType)
-        {
-            HelperType = helperType;
-        }
+/// <summary>
+/// An attribute that indicates that a class has been woven. It is applied automatically by the RealmWeaver and should not be used manually.
+/// </summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+[AttributeUsage(AttributeTargets.Class)]
+public class WovenAttribute : Attribute
+{
+    internal Type HelperType { get; private set; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="WovenAttribute"/> class.
+    /// </summary>
+    /// <param name="helperType">The type of the generated RealmObjectHelper for that class.</param>
+    public WovenAttribute(Type helperType)
+    {
+        HelperType = helperType;
     }
 }

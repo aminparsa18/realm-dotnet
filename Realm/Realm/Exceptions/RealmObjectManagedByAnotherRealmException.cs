@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when you're trying to use <see cref="Realm.Add{T}(T, bool)"/> but the object is already managed by a
+/// different <see cref="Realm"/>.
+/// </summary>
+public class RealmObjectManagedByAnotherRealmException : RealmException
 {
-    /// <summary>
-    /// Exception thrown when you're trying to use <see cref="Realm.Add{T}(T, bool)"/> but the object is already managed by a
-    /// different <see cref="Realm"/>.
-    /// </summary>
-    public class RealmObjectManagedByAnotherRealmException : RealmException
+    internal RealmObjectManagedByAnotherRealmException(string detailMessage) : base(detailMessage)
     {
-        internal RealmObjectManagedByAnotherRealmException(string detailMessage) : base(detailMessage)
-        {
-        }
     }
 }

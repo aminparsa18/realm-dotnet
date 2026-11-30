@@ -20,44 +20,43 @@ using System.Threading;
 using System.Threading.Tasks;
 using Realms.Native;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// A Realm configuration specifying settings for an in-memory Realm. When all in-memory instances with the
+/// same identifier are disposed or go out of scope, all data in that Realm is deleted.
+/// </summary>
+public class InMemoryConfiguration : RealmConfigurationBase
 {
     /// <summary>
-    /// A Realm configuration specifying settings for an in-memory Realm. When all in-memory instances with the
-    /// same identifier are disposed or go out of scope, all data in that Realm is deleted.
+    /// Gets a value indicating the identifier of the Realm that will be opened with this <see cref="InMemoryConfiguration"/>.
     /// </summary>
-    public class InMemoryConfiguration : RealmConfigurationBase
+    /// <value>The identifier for this configuration.</value>
+    public string Identifier { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="InMemoryConfiguration"/> class with a specified identifier.
+    /// </summary>
+    /// <param name="identifier">A string that will uniquely identify this in-memory Realm.</param>
+    /// <remarks>
+    /// Different instances with the same identifier will see the same data.
+    /// When all instances with a particular identifier have been removed, the data will be deleted and no longer accessible.
+    /// The identifier must not be the same as the file name of a persisted Realm.
+    /// </remarks>
+    public InMemoryConfiguration(string identifier) : base(identifier)
     {
-        /// <summary>
-        /// Gets a value indicating the identifier of the Realm that will be opened with this <see cref="InMemoryConfiguration"/>.
-        /// </summary>
-        /// <value>The identifier for this configuration.</value>
-        public string Identifier { get; }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="InMemoryConfiguration"/> class with a specified identifier.
-        /// </summary>
-        /// <param name="identifier">A string that will uniquely identify this in-memory Realm.</param>
-        /// <remarks>
-        /// Different instances with the same identifier will see the same data.
-        /// When all instances with a particular identifier have been removed, the data will be deleted and no longer accessible.
-        /// The identifier must not be the same as the file name of a persisted Realm.
-        /// </remarks>
-        public InMemoryConfiguration(string identifier) : base(identifier)
-        {
-            Identifier = identifier;
-        }
-
-        internal override SharedRealmHandle CreateHandle(in Configuration configuration) => SharedRealmHandle.Open(configuration);
-
-        internal override Configuration CreateNativeConfiguration(Arena arena)
-        {
-            var result = base.CreateNativeConfiguration(arena);
-            result.in_memory = true;
-            return result;
-        }
-
-        internal override Task<SharedRealmHandle> CreateHandleAsync(in Configuration configuration, CancellationToken cancellationToken)
-            => Task.FromResult(CreateHandle(configuration));
+        Identifier = identifier;
     }
+
+    internal override SharedRealmHandle CreateHandle(in Configuration configuration) => SharedRealmHandle.Open(configuration);
+
+    internal override Configuration CreateNativeConfiguration(Arena arena)
+    {
+        var result = base.CreateNativeConfiguration(arena);
+        result.in_memory = true;
+        return result;
+    }
+
+    internal override Task<SharedRealmHandle> CreateHandleAsync(in Configuration configuration, CancellationToken cancellationToken)
+        => Task.FromResult(CreateHandle(configuration));
 }

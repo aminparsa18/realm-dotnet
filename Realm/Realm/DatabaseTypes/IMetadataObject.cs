@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// Represents a database object (object/collection/query) that has metadata.
+/// </summary>
+internal interface IMetadataObject
 {
     /// <summary>
-    /// Represents a database object (object/collection/query) that has metadata.
+    /// Gets a value representing the object's metadata.
     /// </summary>
-    internal interface IMetadataObject
-    {
-        /// <summary>
-        /// Gets a value representing the object's metadata.
-        /// </summary>
-        Metadata? Metadata { get; }
-    }
+    Metadata? Metadata { get; }
 }

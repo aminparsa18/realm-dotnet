@@ -20,41 +20,40 @@ using TestRealmObject = Realms.IRealmObject;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+public partial class TestNotificationObject : TestRealmObject
 {
-    public partial class TestNotificationObject : TestRealmObject
-    {
-        public partial string? StringProperty { get; set; }
+    public partial string? StringProperty { get; set; }
 
-        public partial int IntProperty { get; set; }
+    public partial int IntProperty { get; set; }
 
-        public partial IList<TestNotificationObject> ListSameType { get; }
+    public partial IList<TestNotificationObject> ListSameType { get; }
 
-        public partial ISet<TestNotificationObject> SetSameType { get; }
+    public partial ISet<TestNotificationObject> SetSameType { get; }
 
-        public partial IDictionary<string, TestNotificationObject?> DictionarySameType { get; }
+    public partial IDictionary<string, TestNotificationObject?> DictionarySameType { get; }
 
-        public partial TestNotificationObject? LinkSameType { get; set; }
+    public partial TestNotificationObject? LinkSameType { get; set; }
 
-        public partial IList<Person> ListDifferentType { get; }
+    public partial IList<Person> ListDifferentType { get; }
 
-        public partial ISet<Person> SetDifferentType { get; }
+    public partial ISet<Person> SetDifferentType { get; }
 
-        public partial IDictionary<string, Person?> DictionaryDifferentType { get; }
+    public partial IDictionary<string, Person?> DictionaryDifferentType { get; }
 
-        public partial IList<RemappedTypeObject> ListRemappedType { get; }
+    public partial IList<RemappedTypeObject> ListRemappedType { get; }
 
-        public partial ISet<RemappedTypeObject> SetRemappedType { get; }
+    public partial ISet<RemappedTypeObject> SetRemappedType { get; }
 
-        public partial IDictionary<string, RemappedTypeObject?> DictionaryRemappedType { get; }
+    public partial IDictionary<string, RemappedTypeObject?> DictionaryRemappedType { get; }
 
-        public partial Person? LinkDifferentType { get; set; }
+    public partial Person? LinkDifferentType { get; set; }
 
-        public partial Owner? LinkAnotherType { get; set; }
+    public partial Owner? LinkAnotherType { get; set; }
 
-        [Backlink(nameof(LinkSameType))]
-        public partial IQueryable<TestNotificationObject> Backlink { get; }
+    [Backlink(nameof(LinkSameType))]
+    public partial IQueryable<TestNotificationObject> Backlink { get; }
 
-        public partial EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
-    }
+    public partial EmbeddedIntPropertyObject? EmbeddedObject { get; set; }
 }

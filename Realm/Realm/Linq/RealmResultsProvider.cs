@@ -21,53 +21,52 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace Realms
+namespace Realms;
+
+internal class RealmResultsProvider : IQueryProvider
 {
-    internal class RealmResultsProvider : IQueryProvider
+    private readonly Realm _realm;
+    private readonly Metadata? _metadata;
+
+    private Metadata Metadata => _metadata ?? throw new NotSupportedException("Realm queries are not supported on collections of primitives");
+
+    internal RealmResultsProvider(Realm realm, Metadata? metadata)
     {
-        private readonly Realm _realm;
-        private readonly Metadata? _metadata;
+        _realm = realm;
+        _metadata = metadata;
+    }
 
-        private Metadata Metadata => _metadata ?? throw new NotSupportedException("Realm queries are not supported on collections of primitives");
+    internal RealmResultsVisitor MakeVisitor() => new RealmResultsVisitor(_realm, Metadata);
 
-        internal RealmResultsProvider(Realm realm, Metadata? metadata)
+    public IQueryable<T> CreateQuery<T>(Expression expression)
+    {
+        // If that line is changed, make sure to update the non-generic CreateQuery below!
+        return new RealmResults<T>(_realm, Metadata, this, expression);
+    }
+
+    public IQueryable CreateQuery(Expression expression)
+    {
+        var elementType = TypeSystem.GetElementType(expression.Type);
+        try
         {
-            _realm = realm;
-            _metadata = metadata;
+            var resultsType = typeof(RealmResults<>).MakeGenericType(elementType);
+            var ctor = resultsType.GetTypeInfo().DeclaredConstructors.Single(c => c.GetParameters().Length == 4);
+            return (IQueryable)ctor.Invoke(new object[] { _realm, Metadata, this, expression });
         }
-
-        internal RealmResultsVisitor MakeVisitor() => new RealmResultsVisitor(_realm, Metadata);
-
-        public IQueryable<T> CreateQuery<T>(Expression expression)
+        catch (TargetInvocationException tie)
         {
-            // If that line is changed, make sure to update the non-generic CreateQuery below!
-            return new RealmResults<T>(_realm, Metadata, this, expression);
+            throw tie.InnerException ?? tie;
         }
+    }
 
-        public IQueryable CreateQuery(Expression expression)
-        {
-            var elementType = TypeSystem.GetElementType(expression.Type);
-            try
-            {
-                var resultsType = typeof(RealmResults<>).MakeGenericType(elementType);
-                var ctor = resultsType.GetTypeInfo().DeclaredConstructors.Single(c => c.GetParameters().Length == 4);
-                return (IQueryable)ctor.Invoke(new object[] { _realm, Metadata, this, expression });
-            }
-            catch (TargetInvocationException tie)
-            {
-                throw tie.InnerException ?? tie;
-            }
-        }
+    public T Execute<T>(Expression expression) => (T)Execute(expression)!;
 
-        public T Execute<T>(Expression expression) => (T)Execute(expression)!;
-
-        public object? Execute(Expression expression)
-        {
-            expression = PartialEvaluator.EvaluateIndependentSubtrees(expression);
-            var v = MakeVisitor();
-            var visitResult = v.Visit(expression);
-            var constExp = visitResult as ConstantExpression;
-            return constExp?.Value;
-        }
+    public object? Execute(Expression expression)
+    {
+        expression = PartialEvaluator.EvaluateIndependentSubtrees(expression);
+        var v = MakeVisitor();
+        var visitResult = v.Visit(expression);
+        var constExp = visitResult as ConstantExpression;
+        return constExp?.Value;
     }
 }

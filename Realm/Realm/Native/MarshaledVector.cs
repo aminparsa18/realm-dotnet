@@ -22,108 +22,107 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Realms.Native;
 
-namespace Realms
+namespace Realms;
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe readonly struct MarshaledVector<T>
+    where T : unmanaged
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal unsafe readonly struct MarshaledVector<T>
-        where T : unmanaged
+    private readonly T* items;
+
+    public readonly nint Count;
+
+    public MarshaledVector(T* items, nint count)
     {
-        private readonly T* items;
+        this.items = items;
+        Count = count;
+    }
 
-        public readonly nint Count;
-
-        public MarshaledVector(T* items, nint count)
+    public ref readonly T this[nint index]
+    {
+        get
         {
-            this.items = items;
-            Count = count;
-        }
-
-        public ref readonly T this[nint index]
-        {
-            get
+            if (index >= Count)
             {
-                if (index >= Count)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(index));
-                }
-
-                return ref Unsafe.Add(ref *items, index);
-            }
-        }
-
-        public ref struct Enumerator
-        {
-            private readonly MarshaledVector<T> _vector;
-            private nint _index;
-
-            public Enumerator(MarshaledVector<T> vector)
-            {
-                _vector = vector;
-                _index = -1;
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
 
-            public ref readonly T Current => ref _vector[_index];
+            return ref Unsafe.Add(ref *items, index);
+        }
+    }
 
-            public bool MoveNext()
-            {
-                var index = _index + 1;
-                if (index < _vector.Count)
-                {
-                    _index = index;
-                    return true;
-                }
+    public ref struct Enumerator
+    {
+        private readonly MarshaledVector<T> _vector;
+        private nint _index;
 
-                return false;
-            }
+        public Enumerator(MarshaledVector<T> vector)
+        {
+            _vector = vector;
+            _index = -1;
         }
 
-        public Enumerator GetEnumerator()
-        {
-            return new Enumerator(this);
-        }
+        public ref readonly T Current => ref _vector[_index];
 
-        public IEnumerable<T> ToEnumerable()
+        public bool MoveNext()
         {
-            for (nint index = 0; index < Count; index++)
+            var index = _index + 1;
+            if (index < _vector.Count)
             {
-                yield return this[index];
-            }
-        }
-
-        public T[] ToArray()
-        {
-            var ret = new T[Count];
-            fixed(T* destination = ret)
-            {
-                var byteSize = sizeof(T) * Count;
-                Buffer.MemoryCopy(items, destination, byteSize, byteSize);
+                _index = index;
+                return true;
             }
 
-            return ret;
+            return false;
         }
+    }
 
-        public static MarshaledVector<T> AllocateEmpty(int capacity, Arena arena)
+    public Enumerator GetEnumerator()
+    {
+        return new Enumerator(this);
+    }
+
+    public IEnumerable<T> ToEnumerable()
+    {
+        for (nint index = 0; index < Count; index++)
         {
-            var buffer = arena.Allocate<T>(capacity);
-            Unsafe.InitBlock(buffer.Data, 0, (uint)(sizeof(T) * capacity));
-            return new MarshaledVector<T>(buffer.Data, capacity);
+            yield return this[index];
         }
+    }
 
-        public static MarshaledVector<T> AllocateFrom(IReadOnlyCollection<T>? collection, Arena arena)
+    public T[] ToArray()
+    {
+        var ret = new T[Count];
+        fixed(T* destination = ret)
         {
-            if (collection == null || collection.Count == 0)
-            {
-                return new MarshaledVector<T>(null, 0);
-            }
-
-            var buffer = arena.Allocate<T>(collection.Count);
-            var i = 0;
-            foreach (var item in collection)
-            {
-                buffer.Data[i++] = item;
-            }
-
-            return new MarshaledVector<T>(buffer.Data, buffer.Length);
+            var byteSize = sizeof(T) * Count;
+            Buffer.MemoryCopy(items, destination, byteSize, byteSize);
         }
+
+        return ret;
+    }
+
+    public static MarshaledVector<T> AllocateEmpty(int capacity, Arena arena)
+    {
+        var buffer = arena.Allocate<T>(capacity);
+        Unsafe.InitBlock(buffer.Data, 0, (uint)(sizeof(T) * capacity));
+        return new MarshaledVector<T>(buffer.Data, capacity);
+    }
+
+    public static MarshaledVector<T> AllocateFrom(IReadOnlyCollection<T>? collection, Arena arena)
+    {
+        if (collection == null || collection.Count == 0)
+        {
+            return new MarshaledVector<T>(null, 0);
+        }
+
+        var buffer = arena.Allocate<T>(collection.Count);
+        var i = 0;
+        foreach (var item in collection)
+        {
+            buffer.Data[i++] = item;
+        }
+
+        return new MarshaledVector<T>(buffer.Data, buffer.Length);
     }
 }

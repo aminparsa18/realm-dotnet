@@ -18,23 +18,22 @@
 
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Realms.SourceGenerator
+namespace Realms.SourceGenerator;
+
+internal record GeneratorConfig(bool IgnoreObjectsNullability)
 {
-    internal record GeneratorConfig(bool IgnoreObjectsNullability)
+    public string? CustomIgnoreAttribute { get; set; }
+
+    public static GeneratorConfig ParseConfig(AnalyzerConfigOptions analyzerConfigOptions)
     {
-        public string? CustomIgnoreAttribute { get; set; }
+        analyzerConfigOptions.TryGetValue("realm.ignore_objects_nullability", out var ignoreObjectsNullabilityString);
+        var ignoreObjectsNullability = ignoreObjectsNullabilityString == "true";
 
-        public static GeneratorConfig ParseConfig(AnalyzerConfigOptions analyzerConfigOptions)
+        analyzerConfigOptions.TryGetValue("realm.custom_ignore_attribute", out var customIgnoreAttribute);
+
+        return new GeneratorConfig(ignoreObjectsNullability)
         {
-            analyzerConfigOptions.TryGetValue("realm.ignore_objects_nullability", out var ignoreObjectsNullabilityString);
-            var ignoreObjectsNullability = ignoreObjectsNullabilityString == "true";
-
-            analyzerConfigOptions.TryGetValue("realm.custom_ignore_attribute", out var customIgnoreAttribute);
-
-            return new GeneratorConfig(ignoreObjectsNullability)
-            {
-                CustomIgnoreAttribute = customIgnoreAttribute
-            };
-        }
+            CustomIgnoreAttribute = customIgnoreAttribute
+        };
     }
 }

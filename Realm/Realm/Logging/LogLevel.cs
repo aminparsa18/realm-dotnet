@@ -16,61 +16,60 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Logging
+namespace Realms.Logging;
+
+/// <summary>
+/// Specifies the criticality level above which messages will be logged
+/// by the default sync client logger.
+/// </summary>
+public enum LogLevel
 {
     /// <summary>
-    /// Specifies the criticality level above which messages will be logged
-    /// by the default sync client logger.
+    /// Log everything. This will seriously harm the performance of the
+    /// sync client and should never be used in production scenarios.
     /// </summary>
-    public enum LogLevel
-    {
-        /// <summary>
-        /// Log everything. This will seriously harm the performance of the
-        /// sync client and should never be used in production scenarios.
-        /// </summary>
-        All = 0,
+    All = 0,
 
-        /// <summary>
-        /// A version of 'debug' that allows for very high volume output.
-        /// This may seriously affect the performance of the sync client.
-        /// </summary>
-        Trace = 1,
+    /// <summary>
+    /// A version of 'debug' that allows for very high volume output.
+    /// This may seriously affect the performance of the sync client.
+    /// </summary>
+    Trace = 1,
 
-        /// <summary>
-        /// Reveal information that can aid debugging, no longer paying
-        /// attention to efficiency.
-        /// </summary>
-        Debug = 2,
+    /// <summary>
+    /// Reveal information that can aid debugging, no longer paying
+    /// attention to efficiency.
+    /// </summary>
+    Debug = 2,
 
-        /// <summary>
-        /// Same as 'Info', but prioritize completeness over minimalism.
-        /// </summary>
-        Detail = 3,
+    /// <summary>
+    /// Same as 'Info', but prioritize completeness over minimalism.
+    /// </summary>
+    Detail = 3,
 
-        /// <summary>
-        /// Log operational sync client messages, but in a minimalistic fashion to
-        /// avoid general overhead from logging and to keep volume down.
-        /// </summary>
-        Info = 4,
+    /// <summary>
+    /// Log operational sync client messages, but in a minimalistic fashion to
+    /// avoid general overhead from logging and to keep volume down.
+    /// </summary>
+    Info = 4,
 
-        /// <summary>
-        /// Log errors and warnings.
-        /// </summary>
-        Warn = 5,
+    /// <summary>
+    /// Log errors and warnings.
+    /// </summary>
+    Warn = 5,
 
-        /// <summary>
-        /// Log errors only.
-        /// </summary>
-        Error = 6,
+    /// <summary>
+    /// Log errors only.
+    /// </summary>
+    Error = 6,
 
-        /// <summary>
-        /// Log only fatal errors.
-        /// </summary>
-        Fatal = 7,
+    /// <summary>
+    /// Log only fatal errors.
+    /// </summary>
+    Fatal = 7,
 
-        /// <summary>
-        /// Log nothing.
-        /// </summary>
-        Off = 8,
-    }
+    /// <summary>
+    /// Log nothing.
+    /// </summary>
+    Off = 8,
 }

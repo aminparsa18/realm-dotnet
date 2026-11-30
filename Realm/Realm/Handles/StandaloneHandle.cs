@@ -19,37 +19,36 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Realms
+namespace Realms;
+
+internal abstract class StandaloneHandle : SafeHandle
 {
-    internal abstract class StandaloneHandle : SafeHandle
+    public override bool IsInvalid => handle == IntPtr.Zero;
+
+    public StandaloneHandle(IntPtr handle) : base(IntPtr.Zero, true)
     {
-        public override bool IsInvalid => handle == IntPtr.Zero;
-
-        public StandaloneHandle(IntPtr handle) : base(IntPtr.Zero, true)
-        {
-            SetHandle(handle);
-        }
-
-        protected override bool ReleaseHandle()
-        {
-            if (IsInvalid)
-            {
-                return true;
-            }
-
-            try
-            {
-                Unbind();
-
-                return true;
-            }
-            catch
-            {
-                // it would be really bad if we got an exception in here. We must not pass it on, but have to return false
-                return false;
-            }
-        }
-
-        protected abstract void Unbind();
+        SetHandle(handle);
     }
+
+    protected override bool ReleaseHandle()
+    {
+        if (IsInvalid)
+        {
+            return true;
+        }
+
+        try
+        {
+            Unbind();
+
+            return true;
+        }
+        catch
+        {
+            // it would be really bad if we got an exception in here. We must not pass it on, but have to return false
+            return false;
+        }
+    }
+
+    protected abstract void Unbind();
 }

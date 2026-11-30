@@ -18,23 +18,22 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that indicates an ignored property. Ignored properties will not be persisted in the Realm.
+/// </summary>
+/// <remarks>
+/// Non-autoimplemented properties are automatically ignored, as are properties that only have a setter or
+/// a getter.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)]
+public class IgnoredAttribute : Attribute
 {
     /// <summary>
-    /// An attribute that indicates an ignored property. Ignored properties will not be persisted in the Realm.
+    /// Initializes a new instance of the <see cref="IgnoredAttribute"/> class.
     /// </summary>
-    /// <remarks>
-    /// Non-autoimplemented properties are automatically ignored, as are properties that only have a setter or
-    /// a getter.
-    /// </remarks>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)]
-    public class IgnoredAttribute : Attribute
+    public IgnoredAttribute()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="IgnoredAttribute"/> class.
-        /// </summary>
-        public IgnoredAttribute()
-        {
-        }
     }
 }

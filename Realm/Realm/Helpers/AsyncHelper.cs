@@ -21,41 +21,40 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Realms.Helpers
+namespace Realms.Helpers;
+
+internal static class AsyncHelper
 {
-    internal static class AsyncHelper
+    private const string MissingContextErrorMessage = "Asynchronous operations require a synchronization context. " +
+        "Either invoke this method on the main thread or install a synchronization context on your background thread, " +
+        "for example, by using a 3rd party package, such as Nito.AsyncEx.Context.";
+
+    public static void EnsureValidContext()
     {
-        private const string MissingContextErrorMessage = "Asynchronous operations require a synchronization context. " +
-            "Either invoke this method on the main thread or install a synchronization context on your background thread, " +
-            "for example, by using a 3rd party package, such as Nito.AsyncEx.Context.";
-
-        public static void EnsureValidContext()
+        if (!TryGetValidContext(out _))
         {
-            if (!TryGetValidContext(out _))
+            throw new NotSupportedException(MissingContextErrorMessage)
             {
-                throw new NotSupportedException(MissingContextErrorMessage)
-                {
-                    HelpLink = "https://www.mongodb.com/docs/atlas/device-sdks/sdk/dotnet/crud/threading/"
-                };
-            }
+                HelpLink = "https://www.mongodb.com/docs/atlas/device-sdks/sdk/dotnet/crud/threading/"
+            };
         }
+    }
 
-        public static bool TryGetValidContext([MaybeNullWhen(false)] out SynchronizationContext synchronizationContext)
+    public static bool TryGetValidContext([MaybeNullWhen(false)] out SynchronizationContext synchronizationContext)
+    {
+        synchronizationContext = SynchronizationContext.Current;
+        return synchronizationContext != null;
+    }
+
+    public static bool TryGetScheduler([MaybeNullWhen(false)] out TaskScheduler scheduler)
+    {
+        if (TryGetValidContext(out _))
         {
-            synchronizationContext = SynchronizationContext.Current;
-            return synchronizationContext != null;
+            scheduler = TaskScheduler.FromCurrentSynchronizationContext();
+            return true;
         }
 
-        public static bool TryGetScheduler([MaybeNullWhen(false)] out TaskScheduler scheduler)
-        {
-            if (TryGetValidContext(out _))
-            {
-                scheduler = TaskScheduler.FromCurrentSynchronizationContext();
-                return true;
-            }
-
-            scheduler = null;
-            return false;
-        }
+        scheduler = null;
+        return false;
     }
 }

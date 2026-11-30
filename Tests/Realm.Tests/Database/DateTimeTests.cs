@@ -21,121 +21,120 @@ using System.Linq;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class DateTimeTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class DateTimeTests : RealmInstanceTest
+    [Theory]
+    [Combinatorial]
+    public void SetAndGetPropertyTest(
+        [Values(0, 11, 23)] int hour,
+        [Values(0, 6, 30, 59)] int mins,
+        [Values(0, 6, 30, 59)] int secs,
+        [Values(0, 1, 999)] int ms)
     {
-        [Theory]
-        [Combinatorial]
-        public void SetAndGetPropertyTest(
-            [Values(0, 11, 23)] int hour,
-            [Values(0, 6, 30, 59)] int mins,
-            [Values(0, 6, 30, 59)] int secs,
-            [Values(0, 1, 999)] int ms)
-        {
-            var turingsBirthday = new DateTimeOffset(1912, 6, 23, hour, mins, secs, ms, TimeSpan.Zero);
+        var turingsBirthday = new DateTimeOffset(1912, 6, 23, hour, mins, secs, ms, TimeSpan.Zero);
 
-            _realm.Write(() =>
+        _realm.Write(() =>
+        {
+            _realm.Add(new Person
             {
-                _realm.Add(new Person
-                {
-                    FirstName = "Alan",
-                    LastName = "Turing",
-                    Birthday = turingsBirthday
-                });
+                FirstName = "Alan",
+                LastName = "Turing",
+                Birthday = turingsBirthday
             });
+        });
 
-            // perform a db fetch
-            var turingAgain = _realm.All<Person>().First();
+        // perform a db fetch
+        var turingAgain = _realm.All<Person>().First();
 
-            Assert.That(turingAgain.Birthday, Is.EqualTo(turingsBirthday));
-        }
+        Assert.That(turingAgain.Birthday, Is.EqualTo(turingsBirthday));
+    }
 
-        [Fact]
-        public void SortingFinelyDifferentDateTimes()
+    [Fact]
+    public void SortingFinelyDifferentDateTimes()
+    {
+        using (var transaction = _realm.BeginWrite())
         {
-            using (var transaction = _realm.BeginWrite())
+            foreach (var ms in new int[] { 10, 999, 998, 42 })
             {
-                foreach (var ms in new int[] { 10, 999, 998, 42 })
-                {
-                    var birthday = new DateTimeOffset(1912, 6, 23, 23, 59, 59, ms, TimeSpan.Zero);
-                    foreach (var addMs in new double[] { -2000.0, 1.0, -1.0, 1000.0, 100.0 })
-                    {
-                        _realm.Add(new Person { Birthday = birthday.AddMilliseconds(addMs) });
-                    }
-                }
-
-                transaction.Commit();
-            }
-
-            // Assert
-            var sortedTurings = _realm.All<Person>().OrderBy(p => p.Birthday);
-            var prevB = default(DateTimeOffset);
-            foreach (var t in sortedTurings)
-            {
-                Assert.That(t.Birthday, Is.GreaterThan(prevB));
-                prevB = t.Birthday;
-            }
-        }
-
-        [Fact]
-        public void FindingByMilliseconds()
-        {
-            var birthday = new DateTimeOffset(1912, 6, 23, 23, 59, 59, 0, TimeSpan.Zero);
-            using (var transaction = _realm.BeginWrite())
-            {
-                foreach (var addMs in new double[] { 0.0, 1.0, -1.0 })
+                var birthday = new DateTimeOffset(1912, 6, 23, 23, 59, 59, ms, TimeSpan.Zero);
+                foreach (var addMs in new double[] { -2000.0, 1.0, -1.0, 1000.0, 100.0 })
                 {
                     _realm.Add(new Person { Birthday = birthday.AddMilliseconds(addMs) });
                 }
-
-                transaction.Commit();
             }
 
-            // Assert
-            Assert.That(_realm.All<Person>().Count(p => p.Birthday < birthday), Is.EqualTo(1));
-            Assert.That(_realm.All<Person>().Count(p => p.Birthday == birthday), Is.EqualTo(1));
-            Assert.That(_realm.All<Person>().Count(p => p.Birthday >= birthday), Is.EqualTo(2));
-            Assert.That(_realm.All<Person>().Count(p => p.Birthday > birthday), Is.EqualTo(1));
+            transaction.Commit();
         }
 
-        [Fact]
-        public void IndexedDateTimeOffsetTest()
+        // Assert
+        var sortedTurings = _realm.All<Person>().OrderBy(p => p.Birthday);
+        var prevB = default(DateTimeOffset);
+        foreach (var t in sortedTurings)
         {
-            // Arrange
-            var config = new RealmConfiguration(Guid.NewGuid().ToString())
-            {
-                Schema = new[] { typeof(IndexedDateTimeOffsetObject) }
-            };
-
-            // Act and "assert" that no exception is thrown here
-            using (GetRealm(config))
-            {
-            }
-        }
-
-        [Fact]
-        public void DateTimeOffsetShouldStoreFullPrecision()
-        {
-            // Arrange
-            const long Ticks = 636059331339132912;
-            var p = new Person { Birthday = new DateTimeOffset(Ticks, TimeSpan.Zero) };
-
-            // Act
-            _realm.Write(() => { _realm.Add(p); });
-
-            // Assert
-            Assert.That(p.Birthday.Ticks, Is.EqualTo(Ticks));
+            Assert.That(t.Birthday, Is.GreaterThan(prevB));
+            prevB = t.Birthday;
         }
     }
 
-    // Issue #294: At one point, simply having an object with an indexed DateTimeOffset property
-    // would cause a migration error when instantiating the database. This class and the test
-    // below verifies that this issue hasn't snuck back in.
-    public partial class IndexedDateTimeOffsetObject : TestRealmObject
+    [Fact]
+    public void FindingByMilliseconds()
     {
-        [Indexed]
-        public partial DateTimeOffset DateTimeOffset { get; set; }
+        var birthday = new DateTimeOffset(1912, 6, 23, 23, 59, 59, 0, TimeSpan.Zero);
+        using (var transaction = _realm.BeginWrite())
+        {
+            foreach (var addMs in new double[] { 0.0, 1.0, -1.0 })
+            {
+                _realm.Add(new Person { Birthday = birthday.AddMilliseconds(addMs) });
+            }
+
+            transaction.Commit();
+        }
+
+        // Assert
+        Assert.That(_realm.All<Person>().Count(p => p.Birthday < birthday), Is.EqualTo(1));
+        Assert.That(_realm.All<Person>().Count(p => p.Birthday == birthday), Is.EqualTo(1));
+        Assert.That(_realm.All<Person>().Count(p => p.Birthday >= birthday), Is.EqualTo(2));
+        Assert.That(_realm.All<Person>().Count(p => p.Birthday > birthday), Is.EqualTo(1));
     }
+
+    [Fact]
+    public void IndexedDateTimeOffsetTest()
+    {
+        // Arrange
+        var config = new RealmConfiguration(Guid.NewGuid().ToString())
+        {
+            Schema = new[] { typeof(IndexedDateTimeOffsetObject) }
+        };
+
+        // Act and "assert" that no exception is thrown here
+        using (GetRealm(config))
+        {
+        }
+    }
+
+    [Fact]
+    public void DateTimeOffsetShouldStoreFullPrecision()
+    {
+        // Arrange
+        const long Ticks = 636059331339132912;
+        var p = new Person { Birthday = new DateTimeOffset(Ticks, TimeSpan.Zero) };
+
+        // Act
+        _realm.Write(() => { _realm.Add(p); });
+
+        // Assert
+        Assert.That(p.Birthday.Ticks, Is.EqualTo(Ticks));
+    }
+}
+
+// Issue #294: At one point, simply having an object with an indexed DateTimeOffset property
+// would cause a migration error when instantiating the database. This class and the test
+// below verifies that this issue hasn't snuck back in.
+public partial class IndexedDateTimeOffsetObject : TestRealmObject
+{
+    [Indexed]
+    public partial DateTimeOffset DateTimeOffset { get; set; }
 }

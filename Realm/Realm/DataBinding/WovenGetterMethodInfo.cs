@@ -21,52 +21,51 @@ using System.Globalization;
 using System.Reflection;
 using Realms.Helpers;
 
-namespace Realms.DataBinding
+namespace Realms.DataBinding;
+
+internal class WovenGetterMethodInfo : MethodInfo
 {
-    internal class WovenGetterMethodInfo : MethodInfo
+    private readonly MethodInfo _mi;
+
+    public override MethodAttributes Attributes => _mi.Attributes;
+
+    public override Type? DeclaringType => _mi.DeclaringType;
+
+    public override RuntimeMethodHandle MethodHandle => _mi.MethodHandle;
+
+    public override string Name => _mi.Name;
+
+    public override Type? ReflectedType => _mi.ReflectedType;
+
+    public override ICustomAttributeProvider ReturnTypeCustomAttributes => _mi.ReturnTypeCustomAttributes;
+
+    public override Type ReturnType => _mi.ReturnType;
+
+    public WovenGetterMethodInfo(MethodInfo mi)
     {
-        private readonly MethodInfo _mi;
-
-        public override MethodAttributes Attributes => _mi.Attributes;
-
-        public override Type? DeclaringType => _mi.DeclaringType;
-
-        public override RuntimeMethodHandle MethodHandle => _mi.MethodHandle;
-
-        public override string Name => _mi.Name;
-
-        public override Type? ReflectedType => _mi.ReflectedType;
-
-        public override ICustomAttributeProvider ReturnTypeCustomAttributes => _mi.ReturnTypeCustomAttributes;
-
-        public override Type ReturnType => _mi.ReturnType;
-
-        public WovenGetterMethodInfo(MethodInfo mi)
-        {
-            Argument.NotNull(mi, nameof(mi));
-            _mi = mi;
-        }
-
-        public override MethodInfo GetBaseDefinition() => _mi.GetBaseDefinition();
-
-        public override object[] GetCustomAttributes(bool inherit) => _mi.GetCustomAttributes(inherit);
-
-        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => _mi.GetCustomAttributes(attributeType, inherit);
-
-        public override MethodImplAttributes GetMethodImplementationFlags() => _mi.GetMethodImplementationFlags();
-
-        public override ParameterInfo[] GetParameters() => _mi.GetParameters();
-
-        public override object? Invoke(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? parameters, CultureInfo? culture)
-        {
-            if (obj is not IRealmObjectBase ro || ro.IsValid)
-            {
-                return _mi.Invoke(obj, invokeAttr, binder, parameters, culture);
-            }
-
-            return ReturnType.IsValueType ? Activator.CreateInstance(ReturnType) : null;
-        }
-
-        public override bool IsDefined(Type attributeType, bool inherit) => _mi.IsDefined(attributeType, inherit);
+        Argument.NotNull(mi, nameof(mi));
+        _mi = mi;
     }
+
+    public override MethodInfo GetBaseDefinition() => _mi.GetBaseDefinition();
+
+    public override object[] GetCustomAttributes(bool inherit) => _mi.GetCustomAttributes(inherit);
+
+    public override object[] GetCustomAttributes(Type attributeType, bool inherit) => _mi.GetCustomAttributes(attributeType, inherit);
+
+    public override MethodImplAttributes GetMethodImplementationFlags() => _mi.GetMethodImplementationFlags();
+
+    public override ParameterInfo[] GetParameters() => _mi.GetParameters();
+
+    public override object? Invoke(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? parameters, CultureInfo? culture)
+    {
+        if (obj is not IRealmObjectBase ro || ro.IsValid)
+        {
+            return _mi.Invoke(obj, invokeAttr, binder, parameters, culture);
+        }
+
+        return ReturnType.IsValueType ? Activator.CreateInstance(ReturnType) : null;
+    }
+
+    public override bool IsDefined(Type attributeType, bool inherit) => _mi.IsDefined(attributeType, inherit);
 }

@@ -18,26 +18,25 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that prevents the decorated class from being included in Realm's default schema.
+/// </summary>
+/// <remarks>
+/// If applied at the assembly level, then all classes in that assembly will be considered explicit and will not be added to
+/// the default schema. To include explicit classes in a Realm's schema, you should include them in
+/// <see cref="RealmConfigurationBase.Schema"/>:
+/// <code>
+/// var config = new RealmConfiguration
+/// {
+///     Schema = new[] { typeof(MyExplicitClass) }
+/// };
+///
+/// var realm = Realm.GetInstance(config);
+/// </code>
+/// </remarks>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Assembly, AllowMultiple = false)]
+public class ExplicitAttribute : Attribute
 {
-    /// <summary>
-    /// An attribute that prevents the decorated class from being included in Realm's default schema.
-    /// </summary>
-    /// <remarks>
-    /// If applied at the assembly level, then all classes in that assembly will be considered explicit and will not be added to
-    /// the default schema. To include explicit classes in a Realm's schema, you should include them in
-    /// <see cref="RealmConfigurationBase.Schema"/>:
-    /// <code>
-    /// var config = new RealmConfiguration
-    /// {
-    ///     Schema = new[] { typeof(MyExplicitClass) }
-    /// };
-    ///
-    /// var realm = Realm.GetInstance(config);
-    /// </code>
-    /// </remarks>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Assembly, AllowMultiple = false)]
-    public class ExplicitAttribute : Attribute
-    {
-    }
 }

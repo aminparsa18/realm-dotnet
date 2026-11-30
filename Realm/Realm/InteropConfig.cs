@@ -22,125 +22,124 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 
-namespace Realms
+namespace Realms;
+
+internal static class InteropConfig
 {
-    internal static class InteropConfig
+    /// <summary>
+    /// Name of the DLL used in native declarations, constant varying per-platform.
+    /// </summary>
+    public const string DLL_NAME = "realm-wrappers";
+
+    public static readonly Version SDKVersion = typeof(InteropConfig).Assembly.GetName().Version!;
+
+    private static readonly List<string> _potentialStorageFolders = new()
     {
-        /// <summary>
-        /// Name of the DLL used in native declarations, constant varying per-platform.
-        /// </summary>
-        public const string DLL_NAME = "realm-wrappers";
+        Environment.GetFolderPath(Environment.SpecialFolder.Personal),
+        Path.Combine(Directory.GetCurrentDirectory(), "Documents")
+    };
 
-        public static readonly Version SDKVersion = typeof(InteropConfig).Assembly.GetName().Version!;
-
-        private static readonly List<string> _potentialStorageFolders = new()
+    private static readonly Lazy<string?> _defaultStorageFolder = new(() =>
+    {
+        foreach (var potentialFolder in _potentialStorageFolders)
         {
-            Environment.GetFolderPath(Environment.SpecialFolder.Personal),
-            Path.Combine(Directory.GetCurrentDirectory(), "Documents")
-        };
-
-        private static readonly Lazy<string?> _defaultStorageFolder = new(() =>
-        {
-            foreach (var potentialFolder in _potentialStorageFolders)
+            if (TryGetDatabaseFolder(() => potentialFolder, out var folder))
             {
-                if (TryGetDatabaseFolder(() => potentialFolder, out var folder))
-                {
-                    return folder;
-                }
+                return folder;
             }
-
-            return null;
-        });
-
-        private static string? _customStorageFolder;
-
-        public static string GetDefaultStorageFolder(string errorMessage) =>
-            _customStorageFolder ??
-            _defaultStorageFolder.Value ??
-            throw new InvalidOperationException(errorMessage);
-
-        public static void SetDefaultStorageFolder(string value)
-        {
-            _customStorageFolder = value;
         }
 
-        public static void AddPotentialStorageFolder(string? folder)
+        return null;
+    });
+
+    private static string? _customStorageFolder;
+
+    public static string GetDefaultStorageFolder(string errorMessage) =>
+        _customStorageFolder ??
+        _defaultStorageFolder.Value ??
+        throw new InvalidOperationException(errorMessage);
+
+    public static void SetDefaultStorageFolder(string value)
+    {
+        _customStorageFolder = value;
+    }
+
+    public static void AddPotentialStorageFolder(string? folder)
+    {
+        if (folder == null)
         {
-            if (folder == null)
-            {
-                return;
-            }
+            return;
+        }
 
 #if DEBUG
-            if (_defaultStorageFolder.IsValueCreated)
-            {
-                throw new NotSupportedException("Adding a potential storage folder after the lazy value has been created.");
-            }
+        if (_defaultStorageFolder.IsValueCreated)
+        {
+            throw new NotSupportedException("Adding a potential storage folder after the lazy value has been created.");
+        }
 #endif
 
-            _potentialStorageFolders.Insert(0, folder);
-        }
+        _potentialStorageFolders.Insert(0, folder);
+    }
 
-        static InteropConfig()
+    static InteropConfig()
+    {
+        AppDomain.CurrentDomain.DomainUnload += (_, _) =>
         {
-            AppDomain.CurrentDomain.DomainUnload += (_, _) =>
-            {
-                NativeCommon.CleanupNativeResources("AppDomain is unloading");
-            };
-        }
+            NativeCommon.CleanupNativeResources("AppDomain is unloading");
+        };
+    }
 
-        private static bool TryGetDatabaseFolder(Func<string?> getter, [MaybeNullWhen(false)] out string folder)
+    private static bool TryGetDatabaseFolder(Func<string?> getter, [MaybeNullWhen(false)] out string folder)
+    {
+        try
         {
-            try
-            {
-                var result = getter();
+            var result = getter();
 
-                if (result != null)
+            if (result != null)
+            {
+                if (!Directory.Exists(result))
                 {
-                    if (!Directory.Exists(result))
-                    {
-                        Directory.CreateDirectory(result);
-                    }
+                    Directory.CreateDirectory(result);
+                }
 
-                    if (IsDirectoryWritable(result))
-                    {
-                        folder = result;
-                        return true;
-                    }
+                if (IsDirectoryWritable(result))
+                {
+                    folder = result;
+                    return true;
                 }
             }
-            catch
-            {
-            }
+        }
+        catch
+        {
+        }
 
-            folder = null;
+        folder = null;
+        return false;
+    }
+
+    private static bool IsDirectoryWritable(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
             return false;
         }
 
-        private static bool IsDirectoryWritable(string path)
+        if (!Directory.Exists(path))
         {
-            if (string.IsNullOrEmpty(path))
+            return false;
+        }
+
+        try
+        {
+            using (File.Create(Path.Combine(path, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose))
             {
-                return false;
             }
 
-            if (!Directory.Exists(path))
-            {
-                return false;
-            }
-
-            try
-            {
-                using (File.Create(Path.Combine(path, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose))
-                {
-                }
-
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 }

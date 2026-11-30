@@ -23,95 +23,94 @@ using Realms.Extensions;
 using Realms.Weaving;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class GetPrimaryKeyTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class GetPrimaryKeyTests : RealmInstanceTest
+    [Fact]
+    public void GetPrimaryKey_WhenManagedAndDoesNotHavePK_ShouldReturnFalse()
     {
-        [Fact]
-        public void GetPrimaryKey_WhenManagedAndDoesNotHavePK_ShouldReturnFalse()
+        var obj = new AllTypesObject
         {
-            var obj = new AllTypesObject
-            {
-                BooleanProperty = true,
-                RequiredStringProperty = string.Empty
-            };
+            BooleanProperty = true,
+            RequiredStringProperty = string.Empty
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(obj);
-            });
-
-            var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
-            Assert.That(success, Is.False);
-            Assert.That(pk.AsAny(), Is.Null);
-        }
-
-        [Fact]
-        public void GetPrimaryKey_WhenNotManagedAndDoesNotHavePK_ShouldReturnFalse()
+        _realm.Write(() =>
         {
-            var obj = new AllTypesObject
-            {
-                BooleanProperty = true
-            };
+            _realm.Add(obj);
+        });
 
-            var success = GetHelper(obj.GetType()).TryGetPrimaryKeyValue(obj, out var pk);
+        var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
+        Assert.That(success, Is.False);
+        Assert.That(pk.AsAny(), Is.Null);
+    }
 
-            Assert.That(success, Is.False);
-            Assert.That(pk.AsAny(), Is.Null);
-        }
-
-        [Theory]
-        [InlineData(typeof(PrimaryKeyCharObject), 'a')]
-        [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
-        [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
-        [InlineData(typeof(PrimaryKeyInt32Object), 42)]
-        [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
-        [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
-        public void GetPrimaryKey_WhenClassManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
+    [Fact]
+    public void GetPrimaryKey_WhenNotManagedAndDoesNotHavePK_ShouldReturnFalse()
+    {
+        var obj = new AllTypesObject
         {
-            var obj = (IRealmObject)Activator.CreateInstance(objectType)!;
-            var pkProperty = objectType.GetProperties().Single(p => p.GetCustomAttribute<PrimaryKeyAttribute>() != null);
-            pkProperty.SetValue(obj, pkValue);
+            BooleanProperty = true
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(obj);
-            });
+        var success = GetHelper(obj.GetType()).TryGetPrimaryKeyValue(obj, out var pk);
 
-            var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
+        Assert.That(success, Is.False);
+        Assert.That(pk.AsAny(), Is.Null);
+    }
 
-            Assert.That(success, Is.True);
-            Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
-        }
+    [Theory]
+    [InlineData(typeof(PrimaryKeyCharObject), 'a')]
+    [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
+    [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
+    [InlineData(typeof(PrimaryKeyInt32Object), 42)]
+    [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
+    [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
+    public void GetPrimaryKey_WhenClassManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
+    {
+        var obj = (IRealmObject)Activator.CreateInstance(objectType)!;
+        var pkProperty = objectType.GetProperties().Single(p => p.GetCustomAttribute<PrimaryKeyAttribute>() != null);
+        pkProperty.SetValue(obj, pkValue);
 
-        [Theory]
-        [InlineData(typeof(PrimaryKeyCharObject), 'a')]
-        [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
-        [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
-        [InlineData(typeof(PrimaryKeyInt32Object), 42)]
-        [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
-        [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
-        public void GetPrimaryKey_WhenClassNotManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
+        _realm.Write(() =>
         {
-            var obj = (IRealmObject)Activator.CreateInstance(objectType)!;
-            var pkProperty = objectType.GetProperties().Single(p => p.GetCustomAttribute<PrimaryKeyAttribute>() != null);
-            pkProperty.SetValue(obj, pkValue);
+            _realm.Add(obj);
+        });
 
-            var success = GetHelper(objectType).TryGetPrimaryKeyValue(obj, out var pk);
+        var success = GetHelper(obj).TryGetPrimaryKeyValue(obj, out var pk);
 
-            Assert.That(success, Is.True);
-            Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
-        }
+        Assert.That(success, Is.True);
+        Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
+    }
 
-        private static IRealmObjectHelper GetHelper(IRealmObjectBase obj)
-        {
-            return obj.GetObjectMetadata()!.Helper;
-        }
+    [Theory]
+    [InlineData(typeof(PrimaryKeyCharObject), 'a')]
+    [InlineData(typeof(PrimaryKeyByteObject), (byte)5)]
+    [InlineData(typeof(PrimaryKeyInt16Object), (short)13)]
+    [InlineData(typeof(PrimaryKeyInt32Object), 42)]
+    [InlineData(typeof(PrimaryKeyInt64Object), 76L)]
+    [InlineData(typeof(PrimaryKeyStringObject), "lorem ipsum")]
+    public void GetPrimaryKey_WhenClassNotManagedAndHasPK_ShouldReturnPK(Type objectType, object pkValue)
+    {
+        var obj = (IRealmObject)Activator.CreateInstance(objectType)!;
+        var pkProperty = objectType.GetProperties().Single(p => p.GetCustomAttribute<PrimaryKeyAttribute>() != null);
+        pkProperty.SetValue(obj, pkValue);
 
-        private IRealmObjectHelper GetHelper(Type type)
-        {
-            return _realm.Metadata[type.GetTypeInfo().GetMappedOrOriginalName()].Helper;
-        }
+        var success = GetHelper(objectType).TryGetPrimaryKeyValue(obj, out var pk);
+
+        Assert.That(success, Is.True);
+        Assert.That(pk.AsAny(), Is.EqualTo(pkValue));
+    }
+
+    private static IRealmObjectHelper GetHelper(IRealmObjectBase obj)
+    {
+        return obj.GetObjectMetadata()!.Helper;
+    }
+
+    private IRealmObjectHelper GetHelper(Type type)
+    {
+        return _realm.Metadata[type.GetTypeInfo().GetMappedOrOriginalName()].Helper;
     }
 }

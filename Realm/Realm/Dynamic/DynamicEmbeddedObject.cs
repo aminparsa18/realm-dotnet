@@ -20,17 +20,16 @@ using System.ComponentModel;
 using System.Dynamic;
 using System.Linq.Expressions;
 
-namespace Realms.Dynamic
-{
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [Ignored]
-    public class DynamicEmbeddedObject : DynamicRealmObjectBase, IEmbeddedObject, IDynamicMetaObjectProvider
-    {
-        public IRealmObjectBase? Parent => Accessor.GetParent();
+namespace Realms.Dynamic;
 
-        public DynamicMetaObject GetMetaObject(Expression parameter)
-        {
-            return new MetaRealmObject(parameter, this);
-        }
+[EditorBrowsable(EditorBrowsableState.Never)]
+[Ignored]
+public class DynamicEmbeddedObject : DynamicRealmObjectBase, IEmbeddedObject, IDynamicMetaObjectProvider
+{
+    public IRealmObjectBase? Parent => Accessor.GetParent();
+
+    public DynamicMetaObject GetMetaObject(Expression parameter)
+    {
+        return new MetaRealmObject(parameter, this);
     }
 }

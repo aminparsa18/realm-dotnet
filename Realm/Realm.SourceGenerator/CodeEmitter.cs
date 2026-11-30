@@ -24,91 +24,91 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Realms.SourceGenerator
+namespace Realms.SourceGenerator;
+
+internal class CodeEmitter
 {
-    internal class CodeEmitter
+    private readonly GeneratorExecutionContext _context;
+    private readonly GeneratorConfig _generatorConfig;
+
+    public CodeEmitter(GeneratorExecutionContext context, GeneratorConfig generatorConfig)
     {
-        private readonly GeneratorExecutionContext _context;
-        private readonly GeneratorConfig _generatorConfig;
+        _context = context;
+        _generatorConfig = generatorConfig;
+    }
 
-        public CodeEmitter(GeneratorExecutionContext context, GeneratorConfig generatorConfig)
+    public void Emit(ParsingResults parsingResults)
+    {
+        var emittedTypes = new List<ITypeSymbol>();
+
+        foreach (var classInfo in parsingResults.ClassInfo)
         {
-            _context = context;
-            _generatorConfig = generatorConfig;
+            if (!ShouldEmit(classInfo))
+            {
+                continue;
+            }
+
+            try
+            {
+                var generatedSource = new ClassCodeBuilder(classInfo, _generatorConfig).GenerateSource();
+
+                // Replace all occurrences of at least 3 newlines with only 2
+                var formattedSource = Regex.Replace(generatedSource, @$"[{Environment.NewLine}]{{3,}}", $"{Environment.NewLine}{Environment.NewLine}");
+
+                var sourceText = SourceText.From(formattedSource, Encoding.UTF8);
+
+                // Discussion on allowing duplicate hint names: https://github.com/dotnet/roslyn/discussions/60272
+                var className = classInfo.HasDuplicatedName ? $"{classInfo.NamespaceInfo.ComputedName}_{classInfo.Name}" : classInfo.Name;
+
+                _context.AddSource($"{className}_generated.cs", sourceText);
+                emittedTypes.Add(classInfo.TypeSymbol);
+            }
+            catch (Exception ex)
+            {
+                _context.ReportDiagnostic(Diagnostics.UnexpectedError(classInfo.Name, ex.Message, ex.StackTrace));
+                throw;
+            }
         }
 
-        public void Emit(ParsingResults parsingResults)
+        EmitModuleInitializer(emittedTypes);
+    }
+
+    /// <summary>
+    /// Emits a <c>RealmModuleInitializer</c> that registers every model class of the assembly in the default schema.
+    /// <c>RealmSchema.Default</c> finds it by that name through reflection, and, when the compilation supports
+    /// <c>ModuleInitializerAttribute</c>, it also runs when the assembly's module is loaded.
+    /// </summary>
+    private void EmitModuleInitializer(List<ITypeSymbol> types)
+    {
+        // An assembly marked [Explicit] opts all of its types out of the default schema.
+        if (HasExplicitAttribute(_context.Compilation.Assembly))
         {
-            var emittedTypes = new List<ITypeSymbol>();
-
-            foreach (var classInfo in parsingResults.ClassInfo)
-            {
-                if (!ShouldEmit(classInfo))
-                {
-                    continue;
-                }
-
-                try
-                {
-                    var generatedSource = new ClassCodeBuilder(classInfo, _generatorConfig).GenerateSource();
-
-                    // Replace all occurrences of at least 3 newlines with only 2
-                    var formattedSource = Regex.Replace(generatedSource, @$"[{Environment.NewLine}]{{3,}}", $"{Environment.NewLine}{Environment.NewLine}");
-
-                    var sourceText = SourceText.From(formattedSource, Encoding.UTF8);
-
-                    // Discussion on allowing duplicate hint names: https://github.com/dotnet/roslyn/discussions/60272
-                    var className = classInfo.HasDuplicatedName ? $"{classInfo.NamespaceInfo.ComputedName}_{classInfo.Name}" : classInfo.Name;
-
-                    _context.AddSource($"{className}_generated.cs", sourceText);
-                    emittedTypes.Add(classInfo.TypeSymbol);
-                }
-                catch (Exception ex)
-                {
-                    _context.ReportDiagnostic(Diagnostics.UnexpectedError(classInfo.Name, ex.Message, ex.StackTrace));
-                    throw;
-                }
-            }
-
-            EmitModuleInitializer(emittedTypes);
+            return;
         }
 
-        /// <summary>
-        /// Emits a <c>RealmModuleInitializer</c> that registers every model class of the assembly in the default schema.
-        /// <c>RealmSchema.Default</c> finds it by that name through reflection, and, when the compilation supports
-        /// <c>ModuleInitializerAttribute</c>, it also runs when the assembly's module is loaded.
-        /// </summary>
-        private void EmitModuleInitializer(List<ITypeSymbol> types)
+        // Classes marked [Explicit] are excluded, and a type that isn't reachable from a sibling top-level class
+        // (e.g. a private nested class) can't be named in typeof().
+        var typeNames = types
+            .Where(t => !HasExplicitAttribute(t))
+            .Where(IsAccessibleFromAssembly)
+            .Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
+            .Distinct()
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToList();
+
+        if (typeNames.Count == 0)
         {
-            // An assembly marked [Explicit] opts all of its types out of the default schema.
-            if (HasExplicitAttribute(_context.Compilation.Assembly))
-            {
-                return;
-            }
+            return;
+        }
 
-            // Classes marked [Explicit] are excluded, and a type that isn't reachable from a sibling top-level class
-            // (e.g. a private nested class) can't be named in typeof().
-            var typeNames = types
-                .Where(t => !HasExplicitAttribute(t))
-                .Where(IsAccessibleFromAssembly)
-                .Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
-                .Distinct()
-                .OrderBy(n => n, StringComparer.Ordinal)
-                .ToList();
+        var supportsModuleInitializer = _context.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") != null;
+        var attribute = supportsModuleInitializer
+            ? $"    [global::System.Runtime.CompilerServices.ModuleInitializer]{Environment.NewLine}"
+            : string.Empty;
 
-            if (typeNames.Count == 0)
-            {
-                return;
-            }
+        var typeofList = string.Join(Environment.NewLine, typeNames.Select(n => $"            typeof({n}),"));
 
-            var supportsModuleInitializer = _context.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") != null;
-            var attribute = supportsModuleInitializer
-                ? $"    [global::System.Runtime.CompilerServices.ModuleInitializer]{Environment.NewLine}"
-                : string.Empty;
-
-            var typeofList = string.Join(Environment.NewLine, typeNames.Select(n => $"            typeof({n}),"));
-
-            var source = $@"// <auto-generated/>
+        var source = $@"// <auto-generated/>
 #nullable enable
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -124,25 +124,24 @@ internal static class RealmModuleInitializer
 }}
 ";
 
-            _context.AddSource("RealmModuleInitializer_generated.cs", SourceText.From(source, Encoding.UTF8));
-        }
-
-        private static bool HasExplicitAttribute(ISymbol symbol) =>
-            symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "Realms.ExplicitAttribute");
-
-        private static bool IsAccessibleFromAssembly(ITypeSymbol type)
-        {
-            for (INamedTypeSymbol? current = type as INamedTypeSymbol; current != null; current = current.ContainingType)
-            {
-                if (current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private static bool ShouldEmit(ClassInfo classInfo) => classInfo.Diagnostics.All(d => d.Severity != DiagnosticSeverity.Error);
+        _context.AddSource("RealmModuleInitializer_generated.cs", SourceText.From(source, Encoding.UTF8));
     }
+
+    private static bool HasExplicitAttribute(ISymbol symbol) =>
+        symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "Realms.ExplicitAttribute");
+
+    private static bool IsAccessibleFromAssembly(ITypeSymbol type)
+    {
+        for (INamedTypeSymbol? current = type as INamedTypeSymbol; current != null; current = current.ContainingType)
+        {
+            if (current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool ShouldEmit(ClassInfo classInfo) => classInfo.Diagnostics.All(d => d.Severity != DiagnosticSeverity.Error);
 }

@@ -18,28 +18,27 @@
 
 using System.Collections.Generic;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+internal struct MarshaledPair<TKey, TValue>
+    where TKey : unmanaged
+    where TValue : unmanaged
 {
-    internal struct MarshaledPair<TKey, TValue>
-        where TKey : unmanaged
-        where TValue : unmanaged
+    public TKey Key;
+
+    public TValue Value;
+
+    public MarshaledPair(TKey key, TValue value)
     {
-        public TKey Key;
-
-        public TValue Value;
-
-        public MarshaledPair(TKey key, TValue value)
-        {
-            Key = key;
-            Value = value;
-        }
-
-        public void Deconstruct(out TKey key, out TValue value)
-        {
-            key = Key;
-            value = Value;
-        }
-
-        public static implicit operator KeyValuePair<TKey, TValue>(MarshaledPair<TKey, TValue> pair) => new (pair.Key, pair.Value);
+        Key = key;
+        Value = value;
     }
+
+    public void Deconstruct(out TKey key, out TValue value)
+    {
+        key = Key;
+        value = Value;
+    }
+
+    public static implicit operator KeyValuePair<TKey, TValue>(MarshaledPair<TKey, TValue> pair) => new (pair.Key, pair.Value);
 }

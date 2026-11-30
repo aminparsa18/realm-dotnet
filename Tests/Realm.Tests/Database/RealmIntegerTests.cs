@@ -19,142 +19,141 @@
 using System;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class RealmIntegerTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class RealmIntegerTests : RealmInstanceTest
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(255)]
+    [InlineData(-1)]
+    [InlineData(-100)]
+    public void RealmInteger_HasDefaultValue(int defaultValue)
     {
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(255)]
-        [InlineData(-1)]
-        [InlineData(-100)]
-        public void RealmInteger_HasDefaultValue(int defaultValue)
+        var byteValue = (byte)Math.Max(defaultValue, 0);
+
+        var counter = new CounterObject
         {
-            var byteValue = (byte)Math.Max(defaultValue, 0);
+            ByteProperty = byteValue,
+            Int16Property = (short)defaultValue,
+            Int32Property = defaultValue,
+            Int64Property = defaultValue,
+        };
 
-            var counter = new CounterObject
-            {
-                ByteProperty = byteValue,
-                Int16Property = (short)defaultValue,
-                Int32Property = defaultValue,
-                Int64Property = defaultValue,
-            };
+        Assert.That(counter.ByteProperty == byteValue);
+        Assert.That(counter.Int16Property == defaultValue);
+        Assert.That(counter.Int32Property == defaultValue);
+        Assert.That(counter.Int64Property == defaultValue);
 
-            Assert.That(counter.ByteProperty == byteValue);
-            Assert.That(counter.Int16Property == defaultValue);
-            Assert.That(counter.Int32Property == defaultValue);
-            Assert.That(counter.Int64Property == defaultValue);
-
-            _realm.Write(() =>
-            {
-                _realm.Add(counter);
-            });
-
-            Assert.That(counter.ByteProperty == byteValue);
-            Assert.That(counter.Int16Property == defaultValue);
-            Assert.That(counter.Int32Property == defaultValue);
-            Assert.That(counter.Int64Property == defaultValue);
-        }
-
-        [Theory]
-        [InlineData(null)]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(255)]
-        [InlineData(-1)]
-        [InlineData(-100)]
-        public void NullableRealmInteger_HasDefaultValue(int? defaultValue)
+        _realm.Write(() =>
         {
-            var byteValue = defaultValue.HasValue ? (byte?)Math.Max(defaultValue.Value, 0) : null;
+            _realm.Add(counter);
+        });
 
-            var counter = new CounterObject
-            {
-                NullableByteProperty = byteValue,
-                NullableInt16Property = (short?)defaultValue,
-                NullableInt32Property = defaultValue,
-                NullableInt64Property = defaultValue,
-            };
+        Assert.That(counter.ByteProperty == byteValue);
+        Assert.That(counter.Int16Property == defaultValue);
+        Assert.That(counter.Int32Property == defaultValue);
+        Assert.That(counter.Int64Property == defaultValue);
+    }
 
-            Assert.That(counter.NullableByteProperty == byteValue);
-            Assert.That(counter.NullableInt16Property == defaultValue);
-            Assert.That(counter.NullableInt32Property == defaultValue);
-            Assert.That(counter.NullableInt64Property == defaultValue);
+    [Theory]
+    [InlineData(null)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(255)]
+    [InlineData(-1)]
+    [InlineData(-100)]
+    public void NullableRealmInteger_HasDefaultValue(int? defaultValue)
+    {
+        var byteValue = defaultValue.HasValue ? (byte?)Math.Max(defaultValue.Value, 0) : null;
 
-            _realm.Write(() =>
-            {
-                _realm.Add(counter);
-            });
-
-            Assert.That(counter.NullableByteProperty == byteValue);
-            Assert.That(counter.NullableInt16Property == defaultValue);
-            Assert.That(counter.NullableInt32Property == defaultValue);
-            Assert.That(counter.NullableInt64Property == defaultValue);
-        }
-
-        public static byte[] ByteValues = new[] { (byte)0, (byte)1, byte.MaxValue };
-
-        [Theory]
-        [Combinatorial]
-        public void RealmInteger_WhenByte_IncrementTests(
-           [ValueSource(nameof(ByteValues))] byte original,
-           [ValueSource(nameof(ByteValues))] byte value)
+        var counter = new CounterObject
         {
-            var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { ByteProperty = original }));
-            _realm.Write(() => managedCounter.ByteProperty.Increment(value));
-            Assert.That((byte)managedCounter.ByteProperty, Is.EqualTo((byte)(original + value)));
+            NullableByteProperty = byteValue,
+            NullableInt16Property = (short?)defaultValue,
+            NullableInt32Property = defaultValue,
+            NullableInt64Property = defaultValue,
+        };
 
-            var unmanagedCounter = new CounterObject { ByteProperty = original };
-            Assert.That(() => unmanagedCounter.ByteProperty.Increment(value), Throws.TypeOf<NotSupportedException>());
-        }
+        Assert.That(counter.NullableByteProperty == byteValue);
+        Assert.That(counter.NullableInt16Property == defaultValue);
+        Assert.That(counter.NullableInt32Property == defaultValue);
+        Assert.That(counter.NullableInt64Property == defaultValue);
 
-        public static short[] ShortValues = new[] { (short)0, (short)1, (short)-1, short.MinValue, short.MaxValue };
-
-        [Theory]
-        [Combinatorial]
-        public void RealmInteger_WhenShort_IncrementTests(
-           [ValueSource(nameof(ShortValues))] short original,
-           [ValueSource(nameof(ShortValues))] short value)
+        _realm.Write(() =>
         {
-            var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int16Property = original }));
-            _realm.Write(() => managedCounter.Int16Property.Increment(value));
-            Assert.That((short)managedCounter.Int16Property, Is.EqualTo((short)(original + value)));
+            _realm.Add(counter);
+        });
 
-            var unmanagedCounter = new CounterObject { Int16Property = original };
-            Assert.That(() => unmanagedCounter.Int16Property.Increment(value), Throws.TypeOf<NotSupportedException>());
-        }
+        Assert.That(counter.NullableByteProperty == byteValue);
+        Assert.That(counter.NullableInt16Property == defaultValue);
+        Assert.That(counter.NullableInt32Property == defaultValue);
+        Assert.That(counter.NullableInt64Property == defaultValue);
+    }
 
-        public static int[] IntValues = new[] { 0, 1, -1, int.MinValue, int.MaxValue };
+    public static byte[] ByteValues = new[] { (byte)0, (byte)1, byte.MaxValue };
 
-        [Theory]
-        [Combinatorial]
-        public void RealmInteger_WhenInt_IncrementTests(
-           [ValueSource(nameof(IntValues))] int original,
-           [ValueSource(nameof(IntValues))] int value)
-        {
-            var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int32Property = original }));
-            _realm.Write(() => managedCounter.Int32Property.Increment(value));
-            Assert.That((int)managedCounter.Int32Property, Is.EqualTo(original + value));
+    [Theory]
+    [Combinatorial]
+    public void RealmInteger_WhenByte_IncrementTests(
+       [ValueSource(nameof(ByteValues))] byte original,
+       [ValueSource(nameof(ByteValues))] byte value)
+    {
+        var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { ByteProperty = original }));
+        _realm.Write(() => managedCounter.ByteProperty.Increment(value));
+        Assert.That((byte)managedCounter.ByteProperty, Is.EqualTo((byte)(original + value)));
 
-            var unmanagedCounter = new CounterObject { Int32Property = original };
-            Assert.That(() => unmanagedCounter.Int32Property.Increment(value), Throws.TypeOf<NotSupportedException>());
-        }
+        var unmanagedCounter = new CounterObject { ByteProperty = original };
+        Assert.That(() => unmanagedCounter.ByteProperty.Increment(value), Throws.TypeOf<NotSupportedException>());
+    }
 
-        public static long[] LongValues = new[] { 0L, 1L, -1L, long.MaxValue, long.MinValue };
+    public static short[] ShortValues = new[] { (short)0, (short)1, (short)-1, short.MinValue, short.MaxValue };
 
-        [Theory]
-        [Combinatorial]
-        public void RealmInteger_WhenLong_IncrementTests(
-            [ValueSource(nameof(LongValues))] long original,
-            [ValueSource(nameof(LongValues))] long value)
-        {
-            var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int64Property = original }));
-            _realm.Write(() => managedCounter.Int64Property.Increment(value));
-            Assert.That((long)managedCounter.Int64Property, Is.EqualTo(original + value));
+    [Theory]
+    [Combinatorial]
+    public void RealmInteger_WhenShort_IncrementTests(
+       [ValueSource(nameof(ShortValues))] short original,
+       [ValueSource(nameof(ShortValues))] short value)
+    {
+        var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int16Property = original }));
+        _realm.Write(() => managedCounter.Int16Property.Increment(value));
+        Assert.That((short)managedCounter.Int16Property, Is.EqualTo((short)(original + value)));
 
-            var unmanagedCounter = new CounterObject { Int64Property = original };
-            Assert.That(() => unmanagedCounter.Int64Property.Increment(value), Throws.TypeOf<NotSupportedException>());
-        }
+        var unmanagedCounter = new CounterObject { Int16Property = original };
+        Assert.That(() => unmanagedCounter.Int16Property.Increment(value), Throws.TypeOf<NotSupportedException>());
+    }
+
+    public static int[] IntValues = new[] { 0, 1, -1, int.MinValue, int.MaxValue };
+
+    [Theory]
+    [Combinatorial]
+    public void RealmInteger_WhenInt_IncrementTests(
+       [ValueSource(nameof(IntValues))] int original,
+       [ValueSource(nameof(IntValues))] int value)
+    {
+        var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int32Property = original }));
+        _realm.Write(() => managedCounter.Int32Property.Increment(value));
+        Assert.That((int)managedCounter.Int32Property, Is.EqualTo(original + value));
+
+        var unmanagedCounter = new CounterObject { Int32Property = original };
+        Assert.That(() => unmanagedCounter.Int32Property.Increment(value), Throws.TypeOf<NotSupportedException>());
+    }
+
+    public static long[] LongValues = new[] { 0L, 1L, -1L, long.MaxValue, long.MinValue };
+
+    [Theory]
+    [Combinatorial]
+    public void RealmInteger_WhenLong_IncrementTests(
+        [ValueSource(nameof(LongValues))] long original,
+        [ValueSource(nameof(LongValues))] long value)
+    {
+        var managedCounter = _realm.Write(() => _realm.Add(new CounterObject { Int64Property = original }));
+        _realm.Write(() => managedCounter.Int64Property.Increment(value));
+        Assert.That((long)managedCounter.Int64Property, Is.EqualTo(original + value));
+
+        var unmanagedCounter = new CounterObject { Int64Property = original };
+        Assert.That(() => unmanagedCounter.Int64Property.Increment(value), Throws.TypeOf<NotSupportedException>());
     }
 }

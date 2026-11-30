@@ -19,76 +19,75 @@
 using System;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class LifetimeTests : RealmTest
 {
-    [Preserve(AllMembers = true)]
-    public class LifetimeTests : RealmTest
+    [Fact]
+    public void RealmObjectsShouldKeepRealmAlive()
     {
-        [Fact]
-        public void RealmObjectsShouldKeepRealmAlive()
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            await TestHelpers.EnsurePreserverKeepsObjectAlive(() =>
             {
-                await TestHelpers.EnsurePreserverKeepsObjectAlive(() =>
+                var realm = Realm.GetInstance();
+                var person = realm.Write(() =>
                 {
-                    var realm = Realm.GetInstance();
-                    var person = realm.Write(() =>
-                    {
-                        return realm.Add(new Person());
-                    });
-                    var realmReference = new WeakReference(realm);
-
-                    return (person, realmReference);
-                }, x =>
-                {
-                    Assert.That(x.Reference.IsAlive);
-                    Assert.That(((Realm)x.Reference.Target!).IsClosed, Is.False);
-                    Assert.That(x.Preserver.IsValid);
+                    return realm.Add(new Person());
                 });
-            });
-        }
+                var realmReference = new WeakReference(realm);
 
-        [Fact]
-        public void FinalizedRealmsShouldNotInvalidateSiblingRealms()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+                return (person, realmReference);
+            }, x =>
             {
-                using var realm = Realm.GetInstance(RealmConfiguration.DefaultConfiguration.DatabasePath);
+                Assert.That(x.Reference.IsAlive);
+                Assert.That(((Realm)x.Reference.Target!).IsClosed, Is.False);
+                Assert.That(x.Preserver.IsValid);
+            });
+        });
+    }
 
-                Person? person = null;
-                await TestHelpers.EnsureObjectsAreCollected(() =>
+    [Fact]
+    public void FinalizedRealmsShouldNotInvalidateSiblingRealms()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            using var realm = Realm.GetInstance(RealmConfiguration.DefaultConfiguration.DatabasePath);
+
+            Person? person = null;
+            await TestHelpers.EnsureObjectsAreCollected(() =>
+            {
+                var secondRealm = Realm.GetInstance(realm.Config);
+
+                // Create a person in the first Realm instance and let the second one get garbage collected.
+                // We expect this not to close the first one or invalidate the person instance.
+                realm.Write(() =>
                 {
-                    var secondRealm = Realm.GetInstance(realm.Config);
-
-                    // Create a person in the first Realm instance and let the second one get garbage collected.
-                    // We expect this not to close the first one or invalidate the person instance.
-                    realm.Write(() =>
-                    {
-                        person = realm.Add(new Person());
-                    });
-
-                    return new[] { secondRealm };
+                    person = realm.Add(new Person());
                 });
 
-                // Assert
-                Assert.That(person?.IsValid, Is.True);
+                return new[] { secondRealm };
             });
-        }
 
-        [Fact]
-        public void TransactionShouldHoldStrongReferenceToRealm()
+            // Assert
+            Assert.That(person?.IsValid, Is.True);
+        });
+    }
+
+    [Fact]
+    public void TransactionShouldHoldStrongReferenceToRealm()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            await TestHelpers.EnsurePreserverKeepsObjectAlive(() =>
             {
-                await TestHelpers.EnsurePreserverKeepsObjectAlive(() =>
-                {
-                    var realm = Realm.GetInstance();
-                    var transaction = realm.BeginWrite();
-                    var realmReference = new WeakReference(realm);
+                var realm = Realm.GetInstance();
+                var transaction = realm.BeginWrite();
+                var realmReference = new WeakReference(realm);
 
-                    return (transaction, realmReference);
-                });
+                return (transaction, realmReference);
             });
-        }
+        });
     }
 }

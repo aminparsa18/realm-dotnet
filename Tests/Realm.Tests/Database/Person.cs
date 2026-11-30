@@ -20,95 +20,94 @@ using System;
 using System.Collections.Generic;
 using TestRealmObject = Realms.IRealmObject;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+public partial class Person : TestRealmObject
 {
-    public partial class Person : TestRealmObject
+    // Automatically implemented (overridden) properties
+    public partial string? FirstName { get; set; }
+
+    public partial string? LastName { get; set; }
+
+    public partial float Score { get; set; }
+
+    public partial double Latitude { get; set; }
+
+    public partial double Longitude { get; set; }
+
+    public partial long Salary { get; set; }
+
+    public partial bool? IsAmbivalent { get; set; }
+
+    public partial DateTimeOffset Birthday { get; set; }
+
+    public partial byte[]? PublicCertificateBytes { get; set; }
+
+    public partial string? OptionalAddress { get; set; }
+
+    // Property that's not persisted in Realm
+    [Ignored]
+    public bool IsOnline { get; set; }
+
+    // Composite property
+    [Ignored]
+    public string FullName
     {
-        // Automatically implemented (overridden) properties
-        public partial string? FirstName { get; set; }
-
-        public partial string? LastName { get; set; }
-
-        public partial float Score { get; set; }
-
-        public partial double Latitude { get; set; }
-
-        public partial double Longitude { get; set; }
-
-        public partial long Salary { get; set; }
-
-        public partial bool? IsAmbivalent { get; set; }
-
-        public partial DateTimeOffset Birthday { get; set; }
-
-        public partial byte[]? PublicCertificateBytes { get; set; }
-
-        public partial string? OptionalAddress { get; set; }
-
-        // Property that's not persisted in Realm
-        [Ignored]
-        public bool IsOnline { get; set; }
-
-        // Composite property
-        [Ignored]
-        public string FullName
+        get
         {
-            get
-            {
-                return FirstName + " " + LastName;
-            }
-
-            set
-            {
-                var parts = value.Split(' ');
-                FirstName = parts[0];
-                LastName = parts[^1];
-            }
+            return FirstName + " " + LastName;
         }
 
-        // Re-mapped property
-        [MapTo("Email")]
-        private partial string? Email_ { get; set; }
-
-        // Wrapped version of previous property
-        [Ignored]
-        public string? Email
+        set
         {
-            get
-            {
-                return Email_;
-            }
-
-            set
-            {
-                if (value?.Contains("@") != true)
-                {
-                    throw new Exception("Invalid email address");
-                }
-
-                Email_ = value;
-            }
+            var parts = value.Split(' ');
+            FirstName = parts[0];
+            LastName = parts[^1];
         }
-
-        public partial bool IsInteresting { get; set; }
-
-        private string? _nickname;
-
-        public string? Nickname
-        {
-            get
-            {
-                return _nickname;
-            }
-
-            set
-            {
-                _nickname = value;
-            }
-        }
-
-        public partial IList<Person> Friends { get; }
-
-        public override string? ToString() => $"{FirstName} {LastName}";
     }
+
+    // Re-mapped property
+    [MapTo("Email")]
+    private partial string? Email_ { get; set; }
+
+    // Wrapped version of previous property
+    [Ignored]
+    public string? Email
+    {
+        get
+        {
+            return Email_;
+        }
+
+        set
+        {
+            if (value?.Contains("@") != true)
+            {
+                throw new Exception("Invalid email address");
+            }
+
+            Email_ = value;
+        }
+    }
+
+    public partial bool IsInteresting { get; set; }
+
+    private string? _nickname;
+
+    public string? Nickname
+    {
+        get
+        {
+            return _nickname;
+        }
+
+        set
+        {
+            _nickname = value;
+        }
+    }
+
+    public partial IList<Person> Friends { get; }
+
+    public override string? ToString() => $"{FirstName} {LastName}";
 }

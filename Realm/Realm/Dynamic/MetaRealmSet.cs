@@ -21,30 +21,29 @@ using System.Collections.Generic;
 using System.Dynamic;
 using System.Linq.Expressions;
 
-namespace Realms.Dynamic
+namespace Realms.Dynamic;
+
+internal class MetaRealmSet : DynamicMetaObject
 {
-    internal class MetaRealmSet : DynamicMetaObject
+    internal MetaRealmSet(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
     {
-        internal MetaRealmSet(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
-        {
-        }
+    }
 
-        public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
+    public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
+    {
+        if (Value is IRealmCollection<IEmbeddedObject>)
         {
-            if (Value is IRealmCollection<IEmbeddedObject>)
+            switch (binder.Name)
             {
-                switch (binder.Name)
-                {
-                    case nameof(ISet<IEmbeddedObject>.Add):
-                        throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToSet.");
+                case nameof(ISet<IEmbeddedObject>.Add):
+                    throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToSet.");
 
-                    case nameof(ISet<IEmbeddedObject>.UnionWith):
-                    case nameof(ISet<IEmbeddedObject>.SymmetricExceptWith):
-                        throw new NotSupportedException("Set methods that may result in adding embedded objects to a managed collection are not supported.");
-                }
+                case nameof(ISet<IEmbeddedObject>.UnionWith):
+                case nameof(ISet<IEmbeddedObject>.SymmetricExceptWith):
+                    throw new NotSupportedException("Set methods that may result in adding embedded objects to a managed collection are not supported.");
             }
-
-            return base.BindInvokeMember(binder, args);
         }
+
+        return base.BindInvokeMember(binder, args);
     }
 }

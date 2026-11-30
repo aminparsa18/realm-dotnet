@@ -19,43 +19,42 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Realms
+namespace Realms;
+
+internal class NotificationTokenHandle : RealmHandle
 {
-    internal class NotificationTokenHandle : RealmHandle
+    private static class NativeMethods
     {
-        private static class NativeMethods
-        {
 #pragma warning disable IDE1006 // Naming Styles
 
-            [DllImport(InteropConfig.DLL_NAME, EntryPoint = "object_destroy_notificationtoken", CallingConvention = CallingConvention.Cdecl)]
-            public static extern IntPtr destroy_notificationtoken(IntPtr token, out NativeException ex);
+        [DllImport(InteropConfig.DLL_NAME, EntryPoint = "object_destroy_notificationtoken", CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr destroy_notificationtoken(IntPtr token, out NativeException ex);
 
 #pragma warning restore IDE1006 // Naming Styles
-        }
+    }
 
-        public NotificationTokenHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)
+    public NotificationTokenHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)
+    {
+    }
+
+    protected override bool ReleaseHandle()
+    {
+        try
         {
+            var managedObjectHandle = NativeMethods.destroy_notificationtoken(handle, out var nativeException);
+            nativeException.ThrowIfNecessary();
+            GCHandle.FromIntPtr(managedObjectHandle).Free();
         }
-
-        protected override bool ReleaseHandle()
+        catch
         {
-            try
-            {
-                var managedObjectHandle = NativeMethods.destroy_notificationtoken(handle, out var nativeException);
-                nativeException.ThrowIfNecessary();
-                GCHandle.FromIntPtr(managedObjectHandle).Free();
-            }
-            catch
-            {
-                return false;
-            }
-
-            return base.ReleaseHandle();
+            return false;
         }
 
-        public override void Unbind()
-        {
-            // The token is destroyed in Dispose
-        }
+        return base.ReleaseHandle();
+    }
+
+    public override void Unbind()
+    {
+        // The token is destroyed in Dispose
     }
 }

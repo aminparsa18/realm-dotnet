@@ -19,25 +19,24 @@
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 
-namespace Realms.Tests
+namespace Realms.Tests;
+
+public class EventHelper<TSender, TArgs>
 {
-    public class EventHelper<TSender, TArgs>
+    private readonly ConcurrentQueue<TaskCompletionSource<(TSender, TArgs)>> _consumers = new();
+
+    public void OnEvent(object? sender, TArgs args)
     {
-        private readonly ConcurrentQueue<TaskCompletionSource<(TSender, TArgs)>> _consumers = new();
-
-        public void OnEvent(object? sender, TArgs args)
+        if (_consumers.TryDequeue(out var tcs))
         {
-            if (_consumers.TryDequeue(out var tcs))
-            {
-                tcs.TrySetResult(((TSender)sender!, args));
-            }
+            tcs.TrySetResult(((TSender)sender!, args));
         }
+    }
 
-        public Task<(TSender Sender, TArgs Args)> GetNextEventAsync()
-        {
-            var tcs = new TaskCompletionSource<(TSender, TArgs)>();
-            _consumers.Enqueue(tcs);
-            return tcs.Task;
-        }
+    public Task<(TSender Sender, TArgs Args)> GetNextEventAsync()
+    {
+        var tcs = new TaskCompletionSource<(TSender, TArgs)>();
+        _consumers.Enqueue(tcs);
+        return tcs.Task;
     }
 }

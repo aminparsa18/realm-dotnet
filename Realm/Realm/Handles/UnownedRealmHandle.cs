@@ -18,33 +18,32 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+// this class represents a Realm that isn't owned by .net - like the realms
+// in the object store migration callback
+internal class UnownedRealmHandle : SharedRealmHandle
 {
-    // this class represents a Realm that isn't owned by .net - like the realms
-    // in the object store migration callback
-    internal class UnownedRealmHandle : SharedRealmHandle
+    public UnownedRealmHandle(IntPtr handle) : base(handle)
     {
-        public UnownedRealmHandle(IntPtr handle) : base(handle)
+    }
+
+    public override bool OwnsNativeRealm => false;
+
+    public override void AddChild(RealmHandle childHandle)
+    {
+        base.AddChild(childHandle);
+
+        // The unowned realm handle needs to keep track of all children,
+        // not just the ones that are forcing ownership.
+        if (!childHandle.ForceRootOwnership)
         {
+            _weakChildren.Add(new(childHandle));
         }
+    }
 
-        public override bool OwnsNativeRealm => false;
-
-        public override void AddChild(RealmHandle childHandle)
-        {
-            base.AddChild(childHandle);
-
-            // The unowned realm handle needs to keep track of all children,
-            // not just the ones that are forcing ownership.
-            if (!childHandle.ForceRootOwnership)
-            {
-                _weakChildren.Add(new(childHandle));
-            }
-        }
-
-        protected override void Unbind()
-        {
-            // do nothing - we don't own this, so we don't need to clean up
-        }
+    protected override void Unbind()
+    {
+        // do nothing - we don't own this, so we don't need to clean up
     }
 }

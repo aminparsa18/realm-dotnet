@@ -20,62 +20,61 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Realms.Tests.Database
-{
-    [Preserve(AllMembers = true)]
-    public class RefreshTests : RealmInstanceTest
-    {
-        [Fact]
-        public void CommittingAWriteTransactionShouldRefreshQueries()
-        {
-            Person p1 = null!;
+namespace Realms.Tests.Database;
 
+[Preserve(AllMembers = true)]
+public class RefreshTests : RealmInstanceTest
+{
+    [Fact]
+    public void CommittingAWriteTransactionShouldRefreshQueries()
+    {
+        Person p1 = null!;
+
+        _realm.Write(() =>
+        {
+            p1 = _realm.Add(new Person { FullName = "Person 1" });
+            _realm.Add(new Person { FullName = "Person 2" });
+        });
+
+        var q = _realm.All<Person>();
+        var ql1 = q.ToList().Select(p => p.FullName);
+        Assert.That(ql1, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
+
+        _realm.Write(() =>
+        {
+            p1.FullName = "Modified Person";
+            _realm.Add(new Person { FullName = "Person 3" });
+        });
+
+        var ql2 = q.ToList().Select(p => p.FullName);
+        Assert.That(ql2, Is.EquivalentTo(new[] { "Modified Person", "Person 2", "Person 3" }));
+    }
+
+    [Fact]
+    public void CallingRefreshShouldRefreshQueriesAfterModificationsOnDifferentThreads()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
             _realm.Write(() =>
             {
-                p1 = _realm.Add(new Person { FullName = "Person 1" });
-                _realm.Add(new Person { FullName = "Person 2" });
+                _realm.Add(new Person { FullName = "Person 1" });
             });
 
             var q = _realm.All<Person>();
-            var ql1 = q.ToList().Select(p => p.FullName);
-            Assert.That(ql1, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
+            Assert.That(q.Count, Is.EqualTo(1));
 
-            _realm.Write(() =>
+            await Task.Run(() =>
             {
-                p1.FullName = "Modified Person";
-                _realm.Add(new Person { FullName = "Person 3" });
+                using var r = GetRealm(_configuration);
+                r.Write(() => r.Add(new Person { FullName = "Person 2" }));
             });
 
-            var ql2 = q.ToList().Select(p => p.FullName);
-            Assert.That(ql2, Is.EquivalentTo(new[] { "Modified Person", "Person 2", "Person 3" }));
-        }
+            _realm.Refresh();
 
-        [Fact]
-        public void CallingRefreshShouldRefreshQueriesAfterModificationsOnDifferentThreads()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                _realm.Write(() =>
-                {
-                    _realm.Add(new Person { FullName = "Person 1" });
-                });
-
-                var q = _realm.All<Person>();
-                Assert.That(q.Count, Is.EqualTo(1));
-
-                await Task.Run(() =>
-                {
-                    using var r = GetRealm(_configuration);
-                    r.Write(() => r.Add(new Person { FullName = "Person 2" }));
-                });
-
-                _realm.Refresh();
-
-                var ql2 = q.AsEnumerable()
-                           .Select(p => p.FullName)
-                           .ToArray();
-                Assert.That(ql2, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
-            });
-        }
+            var ql2 = q.AsEnumerable()
+                       .Select(p => p.FullName)
+                       .ToArray();
+            Assert.That(ql2, Is.EquivalentTo(new[] { "Person 1", "Person 2" }));
+        });
     }
 }

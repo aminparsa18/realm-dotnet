@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when trying to subscribe to changes or modify a frozen <see cref="Realm"/>, <see cref="RealmObject"/>,
+/// <see cref="EmbeddedObject"/>, or <see cref="IRealmCollection{T}"/>.
+/// </summary>
+public class RealmFrozenException : RealmException
 {
-    /// <summary>
-    /// Exception thrown when trying to subscribe to changes or modify a frozen <see cref="Realm"/>, <see cref="RealmObject"/>,
-    /// <see cref="EmbeddedObject"/>, or <see cref="IRealmCollection{T}"/>.
-    /// </summary>
-    public class RealmFrozenException : RealmException
+    internal RealmFrozenException(string message) : base(message)
     {
-        internal RealmFrozenException(string message) : base(message)
-        {
-        }
     }
 }

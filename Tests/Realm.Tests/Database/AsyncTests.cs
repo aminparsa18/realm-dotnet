@@ -25,521 +25,520 @@ using System.Threading.Tasks;
 using Nito.AsyncEx;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class AsyncTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class AsyncTests : RealmInstanceTest
+    [Fact]
+    public void RefreshAsync_Tests()
     {
-        [Fact]
-        public void RefreshAsync_Tests()
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            Assert.That(SynchronizationContext.Current != null);
+
+            var obj = _realm.Write(() => _realm.Add(new IntPrimaryKeyWithValueObject()));
+
+            var reference = ThreadSafeReference.Create(obj);
+
+            Task.Run(() =>
             {
-                Assert.That(SynchronizationContext.Current != null);
-
-                var obj = _realm.Write(() => _realm.Add(new IntPrimaryKeyWithValueObject()));
-
-                var reference = ThreadSafeReference.Create(obj);
-
-                Task.Run(() =>
+                using var realm = GetRealm(_realm.Config);
+                var bgObj = realm.ResolveReference(reference)!;
+                realm.Write(() =>
                 {
-                    using var realm = GetRealm(_realm.Config);
-                    var bgObj = realm.ResolveReference(reference)!;
-                    realm.Write(() =>
-                    {
-                        bgObj.StringValue = "123";
-                    });
-                }).Wait(); // <- wait to avoid the main thread autoupdating while idle
-
-                Assert.That(obj.StringValue, Is.Null);
-
-                var changeTiming = await MeasureTiming(_realm.RefreshAsync);
-
-                Assert.That(obj.StringValue, Is.EqualTo("123"));
-
-                // Make sure when there are no changes RefreshAsync completes quickly
-                var idleTiming = await MeasureTiming(_realm.RefreshAsync);
-
-                Assert.That(changeTiming, Is.GreaterThan(idleTiming));
-
-                static async Task<long> MeasureTiming(Func<Task> func)
-                {
-                    var sw = new Stopwatch();
-                    sw.Start();
-                    await func();
-                    sw.Stop();
-                    return sw.ElapsedTicks;
-                }
-            });
-        }
-
-        [Fact]
-        public void RefreshAsync_OnABackgroundThread_RunsSynchronously()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var tcsBgRealmOpened = new TaskCompletionSource();
-                var tcsWriteComplete = new TaskCompletionSource();
-
-                // Access the _realm on the original thread before accessing it on the bg thread;
-                _ = _realm;
-                var bgTask = Task.Run(async () =>
-                {
-                    using var realm = GetRealm(_realm.Config);
-                    Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
-
-                    tcsBgRealmOpened.TrySetResult();
-                    tcsWriteComplete.Task.Wait();
-
-                    Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
-
-                    await realm.RefreshAsync();
-
-                    Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(1));
+                    bgObj.StringValue = "123";
                 });
+            }).Wait(); // <- wait to avoid the main thread autoupdating while idle
 
-                await tcsBgRealmOpened.Task;
+            Assert.That(obj.StringValue, Is.Null);
 
-                _realm.Write(() =>
-                {
-                    _realm.Add(new IntPrimaryKeyWithValueObject());
-                });
+            var changeTiming = await MeasureTiming(_realm.RefreshAsync);
 
-                tcsWriteComplete.TrySetResult();
+            Assert.That(obj.StringValue, Is.EqualTo("123"));
 
-                await bgTask;
-            });
-        }
+            // Make sure when there are no changes RefreshAsync completes quickly
+            var idleTiming = await MeasureTiming(_realm.RefreshAsync);
 
-        [Fact]
-        public void AsyncWrite_WithActionCallback_PersistsChanges()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+            Assert.That(changeTiming, Is.GreaterThan(idleTiming));
+
+            static async Task<long> MeasureTiming(Func<Task> func)
             {
-                var peopleQuery = _realm.All<Person>();
-                var personName = "Jonh Wickie";
-                Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+                var sw = new Stopwatch();
+                sw.Start();
+                await func();
+                sw.Stop();
+                return sw.ElapsedTicks;
+            }
+        });
+    }
 
-                await _realm.WriteAsync(() =>
-                {
-                    var person = new Person { FullName = personName };
-                    _realm.Add(person);
-                });
-                Assert.That(peopleQuery.Count(), Is.EqualTo(1));
-                Assert.That(peopleQuery.First().FullName, Is.EqualTo(personName));
-            });
-        }
-
-        [Fact]
-        public void AsyncBeginWriteAndCommit()
+    [Fact]
+    public void RefreshAsync_OnABackgroundThread_RunsSynchronously()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var peopleQuery = _realm.All<Person>();
-                Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+            var tcsBgRealmOpened = new TaskCompletionSource();
+            var tcsWriteComplete = new TaskCompletionSource();
 
-                var transaction = await _realm.BeginWriteAsync();
+            // Access the _realm on the original thread before accessing it on the bg thread;
+            _ = _realm;
+            var bgTask = Task.Run(async () =>
+            {
+                using var realm = GetRealm(_realm.Config);
+                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
+
+                tcsBgRealmOpened.TrySetResult();
+                tcsWriteComplete.Task.Wait();
+
+                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(0));
+
+                await realm.RefreshAsync();
+
+                Assert.That(realm.All<IntPrimaryKeyWithValueObject>().Count(), Is.EqualTo(1));
+            });
+
+            await tcsBgRealmOpened.Task;
+
+            _realm.Write(() =>
+            {
+                _realm.Add(new IntPrimaryKeyWithValueObject());
+            });
+
+            tcsWriteComplete.TrySetResult();
+
+            await bgTask;
+        });
+    }
+
+    [Fact]
+    public void AsyncWrite_WithActionCallback_PersistsChanges()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var peopleQuery = _realm.All<Person>();
+            var personName = "Jonh Wickie";
+            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+
+            await _realm.WriteAsync(() =>
+            {
+                var person = new Person { FullName = personName };
+                _realm.Add(person);
+            });
+            Assert.That(peopleQuery.Count(), Is.EqualTo(1));
+            Assert.That(peopleQuery.First().FullName, Is.EqualTo(personName));
+        });
+    }
+
+    [Fact]
+    public void AsyncBeginWriteAndCommit()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var peopleQuery = _realm.All<Person>();
+            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+
+            var transaction = await _realm.BeginWriteAsync();
+            var person = new Person { FullName = "Jonh Wickie" };
+            _realm.Add(person);
+            await transaction.CommitAsync();
+
+            Assert.That(peopleQuery.First(), Is.EqualTo(person));
+        });
+    }
+
+    [Fact]
+    public void AsyncBeginWrite_RollBack_DoesNotPersistData()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            using (var transaction = await _realm.BeginWriteAsync())
+            {
                 var person = new Person { FullName = "Jonh Wickie" };
                 _realm.Add(person);
-                await transaction.CommitAsync();
+                transaction.Rollback();
+            }
 
-                Assert.That(peopleQuery.First(), Is.EqualTo(person));
-            });
-        }
+            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+        });
+    }
 
-        [Fact]
-        public void AsyncBeginWrite_RollBack_DoesNotPersistData()
+    [Fact]
+    public void AsyncBeginWrite_CloseRealm_DoesNotPersistData()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            Transaction transaction;
+            using (var realm = GetRealm(_realm.Config))
             {
-                using (var transaction = await _realm.BeginWriteAsync())
-                {
-                    var person = new Person { FullName = "Jonh Wickie" };
-                    _realm.Add(person);
-                    transaction.Rollback();
-                }
+                var peopleQuery = realm.All<Person>();
+                Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+                transaction = await realm.BeginWriteAsync();
+                var person = new Person { FullName = "Jonh Wickie" };
+                realm.Add(person);
+                Assert.That(peopleQuery.Count(), Is.EqualTo(1));
+            }
 
-                Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
-            });
-        }
+            _realm.Refresh();
+            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
+            Assert.That(transaction.State, Is.EqualTo(TransactionState.RolledBack));
+        });
+    }
 
-        [Fact]
-        public void AsyncBeginWrite_CloseRealm_DoesNotPersistData()
+    [Fact]
+    public void WriteAsync_StartMultipleAsyncTransaction_NoDeadlock()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            var transaction = await _realm.BeginWriteAsync();
+            _realm.Add(new Person
             {
-                Transaction transaction;
-                using (var realm = GetRealm(_realm.Config))
-                {
-                    var peopleQuery = realm.All<Person>();
-                    Assert.That(peopleQuery.Count(), Is.EqualTo(0));
-                    transaction = await realm.BeginWriteAsync();
-                    var person = new Person { FullName = "Jonh Wickie" };
-                    realm.Add(person);
-                    Assert.That(peopleQuery.Count(), Is.EqualTo(1));
-                }
-
-                _realm.Refresh();
-                Assert.That(_realm.All<Person>().Count(), Is.EqualTo(0));
-                Assert.That(transaction.State, Is.EqualTo(TransactionState.RolledBack));
+                FirstName = "Marco"
             });
-        }
 
-        [Fact]
-        public void WriteAsync_StartMultipleAsyncTransaction_NoDeadlock()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+            var writeTask = _realm.WriteAsync(() =>
             {
-                var transaction = await _realm.BeginWriteAsync();
                 _realm.Add(new Person
+                {
+                    FirstName = "Giovanni"
+                });
+            });
+
+            await transaction.CommitAsync();
+            await writeTask;
+
+            var peopleQuery = _realm.All<Person>();
+            Assert.That(peopleQuery.Count, Is.EqualTo(2));
+            Assert.That(peopleQuery.ElementAt(0).FirstName, Is.EqualTo("Marco"));
+            Assert.That(peopleQuery.ElementAt(1).FirstName, Is.EqualTo("Giovanni"));
+        });
+    }
+
+    [Fact]
+    public void WriteAsync_CaptureObjectsInDelegate_DoesNotThrow()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            Person person = null!;
+            await _realm.WriteAsync(() =>
+            {
+                person = _realm.Add(new Person
                 {
                     FirstName = "Marco"
                 });
-
-                var writeTask = _realm.WriteAsync(() =>
-                {
-                    _realm.Add(new Person
-                    {
-                        FirstName = "Giovanni"
-                    });
-                });
-
-                await transaction.CommitAsync();
-                await writeTask;
-
-                var peopleQuery = _realm.All<Person>();
-                Assert.That(peopleQuery.Count, Is.EqualTo(2));
-                Assert.That(peopleQuery.ElementAt(0).FirstName, Is.EqualTo("Marco"));
-                Assert.That(peopleQuery.ElementAt(1).FirstName, Is.EqualTo("Giovanni"));
             });
-        }
 
-        [Fact]
-        public void WriteAsync_CaptureObjectsInDelegate_DoesNotThrow()
+            // assert that this thread can access a managed object that was created
+            // within an async write transaction
+            Assert.That(() => person.FullName, Throws.Nothing);
+        });
+    }
+
+    [Fact]
+    public void AsyncWrite_FuncRealmObj()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            var peopleQuery = _realm.All<Person>();
+            Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+
+            var person = await _realm.WriteAsync(() =>
             {
-                Person person = null!;
+                var person = new Person { FullName = "Jonh Wickie" };
+                _realm.Add(person);
+                return person;
+            });
+
+            Assert.That(peopleQuery.Single(), Is.EqualTo(person));
+        });
+    }
+
+    [Fact]
+    public void AsyncBeginWrite_ThrowsUserException()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            Exception? ex = null;
+            try
+            {
                 await _realm.WriteAsync(() =>
                 {
-                    person = _realm.Add(new Person
-                    {
-                        FirstName = "Marco"
-                    });
+                    throw new Exception("User exception");
                 });
-
-                // assert that this thread can access a managed object that was created
-                // within an async write transaction
-                Assert.That(() => person.FullName, Throws.Nothing);
-            });
-        }
-
-        [Fact]
-        public void AsyncWrite_FuncRealmObj()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+            }
+            catch (Exception e)
             {
-                var peopleQuery = _realm.All<Person>();
-                Assert.That(peopleQuery.Count(), Is.EqualTo(0));
+                ex = e;
+            }
 
-                var person = await _realm.WriteAsync(() =>
-                {
-                    var person = new Person { FullName = "Jonh Wickie" };
-                    _realm.Add(person);
-                    return person;
-                });
+            Assert.That(ex!.Message, Is.EqualTo("User exception"));
+        });
+    }
 
-                Assert.That(peopleQuery.Single(), Is.EqualTo(person));
-            });
-        }
-
-        [Fact]
-        public void AsyncBeginWrite_ThrowsUserException()
+    [Fact]
+    public void AsyncWrite_FifoOrderRespected()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            var acquisitionOrder = new List<int>();
+            var tasks = new List<Task>();
+
+            for (var i = 0; i < 5; i++)
             {
-                Exception? ex = null;
-                try
+                var index = i;
+                tasks.Add(_realm.WriteAsync(() =>
                 {
-                    await _realm.WriteAsync(() =>
+                    acquisitionOrder.Add(index);
+                }));
+            }
+
+            await Task.WhenAll(tasks);
+
+            Assert.That(acquisitionOrder, Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
+        });
+    }
+
+    [Fact]
+    public void AsyncWriteSyncWrite_Mixed_NoDeadlock()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var people = new Person[]
+            {
+                new() { FirstName = "Anderson" },
+                new() { FirstName = "Banderson" },
+                new() { FirstName = "Canderson" },
+                new() { FirstName = "Danderson" }
+            };
+
+            var tasks = new Task[people.Length];
+
+            // opening realm here avoids that in the following for loop multiple threads
+            // try to add Person to the schema at the same time
+            var realm = GetRealm(_realm.Config);
+
+            for (var i = 0; i < people.Length; i++)
+            {
+                // save the index as i will be modified by the for loop itself
+                var index = i;
+
+                if (index % 2 == 0)
+                {
+                    tasks[index] = Task.Run(() => AsyncContext.Run(async () =>
                     {
-                        throw new Exception("User exception");
-                    });
-                }
-                catch (Exception e)
-                {
-                    ex = e;
-                }
-
-                Assert.That(ex!.Message, Is.EqualTo("User exception"));
-            });
-        }
-
-        [Fact]
-        public void AsyncWrite_FifoOrderRespected()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var acquisitionOrder = new List<int>();
-                var tasks = new List<Task>();
-
-                for (var i = 0; i < 5; i++)
-                {
-                    var index = i;
-                    tasks.Add(_realm.WriteAsync(() =>
-                    {
-                        acquisitionOrder.Add(index);
+                        using var realm = GetRealm(_realm.Config);
+                        await realm.WriteAsync(() =>
+                        {
+                            realm.Add(people[index]);
+                        });
                     }));
                 }
-
-                await Task.WhenAll(tasks);
-
-                Assert.That(acquisitionOrder, Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
-            });
-        }
-
-        [Fact]
-        public void AsyncWriteSyncWrite_Mixed_NoDeadlock()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var people = new Person[]
+                else
                 {
-                    new() { FirstName = "Anderson" },
-                    new() { FirstName = "Banderson" },
-                    new() { FirstName = "Canderson" },
-                    new() { FirstName = "Danderson" }
-                };
-
-                var tasks = new Task[people.Length];
-
-                // opening realm here avoids that in the following for loop multiple threads
-                // try to add Person to the schema at the same time
-                var realm = GetRealm(_realm.Config);
-
-                for (var i = 0; i < people.Length; i++)
-                {
-                    // save the index as i will be modified by the for loop itself
-                    var index = i;
-
-                    if (index % 2 == 0)
+                    tasks[index] = Task.Run(() => AsyncContext.Run(() =>
                     {
-                        tasks[index] = Task.Run(() => AsyncContext.Run(async () =>
+                        using var realm = GetRealm(_realm.Config);
+                        realm.Write(() =>
                         {
-                            using var realm = GetRealm(_realm.Config);
-                            await realm.WriteAsync(() =>
-                            {
-                                realm.Add(people[index]);
-                            });
-                        }));
-                    }
-                    else
-                    {
-                        tasks[index] = Task.Run(() => AsyncContext.Run(() =>
-                        {
-                            using var realm = GetRealm(_realm.Config);
-                            realm.Write(() =>
-                            {
-                                realm.Add(people[index]);
-                            });
-                        }));
-                    }
+                            realm.Add(people[index]);
+                        });
+                    }));
                 }
+            }
 
-                await Task.WhenAll(tasks);
-                realm.Refresh();
-                Assert.That(realm.All<Person>().Count, Is.EqualTo(4));
-                realm.Dispose();
-            });
-        }
+            await Task.WhenAll(tasks);
+            realm.Refresh();
+            Assert.That(realm.All<Person>().Count, Is.EqualTo(4));
+            realm.Dispose();
+        });
+    }
 
-        [Fact]
-        public void AsyncWrite_SyncCommit_Mixed()
+    [Fact]
+    public void AsyncWrite_SyncCommit_Mixed()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var person = new Person { FirstName = "Anderson" };
-                var transaction = await _realm.BeginWriteAsync();
-                _realm.Add(person);
-                transaction.Commit();
+            var person = new Person { FirstName = "Anderson" };
+            var transaction = await _realm.BeginWriteAsync();
+            _realm.Add(person);
+            transaction.Commit();
 
-                Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
-            });
-        }
+            Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
+        });
+    }
 
-        [Fact]
-        public void SyncWrite_AsyncCommit_Mixed()
+    [Fact]
+    public void SyncWrite_AsyncCommit_Mixed()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var person = new Person { FirstName = "Anderson" };
-                var transaction = _realm.BeginWrite();
-                _realm.Add(person);
-                await transaction.CommitAsync();
+            var person = new Person { FirstName = "Anderson" };
+            var transaction = _realm.BeginWrite();
+            _realm.Add(person);
+            await transaction.CommitAsync();
 
-                Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
-            });
-        }
+            Assert.That(_realm.All<Person>().Single, Is.EqualTo(person));
+        });
+    }
 
-        [Fact]
-        public void AsyncBeginWrite_CancelToken_OnAwait()
+    [Fact]
+    public void AsyncBeginWrite_CancelToken_OnAwait()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                using var cts = new CancellationTokenSource();
-                var tcs = new TaskCompletionSource();
-                var taskCancelled = false;
+            using var cts = new CancellationTokenSource();
+            var tcs = new TaskCompletionSource();
+            var taskCancelled = false;
 
-                var syncTask = Task.Run(() => AsyncContext.Run(async () =>
+            var syncTask = Task.Run(() => AsyncContext.Run(async () =>
+            {
+                using var realm = GetRealm(_realm.Config);
+                using var transaction = realm.BeginWrite();
+                tcs.TrySetResult();
+                cts.Cancel();
+                await Task.Delay(1000);
+            }));
+
+            var asyncTask = Task.Run(() => AsyncContext.Run(async () =>
+            {
+                using var realm = GetRealm(_realm.Config);
+                try
                 {
-                    using var realm = GetRealm(_realm.Config);
-                    using var transaction = realm.BeginWrite();
-                    tcs.TrySetResult();
-                    cts.Cancel();
-                    await Task.Delay(1000);
-                }));
-
-                var asyncTask = Task.Run(() => AsyncContext.Run(async () =>
+                    await tcs.Task;
+                    await realm.BeginWriteAsync(cts.Token);
+                }
+                catch (TaskCanceledException)
                 {
-                    using var realm = GetRealm(_realm.Config);
-                    try
-                    {
-                        await tcs.Task;
-                        await realm.BeginWriteAsync(cts.Token);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        taskCancelled = true;
-                    }
-                }));
+                    taskCancelled = true;
+                }
+            }));
 
-                await Task.WhenAll(syncTask, asyncTask);
-                Assert.That(taskCancelled, Is.EqualTo(true));
-            });
-        }
+            await Task.WhenAll(syncTask, asyncTask);
+            Assert.That(taskCancelled, Is.EqualTo(true));
+        });
+    }
 
-        [Fact]
-        public void AsyncWrite_CancelToken_OnAwait()
+    [Fact]
+    public void AsyncWrite_CancelToken_OnAwait()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            using var cts = new CancellationTokenSource();
+            var tcs = new TaskCompletionSource();
+            var taskCancelled = false;
+
+            var syncTask = Task.Run(() => AsyncContext.Run(() =>
             {
-                using var cts = new CancellationTokenSource();
-                var tcs = new TaskCompletionSource();
-                var taskCancelled = false;
+                using var realm = GetRealm(_realm.Config);
+                var transaction = realm.BeginWrite();
 
-                var syncTask = Task.Run(() => AsyncContext.Run(() =>
-                {
-                    using var realm = GetRealm(_realm.Config);
-                    var transaction = realm.BeginWrite();
-
-                    tcs.TrySetResult();
-
-                    cts.Cancel();
-                    transaction.Rollback();
-                }));
-
-                var asyncTask = Task.Run(() => AsyncContext.Run(async () =>
-                {
-                    using var realm = GetRealm(_realm.Config);
-                    try
-                    {
-                        await tcs.Task;
-                        await realm.WriteAsync(() => { }, cts.Token);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        taskCancelled = true;
-                    }
-                }));
-
-                await Task.WhenAll(syncTask, asyncTask);
-                Assert.That(taskCancelled, Is.EqualTo(true));
-            });
-        }
-
-        [Fact]
-        public void AsyncCommitCancel_WhenRealmIsDisposed_IsNoOp()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                using var cts = new CancellationTokenSource();
-                var writeTask = _realm.BeginWriteAsync(cts.Token);
+                tcs.TrySetResult();
 
                 cts.Cancel();
-                _realm.Dispose();
+                transaction.Rollback();
+            }));
 
-                await TestHelpers.AssertThrows<TaskCanceledException>(() => writeTask);
-            });
-        }
-
-        [Fact]
-        public void WriteAsync_OnBackgroundThread_RunsSynchronously()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+            var asyncTask = Task.Run(() => AsyncContext.Run(async () =>
             {
-                Assert.That(_realm.All<Person>(), Is.Empty);
-
-                await Task.Run(async () =>
+                using var realm = GetRealm(_realm.Config);
+                try
                 {
-                    Assert.That(SynchronizationContext.Current, Is.Null);
+                    await tcs.Task;
+                    await realm.WriteAsync(() => { }, cts.Token);
+                }
+                catch (TaskCanceledException)
+                {
+                    taskCancelled = true;
+                }
+            }));
 
-                    using var realm = GetRealm(_realm.Config);
-                    await realm.WriteAsync(() =>
-                    {
-                        realm.Add(new Person { FirstName = "Peter" });
-                    });
-                });
+            await Task.WhenAll(syncTask, asyncTask);
+            Assert.That(taskCancelled, Is.EqualTo(true));
+        });
+    }
 
-                _realm.Refresh();
-
-                var people = _realm.All<Person>().ToArray();
-                Assert.That(people.Length, Is.EqualTo(1));
-                Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
-            });
-        }
-
-        [Fact]
-        public void BeginWriteAsync_OnBackgroundThread_RunsSynchronously()
+    [Fact]
+    public void AsyncCommitCancel_WhenRealmIsDisposed_IsNoOp()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            using var cts = new CancellationTokenSource();
+            var writeTask = _realm.BeginWriteAsync(cts.Token);
+
+            cts.Cancel();
+            _realm.Dispose();
+
+            await TestHelpers.AssertThrows<TaskCanceledException>(() => writeTask);
+        });
+    }
+
+    [Fact]
+    public void WriteAsync_OnBackgroundThread_RunsSynchronously()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            Assert.That(_realm.All<Person>(), Is.Empty);
+
+            await Task.Run(async () =>
             {
-                Assert.That(_realm.All<Person>(), Is.Empty);
+                Assert.That(SynchronizationContext.Current, Is.Null);
 
-                await Task.Run(async () =>
+                using var realm = GetRealm(_realm.Config);
+                await realm.WriteAsync(() =>
                 {
-                    Assert.That(SynchronizationContext.Current, Is.Null);
-
-                    using var realm = GetRealm(_realm.Config);
-                    var transaction = await realm.BeginWriteAsync();
-
                     realm.Add(new Person { FirstName = "Peter" });
-
-                    await transaction.CommitAsync();
                 });
-
-                _realm.Refresh();
-
-                var people = _realm.All<Person>().ToArray();
-                Assert.That(people.Length, Is.EqualTo(1));
-                Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
             });
-        }
 
-        [Fact]
-        public void WriteAsync_CanceledInsideCallback()
+            _realm.Refresh();
+
+            var people = _realm.All<Person>().ToArray();
+            Assert.That(people.Length, Is.EqualTo(1));
+            Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
+        });
+    }
+
+    [Fact]
+    public void BeginWriteAsync_OnBackgroundThread_RunsSynchronously()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            Assert.That(_realm.All<Person>(), Is.Empty);
+
+            await Task.Run(async () =>
             {
-                var cts = new CancellationTokenSource();
+                Assert.That(SynchronizationContext.Current, Is.Null);
 
-                await TestHelpers.AssertThrows<TaskCanceledException>(() => _realm.WriteAsync(() =>
-                {
-                    _realm.Add(new Person());
-                    cts.Cancel();
-                }, cts.Token));
+                using var realm = GetRealm(_realm.Config);
+                var transaction = await realm.BeginWriteAsync();
 
-                Assert.That(_realm.All<Person>(), Is.Empty);
+                realm.Add(new Person { FirstName = "Peter" });
+
+                await transaction.CommitAsync();
             });
-        }
+
+            _realm.Refresh();
+
+            var people = _realm.All<Person>().ToArray();
+            Assert.That(people.Length, Is.EqualTo(1));
+            Assert.That(people.Single().FirstName, Is.EqualTo("Peter"));
+        });
+    }
+
+    [Fact]
+    public void WriteAsync_CanceledInsideCallback()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var cts = new CancellationTokenSource();
+
+            await TestHelpers.AssertThrows<TaskCanceledException>(() => _realm.WriteAsync(() =>
+            {
+                _realm.Add(new Person());
+                cts.Cancel();
+            }, cts.Token));
+
+            Assert.That(_realm.All<Person>(), Is.Empty);
+        });
     }
 }

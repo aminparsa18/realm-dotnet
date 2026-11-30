@@ -20,38 +20,37 @@ using System;
 using System.Runtime.InteropServices;
 using Realms.Native;
 
-namespace Realms
+namespace Realms;
+
+internal class SortDescriptorHandle : RealmHandle
 {
-    internal class SortDescriptorHandle : RealmHandle
+    private static class NativeMethods
     {
-        private static class NativeMethods
-        {
 #pragma warning disable SA1121 // Use built-in type alias
 
-            [DllImport(InteropConfig.DLL_NAME, EntryPoint = "sort_descriptor_destroy", CallingConvention = CallingConvention.Cdecl)]
-            public static extern void destroy(IntPtr queryHandle);
+        [DllImport(InteropConfig.DLL_NAME, EntryPoint = "sort_descriptor_destroy", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void destroy(IntPtr queryHandle);
 
-            [DllImport(InteropConfig.DLL_NAME, EntryPoint = "sort_descriptor_add_clause", CallingConvention = CallingConvention.Cdecl)]
-            public static extern void add_clause(SortDescriptorHandle descriptor, UInt32 table_key, SharedRealmHandle realm,
-                [MarshalAs(UnmanagedType.LPArray), In] IntPtr[] property_index_chain, IntPtr column_keys_count,
-                [MarshalAs(UnmanagedType.U1)] bool ascending, [MarshalAs(UnmanagedType.U1)] bool replacing,
-                out NativeException ex);
+        [DllImport(InteropConfig.DLL_NAME, EntryPoint = "sort_descriptor_add_clause", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void add_clause(SortDescriptorHandle descriptor, UInt32 table_key, SharedRealmHandle realm,
+            [MarshalAs(UnmanagedType.LPArray), In] IntPtr[] property_index_chain, IntPtr column_keys_count,
+            [MarshalAs(UnmanagedType.U1)] bool ascending, [MarshalAs(UnmanagedType.U1)] bool replacing,
+            out NativeException ex);
 
 #pragma warning restore SA1121 // Use built-in type alias
-        }
-
-        public SortDescriptorHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)
-        {
-        }
-
-        public void AddClause(TableKey tableKey, IntPtr[] propertyIndexChain, bool ascending, bool replacing)
-        {
-            EnsureIsOpen();
-
-            NativeMethods.add_clause(this, tableKey.Value, Root!, propertyIndexChain, (IntPtr)propertyIndexChain.Length, ascending, replacing, out var nativeException);
-            nativeException.ThrowIfNecessary();
-        }
-
-        public override void Unbind() => NativeMethods.destroy(handle);
     }
+
+    public SortDescriptorHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)
+    {
+    }
+
+    public void AddClause(TableKey tableKey, IntPtr[] propertyIndexChain, bool ascending, bool replacing)
+    {
+        EnsureIsOpen();
+
+        NativeMethods.add_clause(this, tableKey.Value, Root!, propertyIndexChain, (IntPtr)propertyIndexChain.Length, ascending, replacing, out var nativeException);
+        nativeException.ThrowIfNecessary();
+    }
+
+    public override void Unbind() => NativeMethods.destroy(handle);
 }

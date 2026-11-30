@@ -19,20 +19,19 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Realms.Native
-{
-    /// <summary>
-    /// Our own copy of MonoPInvokeCallbackAttribute to avoid the Xamarin.iOS dependency.
-    /// </summary>
-    [AttributeUsage(AttributeTargets.Method)]
-    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1649:File name should match first type name", Justification = "Used not only in Mono, but Mono depends on name.")]
-    internal class MonoPInvokeCallbackAttribute : Attribute
-    {
-        public MonoPInvokeCallbackAttribute(Type type)
-        {
-            Type = type;
-        }
+namespace Realms.Native;
 
-        public Type Type { get; }
+/// <summary>
+/// Our own copy of MonoPInvokeCallbackAttribute to avoid the Xamarin.iOS dependency.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1649:File name should match first type name", Justification = "Used not only in Mono, but Mono depends on name.")]
+internal class MonoPInvokeCallbackAttribute : Attribute
+{
+    public MonoPInvokeCallbackAttribute(Type type)
+    {
+        Type = type;
     }
+
+    public Type Type { get; }
 }

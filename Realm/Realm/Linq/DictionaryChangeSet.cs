@@ -18,36 +18,35 @@
 
 using System.Collections.Generic;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// A <see cref="DictionaryChangeSet" /> describes the changes inside a <see cref="IDictionary{String,TValue}" /> since the last time the notification callback was invoked.
+/// </summary>
+public class DictionaryChangeSet
 {
     /// <summary>
-    /// A <see cref="DictionaryChangeSet" /> describes the changes inside a <see cref="IDictionary{String,TValue}" /> since the last time the notification callback was invoked.
+    /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> which were deleted.
     /// </summary>
-    public class DictionaryChangeSet
+    /// <value>An array, containing the keys of the removed values.</value>
+    public string[] DeletedKeys { get; }
+
+    /// <summary>
+    /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> which were newly inserted.
+    /// </summary>
+    /// <value>An array, containing the keys of the inserted values.</value>
+    public string[] InsertedKeys { get; }
+
+    /// <summary>
+    /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> whose values were modified.
+    /// </summary>
+    /// <value>An array, containing the keys of the modified values.</value>
+    public string[] ModifiedKeys { get; }
+
+    internal DictionaryChangeSet(string[] deletedKeys, string[] insertedKeys, string[] modifiedKeys)
     {
-        /// <summary>
-        /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> which were deleted.
-        /// </summary>
-        /// <value>An array, containing the keys of the removed values.</value>
-        public string[] DeletedKeys { get; }
-
-        /// <summary>
-        /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> which were newly inserted.
-        /// </summary>
-        /// <value>An array, containing the keys of the inserted values.</value>
-        public string[] InsertedKeys { get; }
-
-        /// <summary>
-        /// Gets the keys in the <see cref="IDictionary{String, TValue}"/> whose values were modified.
-        /// </summary>
-        /// <value>An array, containing the keys of the modified values.</value>
-        public string[] ModifiedKeys { get; }
-
-        internal DictionaryChangeSet(string[] deletedKeys, string[] insertedKeys, string[] modifiedKeys)
-        {
-            DeletedKeys = deletedKeys;
-            InsertedKeys = insertedKeys;
-            ModifiedKeys = modifiedKeys;
-        }
+        DeletedKeys = deletedKeys;
+        InsertedKeys = insertedKeys;
+        ModifiedKeys = modifiedKeys;
     }
 }

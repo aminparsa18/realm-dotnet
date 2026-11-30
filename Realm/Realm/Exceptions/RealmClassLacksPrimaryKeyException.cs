@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception thrown when trying to lookup an object by primary key, when the object doesn't have <see cref="PrimaryKeyAttribute"/> specified.
+/// </summary>
+public class RealmClassLacksPrimaryKeyException : RealmException
 {
-    /// <summary>
-    /// An exception thrown when trying to lookup an object by primary key, when the object doesn't have <see cref="PrimaryKeyAttribute"/> specified.
-    /// </summary>
-    public class RealmClassLacksPrimaryKeyException : RealmException
+    internal RealmClassLacksPrimaryKeyException(string message) : base(message)
     {
-        internal RealmClassLacksPrimaryKeyException(string message) : base(message)
-        {
-            HelpLink = "https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/#primary-key";
-        }
+        HelpLink = "https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/#primary-key";
     }
 }

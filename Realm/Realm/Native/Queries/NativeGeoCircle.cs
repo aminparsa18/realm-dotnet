@@ -18,20 +18,19 @@
 
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Sequential)]
+internal readonly struct NativeGeoCircle
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal readonly struct NativeGeoCircle
+    private readonly NativeGeoPoint _center;
+    private readonly double _radius_in_radians;
+
+    public NativeGeoCircle(NativeGeoPoint center, double radius_in_radians)
     {
-        private readonly NativeGeoPoint _center;
-        private readonly double _radius_in_radians;
-
-        public NativeGeoCircle(NativeGeoPoint center, double radius_in_radians)
-        {
-            _center = center;
-            _radius_in_radians = radius_in_radians;
-        }
-
-        public override string ToString() => $"Circle {{center: {_center}, radius: {_radius_in_radians}}}";
+        _center = center;
+        _radius_in_radians = radius_in_radians;
     }
+
+    public override string ToString() => $"Circle {{center: {_center}, radius: {_radius_in_radians}}}";
 }

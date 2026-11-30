@@ -16,19 +16,18 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when the schema specified in your C# models doesn't pass validation for the type of Realm you're trying to open.
+/// The message contains information about the validation errors and how to correct them.
+/// </summary>
+/// <seealso href="https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/">
+/// General information about Realm's schema.
+/// </seealso>
+public class RealmSchemaValidationException : RealmException
 {
-    /// <summary>
-    /// Exception thrown when the schema specified in your C# models doesn't pass validation for the type of Realm you're trying to open.
-    /// The message contains information about the validation errors and how to correct them.
-    /// </summary>
-    /// <seealso href="https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/">
-    /// General information about Realm's schema.
-    /// </seealso>
-    public class RealmSchemaValidationException : RealmException
+    internal RealmSchemaValidationException(string detailMessage) : base(detailMessage)
     {
-        internal RealmSchemaValidationException(string detailMessage) : base(detailMessage)
-        {
-        }
     }
 }

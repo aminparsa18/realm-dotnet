@@ -21,104 +21,103 @@ using System.Linq;
 using System.Linq.Expressions;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class QueryableAPITests : PeopleTestsBase
 {
-    [Preserve(AllMembers = true)]
-    public class QueryableAPITests : PeopleTestsBase
+    [Fact]
+    public void ProviderCreateQuery_WhenGeneric_ReturnsResults()
     {
-        [Fact]
-        public void ProviderCreateQuery_WhenGeneric_ReturnsResults()
+        MakeThreePeople();
+
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
+
+        var filterExpression = Expression.Call(typeof(Queryable), "Where", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.CreateQuery<Person>(filterExpression).ToArray();
+
+        Assert.That(result.Length, Is.EqualTo(2));
+        Assert.That(result.All(r => r.IsInteresting), "All items in the result are interesting");
+    }
+
+    [Fact]
+    public void ProviderCreateQuery_WhenNonGeneric_ReturnsResults()
+    {
+        MakeThreePeople();
+
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
+
+        var filterExpression = Expression.Call(typeof(Queryable), "Where", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.CreateQuery(filterExpression);
+
+        var count = 0;
+        foreach (Person? person in result)
         {
-            MakeThreePeople();
-
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
-
-            var filterExpression = Expression.Call(typeof(Queryable), "Where", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.CreateQuery<Person>(filterExpression).ToArray();
-
-            Assert.That(result.Length, Is.EqualTo(2));
-            Assert.That(result.All(r => r.IsInteresting), "All items in the result are interesting");
+            Assert.That(person!.IsInteresting, "Person is interesting");
+            count++;
         }
 
-        [Fact]
-        public void ProviderCreateQuery_WhenNonGeneric_ReturnsResults()
-        {
-            MakeThreePeople();
+        Assert.That(count, Is.EqualTo(2));
+    }
 
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
+    [Fact]
+    public void ProviderExecute_WhenGeneric_ReturnsResult()
+    {
+        MakeThreePeople();
 
-            var filterExpression = Expression.Call(typeof(Queryable), "Where", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.CreateQuery(filterExpression);
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
 
-            var count = 0;
-            foreach (Person? person in result)
-            {
-                Assert.That(person!.IsInteresting, "Person is interesting");
-                count++;
-            }
+        var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.Execute<Person>(filterExpression);
 
-            Assert.That(count, Is.EqualTo(2));
-        }
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.IsInteresting);
+    }
 
-        [Fact]
-        public void ProviderExecute_WhenGeneric_ReturnsResult()
-        {
-            MakeThreePeople();
+    [Fact]
+    public void ProviderExecute_WhenNonGeneric_ReturnsResult()
+    {
+        MakeThreePeople();
 
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
 
-            var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.Execute<Person>(filterExpression);
+        var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.Execute(filterExpression);
 
-            Assert.That(result, Is.Not.Null);
-            Assert.That(result.IsInteresting);
-        }
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result, Is.TypeOf<Person>());
+        Assert.That(((Person)result!).IsInteresting);
+    }
 
-        [Fact]
-        public void ProviderExecute_WhenNonGeneric_ReturnsResult()
-        {
-            MakeThreePeople();
+    [Fact]
+    public void ProviderExecute_WhenGenericAndNoMatch_ReturnsNull()
+    {
+        MakeThreePeople();
 
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.IsInteresting;
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.FirstName == "non-existent";
 
-            var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.Execute(filterExpression);
+        var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.Execute<Person>(filterExpression);
 
-            Assert.That(result, Is.Not.Null);
-            Assert.That(result, Is.TypeOf<Person>());
-            Assert.That(((Person)result!).IsInteresting);
-        }
+        Assert.That(result, Is.Null);
+    }
 
-        [Fact]
-        public void ProviderExecute_WhenGenericAndNoMatch_ReturnsNull()
-        {
-            MakeThreePeople();
+    [Fact]
+    public void ProviderExecute_WhenNonGenericAndNoMatch_ReturnsNull()
+    {
+        MakeThreePeople();
 
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.FirstName == "non-existent";
+        var query = _realm.All<Person>();
+        Expression<Func<Person, bool>> whereClause = p => p.FirstName == "non-existent";
 
-            var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.Execute<Person>(filterExpression);
+        var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
+        var result = query.Provider.Execute(filterExpression);
 
-            Assert.That(result, Is.Null);
-        }
-
-        [Fact]
-        public void ProviderExecute_WhenNonGenericAndNoMatch_ReturnsNull()
-        {
-            MakeThreePeople();
-
-            var query = _realm.All<Person>();
-            Expression<Func<Person, bool>> whereClause = p => p.FirstName == "non-existent";
-
-            var filterExpression = Expression.Call(typeof(Queryable), "FirstOrDefault", new Type[] { query.ElementType }, query.Expression, whereClause);
-            var result = query.Provider.Execute(filterExpression);
-
-            Assert.That(result, Is.Null);
-        }
+        Assert.That(result, Is.Null);
     }
 }

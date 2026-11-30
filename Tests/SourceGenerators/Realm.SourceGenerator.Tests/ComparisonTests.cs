@@ -22,85 +22,84 @@ using Microsoft.CodeAnalysis.Testing;
 using Realms.SourceGenerator;
 using RealmGeneratorVerifier = SourceGeneratorTests.CSharpSourceGeneratorVerifier<Realms.SourceGenerator.RealmGenerator>;
 
-namespace SourceGeneratorTests
+namespace SourceGeneratorTests;
+
+[TestFixture]
+internal class ComparisonTests : SourceGenerationTest
 {
-    [TestFixture]
-    internal class ComparisonTests : SourceGenerationTest
+    public record ComparisonTestInfo(string File, string[] ClassNames)
     {
-        public record ComparisonTestInfo(string File, string[] ClassNames)
-        {
-            public override string ToString() => File;
-        }
-
-        private static readonly Regex _classNameRegex = new(@"class (?<ClassName>[^\s]*) :.*I(Realm|Embedded|Asymmetric)Object");
-
-        public static ComparisonTestInfo[] SuccessTestCases => GetTestInfos(_testClassesPath);
-        public static ComparisonTestInfo[] ErrorTestCases => GetTestInfos(_errorClassesPath);
-
-        [TestCaseSource(nameof(SuccessTestCases))]
-        public async Task ComparisonTest(ComparisonTestInfo testCase)
-        {
-            await RunComparisonTest(testCase.File, testCase.ClassNames);
-        }
-
-        [TestCaseSource(nameof(ErrorTestCases))]
-        public async Task ErrorComparisonTest(ComparisonTestInfo testCase)
-        {
-            await RunErrorTest(testCase.File, testCase.ClassNames);
-        }
-
-        [Test]
-        public async Task IgnoreObjectNullabilityTest()
-        {
-            var options = new Dictionary<string, string>
-            {
-                ["realm.ignore_objects_nullability"] = "true"
-            };
-
-            var className = "IgnoreObjectNullabilityClass";
-            var generated = GetGeneratedForClass(className);
-            var generatedFileName = GetGeneratedFileNameForClass(className);
-
-            var source = GetSource(className, ClassFolder.Error);
-
-            var test = new RealmGeneratorVerifier.Test();
-            test.TestState.Sources.Add(source);
-            test.TestState.GeneratedSources.Add((typeof(RealmGenerator), generatedFileName, generated));
-            test.TestState.AnalyzerConfigFiles.Add(("/.globalConfig", BuildGlobalOptions(options)));
-            AddExpectedModuleInitializer(test, (source, new[] { className }));
-
-            await test.RunAsync();
-        }
-
-        [Test]
-        public async Task OldCSharpVersionTest()
-        {
-            var className = "AllTypesClass";
-            var source = GetSource(className, ClassFolder.Test);
-            var error = new DiagnosticResult("RLM100", DiagnosticSeverity.Error)
-        .WithMessage("It is not possible to use the Realm source generator with C# versions older than 13.0 (persisted properties are partial properties).");
-
-            var test = new RealmGeneratorVerifier.Test();
-            test.LanguageVersion = Microsoft.CodeAnalysis.CSharp.LanguageVersion.CSharp12;
-            test.TestState.Sources.Add(source);
-            test.TestState.ExpectedDiagnostics.Add(error);
-
-            await test.RunAsync();
-        }
-
-        private static ComparisonTestInfo[] GetTestInfos(string folder)
-            => Directory.GetFiles(folder)
-                .Select(f =>
-                {
-                    var filename = Path.GetFileNameWithoutExtension(f);
-                    var content = File.ReadAllText(f);
-                    var classNames = _classNameRegex.Matches(content)
-                        .Select(m => m.Groups["ClassName"].Value)
-                        .Distinct()
-                        .ToArray();
-
-                    return new ComparisonTestInfo(filename, classNames);
-                })
-                .ToArray();
+        public override string ToString() => File;
     }
+
+    private static readonly Regex _classNameRegex = new(@"class (?<ClassName>[^\s]*) :.*I(Realm|Embedded|Asymmetric)Object");
+
+    public static ComparisonTestInfo[] SuccessTestCases => GetTestInfos(_testClassesPath);
+    public static ComparisonTestInfo[] ErrorTestCases => GetTestInfos(_errorClassesPath);
+
+    [TestCaseSource(nameof(SuccessTestCases))]
+    public async Task ComparisonTest(ComparisonTestInfo testCase)
+    {
+        await RunComparisonTest(testCase.File, testCase.ClassNames);
+    }
+
+    [TestCaseSource(nameof(ErrorTestCases))]
+    public async Task ErrorComparisonTest(ComparisonTestInfo testCase)
+    {
+        await RunErrorTest(testCase.File, testCase.ClassNames);
+    }
+
+    [Test]
+    public async Task IgnoreObjectNullabilityTest()
+    {
+        var options = new Dictionary<string, string>
+        {
+            ["realm.ignore_objects_nullability"] = "true"
+        };
+
+        var className = "IgnoreObjectNullabilityClass";
+        var generated = GetGeneratedForClass(className);
+        var generatedFileName = GetGeneratedFileNameForClass(className);
+
+        var source = GetSource(className, ClassFolder.Error);
+
+        var test = new RealmGeneratorVerifier.Test();
+        test.TestState.Sources.Add(source);
+        test.TestState.GeneratedSources.Add((typeof(RealmGenerator), generatedFileName, generated));
+        test.TestState.AnalyzerConfigFiles.Add(("/.globalConfig", BuildGlobalOptions(options)));
+        AddExpectedModuleInitializer(test, (source, new[] { className }));
+
+        await test.RunAsync();
+    }
+
+    [Test]
+    public async Task OldCSharpVersionTest()
+    {
+        var className = "AllTypesClass";
+        var source = GetSource(className, ClassFolder.Test);
+        var error = new DiagnosticResult("RLM100", DiagnosticSeverity.Error)
+    .WithMessage("It is not possible to use the Realm source generator with C# versions older than 13.0 (persisted properties are partial properties).");
+
+        var test = new RealmGeneratorVerifier.Test();
+        test.LanguageVersion = Microsoft.CodeAnalysis.CSharp.LanguageVersion.CSharp12;
+        test.TestState.Sources.Add(source);
+        test.TestState.ExpectedDiagnostics.Add(error);
+
+        await test.RunAsync();
+    }
+
+    private static ComparisonTestInfo[] GetTestInfos(string folder)
+        => Directory.GetFiles(folder)
+            .Select(f =>
+            {
+                var filename = Path.GetFileNameWithoutExtension(f);
+                var content = File.ReadAllText(f);
+                var classNames = _classNameRegex.Matches(content)
+                    .Select(m => m.Groups["ClassName"].Value)
+                    .Distinct()
+                    .ToArray();
+
+                return new ComparisonTestInfo(filename, classNames);
+            })
+            .ToArray();
 }

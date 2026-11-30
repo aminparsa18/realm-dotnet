@@ -23,1189 +23,1188 @@ using Realms.Exceptions;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public partial class AddOrUpdateTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public partial class AddOrUpdateTests : RealmInstanceTest
+    [Fact]
+    public void AddOrUpdate_WhenDoesntExist_ShouldAdd()
     {
-        [Fact]
-        public void AddOrUpdate_WhenDoesntExist_ShouldAdd()
+        var standalone = new PrimaryKeyObject
         {
-            var standalone = new PrimaryKeyObject
+            Id = 1,
+            StringValue = "bla"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(standalone, update: true);
+        });
+
+        Assert.That(standalone.IsManaged, Is.True);
+
+        var queried = _realm.Find<PrimaryKeyObject>(1);
+        Assert.That(queried, Is.EqualTo(standalone));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenExists_ShouldUpdate()
+    {
+        var first = new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "first"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "second"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        var queried = _realm.Find<PrimaryKeyObject>(1)!;
+        Assert.That(queried.StringValue, Is.EqualTo("second"));
+        Assert.That(first.StringValue, Is.EqualTo("second"));
+        Assert.That(second.StringValue, Is.EqualTo("second"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenNoPrimaryKey_ShouldAdd()
+    {
+        var noPK = new NonPrimaryKeyObject
+        {
+            StringValue = "123"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(noPK, update: true);
+        });
+
+        var noPK2 = new NonPrimaryKeyObject
+        {
+            StringValue = "123"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(noPK2, update: true);
+        });
+
+        Assert.That(noPK2, Is.Not.EqualTo(noPK));
+        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenParentAndChildDontExist_ShouldAddBoth()
+    {
+        var first = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
-                StringValue = "bla"
-            };
+                StringValue = "child"
+            }
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(standalone, update: true);
-            });
-
-            Assert.That(standalone.IsManaged, Is.True);
-
-            var queried = _realm.Find<PrimaryKeyObject>(1);
-            Assert.That(queried, Is.EqualTo(standalone));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenExists_ShouldUpdate()
+        _realm.Write(() =>
         {
-            var first = new PrimaryKeyObject
+            _realm.Add(first, update: true);
+        });
+
+        var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
+        Assert.That(queried.OtherObject, Is.Not.Null);
+        Assert.That(queried.StringValue, Is.EqualTo("parent"));
+        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenParentExistsChildDoesnt_ShouldAddChild()
+    {
+        var first = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
-                StringValue = "first"
-            };
+                StringValue = "child"
+            }
+        };
 
-            _realm.Write(() =>
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new PrimaryKeyObject
             {
-                _realm.Add(first, update: true);
-            });
+                Id = 2,
+                StringValue = "child2"
+            }
+        };
 
-            var second = new PrimaryKeyObject
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
+        Assert.That(queried.OtherObject, Is.Not.Null);
+        Assert.That(queried.StringValue, Is.EqualTo("parent"));
+        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
+
+        var child1 = _realm.Find<PrimaryKeyObject>(1)!;
+        Assert.That(child1.StringValue, Is.EqualTo("child"));
+
+        var child2 = _realm.Find<PrimaryKeyObject>(2)!;
+        Assert.That(child2.StringValue, Is.EqualTo("child2"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenParentAndChildExist_ShouldUpdateBoth()
+    {
+        var first = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
-                StringValue = "second"
-            };
+                StringValue = "child"
+            }
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            var queried = _realm.Find<PrimaryKeyObject>(1)!;
-            Assert.That(queried.StringValue, Is.EqualTo("second"));
-            Assert.That(first.StringValue, Is.EqualTo("second"));
-            Assert.That(second.StringValue, Is.EqualTo("second"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenNoPrimaryKey_ShouldAdd()
+        _realm.Write(() =>
         {
-            var noPK = new NonPrimaryKeyObject
-            {
-                StringValue = "123"
-            };
+            _realm.Add(first, update: true);
+        });
 
-            _realm.Write(() =>
-            {
-                _realm.Add(noPK, update: true);
-            });
-
-            var noPK2 = new NonPrimaryKeyObject
-            {
-                StringValue = "123"
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(noPK2, update: true);
-            });
-
-            Assert.That(noPK2, Is.Not.EqualTo(noPK));
-            Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenParentAndChildDontExist_ShouldAddBoth()
+        var second = new PrimaryKeyWithPKRelation
         {
-            var first = new PrimaryKeyWithPKRelation
+            Id = 1,
+            StringValue = "parent2",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
-                StringValue = "parent",
-                OtherObject = new PrimaryKeyObject
+                StringValue = "child2"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
+        Assert.That(queried.OtherObject, Is.Not.Null);
+        Assert.That(queried.StringValue, Is.EqualTo("parent2"));
+        Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
+
+        var child1 = _realm.Find<PrimaryKeyObject>(1)!;
+        Assert.That(child1.StringValue, Is.EqualTo("child2"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenChildHasNoPK_ShouldAddChild()
+    {
+        var first = new PrimaryKeyWithNonPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new NonPrimaryKeyObject
+            {
+                StringValue = "child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new PrimaryKeyWithNonPKRelation
+        {
+            Id = 2,
+            StringValue = "parent2",
+            OtherObject = new NonPrimaryKeyObject
+            {
+                StringValue = "child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(second.OtherObject, Is.Not.EqualTo(first.OtherObject));
+        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenChildHasPK_ShouldUpdateChild()
+    {
+        var first = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "parent",
+            OtherObject = new PrimaryKeyObject
+            {
+                Id = 1,
+                StringValue = "child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new PrimaryKeyWithPKRelation
+        {
+            Id = 2,
+            StringValue = "parent2",
+            OtherObject = new PrimaryKeyObject
+            {
+                Id = 1,
+                StringValue = "child2"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(second.OtherObject, Is.EqualTo(first.OtherObject));
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child2"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItems()
+    {
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 1,
+            StringValue = "first"
+        };
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "child"
+        });
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new PrimaryKeyWithPKList
+        {
+            Id = 2,
+            StringValue = "second"
+        };
+
+        second.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "secondChild"
+        });
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(first.ListValue, Is.EqualTo(second.ListValue));
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("secondChild"));
+    }
+
+    // confirm when we do this in a single Write that child objects correctly owned
+    [Fact]
+    public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItemsSingleWrite()
+    {
+        PrimaryKeyWithPKList? first = null;
+        _realm.Write(() =>
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                first = new PrimaryKeyWithPKList
+                {
+                    Id = 1,
+                    StringValue = "first"
+                };
+
+                first.ListValue.Add(new PrimaryKeyObject
                 {
                     Id = 1,
                     StringValue = "child"
-                }
-            };
+                });
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-            Assert.That(queried.OtherObject, Is.Not.Null);
-            Assert.That(queried.StringValue, Is.EqualTo("parent"));
-            Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenParentExistsChildDoesnt_ShouldAddChild()
-        {
-            var first = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "parent",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child"
-                }
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var second = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "parent",
-                OtherObject = new PrimaryKeyObject
+                first.ListValue.Add(new PrimaryKeyObject
                 {
                     Id = 2,
-                    StringValue = "child2"
-                }
-            };
+                    StringValue = "secondChild"
+                });
 
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-            Assert.That(queried.OtherObject, Is.Not.Null);
-            Assert.That(queried.StringValue, Is.EqualTo("parent"));
-            Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
-
-            var child1 = _realm.Find<PrimaryKeyObject>(1)!;
-            Assert.That(child1.StringValue, Is.EqualTo("child"));
-
-            var child2 = _realm.Find<PrimaryKeyObject>(2)!;
-            Assert.That(child2.StringValue, Is.EqualTo("child2"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenParentAndChildExist_ShouldUpdateBoth()
-        {
-            var first = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "parent",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child"
-                }
-            };
-
-            _realm.Write(() =>
-            {
                 _realm.Add(first, update: true);
-            });
+            }
+        });
 
-            var second = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "parent2",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child2"
-                }
-            };
+        Assert.That(first!.ListValue.Count, Is.EqualTo(2));  // did the Add keep adding dups?
+        Assert.That(_realm.Find<PrimaryKeyWithPKList>(1)!.ListValue.Count, Is.EqualTo(2));
+        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child"));
+        Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("secondChild"));
+    }
 
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            var queried = _realm.Find<PrimaryKeyWithPKRelation>(1)!;
-            Assert.That(queried.OtherObject, Is.Not.Null);
-            Assert.That(queried.StringValue, Is.EqualTo("parent2"));
-            Assert.That(queried.OtherObject!.StringValue, Is.EqualTo("child2"));
-
-            var child1 = _realm.Find<PrimaryKeyObject>(1)!;
-            Assert.That(child1.StringValue, Is.EqualTo("child2"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenChildHasNoPK_ShouldAddChild()
+    [Fact]
+    public void AddOrUpdate_WhenListHasNoPK_ShouldAddListItems()
+    {
+        var first = new PrimaryKeyWithNoPKList
         {
-            var first = new PrimaryKeyWithNonPKRelation
-            {
-                Id = 1,
-                StringValue = "parent",
-                OtherObject = new NonPrimaryKeyObject
-                {
-                    StringValue = "child"
-                }
-            };
+            Id = 1,
+            StringValue = "first"
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var second = new PrimaryKeyWithNonPKRelation
-            {
-                Id = 2,
-                StringValue = "parent2",
-                OtherObject = new NonPrimaryKeyObject
-                {
-                    StringValue = "child"
-                }
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(second.OtherObject, Is.Not.EqualTo(first.OtherObject));
-            Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenChildHasPK_ShouldUpdateChild()
+        first.ListValue.Add(new NonPrimaryKeyObject
         {
-            var first = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "parent",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child"
-                }
-            };
+            StringValue = "child"
+        });
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var second = new PrimaryKeyWithPKRelation
-            {
-                Id = 2,
-                StringValue = "parent2",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child2"
-                }
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(second.OtherObject, Is.EqualTo(first.OtherObject));
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-            Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child2"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItems()
+        _realm.Write(() =>
         {
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 1,
-                StringValue = "first"
-            };
+            _realm.Add(first, update: true);
+        });
 
-            first.ListValue.Add(new PrimaryKeyObject
+        var second = new PrimaryKeyWithNoPKList
+        {
+            Id = 2,
+            StringValue = "second"
+        };
+
+        second.ListValue.Add(new NonPrimaryKeyObject
+        {
+            StringValue = "secondChild"
+        });
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(first.ListValue, Is.Not.EqualTo(second.ListValue));
+        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenListHasPK_ShouldAddNewAndUpdateOldItems()
+    {
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 1,
+            StringValue = "first"
+        };
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "child"
+        });
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var updatedFirst = new PrimaryKeyWithPKList
+        {
+            Id = 1,
+            StringValue = "updated first"
+        };
+
+        updatedFirst.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "updated child"
+        });
+
+        updatedFirst.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 2,
+            StringValue = "new child"
+        });
+
+        _realm.Write(() =>
+        {
+            _realm.Add(updatedFirst, update: true);
+        });
+
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(2));
+        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
+        Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("new child"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenParentHasNoPKChildHasPK_ShouldAddParentUpdateChild()
+    {
+        var first = new NonPrimaryKeyWithPKRelation
+        {
+            StringValue = "first parent",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
                 StringValue = "child"
-            });
+            }
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var second = new PrimaryKeyWithPKList
-            {
-                Id = 2,
-                StringValue = "second"
-            };
-
-            second.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1,
-                StringValue = "secondChild"
-            });
-
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(first.ListValue, Is.EqualTo(second.ListValue));
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-            Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("secondChild"));
-        }
-
-        // confirm when we do this in a single Write that child objects correctly owned
-        [Fact]
-        public void AddOrUpdate_WhenListHasPK_ShouldUpdateListItemsSingleWrite()
+        _realm.Write(() =>
         {
-            PrimaryKeyWithPKList? first = null;
-            _realm.Write(() =>
-            {
-                for (var i = 0; i < 10; i++)
-                {
-                    first = new PrimaryKeyWithPKList
-                    {
-                        Id = 1,
-                        StringValue = "first"
-                    };
+            _realm.Add(first, update: true);
+        });
 
-                    first.ListValue.Add(new PrimaryKeyObject
-                    {
-                        Id = 1,
-                        StringValue = "child"
-                    });
-
-                    first.ListValue.Add(new PrimaryKeyObject
-                    {
-                        Id = 2,
-                        StringValue = "secondChild"
-                    });
-
-                    _realm.Add(first, update: true);
-                }
-            });
-
-            Assert.That(first!.ListValue.Count, Is.EqualTo(2));  // did the Add keep adding dups?
-            Assert.That(_realm.Find<PrimaryKeyWithPKList>(1)!.ListValue.Count, Is.EqualTo(2));
-            Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("child"));
-            Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("secondChild"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListHasNoPK_ShouldAddListItems()
+        var second = new NonPrimaryKeyWithPKRelation
         {
-            var first = new PrimaryKeyWithNoPKList
-            {
-                Id = 1,
-                StringValue = "first"
-            };
-
-            first.ListValue.Add(new NonPrimaryKeyObject
-            {
-                StringValue = "child"
-            });
-
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var second = new PrimaryKeyWithNoPKList
-            {
-                Id = 2,
-                StringValue = "second"
-            };
-
-            second.ListValue.Add(new NonPrimaryKeyObject
-            {
-                StringValue = "secondChild"
-            });
-
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(first.ListValue, Is.Not.EqualTo(second.ListValue));
-            Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListHasPK_ShouldAddNewAndUpdateOldItems()
-        {
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 1,
-                StringValue = "first"
-            };
-
-            first.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1,
-                StringValue = "child"
-            });
-
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
-
-            var updatedFirst = new PrimaryKeyWithPKList
-            {
-                Id = 1,
-                StringValue = "updated first"
-            };
-
-            updatedFirst.ListValue.Add(new PrimaryKeyObject
+            StringValue = "second parent",
+            OtherObject = new PrimaryKeyObject
             {
                 Id = 1,
                 StringValue = "updated child"
-            });
+            }
+        };
 
-            updatedFirst.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 2,
-                StringValue = "new child"
-            });
-
-            _realm.Write(() =>
-            {
-                _realm.Add(updatedFirst, update: true);
-            });
-
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(2));
-            Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
-            Assert.That(_realm.Find<PrimaryKeyObject>(2)!.StringValue, Is.EqualTo("new child"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenParentHasNoPKChildHasPK_ShouldAddParentUpdateChild()
+        _realm.Write(() =>
         {
-            var first = new NonPrimaryKeyWithPKRelation
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+        Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenParentHasNoPKChildHasNoPK_ShouldAddBoth()
+    {
+        var first = new NonPrimaryKeyWithNonPKRelation
+        {
+            StringValue = "first parent",
+            OtherObject = new NonPrimaryKeyObject
             {
-                StringValue = "first parent",
+                StringValue = "child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var second = new NonPrimaryKeyWithNonPKRelation
+        {
+            StringValue = "second parent",
+            OtherObject = new NonPrimaryKeyObject
+            {
+                StringValue = "second child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(second, update: true);
+        });
+
+        Assert.That(_realm.All<NonPrimaryKeyWithNonPKRelation>().Count(), Is.EqualTo(2));
+        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenRelationIsNull_ShouldClearLink()
+    {
+        var first = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "has child",
+            OtherObject = new PrimaryKeyObject
+            {
+                Id = 1,
+                StringValue = "child"
+            }
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        var updatedFirst = new PrimaryKeyWithPKRelation
+        {
+            Id = 1,
+            StringValue = "no child"
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(updatedFirst, update: true);
+        });
+
+        Assert.That(first.OtherObject, Is.Null);
+        Assert.That(updatedFirst.OtherObject, Is.Null);
+        Assert.That(_realm.Find<PrimaryKeyWithPKRelation>(1)!.OtherObject, Is.Null);
+    }
+
+    [Fact]
+    public void CyclicRelations_ShouldWork()
+    {
+        var parent = new Parent
+        {
+            Id = 1,
+            Name = "Peter",
+        };
+
+        parent.Child = new Child
+        {
+            Id = 1,
+            Name = "Kate",
+            Parent = parent,
+        };
+
+        _realm.Write(() =>
+        {
+            _realm.Add(parent, update: true);
+        });
+
+        var persistedParent = _realm.Find<Parent>(1)!;
+        var persistedChild = _realm.Find<Child>(1)!;
+
+        Assert.That(persistedParent.Name, Is.EqualTo("Peter"));
+        Assert.That(persistedChild.Name, Is.EqualTo("Kate"));
+        Assert.That(persistedParent.Child, Is.Not.Null);
+        Assert.That(persistedChild.Parent, Is.Not.Null);
+        Assert.That(persistedChild.Parent!.Name, Is.EqualTo("Peter"));
+        Assert.That(persistedParent.Child!.Name, Is.EqualTo("Kate"));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenChildHasNoPKAndGrandchildHasPK_ShouldAddChildUpdateGrandchild()
+    {
+        var parent = new PrimaryKeyWithNonPKChildWithPKGrandChild
+        {
+            Id = 1,
+            StringValue = "parent",
+            NonPKChild = new NonPrimaryKeyWithPKRelation
+            {
+                StringValue = "child",
                 OtherObject = new PrimaryKeyObject
                 {
                     Id = 1,
-                    StringValue = "child"
+                    StringValue = "grandchild"
                 }
-            };
+            }
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
+        _realm.Write(() =>
+        {
+            _realm.Add(parent, update: true);
+        });
 
-            var second = new NonPrimaryKeyWithPKRelation
+        var updatedParent = new PrimaryKeyWithNonPKChildWithPKGrandChild
+        {
+            Id = 1,
+            StringValue = "updated parent",
+            NonPKChild = new NonPrimaryKeyWithPKRelation
             {
-                StringValue = "second parent",
+                StringValue = "new child",
                 OtherObject = new PrimaryKeyObject
                 {
                     Id = 1,
-                    StringValue = "updated child"
+                    StringValue = "updated grandchild"
                 }
-            };
+            }
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-            Assert.That(_realm.Find<PrimaryKeyObject>(1)!.StringValue, Is.EqualTo("updated child"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenParentHasNoPKChildHasNoPK_ShouldAddBoth()
+        _realm.Write(() =>
         {
-            var first = new NonPrimaryKeyWithNonPKRelation
-            {
-                StringValue = "first parent",
-                OtherObject = new NonPrimaryKeyObject
-                {
-                    StringValue = "child"
-                }
-            };
+            _realm.Add(updatedParent, update: true);
+        });
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
+        var persistedParent = _realm.Find<PrimaryKeyWithNonPKChildWithPKGrandChild>(1)!;
+        Assert.That(persistedParent.StringValue, Is.EqualTo("updated parent"));
+        Assert.That(persistedParent.NonPKChild, Is.Not.Null);
+        Assert.That(persistedParent.NonPKChild!.StringValue, Is.EqualTo("new child"));
+        Assert.That(persistedParent.NonPKChild!.OtherObject, Is.Not.Null);
+        Assert.That(persistedParent.NonPKChild!.OtherObject!.StringValue, Is.EqualTo("updated grandchild"));
 
-            var second = new NonPrimaryKeyWithNonPKRelation
-            {
-                StringValue = "second parent",
-                OtherObject = new NonPrimaryKeyObject
-                {
-                    StringValue = "second child"
-                }
-            };
+        Assert.That(_realm.All<PrimaryKeyWithNonPKChildWithPKGrandChild>().Count(), Is.EqualTo(1));
+        Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+    }
 
-            _realm.Write(() =>
-            {
-                _realm.Add(second, update: true);
-            });
-
-            Assert.That(_realm.All<NonPrimaryKeyWithNonPKRelation>().Count(), Is.EqualTo(2));
-            Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenRelationIsNull_ShouldClearLink()
+    [Fact]
+    public void AddOrUpdate_WhenPKIsIntAndNull_ShouldUpdate()
+    {
+        var first = new NullablePrimaryKeyObject
         {
-            var first = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "has child",
-                OtherObject = new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "child"
-                }
-            };
+            StringValue = "first"
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
+        _realm.Write(() => _realm.Add(first, update: true));
 
-            var updatedFirst = new PrimaryKeyWithPKRelation
-            {
-                Id = 1,
-                StringValue = "no child"
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(updatedFirst, update: true);
-            });
-
-            Assert.That(first.OtherObject, Is.Null);
-            Assert.That(updatedFirst.OtherObject, Is.Null);
-            Assert.That(_realm.Find<PrimaryKeyWithPKRelation>(1)!.OtherObject, Is.Null);
-        }
-
-        [Fact]
-        public void CyclicRelations_ShouldWork()
+        var second = new NullablePrimaryKeyObject
         {
-            var parent = new Parent
-            {
-                Id = 1,
-                Name = "Peter",
-            };
+            StringValue = "second"
+        };
 
-            parent.Child = new Child
-            {
-                Id = 1,
-                Name = "Kate",
-                Parent = parent,
-            };
+        _realm.Write(() => _realm.Add(second, update: true));
 
-            _realm.Write(() =>
-            {
-                _realm.Add(parent, update: true);
-            });
+        Assert.That(first.StringValue, Is.EqualTo("second"));
+        Assert.That(second.StringValue, Is.EqualTo("second"));
+        Assert.That(_realm.All<NullablePrimaryKeyObject>().Count(), Is.EqualTo(1));
+    }
 
-            var persistedParent = _realm.Find<Parent>(1)!;
-            var persistedChild = _realm.Find<Child>(1)!;
-
-            Assert.That(persistedParent.Name, Is.EqualTo("Peter"));
-            Assert.That(persistedChild.Name, Is.EqualTo("Kate"));
-            Assert.That(persistedParent.Child, Is.Not.Null);
-            Assert.That(persistedChild.Parent, Is.Not.Null);
-            Assert.That(persistedChild.Parent!.Name, Is.EqualTo("Peter"));
-            Assert.That(persistedParent.Child!.Name, Is.EqualTo("Kate"));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenChildHasNoPKAndGrandchildHasPK_ShouldAddChildUpdateGrandchild()
+    [Fact]
+    public void AddOrUpdate_WhenPKIsStringAndNull_ShouldUpdate()
+    {
+        var first = new PrimaryKeyStringObject
         {
-            var parent = new PrimaryKeyWithNonPKChildWithPKGrandChild
-            {
-                Id = 1,
-                StringValue = "parent",
-                NonPKChild = new NonPrimaryKeyWithPKRelation
-                {
-                    StringValue = "child",
-                    OtherObject = new PrimaryKeyObject
-                    {
-                        Id = 1,
-                        StringValue = "grandchild"
-                    }
-                }
-            };
+            Value = "first"
+        };
 
-            _realm.Write(() =>
-            {
-                _realm.Add(parent, update: true);
-            });
+        _realm.Write(() => _realm.Add(first, update: true));
 
-            var updatedParent = new PrimaryKeyWithNonPKChildWithPKGrandChild
-            {
-                Id = 1,
-                StringValue = "updated parent",
-                NonPKChild = new NonPrimaryKeyWithPKRelation
-                {
-                    StringValue = "new child",
-                    OtherObject = new PrimaryKeyObject
-                    {
-                        Id = 1,
-                        StringValue = "updated grandchild"
-                    }
-                }
-            };
-
-            _realm.Write(() =>
-            {
-                _realm.Add(updatedParent, update: true);
-            });
-
-            var persistedParent = _realm.Find<PrimaryKeyWithNonPKChildWithPKGrandChild>(1)!;
-            Assert.That(persistedParent.StringValue, Is.EqualTo("updated parent"));
-            Assert.That(persistedParent.NonPKChild, Is.Not.Null);
-            Assert.That(persistedParent.NonPKChild!.StringValue, Is.EqualTo("new child"));
-            Assert.That(persistedParent.NonPKChild!.OtherObject, Is.Not.Null);
-            Assert.That(persistedParent.NonPKChild!.OtherObject!.StringValue, Is.EqualTo("updated grandchild"));
-
-            Assert.That(_realm.All<PrimaryKeyWithNonPKChildWithPKGrandChild>().Count(), Is.EqualTo(1));
-            Assert.That(_realm.All<NonPrimaryKeyWithPKRelation>().Count(), Is.EqualTo(2));
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenPKIsIntAndNull_ShouldUpdate()
+        var second = new PrimaryKeyStringObject
         {
-            var first = new NullablePrimaryKeyObject
-            {
-                StringValue = "first"
-            };
+            Value = "second"
+        };
 
-            _realm.Write(() => _realm.Add(first, update: true));
+        _realm.Write(() => _realm.Add(second, update: true));
 
-            var second = new NullablePrimaryKeyObject
-            {
-                StringValue = "second"
-            };
+        Assert.That(first.Value, Is.EqualTo("second"));
+        Assert.That(second.Value, Is.EqualTo("second"));
+        Assert.That(_realm.All<PrimaryKeyStringObject>().Count(), Is.EqualTo(1));
+    }
 
-            _realm.Write(() => _realm.Add(second, update: true));
-
-            Assert.That(first.StringValue, Is.EqualTo("second"));
-            Assert.That(second.StringValue, Is.EqualTo("second"));
-            Assert.That(_realm.All<NullablePrimaryKeyObject>().Count(), Is.EqualTo(1));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenPKIsStringAndNull_ShouldUpdate()
+    [Fact]
+    public void Add_ShouldReturnPassedInObject()
+    {
+        var first = new Person
         {
-            var first = new PrimaryKeyStringObject
-            {
-                Value = "first"
-            };
+            FirstName = "Peter"
+        };
 
-            _realm.Write(() => _realm.Add(first, update: true));
-
-            var second = new PrimaryKeyStringObject
-            {
-                Value = "second"
-            };
-
-            _realm.Write(() => _realm.Add(second, update: true));
-
-            Assert.That(first.Value, Is.EqualTo("second"));
-            Assert.That(second.Value, Is.EqualTo("second"));
-            Assert.That(_realm.All<PrimaryKeyStringObject>().Count(), Is.EqualTo(1));
-        }
-
-        [Fact]
-        public void Add_ShouldReturnPassedInObject()
+        var added = _realm.Write(() =>
         {
-            var first = new Person
+            return _realm.Add(first, update: false);
+        });
+
+        Assert.That(added, Is.SameAs(first));
+    }
+
+    [Fact]
+    public void AddOrUpdate_ShouldReturnPassedInObject()
+    {
+        var first = new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "1"
+        };
+
+        var firstAdded = _realm.Write(() =>
+        {
+            return _realm.Add(first, update: true);
+        });
+
+        Assert.That(firstAdded, Is.SameAs(first));
+
+        var second = new PrimaryKeyObject
+        {
+            Id = 1,
+            StringValue = "2"
+        };
+
+        var secondAdded = _realm.Write(() =>
+        {
+            return _realm.Add(second, update: true);
+        });
+
+        Assert.That(secondAdded, Is.SameAs(second));
+        Assert.That(first.StringValue, Is.EqualTo("2"));
+        Assert.That(firstAdded.StringValue, Is.EqualTo("2"));
+        Assert.That(second.StringValue, Is.EqualTo("2"));
+        Assert.That(secondAdded.StringValue, Is.EqualTo("2"));
+    }
+
+    [Fact]
+    public void Add_ShouldReturnManaged()
+    {
+        var person = _realm.Write(() =>
+        {
+            return _realm.Add(new Person
             {
                 FirstName = "Peter"
-            };
-
-            var added = _realm.Write(() =>
-            {
-                return _realm.Add(first, update: false);
             });
+        });
 
-            Assert.That(added, Is.SameAs(first));
-        }
+        Assert.That(person.IsManaged);
+        Assert.That(person.FirstName, Is.EqualTo("Peter"));
+    }
 
-        [Fact]
-        public void AddOrUpdate_ShouldReturnPassedInObject()
+    [Fact]
+    public void AddOrUpdate_ShouldReturnManaged()
+    {
+        var item = _realm.Write(() =>
         {
-            var first = new PrimaryKeyObject
+            return _realm.Add(new PrimaryKeyObject
             {
                 Id = 1,
                 StringValue = "1"
-            };
+            }, update: true);
+        });
 
-            var firstAdded = _realm.Write(() =>
+        Assert.That(item.IsManaged);
+        Assert.That(item.StringValue == "1");
+    }
+
+    [Theory]
+    [InlineData(typeof(PrimaryKeyCharObject))]
+    [InlineData(typeof(PrimaryKeyByteObject))]
+    [InlineData(typeof(PrimaryKeyInt16Object))]
+    [InlineData(typeof(PrimaryKeyInt32Object))]
+    [InlineData(typeof(PrimaryKeyInt64Object))]
+    [InlineData(typeof(PrimaryKeyNullableCharObject))]
+    [InlineData(typeof(PrimaryKeyNullableByteObject))]
+    [InlineData(typeof(PrimaryKeyNullableInt16Object))]
+    [InlineData(typeof(PrimaryKeyNullableInt32Object))]
+    [InlineData(typeof(PrimaryKeyNullableInt64Object))]
+    [InlineData(typeof(PrimaryKeyStringObject))]
+    public void Add_WhenPKIsDefaultAndDuplicate_ShouldThrow(Type type)
+    {
+        Assert.That(() =>
+        {
+            _realm.Write(() =>
             {
-                return _realm.Add(first, update: true);
+                _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
+                _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
             });
+        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+    }
 
-            Assert.That(firstAdded, Is.SameAs(first));
+    [Fact]
+    public void Add_WhenPKIsNotDefaultButDuplicate_ShouldThrow()
+    {
+        Assert.That(() =>
+        {
+            _realm.Write(() =>
+            {
+                _realm.Add(new PrimaryKeyStringObject { Id = "1" });
+                _realm.Add(new PrimaryKeyStringObject { Id = "1" });
+            });
+        }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
+    }
 
-            var second = new PrimaryKeyObject
+    [Fact]
+    public void Add_WhenRequiredPropertyIsNotSet_ShouldThrow()
+    {
+        Assert.That(() =>
+        {
+            _realm.Write(() =>
+            {
+                _realm.Add(new RequiredStringObject());
+            });
+        }, Throws.TypeOf<ArgumentException>());
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenObjectHasNonEmptyList_ShouldNotThrow()
+    {
+        /* This test verifies that updating an object that has PK and non-empty list will not throw an exception.
+         * The reason it *could* throw is a limitation on core in table.cpp: Table::check_lists_are_empty.
+         * The comment states:
+         *     FIXME: Due to a limitation in Sync, it is not legal to change the primary
+         *     key of a row that contains lists (including linklists) after those lists
+         *     have been populated. This limitation may be lifted in the future, but for
+         *     now it is necessary to ensure that all lists are empty before setting a
+         *     primary key (by way of set_int_unique() or set_string_unique() or set_null_unique()).
+         *
+         * So if we set the Primary Key unnecessarily in the .NET binding, we could trigger that case. */
+
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 42,
+            StringValue = "value1"
+        };
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1
+        });
+
+        _realm.Write(() => _realm.Add(first));
+
+        var second = new PrimaryKeyWithPKList
+        {
+            Id = 42,
+            StringValue = "value2"
+        };
+
+        second.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1
+        });
+
+        Assert.That(() =>
+        {
+            _realm.Write(() => _realm.Add(second, update: true));
+        }, Throws.Nothing);
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenListIsNull_ShouldNotThrow()
+    {
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 42
+        };
+
+        Assert.That(() =>
+        {
+            _realm.Write(() => _realm.Add(first, update: true));
+        }, Throws.Nothing);
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenNewListIsNull_ShouldNotThrow()
+    {
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 1
+        };
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1
+        });
+
+        _realm.Write(() => _realm.Add(first));
+
+        var second = new PrimaryKeyWithPKList
+        {
+            Id = 1
+        };
+
+        // second.listValue is null, because the getter is never invoked.
+        _realm.Write(() => _realm.Add(second, update: true));
+
+        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+
+        // Verify that the original list was cleared
+        Assert.That(first.ListValue.Count, Is.EqualTo(0));
+
+        // Verify that clearing the list hasn't deleted the item from the Realm.
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenListObjectsHavePK_ShouldOverwriteList()
+    {
+        // Original object - has 2 elements in the list
+        var first = new PrimaryKeyWithPKList
+        {
+            Id = 1
+        };
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 1
+        });
+
+        first.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 2
+        });
+
+        _realm.Write(() => _realm.Add(first));
+
+        // Object to update with - has 1 element in the list
+        var second = new PrimaryKeyWithPKList
+        {
+            Id = 1
+        };
+
+        second.ListValue.Add(new PrimaryKeyObject
+        {
+            Id = 3
+        });
+
+        _realm.Write(() => _realm.Add(second, update: true));
+
+        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+
+        // Verify that the original list was replaced with the new one.
+        Assert.That(first.ListValue.Count, Is.EqualTo(1));
+
+        // Verify that the list's sole element has the correct Id.
+        Assert.That(first.ListValue[0].Id, Is.EqualTo(3));
+
+        // Verify that overwriting the list hasn't deleted any elements from the Realm.
+        Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(3));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenListObjectsDontHavePK_ShouldOverwriteList()
+    {
+        var first = new PrimaryKeyWithNoPKList
+        {
+            Id = 1
+        };
+
+        first.ListValue.Add(new NonPrimaryKeyObject
+        {
+            StringValue = "1"
+        });
+
+        _realm.Write(() => _realm.Add(first));
+
+        var second = new PrimaryKeyWithNoPKList
+        {
+            Id = 1
+        };
+
+        second.ListValue.Add(new NonPrimaryKeyObject
+        {
+            StringValue = "2"
+        });
+
+        _realm.Write(() => _realm.Add(second, update: true));
+
+        Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+
+        // Verify that the original list was replaced with the new one and not merged with it.
+        Assert.That(first.ListValue.Count, Is.EqualTo(1));
+
+        // Verify that the list's sole element has the correct String value.
+        Assert.That(first.ListValue[0].StringValue, Is.EqualTo("2"));
+
+        // Verify that overwriting the list hasn't deleted any elements from the Realm.
+        Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void AddOrUpdate_WhenObjectIsRemapped_ShouldWork()
+    {
+        var first = new RemappedTypeObject
+        {
+            Id = 1
+        };
+
+        var second = new RemappedTypeObject
+        {
+            Id = 2,
+        };
+
+        first.MappedLink = second;
+        first.MappedList.Add(second);
+
+        _realm.Write(() =>
+        {
+            _realm.Add(first, update: true);
+        });
+
+        Assert.That(first.IsManaged);
+        Assert.That(second.IsManaged);
+        Assert.That(first.MappedLink, Is.EqualTo(second));
+        Assert.That(first.MappedList, Does.Contain(second));
+        Assert.That(second.MappedBacklink, Does.Contain(first));
+
+        _realm.Write(() =>
+        {
+            _realm.Add(new RemappedTypeObject
             {
                 Id = 1,
-                StringValue = "2"
-            };
-
-            var secondAdded = _realm.Write(() =>
-            {
-                return _realm.Add(second, update: true);
-            });
-
-            Assert.That(secondAdded, Is.SameAs(second));
-            Assert.That(first.StringValue, Is.EqualTo("2"));
-            Assert.That(firstAdded.StringValue, Is.EqualTo("2"));
-            Assert.That(second.StringValue, Is.EqualTo("2"));
-            Assert.That(secondAdded.StringValue, Is.EqualTo("2"));
-        }
-
-        [Fact]
-        public void Add_ShouldReturnManaged()
-        {
-            var person = _realm.Write(() =>
-            {
-                return _realm.Add(new Person
+                MappedLink = new RemappedTypeObject
                 {
-                    FirstName = "Peter"
-                });
-            });
+                    Id = 2,
+                    StringValue = "Updated"
+                }
+            }, update: true);
+        });
 
-            Assert.That(person.IsManaged);
-            Assert.That(person.FirstName, Is.EqualTo("Peter"));
-        }
+        Assert.That(first.MappedLink.StringValue, Is.EqualTo("Updated"));
+    }
 
-        [Fact]
-        public void AddOrUpdate_ShouldReturnManaged()
+    [Fact]
+    public void Add_WhenSameRefWasDeleted_ShouldThrow()
+    {
+        var first = new PrimaryKeyObject
         {
-            var item = _realm.Write(() =>
-            {
-                return _realm.Add(new PrimaryKeyObject
-                {
-                    Id = 1,
-                    StringValue = "1"
-                }, update: true);
-            });
+            Id = 1
+        };
 
-            Assert.That(item.IsManaged);
-            Assert.That(item.StringValue == "1");
-        }
-
-        [Theory]
-        [InlineData(typeof(PrimaryKeyCharObject))]
-        [InlineData(typeof(PrimaryKeyByteObject))]
-        [InlineData(typeof(PrimaryKeyInt16Object))]
-        [InlineData(typeof(PrimaryKeyInt32Object))]
-        [InlineData(typeof(PrimaryKeyInt64Object))]
-        [InlineData(typeof(PrimaryKeyNullableCharObject))]
-        [InlineData(typeof(PrimaryKeyNullableByteObject))]
-        [InlineData(typeof(PrimaryKeyNullableInt16Object))]
-        [InlineData(typeof(PrimaryKeyNullableInt32Object))]
-        [InlineData(typeof(PrimaryKeyNullableInt64Object))]
-        [InlineData(typeof(PrimaryKeyStringObject))]
-        public void Add_WhenPKIsDefaultAndDuplicate_ShouldThrow(Type type)
+        Assert.That(() =>
         {
-            Assert.That(() =>
-            {
-                _realm.Write(() =>
-                {
-                    _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
-                    _realm.Add((IRealmObject)Activator.CreateInstance(type)!);
-                });
-            }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
-        }
-
-        [Fact]
-        public void Add_WhenPKIsNotDefaultButDuplicate_ShouldThrow()
-        {
-            Assert.That(() =>
-            {
-                _realm.Write(() =>
-                {
-                    _realm.Add(new PrimaryKeyStringObject { Id = "1" });
-                    _realm.Add(new PrimaryKeyStringObject { Id = "1" });
-                });
-            }, Throws.TypeOf<RealmDuplicatePrimaryKeyValueException>());
-        }
-
-        [Fact]
-        public void Add_WhenRequiredPropertyIsNotSet_ShouldThrow()
-        {
-            Assert.That(() =>
-            {
-                _realm.Write(() =>
-                {
-                    _realm.Add(new RequiredStringObject());
-                });
-            }, Throws.TypeOf<ArgumentException>());
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenObjectHasNonEmptyList_ShouldNotThrow()
-        {
-            /* This test verifies that updating an object that has PK and non-empty list will not throw an exception.
-             * The reason it *could* throw is a limitation on core in table.cpp: Table::check_lists_are_empty.
-             * The comment states:
-             *     FIXME: Due to a limitation in Sync, it is not legal to change the primary
-             *     key of a row that contains lists (including linklists) after those lists
-             *     have been populated. This limitation may be lifted in the future, but for
-             *     now it is necessary to ensure that all lists are empty before setting a
-             *     primary key (by way of set_int_unique() or set_string_unique() or set_null_unique()).
-             *
-             * So if we set the Primary Key unnecessarily in the .NET binding, we could trigger that case. */
-
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 42,
-                StringValue = "value1"
-            };
-
-            first.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1
-            });
-
             _realm.Write(() => _realm.Add(first));
-
-            var second = new PrimaryKeyWithPKList
-            {
-                Id = 42,
-                StringValue = "value2"
-            };
-
-            second.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1
-            });
-
-            Assert.That(() =>
-            {
-                _realm.Write(() => _realm.Add(second, update: true));
-            }, Throws.Nothing);
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListIsNull_ShouldNotThrow()
-        {
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 42
-            };
-
-            Assert.That(() =>
-            {
-                _realm.Write(() => _realm.Add(first, update: true));
-            }, Throws.Nothing);
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenNewListIsNull_ShouldNotThrow()
-        {
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 1
-            };
-
-            first.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1
-            });
-
+            _realm.Write(() => _realm.Remove(first));
             _realm.Write(() => _realm.Add(first));
+        }, Throws.TypeOf<ArgumentException>());
+    }
 
-            var second = new PrimaryKeyWithPKList
-            {
-                Id = 1
-            };
-
-            // second.listValue is null, because the getter is never invoked.
-            _realm.Write(() => _realm.Add(second, update: true));
-
-            Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
-
-            // Verify that the original list was cleared
-            Assert.That(first.ListValue.Count, Is.EqualTo(0));
-
-            // Verify that clearing the list hasn't deleted the item from the Realm.
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(1));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListObjectsHavePK_ShouldOverwriteList()
+    [Fact]
+    public void AddToList_WhenSameRefWasDeleted_ShouldThrow()
+    {
+        var first = new PrimaryKeyObject
         {
-            // Original object - has 2 elements in the list
-            var first = new PrimaryKeyWithPKList
-            {
-                Id = 1
-            };
+            Id = 1
+        };
 
-            first.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 1
-            });
-
-            first.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 2
-            });
-
+        Assert.That(() =>
+        {
             _realm.Write(() => _realm.Add(first));
-
-            // Object to update with - has 1 element in the list
-            var second = new PrimaryKeyWithPKList
+            _realm.Write(() => _realm.Remove(first));
+            _realm.Write(() => _realm.Add(new PrimaryKeyWithPKList
             {
-                Id = 1
-            };
+                ListValue = { first }
+            }));
+        }, Throws.TypeOf<ArgumentException>());
+    }
 
-            second.ListValue.Add(new PrimaryKeyObject
-            {
-                Id = 3
-            });
-
-            _realm.Write(() => _realm.Add(second, update: true));
-
-            Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
-
-            // Verify that the original list was replaced with the new one.
-            Assert.That(first.ListValue.Count, Is.EqualTo(1));
-
-            // Verify that the list's sole element has the correct Id.
-            Assert.That(first.ListValue[0].Id, Is.EqualTo(3));
-
-            // Verify that overwriting the list hasn't deleted any elements from the Realm.
-            Assert.That(_realm.All<PrimaryKeyObject>().Count(), Is.EqualTo(3));
-        }
-
-        [Fact]
-        public void AddOrUpdate_WhenListObjectsDontHavePK_ShouldOverwriteList()
+    [Fact]
+    public void AddMany_WhenSameRefWasDeleted_ShouldThrow()
+    {
+        var first = new PrimaryKeyObject
         {
-            var first = new PrimaryKeyWithNoPKList
-            {
-                Id = 1
-            };
+            Id = 1
+        };
 
-            first.ListValue.Add(new NonPrimaryKeyObject
-            {
-                StringValue = "1"
-            });
-
+        Assert.That(() =>
+        {
             _realm.Write(() => _realm.Add(first));
+            _realm.Write(() => _realm.Remove(first));
+            _realm.Write(() => _realm.Add(new[] { first }));
+        }, Throws.TypeOf<ArgumentException>());
+    }
 
-            var second = new PrimaryKeyWithNoPKList
-            {
-                Id = 1
-            };
+    public partial class Parent : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            second.ListValue.Add(new NonPrimaryKeyObject
-            {
-                StringValue = "2"
-            });
+        public partial string? Name { get; set; }
 
-            _realm.Write(() => _realm.Add(second, update: true));
+        public partial Child? Child { get; set; }
+    }
 
-            Assert.That(first.ListValue, Is.EquivalentTo(second.ListValue));
+    public partial class Child : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            // Verify that the original list was replaced with the new one and not merged with it.
-            Assert.That(first.ListValue.Count, Is.EqualTo(1));
+        public partial string? Name { get; set; }
 
-            // Verify that the list's sole element has the correct String value.
-            Assert.That(first.ListValue[0].StringValue, Is.EqualTo("2"));
+        public partial Parent? Parent { get; set; }
+    }
 
-            // Verify that overwriting the list hasn't deleted any elements from the Realm.
-            Assert.That(_realm.All<NonPrimaryKeyObject>().Count(), Is.EqualTo(2));
-        }
+    public partial class PrimaryKeyWithNonPKChildWithPKGrandChild : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-        [Fact]
-        public void AddOrUpdate_WhenObjectIsRemapped_ShouldWork()
-        {
-            var first = new RemappedTypeObject
-            {
-                Id = 1
-            };
+        public partial string? StringValue { get; set; }
 
-            var second = new RemappedTypeObject
-            {
-                Id = 2,
-            };
+        public partial NonPrimaryKeyWithPKRelation? NonPKChild { get; set; }
+    }
 
-            first.MappedLink = second;
-            first.MappedList.Add(second);
+    public partial class NonPrimaryKeyObject : TestRealmObject
+    {
+        public partial string? StringValue { get; set; }
+    }
 
-            _realm.Write(() =>
-            {
-                _realm.Add(first, update: true);
-            });
+    public partial class PrimaryKeyObject : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            Assert.That(first.IsManaged);
-            Assert.That(second.IsManaged);
-            Assert.That(first.MappedLink, Is.EqualTo(second));
-            Assert.That(first.MappedList, Does.Contain(second));
-            Assert.That(second.MappedBacklink, Does.Contain(first));
+        public partial string? StringValue { get; set; }
+    }
 
-            _realm.Write(() =>
-            {
-                _realm.Add(new RemappedTypeObject
-                {
-                    Id = 1,
-                    MappedLink = new RemappedTypeObject
-                    {
-                        Id = 2,
-                        StringValue = "Updated"
-                    }
-                }, update: true);
-            });
+    public partial class NullablePrimaryKeyObject : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long? Id { get; set; }
 
-            Assert.That(first.MappedLink.StringValue, Is.EqualTo("Updated"));
-        }
+        public partial string? StringValue { get; set; }
+    }
 
-        [Fact]
-        public void Add_WhenSameRefWasDeleted_ShouldThrow()
-        {
-            var first = new PrimaryKeyObject
-            {
-                Id = 1
-            };
+    public partial class PrimaryKeyWithPKRelation : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            Assert.That(() =>
-            {
-                _realm.Write(() => _realm.Add(first));
-                _realm.Write(() => _realm.Remove(first));
-                _realm.Write(() => _realm.Add(first));
-            }, Throws.TypeOf<ArgumentException>());
-        }
+        public partial string? StringValue { get; set; }
 
-        [Fact]
-        public void AddToList_WhenSameRefWasDeleted_ShouldThrow()
-        {
-            var first = new PrimaryKeyObject
-            {
-                Id = 1
-            };
+        public partial PrimaryKeyObject? OtherObject { get; set; }
+    }
 
-            Assert.That(() =>
-            {
-                _realm.Write(() => _realm.Add(first));
-                _realm.Write(() => _realm.Remove(first));
-                _realm.Write(() => _realm.Add(new PrimaryKeyWithPKList
-                {
-                    ListValue = { first }
-                }));
-            }, Throws.TypeOf<ArgumentException>());
-        }
+    public partial class PrimaryKeyWithNonPKRelation : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-        [Fact]
-        public void AddMany_WhenSameRefWasDeleted_ShouldThrow()
-        {
-            var first = new PrimaryKeyObject
-            {
-                Id = 1
-            };
+        public partial string? StringValue { get; set; }
 
-            Assert.That(() =>
-            {
-                _realm.Write(() => _realm.Add(first));
-                _realm.Write(() => _realm.Remove(first));
-                _realm.Write(() => _realm.Add(new[] { first }));
-            }, Throws.TypeOf<ArgumentException>());
-        }
+        public partial NonPrimaryKeyObject? OtherObject { get; set; }
+    }
 
-        public partial class Parent : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
+    public partial class PrimaryKeyWithPKList : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            public partial string? Name { get; set; }
+        public partial string? StringValue { get; set; }
 
-            public partial Child? Child { get; set; }
-        }
+        public partial IList<PrimaryKeyObject> ListValue { get; }
+    }
 
-        public partial class Child : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
+    public partial class PrimaryKeyWithNoPKList : TestRealmObject
+    {
+        [PrimaryKey]
+        public partial long Id { get; set; }
 
-            public partial string? Name { get; set; }
+        public partial string? StringValue { get; set; }
 
-            public partial Parent? Parent { get; set; }
-        }
+        public partial IList<NonPrimaryKeyObject> ListValue { get; }
+    }
 
-        public partial class PrimaryKeyWithNonPKChildWithPKGrandChild : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
+    public partial class NonPrimaryKeyWithPKRelation : TestRealmObject
+    {
+        public partial string? StringValue { get; set; }
 
-            public partial string? StringValue { get; set; }
+        public partial PrimaryKeyObject? OtherObject { get; set; }
+    }
 
-            public partial NonPrimaryKeyWithPKRelation? NonPKChild { get; set; }
-        }
+    public partial class NonPrimaryKeyWithNonPKRelation : TestRealmObject
+    {
+        public partial string? StringValue { get; set; }
 
-        public partial class NonPrimaryKeyObject : TestRealmObject
-        {
-            public partial string? StringValue { get; set; }
-        }
-
-        public partial class PrimaryKeyObject : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-        }
-
-        public partial class NullablePrimaryKeyObject : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long? Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-        }
-
-        public partial class PrimaryKeyWithPKRelation : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-
-            public partial PrimaryKeyObject? OtherObject { get; set; }
-        }
-
-        public partial class PrimaryKeyWithNonPKRelation : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-
-            public partial NonPrimaryKeyObject? OtherObject { get; set; }
-        }
-
-        public partial class PrimaryKeyWithPKList : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-
-            public partial IList<PrimaryKeyObject> ListValue { get; }
-        }
-
-        public partial class PrimaryKeyWithNoPKList : TestRealmObject
-        {
-            [PrimaryKey]
-            public partial long Id { get; set; }
-
-            public partial string? StringValue { get; set; }
-
-            public partial IList<NonPrimaryKeyObject> ListValue { get; }
-        }
-
-        public partial class NonPrimaryKeyWithPKRelation : TestRealmObject
-        {
-            public partial string? StringValue { get; set; }
-
-            public partial PrimaryKeyObject? OtherObject { get; set; }
-        }
-
-        public partial class NonPrimaryKeyWithNonPKRelation : TestRealmObject
-        {
-            public partial string? StringValue { get; set; }
-
-            public partial NonPrimaryKeyObject? OtherObject { get; set; }
-        }
+        public partial NonPrimaryKeyObject? OtherObject { get; set; }
     }
 }

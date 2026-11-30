@@ -19,124 +19,123 @@
 using System.Collections.Generic;
 using Realms.Helpers;
 
-namespace Realms.Logging
+namespace Realms.Logging;
+
+/// <summary>
+/// Specifies the category to receive log messages for when logged by the default
+/// logger. The <see cref="LogLevel"/> will always be set for a specific category.
+/// Setting the log level for one category will automatically set the same level
+/// for all of its subcategories.
+/// <br/><br/>
+/// The category hierarchy is the following:
+/// <code>
+/// Realm
+/// ├─► Storage
+/// │   ├─► Transaction
+/// │   ├─► Query
+/// │   ├─► Object
+/// │   └─► Notification
+/// └─► SDK
+/// </code>
+/// </summary>
+/// <example>
+/// <code>
+/// LogCategory.Realm.Storage.Transaction
+/// </code>
+/// </example>
+public class LogCategory
 {
     /// <summary>
-    /// Specifies the category to receive log messages for when logged by the default
-    /// logger. The <see cref="LogLevel"/> will always be set for a specific category.
-    /// Setting the log level for one category will automatically set the same level
-    /// for all of its subcategories.
-    /// <br/><br/>
-    /// The category hierarchy is the following:
-    /// <code>
-    /// Realm
-    /// ├─► Storage
-    /// │   ├─► Transaction
-    /// │   ├─► Query
-    /// │   ├─► Object
-    /// │   └─► Notification
-    /// └─► SDK
-    /// </code>
+    /// Gets the name of the category.
     /// </summary>
-    /// <example>
-    /// <code>
-    /// LogCategory.Realm.Storage.Transaction
-    /// </code>
-    /// </example>
-    public class LogCategory
+    public string Name { get; }
+
+    /// <summary>
+    /// Gets the top-level category for receiving log messages for all categories.
+    /// </summary>
+    public static RealmLogCategory Realm { get; } = new();
+
+    internal static readonly Dictionary<string, LogCategory> NameToCategory = new()
+    {
+        { Realm.Name, Realm },
+        { Realm.Storage.Name, Realm.Storage },
+        { Realm.Storage.Transaction.Name, Realm.Storage.Transaction },
+        { Realm.Storage.Query.Name, Realm.Storage.Query },
+        { Realm.Storage.Object.Name, Realm.Storage.Object },
+        { Realm.Storage.Notification.Name, Realm.Storage.Notification },
+        { Realm.SDK.Name, Realm.SDK },
+    };
+
+    private LogCategory(string name, LogCategory? parent) => Name = parent == null ? name : $"{parent}.{name}";
+
+    internal static LogCategory FromName(string name)
+    {
+        Argument.Ensure(NameToCategory.TryGetValue(name, out var category), $"Unexpected category name: '{name}'", nameof(name));
+
+        return category;
+    }
+
+    /// <summary>
+    /// Returns a string that represents the category, equivalent to its name.
+    /// </summary>
+    /// <returns>A string that represents the category, equivalent to its name.</returns>
+    public override string ToString() => Name;
+
+    /// <summary>
+    /// The top-level category for receiving log messages for all categories.
+    /// </summary>
+    public class RealmLogCategory : LogCategory
     {
         /// <summary>
-        /// Gets the name of the category.
+        /// Gets the category for receiving log messages pertaining to database events.
         /// </summary>
-        public string Name { get; }
+        public StorageLogCategory Storage { get; }
 
         /// <summary>
-        /// Gets the top-level category for receiving log messages for all categories.
+        /// Gets the category for receiving log messages pertaining to the SDK.
         /// </summary>
-        public static RealmLogCategory Realm { get; } = new();
+        public LogCategory SDK { get; }
 
-        internal static readonly Dictionary<string, LogCategory> NameToCategory = new()
+        internal RealmLogCategory() : base("Realm", null)
         {
-            { Realm.Name, Realm },
-            { Realm.Storage.Name, Realm.Storage },
-            { Realm.Storage.Transaction.Name, Realm.Storage.Transaction },
-            { Realm.Storage.Query.Name, Realm.Storage.Query },
-            { Realm.Storage.Object.Name, Realm.Storage.Object },
-            { Realm.Storage.Notification.Name, Realm.Storage.Notification },
-            { Realm.SDK.Name, Realm.SDK },
-        };
-
-        private LogCategory(string name, LogCategory? parent) => Name = parent == null ? name : $"{parent}.{name}";
-
-        internal static LogCategory FromName(string name)
-        {
-            Argument.Ensure(NameToCategory.TryGetValue(name, out var category), $"Unexpected category name: '{name}'", nameof(name));
-
-            return category;
+            Storage = new StorageLogCategory(this);
+            SDK = new LogCategory("SDK", this);
         }
+    }
+
+    /// <summary>
+    /// The category for receiving log messages pertaining to database events.
+    /// </summary>
+    public class StorageLogCategory : LogCategory
+    {
+        /// <summary>
+        /// Gets the category for receiving log messages when creating, advancing, and
+        /// committing transactions.
+        /// </summary>
+        public LogCategory Transaction { get; }
 
         /// <summary>
-        /// Returns a string that represents the category, equivalent to its name.
+        /// Gets the category for receiving log messages when querying the database.
         /// </summary>
-        /// <returns>A string that represents the category, equivalent to its name.</returns>
-        public override string ToString() => Name;
+        public LogCategory Query { get; }
 
         /// <summary>
-        /// The top-level category for receiving log messages for all categories.
+        /// Gets the category for receiving log messages when mutating the database.
         /// </summary>
-        public class RealmLogCategory : LogCategory
+        public LogCategory Object { get; }
+
+        /// <summary>
+        /// Gets the category for receiving log messages when there are notifications
+        /// of changes to the database.
+        /// </summary>
+        public LogCategory Notification { get; }
+
+        internal StorageLogCategory(LogCategory parent) : base("Storage", parent)
         {
-            /// <summary>
-            /// Gets the category for receiving log messages pertaining to database events.
-            /// </summary>
-            public StorageLogCategory Storage { get; }
-
-            /// <summary>
-            /// Gets the category for receiving log messages pertaining to the SDK.
-            /// </summary>
-            public LogCategory SDK { get; }
-
-            internal RealmLogCategory() : base("Realm", null)
-            {
-                Storage = new StorageLogCategory(this);
-                SDK = new LogCategory("SDK", this);
-            }
-        }
-
-        /// <summary>
-        /// The category for receiving log messages pertaining to database events.
-        /// </summary>
-        public class StorageLogCategory : LogCategory
-        {
-            /// <summary>
-            /// Gets the category for receiving log messages when creating, advancing, and
-            /// committing transactions.
-            /// </summary>
-            public LogCategory Transaction { get; }
-
-            /// <summary>
-            /// Gets the category for receiving log messages when querying the database.
-            /// </summary>
-            public LogCategory Query { get; }
-
-            /// <summary>
-            /// Gets the category for receiving log messages when mutating the database.
-            /// </summary>
-            public LogCategory Object { get; }
-
-            /// <summary>
-            /// Gets the category for receiving log messages when there are notifications
-            /// of changes to the database.
-            /// </summary>
-            public LogCategory Notification { get; }
-
-            internal StorageLogCategory(LogCategory parent) : base("Storage", parent)
-            {
-                Transaction = new LogCategory("Transaction", this);
-                Query = new LogCategory("Query", this);
-                Object = new LogCategory("Object", this);
-                Notification = new LogCategory("Notification", this);
-            }
+            Transaction = new LogCategory("Transaction", this);
+            Query = new LogCategory("Query", this);
+            Object = new LogCategory("Object", this);
+            Notification = new LogCategory("Notification", this);
         }
     }
 }

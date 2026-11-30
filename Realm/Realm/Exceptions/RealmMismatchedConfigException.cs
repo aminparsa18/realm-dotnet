@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception thrown when you try to open a Realm file with a different <see cref="RealmConfigurationBase"/>.
+/// </summary>
+public class RealmMismatchedConfigException : RealmException
 {
-    /// <summary>
-    /// An exception thrown when you try to open a Realm file with a different <see cref="RealmConfigurationBase"/>.
-    /// </summary>
-    public class RealmMismatchedConfigException : RealmException
+    internal RealmMismatchedConfigException(string message) : base(message)
     {
-        internal RealmMismatchedConfigException(string message) : base(message)
-        {
-        }
     }
 }

@@ -16,18 +16,17 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Base for catching exceptions with Realm files, typically problems from which an app would recover.
+/// </summary>
+/// <remarks>
+/// You can catch any of the subclasses independently but any File-level error which could be handled by an application descends from this type.
+/// </remarks>
+public class RealmFileAccessErrorException : RealmException
 {
-    /// <summary>
-    /// Base for catching exceptions with Realm files, typically problems from which an app would recover.
-    /// </summary>
-    /// <remarks>
-    /// You can catch any of the subclasses independently but any File-level error which could be handled by an application descends from this type.
-    /// </remarks>
-    public class RealmFileAccessErrorException : RealmException
+    internal RealmFileAccessErrorException(string message) : base(message)
     {
-        internal RealmFileAccessErrorException(string message) : base(message)
-        {
-        }
     }
 }

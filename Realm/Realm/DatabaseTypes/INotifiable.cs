@@ -20,55 +20,54 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Realms.Helpers;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// INotifiable represents a reactive object (e.g. RealmObjectBase/Collection).
+/// </summary>
+/// <typeparam name="TChangeset">The type of the changeset.</typeparam>
+internal interface INotifiable<TChangeset>
+    where TChangeset : struct
 {
     /// <summary>
-    /// INotifiable represents a reactive object (e.g. RealmObjectBase/Collection).
+    /// Method called when there are changes to report for that object.
     /// </summary>
-    /// <typeparam name="TChangeset">The type of the changeset.</typeparam>
-    internal interface INotifiable<TChangeset>
-        where TChangeset : struct
+    /// <param name="changes">The changes that occurred.</param>
+    /// <param name="type">The type of the key paths collection related to the notification.</param>
+    /// <param name="callback">The eventual callback to call for the notification (if type == Explicit).</param>
+    void NotifyCallbacks(TChangeset? changes, KeyPathsCollectionType type, Delegate? callback);
+}
+
+internal class NotificationToken<TCallback> : IDisposable
+{
+    private TCallback? _callback;
+    private Action<TCallback>? _unsubscribe;
+
+    internal NotificationToken(TCallback callback, Action<TCallback> unsubscribe)
     {
-        /// <summary>
-        /// Method called when there are changes to report for that object.
-        /// </summary>
-        /// <param name="changes">The changes that occurred.</param>
-        /// <param name="type">The type of the key paths collection related to the notification.</param>
-        /// <param name="callback">The eventual callback to call for the notification (if type == Explicit).</param>
-        void NotifyCallbacks(TChangeset? changes, KeyPathsCollectionType type, Delegate? callback);
+        Argument.NotNull(callback, nameof(callback));
+        Argument.NotNull(unsubscribe, nameof(unsubscribe));
+
+        _callback = callback;
+        _unsubscribe = unsubscribe;
     }
 
-    internal class NotificationToken<TCallback> : IDisposable
+    public void Dispose()
     {
-        private TCallback? _callback;
-        private Action<TCallback>? _unsubscribe;
-
-        internal NotificationToken(TCallback callback, Action<TCallback> unsubscribe)
+        if (_callback == null || _unsubscribe == null)
         {
-            Argument.NotNull(callback, nameof(callback));
-            Argument.NotNull(unsubscribe, nameof(unsubscribe));
-
-            _callback = callback;
-            _unsubscribe = unsubscribe;
+            // Double dispose - ignore
+            return;
         }
 
-        public void Dispose()
-        {
-            if (_callback == null || _unsubscribe == null)
-            {
-                // Double dispose - ignore
-                return;
-            }
-
-            _unsubscribe(_callback);
-            _callback = default;
-            _unsubscribe = null;
-        }
+        _unsubscribe(_callback);
+        _callback = default;
+        _unsubscribe = null;
     }
+}
 
-    [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "This is just a helper for the generic token")]
-    internal static class NotificationToken
-    {
-        public static NotificationToken<T> Create<T>(T callback, Action<T> unsubscribe) => new(callback, unsubscribe);
-    }
+[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "This is just a helper for the generic token")]
+internal static class NotificationToken
+{
+    public static NotificationToken<T> Create<T>(T callback, Action<T> unsubscribe) => new(callback, unsubscribe);
 }

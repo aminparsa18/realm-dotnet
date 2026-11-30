@@ -20,392 +20,391 @@ using System.Reflection;
 using Realms.Exceptions;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class ReflectableTypeTests : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class ReflectableTypeTests : RealmInstanceTest
+    private const string DogName = "Sharo";
+    private const string OwnerName = "Peter";
+
+    [Fact]
+    public void ReflectableGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
     {
-        private const string DogName = "Sharo";
-        private const string OwnerName = "Peter";
+        var owner = AddDogAndOwner();
 
-        [Fact]
-        public void ReflectableGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+        var getter = topDogProperty.GetMethod!;
+
+        var topDog = getter.Invoke(owner, null) as Dog;
+        Assert.That(topDog, Is.Not.Null);
+        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+    }
+
+    [Fact]
+    public void ReflectablePropertyGetValue_WhenObjectIsValid_ShouldReturnObject()
+    {
+        var owner = AddDogAndOwner();
+
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+
+        var topDog = topDogProperty.GetValue(owner, null) as Dog;
+        Assert.That(topDog, Is.Not.Null);
+        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+    }
+
+    [Fact]
+    public void RegularGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
+    {
+        var owner = AddDogAndOwner();
+        var topDog = owner.TopDog;
+        Assert.That(topDog, Is.Not.Null);
+        Assert.That(topDog!.Name, Is.EqualTo(DogName));
+    }
+
+    [Fact]
+    public void ReflectableGetRelatedObject_WhenObjectIsRemoved_ShouldReturnNull()
+    {
+        var owner = AddDogAndOwner();
+
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            _realm.Remove(owner);
+        });
 
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
-            var getter = topDogProperty.GetMethod!;
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+        var getter = topDogProperty.GetMethod!;
 
-            var topDog = getter.Invoke(owner, null) as Dog;
-            Assert.That(topDog, Is.Not.Null);
-            Assert.That(topDog!.Name, Is.EqualTo(DogName));
-        }
+        var topDog = getter.Invoke(owner, null);
+        Assert.That(topDog, Is.Null);
+    }
 
-        [Fact]
-        public void ReflectablePropertyGetValue_WhenObjectIsValid_ShouldReturnObject()
+    [Fact]
+    public void ReflectablePropertyGetValue_WhenObjectIsRemoved_ShouldReturnNull()
+    {
+        var owner = AddDogAndOwner();
+
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            _realm.Remove(owner);
+        });
 
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
 
-            var topDog = topDogProperty.GetValue(owner, null) as Dog;
-            Assert.That(topDog, Is.Not.Null);
-            Assert.That(topDog!.Name, Is.EqualTo(DogName));
-        }
+        var topDog = topDogProperty.GetValue(owner, null);
+        Assert.That(topDog, Is.Null);
+    }
 
-        [Fact]
-        public void RegularGetRelatedObject_WhenObjectIsValid_ShouldReturnObject()
+    [Fact]
+    public void RegularGetRelatedObject_WhenObjectIsRemoved_ShouldThrow()
+    {
+        var owner = AddDogAndOwner();
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            _realm.Remove(owner);
+        });
+
+        Assert.Throws<RealmInvalidObjectException>(() =>
+        {
             var topDog = owner.TopDog;
-            Assert.That(topDog, Is.Not.Null);
-            Assert.That(topDog!.Name, Is.EqualTo(DogName));
-        }
+        });
+    }
 
-        [Fact]
-        public void ReflectableGetRelatedObject_WhenObjectIsRemoved_ShouldReturnNull()
+    [Fact]
+    public void ReflectableGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
+    {
+        var owner = AddDogAndOwner();
+
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
+
+        var name = nameGetter.Invoke(owner, null);
+        Assert.That(name, Is.EqualTo(OwnerName));
+    }
+
+    [Fact]
+    public void RegularGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
+    {
+        var owner = AddDogAndOwner();
+        Assert.That(owner.Name, Is.EqualTo(OwnerName));
+    }
+
+    [Fact]
+    public void ReflectableGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
+    {
+        var owner = AddDogAndOwner();
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            _realm.Remove(owner);
+        });
 
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
 
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
-            var getter = topDogProperty.GetMethod!;
+        var name = nameGetter.Invoke(owner, null);
+        Assert.That(name, Is.EqualTo(default(string)));
+    }
 
-            var topDog = getter.Invoke(owner, null);
-            Assert.That(topDog, Is.Null);
-        }
-
-        [Fact]
-        public void ReflectablePropertyGetValue_WhenObjectIsRemoved_ShouldReturnNull()
+    [Fact]
+    public void RegularGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
+    {
+        var owner = AddDogAndOwner();
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            _realm.Remove(owner);
+        });
 
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
-
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var topDogProperty = typeInfo.GetProperty(nameof(Owner.TopDog))!;
-
-            var topDog = topDogProperty.GetValue(owner, null);
-            Assert.That(topDog, Is.Null);
-        }
-
-        [Fact]
-        public void RegularGetRelatedObject_WhenObjectIsRemoved_ShouldThrow()
+        Assert.Throws<RealmInvalidObjectException>(() =>
         {
-            var owner = AddDogAndOwner();
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
+            var name = owner.Name;
+        });
+    }
 
-            Assert.Throws<RealmInvalidObjectException>(() =>
-            {
-                var topDog = owner.TopDog;
-            });
-        }
+    [Fact]
+    public void ReflectableSetter_WhenObjectIsValid_ShouldSetValue()
+    {
+        var owner = AddDogAndOwner();
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
 
-        [Fact]
-        public void ReflectableGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
+            nameSetter.Invoke(owner, new[] { "John" });
+        });
 
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
 
-            var name = nameGetter.Invoke(owner, null);
-            Assert.That(name, Is.EqualTo(OwnerName));
-        }
+    [Fact]
+    public void ReflectableSetter_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
+    {
+        var owner = AddDogAndOwner();
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
 
-        [Fact]
-        public void RegularGetTopLevelProperty_WhenObjectIsValid_ShouldReturnValue()
+        nameSetter.Invoke(owner, new[] { "John" });
+
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void ReflectableSetValue_WhenObjectIsValid_ShouldSetValue()
+    {
+        var owner = AddDogAndOwner();
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
+
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
-            Assert.That(owner.Name, Is.EqualTo(OwnerName));
-        }
+            pi.SetValue(owner, "John");
+        });
 
-        [Fact]
-        public void ReflectableGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void ReflectableSetValue_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
+    {
+        var owner = AddDogAndOwner();
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
+
+        pi.SetValue(owner, "John");
+
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void ReflectableSetValue_IfSameValue_ShouldDoNothing()
+    {
+        var owner = AddDogAndOwner();
+        var dog = owner.TopDog;
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+
+        string? propertyChanged = null;
+
+        owner.PropertyChanged += (sender, e) =>
         {
-            var owner = AddDogAndOwner();
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
+            propertyChanged = e.PropertyName;
+        };
 
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var nameGetter = typeInfo.GetProperty(nameof(Owner.Name))!.GetMethod!;
+        var namePi = typeInfo.GetProperty(nameof(Owner.Name))!;
+        namePi.SetValue(owner, OwnerName);
+        _realm.Refresh();
 
-            var name = nameGetter.Invoke(owner, null);
-            Assert.That(name, Is.EqualTo(default(string)));
-        }
+        Assert.That(propertyChanged, Is.Null);
 
-        [Fact]
-        public void RegularGetTopLevelProperty_WhenObjectIsRemoved_ShouldReturnDefault()
+        var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+        dogPi.SetValue(owner, dog);
+        _realm.Refresh();
+
+        Assert.That(propertyChanged, Is.Null);
+    }
+
+    [Fact]
+    public void ReflectableSetValue_IfSameNullValue_ShouldDoNothing()
+    {
+        var owner = new Owner();
+
+        _realm.Write(() =>
         {
-            var owner = AddDogAndOwner();
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
+            _realm.Add(owner);
+        });
 
-            Assert.Throws<RealmInvalidObjectException>(() =>
-            {
-                var name = owner.Name;
-            });
-        }
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
 
-        [Fact]
-        public void ReflectableSetter_WhenObjectIsValid_ShouldSetValue()
+        string? propertyChanged = null;
+
+        owner.PropertyChanged += (sender, e) =>
         {
-            var owner = AddDogAndOwner();
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
+            propertyChanged = e.PropertyName;
+        };
 
+        var namePi = typeInfo.GetProperty(nameof(Owner.Name))!;
+        namePi.SetValue(owner, null);
+        _realm.Refresh();
+
+        Assert.That(propertyChanged, Is.Null);
+
+        var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
+        dogPi.SetValue(owner, null);
+        _realm.Refresh();
+
+        Assert.That(propertyChanged, Is.Null);
+    }
+
+    [Fact]
+    public void Setter_WhenNotInTransaction_ShouldThrow()
+    {
+        var owner = AddDogAndOwner();
+        var setter = owner.GetType().GetProperty(nameof(Owner.Name))!.SetMethod!;
+
+        Assert.That(() =>
+        {
+            setter.Invoke(owner, new[] { "John" });
+        }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
+    }
+
+    [Fact]
+    public void Setter_WhenInTransaction_ShouldSetValue()
+    {
+        var owner = AddDogAndOwner();
+        var setter = owner.GetType().GetProperty(nameof(Owner.Name))!.SetMethod!;
+
+        _realm.Write(() =>
+        {
+            setter.Invoke(owner, new[] { "John" });
+        });
+
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void SetValue_WhenNotInTransaction_ShouldThrow()
+    {
+        var owner = AddDogAndOwner();
+        var pi = owner.GetType().GetProperty(nameof(Owner.Name))!;
+
+        Assert.That(() =>
+        {
+            pi.SetValue(owner, "John");
+        }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
+    }
+
+    [Fact]
+    public void SetValue_WhenInTransaction_ShouldSetValue()
+    {
+        var owner = AddDogAndOwner();
+        var pi = owner.GetType().GetProperty(nameof(Owner.Name))!;
+
+        _realm.Write(() =>
+        {
+            pi.SetValue(owner, "John");
+        });
+
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void ReflectableSetter_WhenObjectIsInvalid_ShouldThrow()
+    {
+        var owner = AddDogAndOwner();
+        _realm.Write(() =>
+        {
+            _realm.Remove(owner);
+        });
+
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
+
+        Assert.That(() =>
+        {
             _realm.Write(() =>
             {
                 nameSetter.Invoke(owner, new[] { "John" });
             });
+        }, Throws.InnerException.TypeOf<RealmInvalidObjectException>());
+    }
 
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
+    [Fact]
+    public void ReflectableSetter_WhenObjectIsStandalone_ShouldSetValue()
+    {
+        var owner = AddDogAndOwner(add: false);
 
-        [Fact]
-        public void ReflectableSetter_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
+
+        pi.SetValue(owner, "John");
+
+        Assert.That(owner.Name, Is.EqualTo("John"));
+    }
+
+    [Fact]
+    public void ReflectableGetter_WhenObjectIsStandalone_ShouldGetValue()
+    {
+        var owner = AddDogAndOwner(add: false);
+
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
+
+        var name = pi.GetValue(owner);
+
+        Assert.That(name, Is.EqualTo(OwnerName));
+    }
+
+    [Fact]
+    public void ReflectableGetProperty_ShouldReturnSameAsDeclaredProperty()
+    {
+        var owner = AddDogAndOwner();
+        var typeInfo = ((IReflectableType)owner).GetTypeInfo();
+        var propName = typeInfo.GetProperty(nameof(Owner.Name))!;
+        var declaredPropName = typeInfo.GetDeclaredProperty(nameof(Owner.Name));
+        Assert.That(propName, Is.EqualTo(declaredPropName));
+    }
+
+    private Owner AddDogAndOwner(bool add = true)
+    {
+        var owner = new Owner
         {
-            var owner = AddDogAndOwner();
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
-
-            nameSetter.Invoke(owner, new[] { "John" });
-
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void ReflectableSetValue_WhenObjectIsValid_ShouldSetValue()
-        {
-            var owner = AddDogAndOwner();
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
-
-            _realm.Write(() =>
+            TopDog = new Dog
             {
-                pi.SetValue(owner, "John");
-            });
+                Name = DogName
+            },
+            Name = OwnerName
+        };
 
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void ReflectableSetValue_WhenNotInTransaction_ShouldCreateTransactionAndCommit()
+        if (add)
         {
-            var owner = AddDogAndOwner();
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
-
-            pi.SetValue(owner, "John");
-
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void ReflectableSetValue_IfSameValue_ShouldDoNothing()
-        {
-            var owner = AddDogAndOwner();
-            var dog = owner.TopDog;
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-
-            string? propertyChanged = null;
-
-            owner.PropertyChanged += (sender, e) =>
-            {
-                propertyChanged = e.PropertyName;
-            };
-
-            var namePi = typeInfo.GetProperty(nameof(Owner.Name))!;
-            namePi.SetValue(owner, OwnerName);
-            _realm.Refresh();
-
-            Assert.That(propertyChanged, Is.Null);
-
-            var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
-            dogPi.SetValue(owner, dog);
-            _realm.Refresh();
-
-            Assert.That(propertyChanged, Is.Null);
-        }
-
-        [Fact]
-        public void ReflectableSetValue_IfSameNullValue_ShouldDoNothing()
-        {
-            var owner = new Owner();
-
             _realm.Write(() =>
             {
                 _realm.Add(owner);
             });
-
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-
-            string? propertyChanged = null;
-
-            owner.PropertyChanged += (sender, e) =>
-            {
-                propertyChanged = e.PropertyName;
-            };
-
-            var namePi = typeInfo.GetProperty(nameof(Owner.Name))!;
-            namePi.SetValue(owner, null);
-            _realm.Refresh();
-
-            Assert.That(propertyChanged, Is.Null);
-
-            var dogPi = typeInfo.GetProperty(nameof(Owner.TopDog))!;
-            dogPi.SetValue(owner, null);
-            _realm.Refresh();
-
-            Assert.That(propertyChanged, Is.Null);
         }
 
-        [Fact]
-        public void Setter_WhenNotInTransaction_ShouldThrow()
-        {
-            var owner = AddDogAndOwner();
-            var setter = owner.GetType().GetProperty(nameof(Owner.Name))!.SetMethod!;
-
-            Assert.That(() =>
-            {
-                setter.Invoke(owner, new[] { "John" });
-            }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
-        }
-
-        [Fact]
-        public void Setter_WhenInTransaction_ShouldSetValue()
-        {
-            var owner = AddDogAndOwner();
-            var setter = owner.GetType().GetProperty(nameof(Owner.Name))!.SetMethod!;
-
-            _realm.Write(() =>
-            {
-                setter.Invoke(owner, new[] { "John" });
-            });
-
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void SetValue_WhenNotInTransaction_ShouldThrow()
-        {
-            var owner = AddDogAndOwner();
-            var pi = owner.GetType().GetProperty(nameof(Owner.Name))!;
-
-            Assert.That(() =>
-            {
-                pi.SetValue(owner, "John");
-            }, Throws.InnerException.TypeOf<RealmInvalidTransactionException>());
-        }
-
-        [Fact]
-        public void SetValue_WhenInTransaction_ShouldSetValue()
-        {
-            var owner = AddDogAndOwner();
-            var pi = owner.GetType().GetProperty(nameof(Owner.Name))!;
-
-            _realm.Write(() =>
-            {
-                pi.SetValue(owner, "John");
-            });
-
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void ReflectableSetter_WhenObjectIsInvalid_ShouldThrow()
-        {
-            var owner = AddDogAndOwner();
-            _realm.Write(() =>
-            {
-                _realm.Remove(owner);
-            });
-
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var nameSetter = typeInfo.GetProperty(nameof(Owner.Name))!.SetMethod!;
-
-            Assert.That(() =>
-            {
-                _realm.Write(() =>
-                {
-                    nameSetter.Invoke(owner, new[] { "John" });
-                });
-            }, Throws.InnerException.TypeOf<RealmInvalidObjectException>());
-        }
-
-        [Fact]
-        public void ReflectableSetter_WhenObjectIsStandalone_ShouldSetValue()
-        {
-            var owner = AddDogAndOwner(add: false);
-
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
-
-            pi.SetValue(owner, "John");
-
-            Assert.That(owner.Name, Is.EqualTo("John"));
-        }
-
-        [Fact]
-        public void ReflectableGetter_WhenObjectIsStandalone_ShouldGetValue()
-        {
-            var owner = AddDogAndOwner(add: false);
-
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var pi = typeInfo.GetProperty(nameof(Owner.Name))!;
-
-            var name = pi.GetValue(owner);
-
-            Assert.That(name, Is.EqualTo(OwnerName));
-        }
-
-        [Fact]
-        public void ReflectableGetProperty_ShouldReturnSameAsDeclaredProperty()
-        {
-            var owner = AddDogAndOwner();
-            var typeInfo = ((IReflectableType)owner).GetTypeInfo();
-            var propName = typeInfo.GetProperty(nameof(Owner.Name))!;
-            var declaredPropName = typeInfo.GetDeclaredProperty(nameof(Owner.Name));
-            Assert.That(propName, Is.EqualTo(declaredPropName));
-        }
-
-        private Owner AddDogAndOwner(bool add = true)
-        {
-            var owner = new Owner
-            {
-                TopDog = new Dog
-                {
-                    Name = DogName
-                },
-                Name = OwnerName
-            };
-
-            if (add)
-            {
-                _realm.Write(() =>
-                {
-                    _realm.Add(owner);
-                });
-            }
-
-            return owner;
-        }
+        return owner;
     }
 }

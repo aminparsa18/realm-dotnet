@@ -16,17 +16,16 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// A common interface, implemented by all handles for thread confined objects.
+/// </summary>
+internal interface IThreadConfinedHandle
 {
     /// <summary>
-    /// A common interface, implemented by all handles for thread confined objects.
+    /// Creates a handle for the thread safe version of that object.
     /// </summary>
-    internal interface IThreadConfinedHandle
-    {
-        /// <summary>
-        /// Creates a handle for the thread safe version of that object.
-        /// </summary>
-        /// <returns>A thread safe handle which can then be used to obtain a thread confined version of the object.</returns>
-        ThreadSafeReferenceHandle GetThreadSafeReference();
-    }
+    /// <returns>A thread safe handle which can then be used to obtain a thread confined version of the object.</returns>
+    ThreadSafeReferenceHandle GetThreadSafeReference();
 }

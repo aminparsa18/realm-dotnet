@@ -21,47 +21,46 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Realms.SourceGenerator
+namespace Realms.SourceGenerator;
+
+internal class SyntaxContextReceiver : ISyntaxContextReceiver
 {
-    internal class SyntaxContextReceiver : ISyntaxContextReceiver
+    private readonly Dictionary<ITypeSymbol, RealmClassDefinition> _realmClassesDict = new(SymbolEqualityComparer.Default);
+
+    public IReadOnlyCollection<RealmClassDefinition> RealmClasses => _realmClassesDict.Values;
+
+    public void OnVisitSyntaxNode(GeneratorSyntaxContext context)
     {
-        private readonly Dictionary<ITypeSymbol, RealmClassDefinition> _realmClassesDict = new(SymbolEqualityComparer.Default);
-
-        public IReadOnlyCollection<RealmClassDefinition> RealmClasses => _realmClassesDict.Values;
-
-        public void OnVisitSyntaxNode(GeneratorSyntaxContext context)
+        if (context.Node is not ClassDeclarationSyntax classSyntax)
         {
-            if (context.Node is not ClassDeclarationSyntax classSyntax)
-            {
-                return;
-            }
+            return;
+        }
 
-            var classSymbol = (ITypeSymbol)context.SemanticModel.GetDeclaredSymbol(classSyntax)!;
+        var classSymbol = (ITypeSymbol)context.SemanticModel.GetDeclaredSymbol(classSyntax)!;
 
-            if (_realmClassesDict.TryGetValue(classSymbol, out var rcDefinition))
-            {
-                rcDefinition.ClassDeclarations.Add(classSyntax);
-                return;
-            }
+        if (_realmClassesDict.TryGetValue(classSymbol, out var rcDefinition))
+        {
+            rcDefinition.ClassDeclarations.Add(classSyntax);
+            return;
+        }
 
-            if (classSymbol.IsAnyRealmObjectType())
-            {
-                var realmClassDefinition = new RealmClassDefinition(classSymbol, new List<ClassDeclarationSyntax> { classSyntax });
-                _realmClassesDict.Add(classSymbol, realmClassDefinition);
-            }
+        if (classSymbol.IsAnyRealmObjectType())
+        {
+            var realmClassDefinition = new RealmClassDefinition(classSymbol, new List<ClassDeclarationSyntax> { classSyntax });
+            _realmClassesDict.Add(classSymbol, realmClassDefinition);
         }
     }
+}
 
-    internal readonly struct RealmClassDefinition
+internal readonly struct RealmClassDefinition
+{
+    public ITypeSymbol ClassSymbol { get; }
+
+    public List<ClassDeclarationSyntax> ClassDeclarations { get; }
+
+    public RealmClassDefinition(ITypeSymbol classSymbol, List<ClassDeclarationSyntax> classDeclarations)
     {
-        public ITypeSymbol ClassSymbol { get; }
-
-        public List<ClassDeclarationSyntax> ClassDeclarations { get; }
-
-        public RealmClassDefinition(ITypeSymbol classSymbol, List<ClassDeclarationSyntax> classDeclarations)
-        {
-            ClassSymbol = classSymbol;
-            ClassDeclarations = classDeclarations;
-        }
+        ClassSymbol = classSymbol;
+        ClassDeclarations = classDeclarations;
     }
 }

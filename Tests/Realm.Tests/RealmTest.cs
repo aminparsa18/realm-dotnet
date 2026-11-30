@@ -26,166 +26,165 @@ using Xunit;
 
 using static Realms.Tests.TestHelpers;
 
-namespace Realms.Tests
+namespace Realms.Tests;
+
+[Preserve(AllMembers = true)]
+public abstract class RealmTest : IAsyncLifetime
 {
-    [Preserve(AllMembers = true)]
-    public abstract class RealmTest : IAsyncLifetime
+    private readonly ConcurrentQueue<StrongBox<Realm>> _realms = new();
+    private readonly LogCategory _originalLogCategory = LogCategory.Realm;
+    private readonly LogLevel _originalLogLevel = RealmLogger.GetLogLevel(LogCategory.Realm);
+    private RealmLogger _originalLogger = null!;
+
+    private bool _isSetup;
+
+    protected virtual bool OverrideDefaultConfig => true;
+
+    static RealmTest()
     {
-        private readonly ConcurrentQueue<StrongBox<Realm>> _realms = new();
-        private readonly LogCategory _originalLogCategory = LogCategory.Realm;
-        private readonly LogLevel _originalLogLevel = RealmLogger.GetLogLevel(LogCategory.Realm);
-        private RealmLogger _originalLogger = null!;
-
-        private bool _isSetup;
-
-        protected virtual bool OverrideDefaultConfig => true;
-
-        static RealmTest()
-        {
-            // Store test files in the tmp directory for local development and in the current directory on CI.
-            var basePath = Environment.GetEnvironmentVariable("CI") == null ? Path.GetTempPath() : Path.Combine(Directory.GetCurrentDirectory(), "tmp");
+        // Store test files in the tmp directory for local development and in the current directory on CI.
+        var basePath = Environment.GetEnvironmentVariable("CI") == null ? Path.GetTempPath() : Path.Combine(Directory.GetCurrentDirectory(), "tmp");
 
 #pragma warning disable CA1837 // Use Environment.ProcessId instead of Process.GetCurrentProcess().Id
-            InteropConfig.SetDefaultStorageFolder(Path.Combine(basePath, $"rt-{System.Diagnostics.Process.GetCurrentProcess().Id}"));
+        InteropConfig.SetDefaultStorageFolder(Path.Combine(basePath, $"rt-{System.Diagnostics.Process.GetCurrentProcess().Id}"));
 #pragma warning restore CA1837 // Use Environment.ProcessId instead of Process.GetCurrentProcess().Id
-            Directory.CreateDirectory(InteropConfig.GetDefaultStorageFolder("No error expected here"));
-        }
+        Directory.CreateDirectory(InteropConfig.GetDefaultStorageFolder("No error expected here"));
+    }
 
-        // xUnit creates a new instance per test and calls InitializeAsync after the constructor, so this runs at the
-        // same point as NUnit's [SetUp] did.
-        ValueTask IAsyncLifetime.InitializeAsync()
-        {
-            SetUp();
-            return default;
-        }
+    // xUnit creates a new instance per test and calls InitializeAsync after the constructor, so this runs at the
+    // same point as NUnit's [SetUp] did.
+    ValueTask IAsyncLifetime.InitializeAsync()
+    {
+        SetUp();
+        return default;
+    }
 
-        ValueTask IAsyncDisposable.DisposeAsync()
-        {
-            TearDown();
-            return default;
-        }
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        TearDown();
+        return default;
+    }
 
-        public void SetUp()
+    public void SetUp()
+    {
+        if (!_isSetup)
         {
-            if (!_isSetup)
+            _originalLogger = RealmLogger.Default;
+
+            if (OverrideDefaultConfig)
             {
-                _originalLogger = RealmLogger.Default;
-
-                if (OverrideDefaultConfig)
-                {
-                    RealmConfiguration.DefaultConfiguration = new RealmConfiguration(Guid.NewGuid().ToString());
-                }
-
-                CustomSetUp();
-                _isSetup = true;
+                RealmConfiguration.DefaultConfiguration = new RealmConfiguration(Guid.NewGuid().ToString());
             }
+
+            CustomSetUp();
+            _isSetup = true;
         }
+    }
 
-        protected virtual void CustomSetUp()
+    protected virtual void CustomSetUp()
+    {
+    }
+
+    protected void CleanupOnTearDown(Realm realm)
+    {
+        _realms.Enqueue(realm);
+    }
+
+    public void TearDown()
+    {
+        if (_isSetup)
         {
-        }
+            CustomTearDown();
 
-        protected void CleanupOnTearDown(Realm realm)
-        {
-            _realms.Enqueue(realm);
-        }
-
-        public void TearDown()
-        {
-            if (_isSetup)
-            {
-                CustomTearDown();
-
-                RealmLogger.Default = _originalLogger;
-                RealmLogger.SetLogLevel(_originalLogLevel, _originalLogCategory);
+            RealmLogger.Default = _originalLogger;
+            RealmLogger.SetLogLevel(_originalLogLevel, _originalLogCategory);
 
 #pragma warning disable CS0618 // Type or member is obsolete
-                Realm.UseLegacyGuidRepresentation = false;
+            Realm.UseLegacyGuidRepresentation = false;
 #pragma warning restore CS0618 // Type or member is obsolete
 
-                _isSetup = false;
-                try
-                {
-                    DeleteRealmWithRetries(RealmConfiguration.DefaultConfiguration);
-                }
-                catch
-                {
-                }
-            }
-        }
-
-        protected virtual void CustomTearDown()
-        {
-            foreach (var realm in _realms)
-            {
-                realm.Value!.Dispose();
-            }
-
-            _realms.DrainQueue(realm =>
-            {
-                // TODO: this should be an assertion but fails on our migration tests due to https://github.com/realm/realm-core/issues/4605.
-                // Assert.That(DeleteRealmWithRetries(realm.Config), Is.True, "Couldn't delete a Realm on teardown.");
-                DeleteRealmWithRetries(realm.Config);
-            });
-        }
-
-        protected static bool DeleteRealmWithRetries(RealmConfigurationBase config)
-        {
-            for (var i = 0; i < 100; i++)
-            {
-                try
-                {
-                    Realm.DeleteRealm(config);
-                    return true;
-                }
-                catch
-                {
-                    Task.Delay(50).Wait();
-                }
-            }
-
-            return false;
-        }
-
-        protected Realm GetRealm(RealmConfigurationBase? config = null)
-        {
-            var result = Realm.GetInstance(config);
-            CleanupOnTearDown(result);
-            return result;
-        }
-
-        protected Realm GetRealm(string path)
-        {
-            var result = Realm.GetInstance(path);
-            CleanupOnTearDown(result);
-            return result;
-        }
-
-        protected async Task<Realm> GetRealmAsync(RealmConfigurationBase config, int timeout = 10000, CancellationToken? cancellationToken = default)
-        {
-            using var cts = cancellationToken != null ? null : new CancellationTokenSource(timeout);
+            _isSetup = false;
             try
             {
-                var result = await Realm.GetInstanceAsync(config, cancellationToken ?? cts!.Token);
-                CleanupOnTearDown(result);
-                return result;
+                DeleteRealmWithRetries(RealmConfiguration.DefaultConfiguration);
             }
-            catch (TaskCanceledException)
+            catch
             {
-                if (cts?.IsCancellationRequested == true)
-                {
-                    throw new TimeoutException($"Timed out waiting for Realm to open after {timeout} ms");
-                }
+            }
+        }
+    }
 
-                throw;
+    protected virtual void CustomTearDown()
+    {
+        foreach (var realm in _realms)
+        {
+            realm.Value!.Dispose();
+        }
+
+        _realms.DrainQueue(realm =>
+        {
+            // TODO: this should be an assertion but fails on our migration tests due to https://github.com/realm/realm-core/issues/4605.
+            // Assert.That(DeleteRealmWithRetries(realm.Config), Is.True, "Couldn't delete a Realm on teardown.");
+            DeleteRealmWithRetries(realm.Config);
+        });
+    }
+
+    protected static bool DeleteRealmWithRetries(RealmConfigurationBase config)
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            try
+            {
+                Realm.DeleteRealm(config);
+                return true;
+            }
+            catch
+            {
+                Task.Delay(50).Wait();
             }
         }
 
-        protected Realm Freeze(Realm realm)
+        return false;
+    }
+
+    protected Realm GetRealm(RealmConfigurationBase? config = null)
+    {
+        var result = Realm.GetInstance(config);
+        CleanupOnTearDown(result);
+        return result;
+    }
+
+    protected Realm GetRealm(string path)
+    {
+        var result = Realm.GetInstance(path);
+        CleanupOnTearDown(result);
+        return result;
+    }
+
+    protected async Task<Realm> GetRealmAsync(RealmConfigurationBase config, int timeout = 10000, CancellationToken? cancellationToken = default)
+    {
+        using var cts = cancellationToken != null ? null : new CancellationTokenSource(timeout);
+        try
         {
-            var result = realm.Freeze();
+            var result = await Realm.GetInstanceAsync(config, cancellationToken ?? cts!.Token);
             CleanupOnTearDown(result);
             return result;
         }
+        catch (TaskCanceledException)
+        {
+            if (cts?.IsCancellationRequested == true)
+            {
+                throw new TimeoutException($"Timed out waiting for Realm to open after {timeout} ms");
+            }
+
+            throw;
+        }
+    }
+
+    protected Realm Freeze(Realm realm)
+    {
+        var result = realm.Freeze();
+        CleanupOnTearDown(result);
+        return result;
     }
 }

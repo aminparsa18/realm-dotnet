@@ -20,59 +20,58 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Realms
-{
-    internal static class TypeSystem
-    {
-        internal static Type GetElementType(Type seqType)
-        {
-            var ienum = FindIEnumerable(seqType);
-            if (ienum == null)
-            {
-                return seqType;
-            }
+namespace Realms;
 
-            return ienum.GetGenericArguments()[0];
+internal static class TypeSystem
+{
+    internal static Type GetElementType(Type seqType)
+    {
+        var ienum = FindIEnumerable(seqType);
+        if (ienum == null)
+        {
+            return seqType;
         }
 
-        private static Type? FindIEnumerable(Type? seqType)
+        return ienum.GetGenericArguments()[0];
+    }
+
+    private static Type? FindIEnumerable(Type? seqType)
+    {
+        if (seqType is null || seqType == typeof(string))
         {
-            if (seqType is null || seqType == typeof(string))
-            {
-                return null;
-            }
-
-            if (seqType.IsArray)
-            {
-                return typeof(IEnumerable<>).MakeGenericType(seqType.GetElementType()!);
-            }
-
-            if (seqType.IsGenericType)
-            {
-                var result = seqType.GetGenericArguments()
-                    .Select(arg => typeof(IEnumerable<>).MakeGenericType(arg))
-                    .FirstOrDefault(i => i.IsAssignableFrom(seqType));
-
-                if (result != null)
-                {
-                    return result;
-                }
-            }
-
-            var ienum = seqType.GetInterfaces()
-                .Select(FindIEnumerable)
-                .FirstOrDefault(i => i != null);
-            if (ienum != null)
-            {
-                return ienum;
-            }
-
-            if (seqType.BaseType != null && seqType.BaseType != typeof(object))
-            {
-                return FindIEnumerable(seqType.BaseType);
-            }
-
             return null;
         }
+
+        if (seqType.IsArray)
+        {
+            return typeof(IEnumerable<>).MakeGenericType(seqType.GetElementType()!);
+        }
+
+        if (seqType.IsGenericType)
+        {
+            var result = seqType.GetGenericArguments()
+                .Select(arg => typeof(IEnumerable<>).MakeGenericType(arg))
+                .FirstOrDefault(i => i.IsAssignableFrom(seqType));
+
+            if (result != null)
+            {
+                return result;
+            }
+        }
+
+        var ienum = seqType.GetInterfaces()
+            .Select(FindIEnumerable)
+            .FirstOrDefault(i => i != null);
+        if (ienum != null)
+        {
+            return ienum;
+        }
+
+        if (seqType.BaseType != null && seqType.BaseType != typeof(object))
+        {
+            return FindIEnumerable(seqType.BaseType);
+        }
+
+        return null;
     }
 }

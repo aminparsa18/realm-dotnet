@@ -18,50 +18,49 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that indicates that the property it decorates is the inverse end of a relationship.
+/// </summary>
+/// <example>
+/// <code>
+/// class Dog : RealmObject
+/// {
+///     // One to many relationship with Person.Dogs
+///     public partial Person Owner { get; set; }
+/// }
+///
+/// class Person : RealmObject
+/// {
+///     [Backlink(nameof(Dog.Owner))]
+///     public partial IQueryable&lt;Dog&gt; Dogs { get; }
+///
+///     // Many to many relationship with Hobby.PeopleWithThatHobby
+///     public partial IList&lt;Hobby&gt; Hobbies { get; }
+/// }
+///
+/// class Hobby : RealmObject
+/// {
+///     [Backlink(nameof(Person.Hobbies))]
+///     public partial IQueryable&lt;Person&gt; PeopleWithThatHobby { get; }
+/// }
+/// </code>
+/// </example>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class BacklinkAttribute : Attribute
 {
     /// <summary>
-    /// An attribute that indicates that the property it decorates is the inverse end of a relationship.
+    /// Gets the property that is on the other end of the relationship.
     /// </summary>
-    /// <example>
-    /// <code>
-    /// class Dog : RealmObject
-    /// {
-    ///     // One to many relationship with Person.Dogs
-    ///     public partial Person Owner { get; set; }
-    /// }
-    ///
-    /// class Person : RealmObject
-    /// {
-    ///     [Backlink(nameof(Dog.Owner))]
-    ///     public partial IQueryable&lt;Dog&gt; Dogs { get; }
-    ///
-    ///     // Many to many relationship with Hobby.PeopleWithThatHobby
-    ///     public partial IList&lt;Hobby&gt; Hobbies { get; }
-    /// }
-    ///
-    /// class Hobby : RealmObject
-    /// {
-    ///     [Backlink(nameof(Person.Hobbies))]
-    ///     public partial IQueryable&lt;Person&gt; PeopleWithThatHobby { get; }
-    /// }
-    /// </code>
-    /// </example>
-    [AttributeUsage(AttributeTargets.Property)]
-    public sealed class BacklinkAttribute : Attribute
-    {
-        /// <summary>
-        /// Gets the property that is on the other end of the relationship.
-        /// </summary>
-        public string Property { get; }
+    public string Property { get; }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BacklinkAttribute"/> class.
-        /// </summary>
-        /// <param name="property">The property that is on the other end of the relationship.</param>
-        public BacklinkAttribute(string property)
-        {
-            Property = property;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BacklinkAttribute"/> class.
+    /// </summary>
+    /// <param name="property">The property that is on the other end of the relationship.</param>
+    public BacklinkAttribute(string property)
+    {
+        Property = property;
     }
 }

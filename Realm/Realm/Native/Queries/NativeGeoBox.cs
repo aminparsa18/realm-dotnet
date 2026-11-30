@@ -18,24 +18,23 @@
 
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Sequential)]
+internal readonly struct NativeGeoBox
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal readonly struct NativeGeoBox
+    private readonly double _left;
+    private readonly double _top;
+    private readonly double _right;
+    private readonly double _bottom;
+
+    public NativeGeoBox(double left, double top, double right, double bottom)
     {
-        private readonly double _left;
-        private readonly double _top;
-        private readonly double _right;
-        private readonly double _bottom;
-
-        public NativeGeoBox(double left, double top, double right, double bottom)
-        {
-            _left = left;
-            _top = top;
-            _right = right;
-            _bottom = bottom;
-        }
-
-        public override string ToString() => $"Box {{ {_left}, {_top}, {_right}, {_bottom} }}";
+        _left = left;
+        _top = top;
+        _right = right;
+        _bottom = bottom;
     }
+
+    public override string ToString() => $"Box {{ {_left}, {_top}, {_right}, {_bottom} }}";
 }

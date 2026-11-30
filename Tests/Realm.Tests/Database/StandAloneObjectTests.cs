@@ -21,149 +21,148 @@ using System.Linq;
 using Xunit;
 using TestRealmObject = Realms.IRealmObject;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class StandAloneObjectTests : RealmTest
 {
-    [Preserve(AllMembers = true)]
-    public class StandAloneObjectTests : RealmTest
-    {
-        private Person _person = null!;
+    private Person _person = null!;
 
-        protected override void CustomSetUp()
+    protected override void CustomSetUp()
+    {
+        _person = new Person();
+        base.CustomSetUp();
+    }
+
+    [Fact]
+    public void PropertyGet()
+    {
+        string? firstName = null;
+        Assert.DoesNotThrow(() => firstName = _person.FirstName);
+        Assert.That(string.IsNullOrEmpty(firstName));
+    }
+
+    [Fact]
+    public void PropertySet()
+    {
+        const string Name = "John";
+        Assert.DoesNotThrow(() => _person.FirstName = Name);
+        Assert.That(_person.FirstName, Is.EqualTo(Name));
+    }
+
+    [Fact]
+    public void AddToRealm()
+    {
+        _person.FirstName = "Arthur";
+        _person.LastName = "Dent";
+        _person.IsInteresting = true;
+
+        using var realm = GetRealm();
+        realm.Write(() =>
         {
-            _person = new Person();
-            base.CustomSetUp();
-        }
+            realm.Add(_person);
+        });
 
-        [Fact]
-        public void PropertyGet()
+        Assert.That(_person.IsManaged);
+
+        var p = realm.All<Person>().Single();
+        Assert.That(p.FirstName, Is.EqualTo("Arthur"));
+        Assert.That(p.LastName, Is.EqualTo("Dent"));
+        Assert.That(p.IsInteresting);
+    }
+
+    [Fact]
+    public void RealmObject_WhenStandalone_ShouldHaveDefaultEqualsImplementation()
+    {
+        var otherPerson = new Person();
+
+        Assert.DoesNotThrow(() => _person.Equals(otherPerson));
+    }
+
+    [Fact]
+    public void RealmObject_WhenManaged_ShouldNotThrow()
+    {
+        // This is a test to ensure that our weaver is generating valid IL regardless of property configurations
+        using var realm = GetRealm();
+        Assert.DoesNotThrow(() => realm.Write(() =>
         {
-            string? firstName = null;
-            Assert.DoesNotThrow(() => firstName = _person.FirstName);
-            Assert.That(string.IsNullOrEmpty(firstName));
-        }
+            realm.Add(new NoListProperties());
+        }), $"{nameof(NoListProperties)} add failed.");
 
-        [Fact]
-        public void PropertySet()
+        Assert.DoesNotThrow(() => realm.Write(() =>
         {
-            const string Name = "John";
-            Assert.DoesNotThrow(() => _person.FirstName = Name);
-            Assert.That(_person.FirstName, Is.EqualTo(Name));
-        }
+            realm.Add(new OnlyListProperties());
+        }), $"{nameof(OnlyListProperties)} add failed.");
 
-        [Fact]
-        public void AddToRealm()
+        Assert.DoesNotThrow(() => realm.Write(() =>
         {
-            _person.FirstName = "Arthur";
-            _person.LastName = "Dent";
-            _person.IsInteresting = true;
+            realm.Add(new MixedProperties1());
+        }), $"{nameof(MixedProperties1)} add failed.");
 
-            using var realm = GetRealm();
-            realm.Write(() =>
-            {
-                realm.Add(_person);
-            });
-
-            Assert.That(_person.IsManaged);
-
-            var p = realm.All<Person>().Single();
-            Assert.That(p.FirstName, Is.EqualTo("Arthur"));
-            Assert.That(p.LastName, Is.EqualTo("Dent"));
-            Assert.That(p.IsInteresting);
-        }
-
-        [Fact]
-        public void RealmObject_WhenStandalone_ShouldHaveDefaultEqualsImplementation()
+        Assert.DoesNotThrow(() => realm.Write(() =>
         {
-            var otherPerson = new Person();
+            realm.Add(new MixedProperties2());
+        }), $"{nameof(MixedProperties2)} add failed.");
 
-            Assert.DoesNotThrow(() => _person.Equals(otherPerson));
-        }
-
-        [Fact]
-        public void RealmObject_WhenManaged_ShouldNotThrow()
+        Assert.DoesNotThrow(() => realm.Write(() =>
         {
-            // This is a test to ensure that our weaver is generating valid IL regardless of property configurations
-            using var realm = GetRealm();
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new NoListProperties());
-            }), $"{nameof(NoListProperties)} add failed.");
+            realm.Add(new OneNonListProperty());
+        }), $"{nameof(OneNonListProperty)} add failed.");
 
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new OnlyListProperties());
-            }), $"{nameof(OnlyListProperties)} add failed.");
+        Assert.DoesNotThrow(() => realm.Write(() =>
+        {
+            realm.Add(new OneListProperty());
+        }), $"{nameof(OneListProperty)} add failed.");
 
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new MixedProperties1());
-            }), $"{nameof(MixedProperties1)} add failed.");
-
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new MixedProperties2());
-            }), $"{nameof(MixedProperties2)} add failed.");
-
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new OneNonListProperty());
-            }), $"{nameof(OneNonListProperty)} add failed.");
-
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new OneListProperty());
-            }), $"{nameof(OneListProperty)} add failed.");
-
-            Assert.DoesNotThrow(() => realm.Write(() =>
-            {
-                realm.Add(new AllTypesObject { RequiredStringProperty = string.Empty });
-            }), $"{nameof(AllTypesObject)} add failed.");
-        }
+        Assert.DoesNotThrow(() => realm.Write(() =>
+        {
+            realm.Add(new AllTypesObject { RequiredStringProperty = string.Empty });
+        }), $"{nameof(AllTypesObject)} add failed.");
     }
+}
 
-    public partial class NoListProperties : TestRealmObject
-    {
-        public partial string? Name { get; set; }
+public partial class NoListProperties : TestRealmObject
+{
+    public partial string? Name { get; set; }
 
-        public partial int Age { get; set; }
-    }
+    public partial int Age { get; set; }
+}
 
-    public partial class OnlyListProperties : TestRealmObject
-    {
-        public partial IList<Person> Friends { get; }
+public partial class OnlyListProperties : TestRealmObject
+{
+    public partial IList<Person> Friends { get; }
 
-        public partial IList<Person> Enemies { get; }
-    }
+    public partial IList<Person> Enemies { get; }
+}
 
-    public partial class MixedProperties1 : TestRealmObject
-    {
-        public partial string? Name { get; set; }
+public partial class MixedProperties1 : TestRealmObject
+{
+    public partial string? Name { get; set; }
 
-        public partial IList<Person> Friends { get; }
+    public partial IList<Person> Friends { get; }
 
-        public partial int Age { get; set; }
+    public partial int Age { get; set; }
 
-        public partial IList<Person> Enemies { get; }
-    }
+    public partial IList<Person> Enemies { get; }
+}
 
-    public partial class MixedProperties2 : TestRealmObject
-    {
-        public partial IList<Person> Friends { get; }
+public partial class MixedProperties2 : TestRealmObject
+{
+    public partial IList<Person> Friends { get; }
 
-        public partial int Age { get; set; }
+    public partial int Age { get; set; }
 
-        public partial IList<Person> Enemies { get; }
+    public partial IList<Person> Enemies { get; }
 
-        public partial string? Name { get; set; }
-    }
+    public partial string? Name { get; set; }
+}
 
-    public partial class OneNonListProperty : TestRealmObject
-    {
-        public partial string? Name { get; set; }
-    }
+public partial class OneNonListProperty : TestRealmObject
+{
+    public partial string? Name { get; set; }
+}
 
-    public partial class OneListProperty : TestRealmObject
-    {
-        public partial IList<Person> People { get; }
-    }
+public partial class OneListProperty : TestRealmObject
+{
+    public partial IList<Person> People { get; }
 }

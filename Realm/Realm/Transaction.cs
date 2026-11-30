@@ -22,133 +22,132 @@ using System.Threading;
 using System.Threading.Tasks;
 using Realms.Helpers;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// Represents the state of a <see cref="Transaction"/>.
+/// </summary>
+public enum TransactionState
 {
     /// <summary>
-    /// Represents the state of a <see cref="Transaction"/>.
+    /// The transaction is running.
     /// </summary>
-    public enum TransactionState
+    Running,
+
+    /// <summary>
+    /// The transaction is successfully committed.
+    /// </summary>
+    Committed,
+
+    /// <summary>
+    /// The transaction rolled back its changes.
+    /// </summary>
+    RolledBack,
+}
+
+/// <summary>
+/// Provides a scope to safely read and write to a <see cref="Realm"/>. Must use explicitly via <see cref="Realm.BeginWrite"/>.
+/// </summary>
+/// <remarks>
+/// All access to a <see cref="Realm"/> occurs within a <see cref="Transaction"/>. Read transactions are created implicitly.
+/// </remarks>
+public class Transaction : IDisposable
+{
+    private Realm? _realm;
+
+    /// <summary>
+    /// Gets the state of this transaction.
+    /// </summary>
+    /// <value>The state of the transaction.</value>
+    public TransactionState State { get; private set; }
+
+    internal Transaction(Realm realm)
     {
-        /// <summary>
-        /// The transaction is running.
-        /// </summary>
-        Running,
-
-        /// <summary>
-        /// The transaction is successfully committed.
-        /// </summary>
-        Committed,
-
-        /// <summary>
-        /// The transaction rolled back its changes.
-        /// </summary>
-        RolledBack,
+        _realm = realm;
+        State = TransactionState.Running;
     }
 
     /// <summary>
-    /// Provides a scope to safely read and write to a <see cref="Realm"/>. Must use explicitly via <see cref="Realm.BeginWrite"/>.
+    /// Will automatically <see cref="Rollback"/> the transaction on existing scope, if not explicitly Committed.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_realm is null)
+        {
+            return;
+        }
+
+        Rollback();
+    }
+
+    /// <summary>
+    /// Use explicitly to undo the changes in a <see cref="Transaction"/>, otherwise it is automatically invoked by
+    /// exiting the block.
+    /// </summary>
+    public void Rollback()
+    {
+        EnsureActionFeasibility("roll back");
+        _realm.SharedRealmHandle.CancelTransaction();
+        FinishTransaction(TransactionState.RolledBack);
+    }
+
+    /// <summary>
+    /// Use to save the changes to the realm. If <see cref="Transaction"/> is declared in a <c>using</c> block,
+    /// it must be used before the end of that block.
+    /// </summary>
+    public void Commit()
+    {
+        EnsureActionFeasibility("commit");
+        _realm.SharedRealmHandle.CommitTransaction();
+        FinishTransaction(TransactionState.Committed);
+    }
+
+    /// <summary>
+    /// Use to save the changes to the realm. If <see cref="Transaction"/> is declared in a <c>using</c> block,
+    /// it must be used before the end of that block. It completes when the changes are effectively written to disk.
     /// </summary>
     /// <remarks>
-    /// All access to a <see cref="Realm"/> occurs within a <see cref="Transaction"/>. Read transactions are created implicitly.
+    /// Cancelling the returned <see cref="Task"/> will not prevent the write to disk but
+    /// it will immediately resolve the task with a <see cref="TaskCanceledException"/>.
+    /// In fact, the commit action can't be stopped and continues running to completion in the background.<br/>
+    /// A use case for cancelling this action could be that you want to show users a pop-up indicating that the
+    /// data is being saved. But, you want to automatically close such pop-up after a certain amount of time.
+    /// Or, you may want to allow users to manually dismiss that pop-up.
     /// </remarks>
-    public class Transaction : IDisposable
+    /// <param name="cancellationToken">
+    /// Optional cancellation token to stop waiting on the returned <see cref="Task"/>.
+    /// </param>
+    /// <returns>
+    /// An awaitable <see cref="Task"/> that completes when the committed changes are effectively written to disk.
+    /// </returns>
+    public async Task CommitAsync(CancellationToken cancellationToken = default)
     {
-        private Realm? _realm;
+        EnsureActionFeasibility("commit");
 
-        /// <summary>
-        /// Gets the state of this transaction.
-        /// </summary>
-        /// <value>The state of the transaction.</value>
-        public TransactionState State { get; private set; }
-
-        internal Transaction(Realm realm)
+        // If running on background thread, execute synchronously.
+        if (!AsyncHelper.TryGetValidContext(out var synchronizationContext))
         {
-            _realm = realm;
-            State = TransactionState.Running;
+            Commit();
+            return;
         }
 
-        /// <summary>
-        /// Will automatically <see cref="Rollback"/> the transaction on existing scope, if not explicitly Committed.
-        /// </summary>
-        public void Dispose()
+        await _realm.SharedRealmHandle.CommitTransactionAsync(synchronizationContext, cancellationToken);
+        FinishTransaction(TransactionState.Committed);
+    }
+
+    [MemberNotNull(nameof(_realm))]
+    private void EnsureActionFeasibility(string executingAction)
+    {
+        if (_realm is null)
         {
-            if (_realm is null)
-            {
-                return;
-            }
-
-            Rollback();
+            throw new Exception($"Transaction was already closed. Cannot {executingAction}");
         }
+    }
 
-        /// <summary>
-        /// Use explicitly to undo the changes in a <see cref="Transaction"/>, otherwise it is automatically invoked by
-        /// exiting the block.
-        /// </summary>
-        public void Rollback()
-        {
-            EnsureActionFeasibility("roll back");
-            _realm.SharedRealmHandle.CancelTransaction();
-            FinishTransaction(TransactionState.RolledBack);
-        }
-
-        /// <summary>
-        /// Use to save the changes to the realm. If <see cref="Transaction"/> is declared in a <c>using</c> block,
-        /// it must be used before the end of that block.
-        /// </summary>
-        public void Commit()
-        {
-            EnsureActionFeasibility("commit");
-            _realm.SharedRealmHandle.CommitTransaction();
-            FinishTransaction(TransactionState.Committed);
-        }
-
-        /// <summary>
-        /// Use to save the changes to the realm. If <see cref="Transaction"/> is declared in a <c>using</c> block,
-        /// it must be used before the end of that block. It completes when the changes are effectively written to disk.
-        /// </summary>
-        /// <remarks>
-        /// Cancelling the returned <see cref="Task"/> will not prevent the write to disk but
-        /// it will immediately resolve the task with a <see cref="TaskCanceledException"/>.
-        /// In fact, the commit action can't be stopped and continues running to completion in the background.<br/>
-        /// A use case for cancelling this action could be that you want to show users a pop-up indicating that the
-        /// data is being saved. But, you want to automatically close such pop-up after a certain amount of time.
-        /// Or, you may want to allow users to manually dismiss that pop-up.
-        /// </remarks>
-        /// <param name="cancellationToken">
-        /// Optional cancellation token to stop waiting on the returned <see cref="Task"/>.
-        /// </param>
-        /// <returns>
-        /// An awaitable <see cref="Task"/> that completes when the committed changes are effectively written to disk.
-        /// </returns>
-        public async Task CommitAsync(CancellationToken cancellationToken = default)
-        {
-            EnsureActionFeasibility("commit");
-
-            // If running on background thread, execute synchronously.
-            if (!AsyncHelper.TryGetValidContext(out var synchronizationContext))
-            {
-                Commit();
-                return;
-            }
-
-            await _realm.SharedRealmHandle.CommitTransactionAsync(synchronizationContext, cancellationToken);
-            FinishTransaction(TransactionState.Committed);
-        }
-
-        [MemberNotNull(nameof(_realm))]
-        private void EnsureActionFeasibility(string executingAction)
-        {
-            if (_realm is null)
-            {
-                throw new Exception($"Transaction was already closed. Cannot {executingAction}");
-            }
-        }
-
-        private void FinishTransaction(TransactionState state)
-        {
-            State = state;
-            _realm!.DrainTransactionQueue();
-            _realm = null;
-        }
+    private void FinishTransaction(TransactionState state)
+    {
+        State = state;
+        _realm!.DrainTransactionQueue();
+        _realm = null;
     }
 }

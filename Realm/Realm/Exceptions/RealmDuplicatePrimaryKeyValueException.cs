@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception thrown when an object with the same primary key has already been added.
+/// </summary>
+public class RealmDuplicatePrimaryKeyValueException : RealmException
 {
-    /// <summary>
-    /// An exception thrown when an object with the same primary key has already been added.
-    /// </summary>
-    public class RealmDuplicatePrimaryKeyValueException : RealmException
+    internal RealmDuplicatePrimaryKeyValueException(string message) : base(message)
     {
-        internal RealmDuplicatePrimaryKeyValueException(string message) : base(message)
-        {
-            HelpLink = "https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/#primary-key";
-        }
+        HelpLink = "https://www.mongodb.com/docs/realm/sdk/dotnet/model-data/define-object-model/#primary-key";
     }
 }

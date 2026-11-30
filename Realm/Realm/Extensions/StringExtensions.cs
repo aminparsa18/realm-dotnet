@@ -19,11 +19,10 @@
 using System;
 using System.ComponentModel;
 
-namespace Realms
+namespace Realms;
+
+[EditorBrowsable(EditorBrowsableState.Never)]
+internal static class StringExtensions
 {
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    internal static class StringExtensions
-    {
-        internal static IntPtr IntPtrLength(this string? str) => (IntPtr)(str?.Length ?? 0);
-    }
+    internal static IntPtr IntPtrLength(this string? str) => (IntPtr)(str?.Length ?? 0);
 }

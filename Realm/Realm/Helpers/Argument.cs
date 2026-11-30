@@ -20,86 +20,85 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Realms.Logging;
 
-namespace Realms.Helpers
+namespace Realms.Helpers;
+
+internal static class Argument
 {
-    internal static class Argument
+    private const string OpenIssueText = "Please create a new issue at http://github.com/realm/realm-dotnet/issues/new.";
+
+    public static void NotNullOrEmpty(string value, string paramName)
     {
-        private const string OpenIssueText = "Please create a new issue at http://github.com/realm/realm-dotnet/issues/new.";
-
-        public static void NotNullOrEmpty(string value, string paramName)
+        if (value == null)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-
-            if (string.IsNullOrEmpty(value))
-            {
-                throw new ArgumentException($"{paramName} must not be empty", paramName);
-            }
+            throw new ArgumentNullException(paramName);
         }
 
-        public static void EnsureRange(double value, double min, double max, string paramName)
+        if (string.IsNullOrEmpty(value))
         {
-            if (value < min || value > max)
-            {
-                throw new ArgumentException($"{paramName} must be a value in the range of [{min}, {max}]", paramName);
-            }
+            throw new ArgumentException($"{paramName} must not be empty", paramName);
+        }
+    }
+
+    public static void EnsureRange(double value, double min, double max, string paramName)
+    {
+        if (value < min || value > max)
+        {
+            throw new ArgumentException($"{paramName} must be a value in the range of [{min}, {max}]", paramName);
+        }
+    }
+
+    public static void Ensure<T>([DoesNotReturnIf(false)] bool condition, string message)
+        where T : Exception
+    {
+        if (!condition)
+        {
+            throw (T)Activator.CreateInstance(typeof(T), message)!;
+        }
+    }
+
+    public static T EnsureType<T>(object obj, string message, string paramName)
+    {
+        if (obj is not T tObj)
+        {
+            throw new ArgumentException(message, paramName);
         }
 
-        public static void Ensure<T>([DoesNotReturnIf(false)] bool condition, string message)
-            where T : Exception
+        return tObj;
+    }
+
+    public static void Ensure([DoesNotReturnIf(false)] bool condition, string message, string paramName)
+    {
+        if (!condition)
         {
-            if (!condition)
-            {
-                throw (T)Activator.CreateInstance(typeof(T), message)!;
-            }
+            throw new ArgumentException(message, paramName);
+        }
+    }
+
+    public static void NotNull(object? value, string paramName)
+    {
+        if (value == null)
+        {
+            throw new ArgumentNullException(paramName);
+        }
+    }
+
+    [return: NotNullIfNotNull("value")]
+    public static T ValidateNotNull<T>(T value, string paramName)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(paramName);
         }
 
-        public static T EnsureType<T>(object obj, string message, string paramName)
-        {
-            if (obj is not T tObj)
-            {
-                throw new ArgumentException(message, paramName);
-            }
+        return value;
+    }
 
-            return tObj;
-        }
-
-        public static void Ensure([DoesNotReturnIf(false)] bool condition, string message, string paramName)
-        {
-            if (!condition)
-            {
-                throw new ArgumentException(message, paramName);
-            }
-        }
-
-        public static void NotNull(object? value, string paramName)
-        {
-            if (value == null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-        }
-
-        [return: NotNullIfNotNull("value")]
-        public static T ValidateNotNull<T>(T value, string paramName)
-        {
-            if (value is null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-
-            return value;
-        }
-
-        public static void AssertDebug(string message)
-        {
-            RealmLogger.Default.Log(LogLevel.Error, $"{message} {OpenIssueText}");
+    public static void AssertDebug(string message)
+    {
+        RealmLogger.Default.Log(LogLevel.Error, $"{message} {OpenIssueText}");
 
 #if DEBUG
-            throw new Exception(message);
+        throw new Exception(message);
 #endif
-        }
     }
 }

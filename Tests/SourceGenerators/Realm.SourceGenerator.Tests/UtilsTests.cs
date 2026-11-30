@@ -18,27 +18,26 @@
 
 using Realms.SourceGenerator;
 
-namespace Realms.SourceGenerator.Tests
+namespace Realms.SourceGenerator.Tests;
+
+[TestFixture]
+internal class UtilsTests
 {
-    [TestFixture]
-    internal class UtilsTests
+    private static string DefaultIndent = new string(' ', 4);
+
+    public static (string Input, string Expected)[] IndentTestCases = new[]
     {
-        private static string DefaultIndent = new string(' ', 4);
+        ("", ""),
+        ("abc", $"{DefaultIndent}abc"),
+        ($"a{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{DefaultIndent}b"),
+        ($"  abc{Environment.NewLine}{Environment.NewLine}", $"{DefaultIndent}  abc{Environment.NewLine}{Environment.NewLine}"),
+        ($"a{Environment.NewLine}{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{Environment.NewLine}{DefaultIndent}b"),
+    };
 
-        public static (string Input, string Expected)[] IndentTestCases = new[]
-        {
-            ("", ""),
-            ("abc", $"{DefaultIndent}abc"),
-            ($"a{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{DefaultIndent}b"),
-            ($"  abc{Environment.NewLine}{Environment.NewLine}", $"{DefaultIndent}  abc{Environment.NewLine}{Environment.NewLine}"),
-            ($"a{Environment.NewLine}{Environment.NewLine}b", $"{DefaultIndent}a{Environment.NewLine}{Environment.NewLine}{DefaultIndent}b"),
-        };
-
-        [TestCaseSource(nameof(IndentTestCases))]
-        public void IndentWorksAsIntended((string Input, string Expected) test)
-        {
-            var output = test.Input.Indent();
-            Assert.That(output, Is.EqualTo(test.Expected));
-        }
+    [TestCaseSource(nameof(IndentTestCases))]
+    public void IndentWorksAsIntended((string Input, string Expected) test)
+    {
+        var output = test.Input.Indent();
+        Assert.That(output, Is.EqualTo(test.Expected));
     }
 }

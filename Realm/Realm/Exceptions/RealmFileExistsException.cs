@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when a file with the same name already exists.
+/// </summary>
+public class RealmFileExistsException : RealmFileAccessErrorException
 {
-    /// <summary>
-    /// Exception thrown when a file with the same name already exists.
-    /// </summary>
-    public class RealmFileExistsException : RealmFileAccessErrorException
+    internal RealmFileExistsException(string message) : base(message)
     {
-        internal RealmFileExistsException(string message) : base(message)
-        {
-        }
     }
 }

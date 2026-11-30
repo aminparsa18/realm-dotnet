@@ -22,43 +22,42 @@ using System.Linq;
 using System.Reflection;
 using Realms.Schema;
 
-namespace Realms
+namespace Realms;
+
+internal static class ReflectionExtensions
 {
-    internal static class ReflectionExtensions
+    public static bool IsClosedGeneric(this Type type, Type genericType, [MaybeNullWhen(false)] out Type[] arguments)
     {
-        public static bool IsClosedGeneric(this Type type, Type genericType, [MaybeNullWhen(false)] out Type[] arguments)
+        if (type.IsConstructedGenericType && type.GetGenericTypeDefinition() == genericType)
         {
-            if (type.IsConstructedGenericType && type.GetGenericTypeDefinition() == genericType)
-            {
-                arguments = type.GenericTypeArguments;
-                return true;
-            }
-
-            arguments = null;
-            return false;
+            arguments = type.GenericTypeArguments;
+            return true;
         }
 
-        public static bool IsStatic(this PropertyInfo property) => property.GetAccessors(true)[0].IsStatic;
+        arguments = null;
+        return false;
+    }
 
-        public static bool HasCustomAttribute<T>(this MemberInfo member)
-            where T : Attribute
-            => member.CustomAttributes.Any(a => a.AttributeType == typeof(T));
+    public static bool IsStatic(this PropertyInfo property) => property.GetAccessors(true)[0].IsStatic;
 
-        [return: NotNullIfNotNull("member")]
-        public static string? GetMappedOrOriginalName(this MemberInfo? member) => member?.GetCustomAttribute<MapToAttribute>()?.Mapping ?? member?.Name;
+    public static bool HasCustomAttribute<T>(this MemberInfo member)
+        where T : Attribute
+        => member.CustomAttributes.Any(a => a.AttributeType == typeof(T));
 
-        public static bool IsEmbeddedObject(this Type type) => typeof(IEmbeddedObject).IsAssignableFrom(type);
+    [return: NotNullIfNotNull("member")]
+    public static string? GetMappedOrOriginalName(this MemberInfo? member) => member?.GetCustomAttribute<MapToAttribute>()?.Mapping ?? member?.Name;
 
-        public static bool IsRealmObject(this Type type) => typeof(IRealmObject).IsAssignableFrom(type);
+    public static bool IsEmbeddedObject(this Type type) => typeof(IEmbeddedObject).IsAssignableFrom(type);
 
-        public static ObjectSchema.ObjectType GetRealmSchemaType(this Type type)
+    public static bool IsRealmObject(this Type type) => typeof(IRealmObject).IsAssignableFrom(type);
+
+    public static ObjectSchema.ObjectType GetRealmSchemaType(this Type type)
+    {
+        if (type.IsEmbeddedObject())
         {
-            if (type.IsEmbeddedObject())
-            {
-                return ObjectSchema.ObjectType.EmbeddedObject;
-            }
-
-            return ObjectSchema.ObjectType.RealmObject;
+            return ObjectSchema.ObjectType.EmbeddedObject;
         }
+
+        return ObjectSchema.ObjectType.RealmObject;
     }
 }

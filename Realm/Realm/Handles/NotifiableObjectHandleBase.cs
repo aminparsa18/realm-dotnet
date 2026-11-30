@@ -20,49 +20,48 @@ using System;
 using System.Runtime.InteropServices;
 using Realms.Native;
 
-namespace Realms
+namespace Realms;
+
+internal abstract class NotifiableObjectHandleBase : RealmHandle, IThreadConfinedHandle
 {
-    internal abstract class NotifiableObjectHandleBase : RealmHandle, IThreadConfinedHandle
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct CollectionChangeSet
     {
+        public MarshaledVector<nint> Deletions;
+        public MarshaledVector<nint> Insertions;
+        public MarshaledVector<nint> Modifications;
+        public MarshaledVector<nint> Modifications_New;
+
         [StructLayout(LayoutKind.Sequential)]
-        internal struct CollectionChangeSet
+        public struct Move
         {
-            public MarshaledVector<nint> Deletions;
-            public MarshaledVector<nint> Insertions;
-            public MarshaledVector<nint> Modifications;
-            public MarshaledVector<nint> Modifications_New;
-
-            [StructLayout(LayoutKind.Sequential)]
-            public struct Move
-            {
-                public nint From;
-                public nint To;
-            }
-
-            public MarshaledVector<Move> Moves;
-
-            public NativeBool Cleared;
-
-            public MarshaledVector<int> Properties;
+            public nint From;
+            public nint To;
         }
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public unsafe delegate void NotificationCallback(IntPtr managedHandle, CollectionChangeSet* changes, KeyPathsCollectionType type, IntPtr callback);
+        public MarshaledVector<Move> Moves;
 
-        protected NotifiableObjectHandleBase(SharedRealmHandle? root, IntPtr handle) : base(root, handle)
+        public NativeBool Cleared;
+
+        public MarshaledVector<int> Properties;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public unsafe delegate void NotificationCallback(IntPtr managedHandle, CollectionChangeSet* changes, KeyPathsCollectionType type, IntPtr callback);
+
+    protected NotifiableObjectHandleBase(SharedRealmHandle? root, IntPtr handle) : base(root, handle)
+    {
+    }
+
+    public abstract ThreadSafeReferenceHandle GetThreadSafeReference();
+
+    [MonoPInvokeCallback(typeof(NotificationCallback))]
+    public static unsafe void NotifyObjectChanged(IntPtr managedHandle, CollectionChangeSet* changes, KeyPathsCollectionType type, IntPtr callback)
+    {
+        if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<CollectionChangeSet> notifiable)
         {
-        }
-
-        public abstract ThreadSafeReferenceHandle GetThreadSafeReference();
-
-        [MonoPInvokeCallback(typeof(NotificationCallback))]
-        public static unsafe void NotifyObjectChanged(IntPtr managedHandle, CollectionChangeSet* changes, KeyPathsCollectionType type, IntPtr callback)
-        {
-            if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<CollectionChangeSet> notifiable)
-            {
-                var managedCallback = type == KeyPathsCollectionType.Explicit && GCHandle.FromIntPtr(callback).Target is Delegate c ? c : null;
-                notifiable.NotifyCallbacks(changes == null ? null : *changes, type, managedCallback);
-            }
+            var managedCallback = type == KeyPathsCollectionType.Explicit && GCHandle.FromIntPtr(callback).Target is Delegate c ? c : null;
+            notifiable.NotifyCallbacks(changes == null ? null : *changes, type, managedCallback);
         }
     }
 }

@@ -19,41 +19,40 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Configuration
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Configuration
-    {
-        internal StringValue path;
+    internal StringValue path;
 
-        internal StringValue fallbackPipePath;
+    internal StringValue fallbackPipePath;
 
-        public Schema schema;
+    public Schema schema;
 
-        internal ulong schema_version;
+    internal ulong schema_version;
 
-        internal ulong max_number_of_active_versions;
+    internal ulong max_number_of_active_versions;
 
-        internal IntPtr managed_config;
+    internal IntPtr managed_config;
 
-        internal MarshaledVector<byte> encryption_key;
+    internal MarshaledVector<byte> encryption_key;
 
-        internal NativeBool read_only;
+    internal NativeBool read_only;
 
-        internal NativeBool in_memory;
+    internal NativeBool in_memory;
 
-        internal NativeBool delete_if_migration_needed;
+    internal NativeBool delete_if_migration_needed;
 
-        internal NativeBool enable_cache;
+    internal NativeBool enable_cache;
 
-        internal NativeBool use_legacy_guid_representation;
+    internal NativeBool use_legacy_guid_representation;
 
-        internal NativeBool invoke_should_compact_callback;
+    internal NativeBool invoke_should_compact_callback;
 
-        internal NativeBool invoke_initial_data_callback;
+    internal NativeBool invoke_initial_data_callback;
 
-        internal NativeBool invoke_migration_callback;
+    internal NativeBool invoke_migration_callback;
 
-        internal NativeBool automatically_migrate_embedded;
-    }
+    internal NativeBool automatically_migrate_embedded;
 }

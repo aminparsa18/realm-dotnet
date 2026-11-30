@@ -18,69 +18,68 @@
 
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Explicit)]
+internal struct NativeQueryArgument
 {
-    [StructLayout(LayoutKind.Explicit)]
-    internal struct NativeQueryArgument
+    [FieldOffset(0)]
+    private PrimitiveValue _primitive;
+
+    [FieldOffset(0)]
+    private NativeGeoBox _box;
+
+    [FieldOffset(0)]
+    private NativeGeoPolygon _polygon;
+
+    [FieldOffset(0)]
+    private NativeGeoCircle _circle;
+
+    [FieldOffset(32)]
+    [MarshalAs(UnmanagedType.U1)]
+    public QueryArgumentType _type;
+
+    public static NativeQueryArgument Primitive(PrimitiveValue primitive) => new()
     {
-        [FieldOffset(0)]
-        private PrimitiveValue _primitive;
+        _primitive = primitive,
+        _type = QueryArgumentType.Primitive
+    };
 
-        [FieldOffset(0)]
-        private NativeGeoBox _box;
-
-        [FieldOffset(0)]
-        private NativeGeoPolygon _polygon;
-
-        [FieldOffset(0)]
-        private NativeGeoCircle _circle;
-
-        [FieldOffset(32)]
-        [MarshalAs(UnmanagedType.U1)]
-        public QueryArgumentType _type;
-
-        public static NativeQueryArgument Primitive(PrimitiveValue primitive) => new()
-        {
-            _primitive = primitive,
-            _type = QueryArgumentType.Primitive
-        };
-
-        public static NativeQueryArgument GeoBox(NativeGeoBox box) => new()
-        {
-            _box = box,
-            _type = QueryArgumentType.Box
-        };
-
-        public static NativeQueryArgument GeoPolygon(NativeGeoPolygon polygon) => new()
-        {
-            _polygon = polygon,
-            _type = QueryArgumentType.Polygon
-        };
-
-        public static NativeQueryArgument GeoCircle(NativeGeoCircle circle) => new()
-        {
-            _circle = circle,
-            _type = QueryArgumentType.Circle
-        };
-
-        public override string ToString()
-        {
-            return $"[QueryArgument] " + _type switch
-            {
-                QueryArgumentType.Primitive => $"primitive {_primitive.Type}",
-                QueryArgumentType.Box => _box.ToString(),
-                QueryArgumentType.Polygon => _polygon.ToString(),
-                QueryArgumentType.Circle => _circle.ToString(),
-                _ => "Unknown",
-            };
-        }
-    }
-
-    internal enum QueryArgumentType : byte
+    public static NativeQueryArgument GeoBox(NativeGeoBox box) => new()
     {
-        Primitive,
-        Box,
-        Polygon,
-        Circle,
+        _box = box,
+        _type = QueryArgumentType.Box
+    };
+
+    public static NativeQueryArgument GeoPolygon(NativeGeoPolygon polygon) => new()
+    {
+        _polygon = polygon,
+        _type = QueryArgumentType.Polygon
+    };
+
+    public static NativeQueryArgument GeoCircle(NativeGeoCircle circle) => new()
+    {
+        _circle = circle,
+        _type = QueryArgumentType.Circle
+    };
+
+    public override string ToString()
+    {
+        return $"[QueryArgument] " + _type switch
+        {
+            QueryArgumentType.Primitive => $"primitive {_primitive.Type}",
+            QueryArgumentType.Box => _box.ToString(),
+            QueryArgumentType.Polygon => _polygon.ToString(),
+            QueryArgumentType.Circle => _circle.ToString(),
+            _ => "Unknown",
+        };
     }
+}
+
+internal enum QueryArgumentType : byte
+{
+    Primitive,
+    Box,
+    Polygon,
+    Circle,
 }

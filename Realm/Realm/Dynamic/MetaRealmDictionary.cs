@@ -21,39 +21,38 @@ using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace Realms.Dynamic
+namespace Realms.Dynamic;
+
+internal class MetaRealmDictionary : DynamicMetaObject
 {
-    internal class MetaRealmDictionary : DynamicMetaObject
+    private readonly bool _isEmbedded;
+
+    internal MetaRealmDictionary(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
     {
-        private readonly bool _isEmbedded;
+        _isEmbedded = value.GetType().IsClosedGeneric(typeof(RealmDictionary<>), out var valueType) && valueType.Single().IsEmbeddedObject();
+    }
 
-        internal MetaRealmDictionary(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
+    public override DynamicMetaObject BindSetIndex(SetIndexBinder binder, DynamicMetaObject[] indexes, DynamicMetaObject value)
+    {
+        if (_isEmbedded)
         {
-            _isEmbedded = value.GetType().IsClosedGeneric(typeof(RealmDictionary<>), out var valueType) && valueType.Single().IsEmbeddedObject();
+            throw new NotSupportedException("Can't set embedded objects directly. Instead use Realm.DynamicApi.SetEmbeddedObjectInDictionary.");
         }
 
-        public override DynamicMetaObject BindSetIndex(SetIndexBinder binder, DynamicMetaObject[] indexes, DynamicMetaObject value)
+        return base.BindSetIndex(binder, indexes, value);
+    }
+
+    public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
+    {
+        if (_isEmbedded)
         {
-            if (_isEmbedded)
+            switch (binder.Name)
             {
-                throw new NotSupportedException("Can't set embedded objects directly. Instead use Realm.DynamicApi.SetEmbeddedObjectInDictionary.");
+                case nameof(RealmDictionary<IEmbeddedObject>.Add):
+                    throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToDictionary.");
             }
-
-            return base.BindSetIndex(binder, indexes, value);
         }
 
-        public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
-        {
-            if (_isEmbedded)
-            {
-                switch (binder.Name)
-                {
-                    case nameof(RealmDictionary<IEmbeddedObject>.Add):
-                        throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToDictionary.");
-                }
-            }
-
-            return base.BindInvokeMember(binder, args);
-        }
+        return base.BindInvokeMember(binder, args);
     }
 }

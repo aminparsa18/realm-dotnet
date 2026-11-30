@@ -20,32 +20,32 @@ using System.Collections.Generic;
 using System.Linq;
 using Realms;
 
-namespace SourceGeneratorAssemblyToProcess
-{
+namespace SourceGeneratorAssemblyToProcess;
+
 #nullable enable
-    public partial class IgnoreObjectNullabilityClass : IRealmObject
-    {
-        public partial IgnoreObjectNullabilityClass? NullableObject { get; set; }
+public partial class IgnoreObjectNullabilityClass : IRealmObject
+{
+    public partial IgnoreObjectNullabilityClass? NullableObject { get; set; }
 
-        public partial IgnoreObjectNullabilityClass NonNullableObject { get; set; }
+    public partial IgnoreObjectNullabilityClass NonNullableObject { get; set; }
 
-        public partial IList<IgnoreObjectNullabilityClass> ListNonNullableObject { get; }
+    public partial IList<IgnoreObjectNullabilityClass> ListNonNullableObject { get; }
 
-        public partial IList<IgnoreObjectNullabilityClass?> ListNullableObject { get; }
+    public partial IList<IgnoreObjectNullabilityClass?> ListNullableObject { get; }
 
-        public partial ISet<IgnoreObjectNullabilityClass> SetNonNullableObject { get; }
+    public partial ISet<IgnoreObjectNullabilityClass> SetNonNullableObject { get; }
 
-        public partial ISet<IgnoreObjectNullabilityClass?> SetNullableObject { get; }
+    public partial ISet<IgnoreObjectNullabilityClass?> SetNullableObject { get; }
 
-        public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNonNullableObject { get; }
+    public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNonNullableObject { get; }
 
-        public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNullableObject { get; }
+    public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNullableObject { get; }
 
-        [Realms.Backlink(nameof(NullableObject))]
-        public partial IQueryable<IgnoreObjectNullabilityClass?> BacklinkNullableObject { get; }
+    [Realms.Backlink(nameof(NullableObject))]
+    public partial IQueryable<IgnoreObjectNullabilityClass?> BacklinkNullableObject { get; }
 
-        [Realms.Backlink(nameof(NullableObject))]
-        public partial IQueryable<IgnoreObjectNullabilityClass> BacklinkNonNullableObject { get; }
-    }
-#nullable disable
+    [Realms.Backlink(nameof(NullableObject))]
+    public partial IQueryable<IgnoreObjectNullabilityClass> BacklinkNonNullableObject { get; }
 }
+#nullable disable
+

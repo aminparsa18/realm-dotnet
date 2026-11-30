@@ -21,57 +21,56 @@ using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace Realms.Dynamic
+namespace Realms.Dynamic;
+
+internal class MetaRealmList : DynamicMetaObject
 {
-    internal class MetaRealmList : DynamicMetaObject
+    internal MetaRealmList(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
     {
-        internal MetaRealmList(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)
+    }
+
+    public override DynamicMetaObject BindGetIndex(GetIndexBinder binder, DynamicMetaObject[] indexes)
+    {
+        var limitedSelf = Expression;
+        if (limitedSelf.Type != LimitType)
         {
+            limitedSelf = Expression.Convert(limitedSelf, LimitType);
         }
 
-        public override DynamicMetaObject BindGetIndex(GetIndexBinder binder, DynamicMetaObject[] indexes)
+        var indexer = LimitType.GetProperty("Item") ?? throw new NotSupportedException("Could not find the Item indexer for this list.");
+        var indexerGetValue = indexer.GetGetMethod() ?? throw new NotSupportedException("Could not find the Item indexer getter for this list.");
+        Expression expression = Expression.Call(limitedSelf, indexerGetValue, indexes.Select(i => i.Expression));
+        if (binder.ReturnType != expression.Type)
         {
-            var limitedSelf = Expression;
-            if (limitedSelf.Type != LimitType)
-            {
-                limitedSelf = Expression.Convert(limitedSelf, LimitType);
-            }
-
-            var indexer = LimitType.GetProperty("Item") ?? throw new NotSupportedException("Could not find the Item indexer for this list.");
-            var indexerGetValue = indexer.GetGetMethod() ?? throw new NotSupportedException("Could not find the Item indexer getter for this list.");
-            Expression expression = Expression.Call(limitedSelf, indexerGetValue, indexes.Select(i => i.Expression));
-            if (binder.ReturnType != expression.Type)
-            {
-                expression = Expression.Convert(expression, binder.ReturnType);
-            }
-
-            return new DynamicMetaObject(expression, BindingRestrictions.GetTypeRestriction(Expression, LimitType));
+            expression = Expression.Convert(expression, binder.ReturnType);
         }
 
-        public override DynamicMetaObject BindSetIndex(SetIndexBinder binder, DynamicMetaObject[] indexes, DynamicMetaObject value)
-        {
-            if (Value is IRealmCollection<IEmbeddedObject>)
-            {
-                throw new NotSupportedException("Can't set embedded objects directly. Instead use Realm.DynamicApi.SetEmbeddedObjectInList.");
-            }
+        return new DynamicMetaObject(expression, BindingRestrictions.GetTypeRestriction(Expression, LimitType));
+    }
 
-            return base.BindSetIndex(binder, indexes, value);
+    public override DynamicMetaObject BindSetIndex(SetIndexBinder binder, DynamicMetaObject[] indexes, DynamicMetaObject value)
+    {
+        if (Value is IRealmCollection<IEmbeddedObject>)
+        {
+            throw new NotSupportedException("Can't set embedded objects directly. Instead use Realm.DynamicApi.SetEmbeddedObjectInList.");
         }
 
-        public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
-        {
-            if (Value is IRealmCollection<IEmbeddedObject>)
-            {
-                switch (binder.Name)
-                {
-                    case "Add":
-                        throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToList.");
-                    case "Insert":
-                        throw new NotSupportedException("Can't insert embedded objects directly. Instead use Realm.DynamicApi.InsertEmbeddedObjectInList.");
-                }
-            }
+        return base.BindSetIndex(binder, indexes, value);
+    }
 
-            return base.BindInvokeMember(binder, args);
+    public override DynamicMetaObject BindInvokeMember(InvokeMemberBinder binder, DynamicMetaObject[] args)
+    {
+        if (Value is IRealmCollection<IEmbeddedObject>)
+        {
+            switch (binder.Name)
+            {
+                case "Add":
+                    throw new NotSupportedException("Can't add embedded objects directly. Instead use Realm.DynamicApi.AddEmbeddedObjectToList.");
+                case "Insert":
+                    throw new NotSupportedException("Can't insert embedded objects directly. Instead use Realm.DynamicApi.InsertEmbeddedObjectInList.");
+            }
         }
+
+        return base.BindInvokeMember(binder, args);
     }
 }

@@ -21,230 +21,229 @@ using System.Linq;
 using Realms.Exceptions;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class ObjectIntegrationTests : PeopleTestsBase
 {
-    [Preserve(AllMembers = true)]
-    public class ObjectIntegrationTests : PeopleTestsBase
+    // Test added to ensure there were no side-effects immedately after a Rollback
+    [Fact]
+    public void CreateObjectAfterRollbackTest()
     {
-        // Test added to ensure there were no side-effects immedately after a Rollback
-        [Fact]
-        public void CreateObjectAfterRollbackTest()
+        using (var transaction = _realm.BeginWrite())
         {
-            using (var transaction = _realm.BeginWrite())
-            {
-                _realm.Add(new Person { FirstName = "No", LastName = "Body" });
-                transaction.Rollback();
-            }
-
-            // one user bug report in 2016 led to a suspicion that a Rollback might leave a Realm in an unwritable state
-            _realm.Write(() => _realm.Add(new Person { FirstName = "Some", LastName = "Body" }));
-
-            // Assert
-            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(1));
+            _realm.Add(new Person { FirstName = "No", LastName = "Body" });
+            transaction.Rollback();
         }
 
-        [Fact]
-        public void AccessObjectAfterDeleteRollback()
+        // one user bug report in 2016 led to a suspicion that a Rollback might leave a Realm in an unwritable state
+        _realm.Write(() => _realm.Add(new Person { FirstName = "Some", LastName = "Body" }));
+
+        // Assert
+        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(1));
+    }
+
+    [Fact]
+    public void AccessObjectAfterDeleteRollback()
+    {
+        var person = new Person { FirstName = "Mike" };
+        _realm.Write(() => _realm.Add(person));
+
+        using (var transaction = _realm.BeginWrite())
         {
-            var person = new Person { FirstName = "Mike" };
-            _realm.Write(() => _realm.Add(person));
-
-            using (var transaction = _realm.BeginWrite())
-            {
-                _realm.Remove(person);
-                transaction.Rollback();
-            }
-
-            Assert.That(person.FirstName, Is.EqualTo("Mike"));
+            _realm.Remove(person);
+            transaction.Rollback();
         }
 
-        [Fact]
-        public void ReadAndWriteEqualityTest()
+        Assert.That(person.FirstName, Is.EqualTo("Mike"));
+    }
+
+    [Fact]
+    public void ReadAndWriteEqualityTest()
+    {
+        // Arrange
+        MakeThreePeople();
+        var p1 = _realm.All<Person>().First(p => p.Score >= 100);
+        var p2 = _realm.All<Person>().First(p => p.Score >= 100);
+        Assert.That(p1.Equals(p2));
+
+        // Act
+        _realm.Write(() =>
         {
-            // Arrange
-            MakeThreePeople();
-            var p1 = _realm.All<Person>().First(p => p.Score >= 100);
-            var p2 = _realm.All<Person>().First(p => p.Score >= 100);
-            Assert.That(p1.Equals(p2));
+            p1.Score = 99.0f;
+            Assert.That(p2.Score, Is.EqualTo(99.0f)); // value propagates despite transaction not finished
+            Assert.That(p1.Equals(p2)); // identity-based comparison holds
+        });
+
+        // Assert
+        Assert.That(p2.Score, Is.EqualTo(99.0f));  // value still holds after transaction finished
+        Assert.That(p1.Equals(p2));  // identity-based comparison holds
+    }
+
+    [Fact]
+    public void SetAndGetPropertyTest()
+    {
+        // Arrange
+        _realm.Write(() =>
+        {
+            var p = _realm.Add(new Person());
 
             // Act
-            _realm.Write(() =>
+            p.FirstName = "John";
+            p.IsInteresting = true;
+            p.Score = -0.9907f;
+            p.Latitude = 51.508530;
+            p.Longitude = 0.076132;
+        });
+
+        var allPeople = _realm.All<Person>().ToList();
+        var p2 = allPeople[0];  // pull it back out of the database otherwise can't tell if just a dumb property
+        var receivedFirstName = p2.FirstName;
+        var receivedIsInteresting = p2.IsInteresting;
+        var receivedScore = p2.Score;
+        var receivedLatitude = p2.Latitude;
+
+        // Assert
+        Assert.That(receivedFirstName, Is.EqualTo("John"));
+        Assert.That(receivedIsInteresting, Is.True);
+        Assert.That(receivedScore, Is.EqualTo(-0.9907f));
+        Assert.That(receivedLatitude, Is.EqualTo(51.508530));
+    }
+
+    [Fact]
+    public void SetRemappedPropertyTest()
+    {
+        // Arrange
+        var p = _realm.Write(() =>
+        {
+            var result = _realm.Add(new Person());
+
+            // Act
+            result.Email = "John@a.com";
+
+            return result;
+        });
+
+        var receivedEmail = p.Email;
+
+        // Assert
+        Assert.That(receivedEmail, Is.EqualTo("John@a.com"));
+    }
+
+    [Fact]
+    public void CreateObjectOutsideTransactionShouldFail()
+    {
+        // Arrange, act and assert
+        Assert.That(() => _realm.Add(new Person()), Throws.TypeOf<RealmInvalidTransactionException>());
+    }
+
+    [Fact]
+    public void AddOutsideTransactionShouldFail()
+    {
+        var obj = new Person();
+        Assert.That(() => _realm.Add(obj), Throws.TypeOf<RealmInvalidTransactionException>());
+    }
+
+    [Fact]
+    public void AddNullObjectShouldFail()
+    {
+        Assert.That(() => _realm.Add((null as Person)!), Throws.TypeOf<ArgumentNullException>());
+    }
+
+    [Fact]
+    public void AddAnObjectFromAnotherRealmShouldFail()
+    {
+        var p = _realm.Write(() => _realm.Add(new Person()));
+
+        var secondaryConfig = new RealmConfiguration(Guid.NewGuid().ToString());
+        using var otherRealm = GetRealm(secondaryConfig);
+        Assert.That(() => otherRealm.Add(p), Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
+    }
+
+    [Fact]
+    public void AddAnObject_WhenRealmIsDifferentInstanceOnSameThread_ShouldSucceed()
+    {
+        var firstObject = new IntPrimaryKeyWithValueObject();
+        _realm.Write(() => _realm.Add(firstObject));
+
+        using var realm2 = GetRealm(_realm.Config);
+        Assert.That(firstObject.IsManaged);
+        Assert.That(realm2.IsSameInstance(firstObject.Realm!));
+        realm2.Write(() => realm2.Add(firstObject));
+    }
+
+    [Fact]
+    public void SetPropertyOutsideTransactionShouldFail()
+    {
+        // Arrange
+        var p = _realm.Write(() => _realm.Add(new Person()));
+
+        // Act and assert
+        Assert.That(() => p.FirstName = "John", Throws.TypeOf<RealmInvalidTransactionException>());
+    }
+
+    [Fact]
+    public void NonAutomaticPropertiesShouldNotBeWoven()
+    {
+        Assert.That(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false), Is.Empty);
+    }
+
+    [Fact]
+    public void NonAutomaticPropertiesShouldBeIgnored()
+    {
+        _realm.Write(() =>
+        {
+            _realm.Add(new Person
             {
-                p1.Score = 99.0f;
-                Assert.That(p2.Score, Is.EqualTo(99.0f)); // value propagates despite transaction not finished
-                Assert.That(p1.Equals(p2)); // identity-based comparison holds
+                FirstName = "Vincent",
+                LastName = "Adultman",
+                Nickname = "Vinnie"
             });
+        });
 
-            // Assert
-            Assert.That(p2.Score, Is.EqualTo(99.0f));  // value still holds after transaction finished
-            Assert.That(p1.Equals(p2));  // identity-based comparison holds
-        }
+        var vinnie = _realm.All<Person>().ToList().Single();
+        Assert.That(vinnie.FullName, Is.EqualTo("Vincent Adultman"));
+        Assert.That(string.IsNullOrEmpty(vinnie.Nickname));
+    }
 
-        [Fact]
-        public void SetAndGetPropertyTest()
+    [Fact]
+    public void CanSimplyCountAll()
+    {
+        MakeThreePeople();
+        Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
+    }
+
+    [Fact]
+    public void IteratePeople()
+    {
+        MakeThreePeople();
+
+        // primarily just testing we iterate through all the people in the realm
+        var iterCount = 0;
+        var emails = new[] { "john@smith.com", "john@doe.com", "peter@jameson.net" };
+        foreach (var p in _realm.All<Person>())
         {
-            // Arrange
-            _realm.Write(() =>
-            {
-                var p = _realm.Add(new Person());
-
-                // Act
-                p.FirstName = "John";
-                p.IsInteresting = true;
-                p.Score = -0.9907f;
-                p.Latitude = 51.508530;
-                p.Longitude = 0.076132;
-            });
-
-            var allPeople = _realm.All<Person>().ToList();
-            var p2 = allPeople[0];  // pull it back out of the database otherwise can't tell if just a dumb property
-            var receivedFirstName = p2.FirstName;
-            var receivedIsInteresting = p2.IsInteresting;
-            var receivedScore = p2.Score;
-            var receivedLatitude = p2.Latitude;
-
-            // Assert
-            Assert.That(receivedFirstName, Is.EqualTo("John"));
-            Assert.That(receivedIsInteresting, Is.True);
-            Assert.That(receivedScore, Is.EqualTo(-0.9907f));
-            Assert.That(receivedLatitude, Is.EqualTo(51.508530));
+            Assert.That(p.Email, Is.EqualTo(emails[iterCount]));
+            iterCount++;
         }
 
-        [Fact]
-        public void SetRemappedPropertyTest()
+        Assert.That(iterCount, Is.EqualTo(3));
+    }
+
+    [Fact]
+    public void IsValidReturnsTrueWhenObjectIsAttached()
+    {
+        _realm.Write(() =>
         {
-            // Arrange
-            var p = _realm.Write(() =>
-            {
-                var result = _realm.Add(new Person());
+            var p1 = _realm.Add(new Person());
+            Assert.That(p1.IsValid);
 
-                // Act
-                result.Email = "John@a.com";
+            _realm.Remove(p1);
+            Assert.That(p1.IsValid, Is.False);
+        });
 
-                return result;
-            });
-
-            var receivedEmail = p.Email;
-
-            // Assert
-            Assert.That(receivedEmail, Is.EqualTo("John@a.com"));
-        }
-
-        [Fact]
-        public void CreateObjectOutsideTransactionShouldFail()
-        {
-            // Arrange, act and assert
-            Assert.That(() => _realm.Add(new Person()), Throws.TypeOf<RealmInvalidTransactionException>());
-        }
-
-        [Fact]
-        public void AddOutsideTransactionShouldFail()
-        {
-            var obj = new Person();
-            Assert.That(() => _realm.Add(obj), Throws.TypeOf<RealmInvalidTransactionException>());
-        }
-
-        [Fact]
-        public void AddNullObjectShouldFail()
-        {
-            Assert.That(() => _realm.Add((null as Person)!), Throws.TypeOf<ArgumentNullException>());
-        }
-
-        [Fact]
-        public void AddAnObjectFromAnotherRealmShouldFail()
-        {
-            var p = _realm.Write(() => _realm.Add(new Person()));
-
-            var secondaryConfig = new RealmConfiguration(Guid.NewGuid().ToString());
-            using var otherRealm = GetRealm(secondaryConfig);
-            Assert.That(() => otherRealm.Add(p), Throws.TypeOf<RealmObjectManagedByAnotherRealmException>());
-        }
-
-        [Fact]
-        public void AddAnObject_WhenRealmIsDifferentInstanceOnSameThread_ShouldSucceed()
-        {
-            var firstObject = new IntPrimaryKeyWithValueObject();
-            _realm.Write(() => _realm.Add(firstObject));
-
-            using var realm2 = GetRealm(_realm.Config);
-            Assert.That(firstObject.IsManaged);
-            Assert.That(realm2.IsSameInstance(firstObject.Realm!));
-            realm2.Write(() => realm2.Add(firstObject));
-        }
-
-        [Fact]
-        public void SetPropertyOutsideTransactionShouldFail()
-        {
-            // Arrange
-            var p = _realm.Write(() => _realm.Add(new Person()));
-
-            // Act and assert
-            Assert.That(() => p.FirstName = "John", Throws.TypeOf<RealmInvalidTransactionException>());
-        }
-
-        [Fact]
-        public void NonAutomaticPropertiesShouldNotBeWoven()
-        {
-            Assert.That(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false), Is.Empty);
-        }
-
-        [Fact]
-        public void NonAutomaticPropertiesShouldBeIgnored()
-        {
-            _realm.Write(() =>
-            {
-                _realm.Add(new Person
-                {
-                    FirstName = "Vincent",
-                    LastName = "Adultman",
-                    Nickname = "Vinnie"
-                });
-            });
-
-            var vinnie = _realm.All<Person>().ToList().Single();
-            Assert.That(vinnie.FullName, Is.EqualTo("Vincent Adultman"));
-            Assert.That(string.IsNullOrEmpty(vinnie.Nickname));
-        }
-
-        [Fact]
-        public void CanSimplyCountAll()
-        {
-            MakeThreePeople();
-            Assert.That(_realm.All<Person>().Count(), Is.EqualTo(3));
-        }
-
-        [Fact]
-        public void IteratePeople()
-        {
-            MakeThreePeople();
-
-            // primarily just testing we iterate through all the people in the realm
-            var iterCount = 0;
-            var emails = new[] { "john@smith.com", "john@doe.com", "peter@jameson.net" };
-            foreach (var p in _realm.All<Person>())
-            {
-                Assert.That(p.Email, Is.EqualTo(emails[iterCount]));
-                iterCount++;
-            }
-
-            Assert.That(iterCount, Is.EqualTo(3));
-        }
-
-        [Fact]
-        public void IsValidReturnsTrueWhenObjectIsAttached()
-        {
-            _realm.Write(() =>
-            {
-                var p1 = _realm.Add(new Person());
-                Assert.That(p1.IsValid);
-
-                _realm.Remove(p1);
-                Assert.That(p1.IsValid, Is.False);
-            });
-
-            // IsValid should always return true for standalone objects
-            var p2 = new Person();
-            Assert.That(p2.IsValid);
-        }
+        // IsValid should always return true for standalone objects
+        var p2 = new Person();
+        Assert.That(p2.IsValid);
     }
 }

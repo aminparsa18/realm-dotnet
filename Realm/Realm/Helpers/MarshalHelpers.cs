@@ -21,84 +21,83 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Realms.Exceptions;
 
-namespace Realms
+namespace Realms;
+
+internal class MarshalHelpers
 {
-    internal class MarshalHelpers
+    public delegate IntPtr NativeCollectionGetter(IntPtr buffer, IntPtr bufferLength, out bool isNull, out NativeException ex);
+
+    public static string? GetString(NativeCollectionGetter getter)
     {
-        public delegate IntPtr NativeCollectionGetter(IntPtr buffer, IntPtr bufferLength, out bool isNull, out NativeException ex);
+        // TODO: rework to use GetCollection
+        var bufferSize = 128;
 
-        public static string? GetString(NativeCollectionGetter getter)
+        // First alloc this thread
+        var stringGetBuffer = Marshal.AllocHGlobal((IntPtr)(bufferSize * sizeof(char)));
+
+        try
         {
-            // TODO: rework to use GetCollection
-            var bufferSize = 128;
+            // try to read
+            var bytesRead = (int)getter(stringGetBuffer, (IntPtr)bufferSize, out var isNull, out var nativeException);
+            nativeException.ThrowIfNecessary();
 
-            // First alloc this thread
-            var stringGetBuffer = Marshal.AllocHGlobal((IntPtr)(bufferSize * sizeof(char)));
-
-            try
+            if (bytesRead == -1)
             {
-                // try to read
-                var bytesRead = (int)getter(stringGetBuffer, (IntPtr)bufferSize, out var isNull, out var nativeException);
+                throw new RealmInvalidDatabaseException("Corrupted string data");
+            }
+
+            // need a bigger buffer
+            if (bytesRead > bufferSize)
+            {
+                bufferSize = bytesRead;
+
+                Marshal.FreeHGlobal(stringGetBuffer);
+                stringGetBuffer = Marshal.AllocHGlobal((IntPtr)(bufferSize * sizeof(char)));
+
+                // try to read with big buffer
+                bytesRead = (int)getter(stringGetBuffer, (IntPtr)bufferSize, out isNull, out nativeException);
                 nativeException.ThrowIfNecessary();
 
+                // bad UTF-8 in full string
                 if (bytesRead == -1)
                 {
                     throw new RealmInvalidDatabaseException("Corrupted string data");
                 }
 
-                // need a bigger buffer
-                if (bytesRead > bufferSize)
-                {
-                    bufferSize = bytesRead;
+                Debug.Assert(bytesRead <= bufferSize, "Buffer must have overflowed.");
+            } // needed re-read with expanded buffer
 
-                    Marshal.FreeHGlobal(stringGetBuffer);
-                    stringGetBuffer = Marshal.AllocHGlobal((IntPtr)(bufferSize * sizeof(char)));
-
-                    // try to read with big buffer
-                    bytesRead = (int)getter(stringGetBuffer, (IntPtr)bufferSize, out isNull, out nativeException);
-                    nativeException.ThrowIfNecessary();
-
-                    // bad UTF-8 in full string
-                    if (bytesRead == -1)
-                    {
-                        throw new RealmInvalidDatabaseException("Corrupted string data");
-                    }
-
-                    Debug.Assert(bytesRead <= bufferSize, "Buffer must have overflowed.");
-                } // needed re-read with expanded buffer
-
-                return bytesRead != 0 ? Marshal.PtrToStringUni(stringGetBuffer, bytesRead) : (isNull ? null : string.Empty);
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(stringGetBuffer);
-            }
+            return bytesRead != 0 ? Marshal.PtrToStringUni(stringGetBuffer, bytesRead) : (isNull ? null : string.Empty);
         }
-
-        public delegate IntPtr NativeCollectionGetter<T>(T[] buffer, IntPtr bufferLength, out NativeException ex)
-            where T : struct;
-
-        public static T[] GetCollection<T>(NativeCollectionGetter<T> getter, int bufferSize)
-            where T : struct
+        finally
         {
-            var buffer = new T[bufferSize];
+            Marshal.FreeHGlobal(stringGetBuffer);
+        }
+    }
 
-            var itemsRead = (int)getter(buffer, (IntPtr)bufferSize, out var nativeException);
+    public delegate IntPtr NativeCollectionGetter<T>(T[] buffer, IntPtr bufferLength, out NativeException ex)
+        where T : struct;
+
+    public static T[] GetCollection<T>(NativeCollectionGetter<T> getter, int bufferSize)
+        where T : struct
+    {
+        var buffer = new T[bufferSize];
+
+        var itemsRead = (int)getter(buffer, (IntPtr)bufferSize, out var nativeException);
+        nativeException.ThrowIfNecessary();
+
+        if (itemsRead > bufferSize)
+        {
+            bufferSize = itemsRead;
+            buffer = new T[bufferSize];
+
+            itemsRead = (int)getter(buffer, (IntPtr)bufferSize, out nativeException);
             nativeException.ThrowIfNecessary();
 
-            if (itemsRead > bufferSize)
-            {
-                bufferSize = itemsRead;
-                buffer = new T[bufferSize];
-
-                itemsRead = (int)getter(buffer, (IntPtr)bufferSize, out nativeException);
-                nativeException.ThrowIfNecessary();
-
-                Debug.Assert(itemsRead <= bufferSize, "Buffer must have overflowed.");
-            }
-
-            Array.Resize(ref buffer, itemsRead);
-            return buffer;
+            Debug.Assert(itemsRead <= bufferSize, "Buffer must have overflowed.");
         }
+
+        Array.Resize(ref buffer, itemsRead);
+        return buffer;
     }
 }

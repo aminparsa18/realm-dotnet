@@ -21,60 +21,59 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Realms.Exceptions;
 
-namespace Realms
+namespace Realms;
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct NativeException
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal unsafe struct NativeException
+    public RealmExceptionCodes code;
+    public RealmExceptionCategories categories;
+    public byte* messageBytes;
+    public IntPtr messageLength;
+    public IntPtr managedException;
+
+    internal Exception Convert()
     {
-        public RealmExceptionCodes code;
-        public RealmExceptionCategories categories;
-        public byte* messageBytes;
-        public IntPtr messageLength;
-        public IntPtr managedException;
-
-        internal Exception Convert()
+        try
         {
-            try
-            {
-                var message = (messageLength != IntPtr.Zero) ?
-                    Encoding.UTF8.GetString(messageBytes, (int)messageLength)
-                    : "No further information available";
+            var message = (messageLength != IntPtr.Zero) ?
+                Encoding.UTF8.GetString(messageBytes, (int)messageLength)
+                : "No further information available";
 
-                var innerException = GetInnerException();
-                if (innerException != null)
-                {
-                    return new AggregateException(message, innerException);
-                }
-
-                return RealmException.Create(code, message, categories);
-            }
-            finally
+            var innerException = GetInnerException();
+            if (innerException != null)
             {
-                NativeCommon.realm_free(messageBytes);
+                return new AggregateException(message, innerException);
             }
+
+            return RealmException.Create(code, message, categories);
+        }
+        finally
+        {
+            NativeCommon.realm_free(messageBytes);
+        }
+    }
+
+    private Exception? GetInnerException()
+    {
+        if (managedException != IntPtr.Zero)
+        {
+            var handle = GCHandle.FromIntPtr(managedException);
+            var result = (Exception?)handle.Target;
+            handle.Free();
+            return result;
         }
 
-        private Exception? GetInnerException()
-        {
-            if (managedException != IntPtr.Zero)
-            {
-                var handle = GCHandle.FromIntPtr(managedException);
-                var result = (Exception?)handle.Target;
-                handle.Free();
-                return result;
-            }
+        return null;
+    }
 
-            return null;
+    internal void ThrowIfNecessary()
+    {
+        if (code == RealmExceptionCodes.RLM_ERR_NONE)
+        {
+            return;
         }
 
-        internal void ThrowIfNecessary()
-        {
-            if (code == RealmExceptionCodes.RLM_ERR_NONE)
-            {
-                return;
-            }
-
-            throw Convert();
-        }
+        throw Convert();
     }
 }

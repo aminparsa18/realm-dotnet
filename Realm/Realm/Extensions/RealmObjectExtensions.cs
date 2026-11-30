@@ -16,34 +16,33 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Extensions
+namespace Realms.Extensions;
+
+[Preserve(AllMembers = true)]
+internal static class RealmObjectExtensions
 {
-    [Preserve(AllMembers = true)]
-    internal static class RealmObjectExtensions
+    public static ObjectHandle? GetObjectHandle(this IRealmObjectBase iro)
     {
-        public static ObjectHandle? GetObjectHandle(this IRealmObjectBase iro)
-        {
-            return (iro.Accessor as ManagedAccessor)?.ObjectHandle;
-        }
+        return (iro.Accessor as ManagedAccessor)?.ObjectHandle;
+    }
 
-        public static Metadata? GetObjectMetadata(this IRealmObjectBase iro)
-        {
-            return (iro.Accessor as ManagedAccessor)?.Metadata;
-        }
+    public static Metadata? GetObjectMetadata(this IRealmObjectBase iro)
+    {
+        return (iro.Accessor as ManagedAccessor)?.Metadata;
+    }
 
-        public static RealmResults<T> GetBacklinksForHandle<T>(this IRealmObjectBase iro, string propertyName, ResultsHandle resultsHandle)
-            where T : IRealmObjectBase
-        {
-            return ((ManagedAccessor)iro.Accessor).GetBacklinksForHandle<T>(propertyName, resultsHandle);
-        }
+    public static RealmResults<T> GetBacklinksForHandle<T>(this IRealmObjectBase iro, string propertyName, ResultsHandle resultsHandle)
+        where T : IRealmObjectBase
+    {
+        return ((ManagedAccessor)iro.Accessor).GetBacklinksForHandle<T>(propertyName, resultsHandle);
+    }
 
-        public static void CreateAndSetAccessor(this ISettableManagedAccessor iro,
-            ObjectHandle handle, Realm realm, Metadata metadata,
-            bool copyToRealm = false, bool update = false, bool skipDefaults = false)
-        {
-            var accessor = metadata.Helper.CreateAccessor() ?? new GenericManagedAccessor();
-            accessor.Initialize(realm, handle, metadata);
-            iro.SetManagedAccessor(accessor, copyToRealm ? metadata.Helper : null, update, skipDefaults);
-        }
+    public static void CreateAndSetAccessor(this ISettableManagedAccessor iro,
+        ObjectHandle handle, Realm realm, Metadata metadata,
+        bool copyToRealm = false, bool update = false, bool skipDefaults = false)
+    {
+        var accessor = metadata.Helper.CreateAccessor() ?? new GenericManagedAccessor();
+        accessor.Initialize(realm, handle, metadata);
+        iro.SetManagedAccessor(accessor, copyToRealm ? metadata.Helper : null, update, skipDefaults);
     }
 }

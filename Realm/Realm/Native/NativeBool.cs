@@ -16,21 +16,20 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Native
+namespace Realms.Native;
+
+/// <summary>
+/// .NET booleans have a troubled history when it comes to P/Invoke.
+/// Mono and the CoreCLR treat them as equivalent to the C bool type,
+/// but .NET Framework defaults to the Win32 BOOL type, which is int-sized.
+/// Normally we get around this with [MarshalAs(UnmanagedType.U1)], but that requires runtime marshaling.
+/// This is just a helper type that allows us to use the byte type which matches C bool, but preserve boolean semantics.
+/// </summary>
+internal struct NativeBool
 {
-    /// <summary>
-    /// .NET booleans have a troubled history when it comes to P/Invoke.
-    /// Mono and the CoreCLR treat them as equivalent to the C bool type,
-    /// but .NET Framework defaults to the Win32 BOOL type, which is int-sized.
-    /// Normally we get around this with [MarshalAs(UnmanagedType.U1)], but that requires runtime marshaling.
-    /// This is just a helper type that allows us to use the byte type which matches C bool, but preserve boolean semantics.
-    /// </summary>
-    internal struct NativeBool
-    {
-        private byte _value;
+    private byte _value;
 
-        public static implicit operator bool(NativeBool value) => value._value == 1;
+    public static implicit operator bool(NativeBool value) => value._value == 1;
 
-        public static implicit operator NativeBool(bool value) => new() { _value = (byte)(value ? 1 : 0) };
-    }
+    public static implicit operator NativeBool(bool value) => new() { _value = (byte)(value ? 1 : 0) };
 }

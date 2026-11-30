@@ -20,27 +20,26 @@ using System;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Realms.Tests.Database
-{
-    public class TestHelpersTests
-    {
-        [Fact]
-        public void RunAsyncTest_ContinuesOnSameThread()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var threadId = Environment.CurrentManagedThreadId;
-                await Task.Delay(50);
-                Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
-                await Task.Delay(50);
-                Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
-            });
-        }
+namespace Realms.Tests.Database;
 
-        [Fact]
-        public void RunAsyncTest_Timeouts()
+public class TestHelpersTests
+{
+    [Fact]
+    public void RunAsyncTest_ContinuesOnSameThread()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            Assert.Throws<TimeoutException>(() => TestHelpers.RunAsyncTest(async () => await Task.Delay(1000), timeout: 50));
-        }
+            var threadId = Environment.CurrentManagedThreadId;
+            await Task.Delay(50);
+            Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
+            await Task.Delay(50);
+            Assert.That(threadId, Is.EqualTo(Environment.CurrentManagedThreadId));
+        });
+    }
+
+    [Fact]
+    public void RunAsyncTest_Timeouts()
+    {
+        Assert.Throws<TimeoutException>(() => TestHelpers.RunAsyncTest(async () => await Task.Delay(1000), timeout: 50));
     }
 }

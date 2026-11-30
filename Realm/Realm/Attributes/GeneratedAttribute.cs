@@ -19,20 +19,19 @@
 using System;
 using System.ComponentModel;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that indicates that a class has been generated. It is applied automatically by the Source Generator and should not be used manually.
+/// </summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+[AttributeUsage(AttributeTargets.Class)]
+public class GeneratedAttribute : Attribute
 {
     /// <summary>
-    /// An attribute that indicates that a class has been generated. It is applied automatically by the Source Generator and should not be used manually.
+    /// Initializes a new instance of the <see cref="GeneratedAttribute"/> class.
     /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [AttributeUsage(AttributeTargets.Class)]
-    public class GeneratedAttribute : Attribute
+    public GeneratedAttribute()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeneratedAttribute"/> class.
-        /// </summary>
-        public GeneratedAttribute()
-        {
-        }
     }
 }

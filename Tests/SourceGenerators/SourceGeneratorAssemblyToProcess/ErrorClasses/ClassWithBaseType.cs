@@ -18,10 +18,9 @@
 
 using Realms;
 
-namespace SourceGeneratorPlayground
+namespace SourceGeneratorPlayground;
+
+public partial class ClassWithBaseType : RealmObj, IRealmObject
 {
-    public partial class ClassWithBaseType : RealmObj, IRealmObject
-    {
-    }
 }
 

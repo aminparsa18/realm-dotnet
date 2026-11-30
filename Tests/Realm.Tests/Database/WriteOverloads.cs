@@ -19,87 +19,86 @@
 using System.Linq;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class WriteOverloads : RealmInstanceTest
 {
-    [Preserve(AllMembers = true)]
-    public class WriteOverloads : RealmInstanceTest
+    [Fact]
+    public void Write_ShouldReturnPrimitive()
     {
-        [Fact]
-        public void Write_ShouldReturnPrimitive()
+        var primitive = _realm.Write(() =>
         {
-            var primitive = _realm.Write(() =>
+            return 2;
+        });
+
+        Assert.That(primitive, Is.EqualTo(2));
+    }
+
+    [Fact]
+    public void Write_ShouldReturnRealmObject()
+    {
+        var pko = _realm.Write(() =>
+        {
+            return _realm.Add(new IntPrimaryKeyWithValueObject
             {
-                return 2;
+                Id = 1,
+                StringValue = "bla"
+            });
+        });
+
+        var queried = _realm.Find<IntPrimaryKeyWithValueObject>(1);
+        Assert.That(queried, Is.EqualTo(pko));
+    }
+
+    [Fact]
+    public void Write_ShouldReturnQueryable()
+    {
+        var queryable = _realm.Write(() =>
+        {
+            _realm.Add(new IntPrimaryKeyWithValueObject
+            {
+                Id = 1,
+                StringValue = "bla"
             });
 
-            Assert.That(primitive, Is.EqualTo(2));
-        }
-
-        [Fact]
-        public void Write_ShouldReturnRealmObject()
-        {
-            var pko = _realm.Write(() =>
+            _realm.Add(new IntPrimaryKeyWithValueObject
             {
-                return _realm.Add(new IntPrimaryKeyWithValueObject
-                {
-                    Id = 1,
-                    StringValue = "bla"
-                });
+                Id = 2,
+                StringValue = "ble"
             });
 
-            var queried = _realm.Find<IntPrimaryKeyWithValueObject>(1);
-            Assert.That(queried, Is.EqualTo(pko));
-        }
+            return _realm.All<IntPrimaryKeyWithValueObject>();
+        });
 
-        [Fact]
-        public void Write_ShouldReturnQueryable()
+        var queried = _realm.All<IntPrimaryKeyWithValueObject>();
+        Assert.That(queried, Is.EqualTo(queryable));
+    }
+
+    [Fact]
+    public void Write_ShouldReturnCollection()
+    {
+        var dogs = _realm.Write(() =>
         {
-            var queryable = _realm.Write(() =>
+            var owner = _realm.Add(new Owner
             {
-                _realm.Add(new IntPrimaryKeyWithValueObject
-                {
-                    Id = 1,
-                    StringValue = "bla"
-                });
-
-                _realm.Add(new IntPrimaryKeyWithValueObject
-                {
-                    Id = 2,
-                    StringValue = "ble"
-                });
-
-                return _realm.All<IntPrimaryKeyWithValueObject>();
+                Name = "Owen"
             });
 
-            var queried = _realm.All<IntPrimaryKeyWithValueObject>();
-            Assert.That(queried, Is.EqualTo(queryable));
-        }
-
-        [Fact]
-        public void Write_ShouldReturnCollection()
-        {
-            var dogs = _realm.Write(() =>
+            owner.ListOfDogs.Add(new Dog
             {
-                var owner = _realm.Add(new Owner
-                {
-                    Name = "Owen"
-                });
-
-                owner.ListOfDogs.Add(new Dog
-                {
-                    Name = "Puppy1"
-                });
-
-                owner.ListOfDogs.Add(new Dog
-                {
-                    Name = "Puppy2"
-                });
-
-                return owner.ListOfDogs;
+                Name = "Puppy1"
             });
 
-            var queried = _realm.All<Owner>().First().ListOfDogs;
-            Assert.That(queried, Is.EqualTo(dogs));
-        }
+            owner.ListOfDogs.Add(new Dog
+            {
+                Name = "Puppy2"
+            });
+
+            return owner.ListOfDogs;
+        });
+
+        var queried = _realm.All<Owner>().First().ListOfDogs;
+        Assert.That(queried, Is.EqualTo(dogs));
     }
 }

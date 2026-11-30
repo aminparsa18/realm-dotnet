@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception when Realm's run out of memory, shut down your application rather than trying to continue.
+/// </summary>
+public class RealmOutOfMemoryException : RealmException
 {
-    /// <summary>
-    /// Exception when Realm's run out of memory, shut down your application rather than trying to continue.
-    /// </summary>
-    public class RealmOutOfMemoryException : RealmException
+    internal RealmOutOfMemoryException(string message) : base(message)
     {
-        internal RealmOutOfMemoryException(string message) : base(message)
-        {
-        }
     }
 }

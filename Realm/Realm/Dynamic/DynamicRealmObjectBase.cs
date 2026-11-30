@@ -20,62 +20,61 @@ using System.ComponentModel;
 using Realms.Schema;
 using Realms.Weaving;
 
-namespace Realms.Dynamic
+namespace Realms.Dynamic;
+
+[EditorBrowsable(EditorBrowsableState.Never)]
+[Ignored]
+public abstract class DynamicRealmObjectBase : IRealmObjectBase
 {
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [Ignored]
-    public abstract class DynamicRealmObjectBase : IRealmObjectBase
+    private IRealmAccessor _accessor = null!;
+
+    public bool IsManaged => true;
+
+    public bool IsValid => Accessor.IsValid;
+
+    public bool IsFrozen => Accessor.IsFrozen;
+
+    public Realm? Realm => Accessor.Realm;
+
+    public ObjectSchema? ObjectSchema => Accessor.ObjectSchema;
+
+    public DynamicObjectApi DynamicApi => Accessor.DynamicApi;
+
+    public int BacklinksCount => Accessor.BacklinksCount;
+
+    public IRealmAccessor Accessor => _accessor;
+
+    public void SetManagedAccessor(IRealmAccessor accessor, IRealmObjectHelper? helper = null, bool update = false, bool skipDefaults = false)
     {
-        private IRealmAccessor _accessor = null!;
-
-        public bool IsManaged => true;
-
-        public bool IsValid => Accessor.IsValid;
-
-        public bool IsFrozen => Accessor.IsFrozen;
-
-        public Realm? Realm => Accessor.Realm;
-
-        public ObjectSchema? ObjectSchema => Accessor.ObjectSchema;
-
-        public DynamicObjectApi DynamicApi => Accessor.DynamicApi;
-
-        public int BacklinksCount => Accessor.BacklinksCount;
-
-        public IRealmAccessor Accessor => _accessor;
-
-        public void SetManagedAccessor(IRealmAccessor accessor, IRealmObjectHelper? helper = null, bool update = false, bool skipDefaults = false)
-        {
-            _accessor = accessor;
-        }
-
-        public override bool Equals(object? obj)
-        {
-            if (obj is null)
-            {
-                return false;
-            }
-
-            if (ReferenceEquals(this, obj))
-            {
-                return true;
-            }
-
-            if (obj is InvalidObject)
-            {
-                return !IsValid;
-            }
-
-            if (obj is not IRealmObjectBase iro)
-            {
-                return false;
-            }
-
-            return _accessor.Equals(iro.Accessor);
-        }
-
-        public override int GetHashCode() => _accessor.GetHashCode();
-
-        public override string? ToString() => _accessor.ToString();
+        _accessor = accessor;
     }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, obj))
+        {
+            return true;
+        }
+
+        if (obj is InvalidObject)
+        {
+            return !IsValid;
+        }
+
+        if (obj is not IRealmObjectBase iro)
+        {
+            return false;
+        }
+
+        return _accessor.Equals(iro.Accessor);
+    }
+
+    public override int GetHashCode() => _accessor.GetHashCode();
+
+    public override string? ToString() => _accessor.ToString();
 }

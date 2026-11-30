@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception, thrown when the object is no longer managed by the <see cref="Realm"/>.
+/// </summary>
+public class RealmInvalidObjectException : RealmException
 {
-    /// <summary>
-    /// An exception, thrown when the object is no longer managed by the <see cref="Realm"/>.
-    /// </summary>
-    public class RealmInvalidObjectException : RealmException
+    internal RealmInvalidObjectException(string message) : base(message)
     {
-        internal RealmInvalidObjectException(string message) : base(message)
-        {
-        }
     }
 }

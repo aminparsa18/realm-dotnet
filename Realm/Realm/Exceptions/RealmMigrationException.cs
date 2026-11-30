@@ -18,16 +18,15 @@
 
 using System;
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// Exception thrown when a migration fails to complete. Inspect the <see cref="Exception.Message"/> for more details
+/// about the failure cause.
+/// </summary>
+public class RealmMigrationException : Exception
 {
-    /// <summary>
-    /// Exception thrown when a migration fails to complete. Inspect the <see cref="Exception.Message"/> for more details
-    /// about the failure cause.
-    /// </summary>
-    public class RealmMigrationException : Exception
+    internal RealmMigrationException(string message) : base(message)
     {
-        internal RealmMigrationException(string message) : base(message)
-        {
-        }
     }
 }

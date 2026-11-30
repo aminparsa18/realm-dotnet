@@ -22,175 +22,174 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Realms.Tests.Database
+namespace Realms.Tests.Database;
+
+[Preserve(AllMembers = true)]
+public class InMemoryTests : RealmTest
 {
-    [Preserve(AllMembers = true)]
-    public class InMemoryTests : RealmTest
+    private InMemoryConfiguration _config = null!;
+
+    protected override void CustomSetUp()
     {
-        private InMemoryConfiguration _config = null!;
+        base.CustomSetUp();
 
-        protected override void CustomSetUp()
+        _config = new InMemoryConfiguration(Guid.NewGuid().ToString());
+    }
+
+    [Fact]
+    public void InMemoryRealm_WhenDeleted_RemovesAuxiliaryFiles()
+    {
+        using (var realm = GetRealm(_config))
         {
-            base.CustomSetUp();
-
-            _config = new InMemoryConfiguration(Guid.NewGuid().ToString());
-        }
-
-        [Fact]
-        public void InMemoryRealm_WhenDeleted_RemovesAuxiliaryFiles()
-        {
-            using (var realm = GetRealm(_config))
-            {
-                realm.Write(() => realm.Add(new IntPropertyObject
-                {
-                    Int = 42
-                }));
-
-                Assert.That(File.Exists(_config.DatabasePath));
-                Assert.That(realm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
-            }
-
-            Assert.That(File.Exists(_config.DatabasePath), Is.False);
-
-            using (var realm = GetRealm(_config))
-            {
-                Assert.That(File.Exists(_config.DatabasePath));
-                Assert.That(realm.All<IntPropertyObject>(), Is.Empty);
-            }
-        }
-
-        [Fact]
-        public void InMemoryRealm_ReceivesNotifications()
-        {
-            TestHelpers.RunAsyncTest(async () =>
-            {
-                var tcs = new TaskCompletionSource<ChangeSet>();
-
-                using var realm = GetRealm(_config);
-
-                var query = realm.All<IntPropertyObject>();
-                using var token = query.SubscribeForNotifications((sender, changes) =>
-                {
-                    if (changes != null)
-                    {
-                        tcs.TrySetResult(changes);
-                    }
-                });
-
-                await Task.Delay(100);
-
-                await Task.Run(() =>
-                {
-                    using var otherRealm = GetRealm(_config);
-                    otherRealm.Write(() => otherRealm.Add(new IntPropertyObject
-                    {
-                        Int = 42
-                    }));
-                });
-
-                var backgroundChanges = await tcs.Task;
-
-                Assert.That(backgroundChanges.InsertedIndices, Is.Not.Empty);
-                Assert.That(backgroundChanges.DeletedIndices, Is.Empty);
-                Assert.That(backgroundChanges.ModifiedIndices, Is.Empty);
-                Assert.That(backgroundChanges.InsertedIndices[0], Is.EqualTo(0));
-            });
-        }
-
-        [Fact]
-        public void InMemoryRealm_WhenMultipleInstancesOpen_DoesntDeleteData()
-        {
-            var first = GetRealm(_config);
-            var second = GetRealm(_config);
-
-            first.Write(() => first.Add(new IntPropertyObject
+            realm.Write(() => realm.Add(new IntPropertyObject
             {
                 Int = 42
             }));
 
             Assert.That(File.Exists(_config.DatabasePath));
-            Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+            Assert.That(realm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+        }
 
-            first.Dispose();
+        Assert.That(File.Exists(_config.DatabasePath), Is.False);
 
+        using (var realm = GetRealm(_config))
+        {
             Assert.That(File.Exists(_config.DatabasePath));
-            Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
-
-            second.Dispose();
-
-            Assert.That(File.Exists(_config.DatabasePath), Is.False);
+            Assert.That(realm.All<IntPropertyObject>(), Is.Empty);
         }
+    }
 
-        [Fact]
-        public void InMemoryRealm_WhenGarbageCollected_DeletesData()
+    [Fact]
+    public void InMemoryRealm_ReceivesNotifications()
+    {
+        TestHelpers.RunAsyncTest(async () =>
         {
-            TestHelpers.RunAsyncTest(async () =>
+            var tcs = new TaskCompletionSource<ChangeSet>();
+
+            using var realm = GetRealm(_config);
+
+            var query = realm.All<IntPropertyObject>();
+            using var token = query.SubscribeForNotifications((sender, changes) =>
             {
-                await TestHelpers.EnsureObjectsAreCollected(() =>
+                if (changes != null)
                 {
-                    var realm = Realm.GetInstance(_config);
-                    realm.Write(() => realm.Add(new IntPropertyObject
-                    {
-                        Int = 42
-                    }));
-
-                    return new[] { realm };
-                });
-
-                // Sometimes it takes a little while for the file to be deleted
-                await Task.Delay(200);
-
-                Assert.That(File.Exists(_config.DatabasePath), Is.False);
-
-                using var realm2 = GetRealm(_config);
-                Assert.That(realm2.All<IntPropertyObject>(), Is.Empty);
-            });
-        }
-
-        [Fact]
-        public void InMemoryRealmWithFrozenObjects_WhenDeleted_DoesNotThrow()
-        {
-            var realm = GetRealm(_config);
-            var frozenObj = realm.Write(() =>
-            {
-                return realm.Add(new IntPropertyObject
-                {
-                    Int = 1
-                }).Freeze();
+                    tcs.TrySetResult(changes);
+                }
             });
 
-            frozenObj.Realm!.Dispose();
-            realm.Dispose();
+            await Task.Delay(100);
 
-            Assert.That(frozenObj.Realm.IsClosed, Is.True);
-            Assert.That(realm.IsClosed, Is.True);
-            Assert.DoesNotThrow(() => Realm.DeleteRealm(_config));
-        }
-
-        [Fact]
-        public void InMemoryConfiguration_Identifier_ReturnsSuppliedValue()
-        {
-            var config = new InMemoryConfiguration("foo-bar");
-            Assert.That(config.Identifier, Is.EqualTo("foo-bar"));
-        }
-
-        [Fact]
-        public void InMemoryConfiguration_GetInstanceAsync()
-        {
-            TestHelpers.RunAsyncTest(async () =>
+            await Task.Run(() =>
             {
-                var asyncRealm = await GetRealmAsync(_config);
+                using var otherRealm = GetRealm(_config);
+                otherRealm.Write(() => otherRealm.Add(new IntPropertyObject
+                {
+                    Int = 42
+                }));
+            });
 
-                asyncRealm.Write(() => asyncRealm.Add(new IntPropertyObject
+            var backgroundChanges = await tcs.Task;
+
+            Assert.That(backgroundChanges.InsertedIndices, Is.Not.Empty);
+            Assert.That(backgroundChanges.DeletedIndices, Is.Empty);
+            Assert.That(backgroundChanges.ModifiedIndices, Is.Empty);
+            Assert.That(backgroundChanges.InsertedIndices[0], Is.EqualTo(0));
+        });
+    }
+
+    [Fact]
+    public void InMemoryRealm_WhenMultipleInstancesOpen_DoesntDeleteData()
+    {
+        var first = GetRealm(_config);
+        var second = GetRealm(_config);
+
+        first.Write(() => first.Add(new IntPropertyObject
+        {
+            Int = 42
+        }));
+
+        Assert.That(File.Exists(_config.DatabasePath));
+        Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+
+        first.Dispose();
+
+        Assert.That(File.Exists(_config.DatabasePath));
+        Assert.That(second.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+
+        second.Dispose();
+
+        Assert.That(File.Exists(_config.DatabasePath), Is.False);
+    }
+
+    [Fact]
+    public void InMemoryRealm_WhenGarbageCollected_DeletesData()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            await TestHelpers.EnsureObjectsAreCollected(() =>
+            {
+                var realm = Realm.GetInstance(_config);
+                realm.Write(() => realm.Add(new IntPropertyObject
                 {
                     Int = 42
                 }));
 
-                Assert.That(File.Exists(_config.DatabasePath));
-
-                var syncRealm = GetRealm(_config);
-                Assert.That(syncRealm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+                return new[] { realm };
             });
-        }
+
+            // Sometimes it takes a little while for the file to be deleted
+            await Task.Delay(200);
+
+            Assert.That(File.Exists(_config.DatabasePath), Is.False);
+
+            using var realm2 = GetRealm(_config);
+            Assert.That(realm2.All<IntPropertyObject>(), Is.Empty);
+        });
+    }
+
+    [Fact]
+    public void InMemoryRealmWithFrozenObjects_WhenDeleted_DoesNotThrow()
+    {
+        var realm = GetRealm(_config);
+        var frozenObj = realm.Write(() =>
+        {
+            return realm.Add(new IntPropertyObject
+            {
+                Int = 1
+            }).Freeze();
+        });
+
+        frozenObj.Realm!.Dispose();
+        realm.Dispose();
+
+        Assert.That(frozenObj.Realm.IsClosed, Is.True);
+        Assert.That(realm.IsClosed, Is.True);
+        Assert.DoesNotThrow(() => Realm.DeleteRealm(_config));
+    }
+
+    [Fact]
+    public void InMemoryConfiguration_Identifier_ReturnsSuppliedValue()
+    {
+        var config = new InMemoryConfiguration("foo-bar");
+        Assert.That(config.Identifier, Is.EqualTo("foo-bar"));
+    }
+
+    [Fact]
+    public void InMemoryConfiguration_GetInstanceAsync()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var asyncRealm = await GetRealmAsync(_config);
+
+            asyncRealm.Write(() => asyncRealm.Add(new IntPropertyObject
+            {
+                Int = 42
+            }));
+
+            Assert.That(File.Exists(_config.DatabasePath));
+
+            var syncRealm = GetRealm(_config);
+            Assert.That(syncRealm.All<IntPropertyObject>().Single().Int, Is.EqualTo(42));
+        });
     }
 }

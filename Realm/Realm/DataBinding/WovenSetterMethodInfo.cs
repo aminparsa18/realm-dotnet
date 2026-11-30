@@ -21,75 +21,74 @@ using System.Globalization;
 using System.Reflection;
 using Realms.Helpers;
 
-namespace Realms.DataBinding
+namespace Realms.DataBinding;
+
+internal class WovenSetterMethodInfo : MethodInfo
 {
-    internal class WovenSetterMethodInfo : MethodInfo
+    private readonly MethodInfo _getterMi;
+
+    private readonly MethodInfo _setterMi;
+
+    public override MethodAttributes Attributes => _setterMi.Attributes;
+
+    public override Type? DeclaringType => _setterMi.DeclaringType;
+
+    public override RuntimeMethodHandle MethodHandle => _setterMi.MethodHandle;
+
+    public override string Name => _setterMi.Name;
+
+    public override Type? ReflectedType => _setterMi.ReflectedType;
+
+    public override ICustomAttributeProvider ReturnTypeCustomAttributes => _setterMi.ReturnTypeCustomAttributes;
+
+    public override Type ReturnType => _setterMi.ReturnType;
+
+    public WovenSetterMethodInfo(MethodInfo setterMi, MethodInfo getterMi)
     {
-        private readonly MethodInfo _getterMi;
+        Argument.NotNull(setterMi, nameof(setterMi));
+        Argument.NotNull(getterMi, nameof(getterMi));
 
-        private readonly MethodInfo _setterMi;
+        _setterMi = setterMi;
+        _getterMi = getterMi;
+    }
 
-        public override MethodAttributes Attributes => _setterMi.Attributes;
+    public override MethodInfo GetBaseDefinition() => _setterMi.GetBaseDefinition();
 
-        public override Type? DeclaringType => _setterMi.DeclaringType;
+    public override object[] GetCustomAttributes(bool inherit) => _setterMi.GetCustomAttributes(inherit);
 
-        public override RuntimeMethodHandle MethodHandle => _setterMi.MethodHandle;
+    public override object[] GetCustomAttributes(Type attributeType, bool inherit) => _setterMi.GetCustomAttributes(attributeType, inherit);
 
-        public override string Name => _setterMi.Name;
+    public override MethodImplAttributes GetMethodImplementationFlags() => _setterMi.GetMethodImplementationFlags();
 
-        public override Type? ReflectedType => _setterMi.ReflectedType;
+    public override ParameterInfo[] GetParameters() => _setterMi.GetParameters();
 
-        public override ICustomAttributeProvider ReturnTypeCustomAttributes => _setterMi.ReturnTypeCustomAttributes;
-
-        public override Type ReturnType => _setterMi.ReturnType;
-
-        public WovenSetterMethodInfo(MethodInfo setterMi, MethodInfo getterMi)
+    public override object? Invoke(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? parameters, CultureInfo? culture)
+    {
+        if (obj is IRealmObjectBase realmObject && realmObject.IsManaged && parameters?.Length >= 1)
         {
-            Argument.NotNull(setterMi, nameof(setterMi));
-            Argument.NotNull(getterMi, nameof(getterMi));
+            var currentValue = _getterMi.Invoke(realmObject, null);
+            var newValue = parameters[0];
 
-            _setterMi = setterMi;
-            _getterMi = getterMi;
-        }
-
-        public override MethodInfo GetBaseDefinition() => _setterMi.GetBaseDefinition();
-
-        public override object[] GetCustomAttributes(bool inherit) => _setterMi.GetCustomAttributes(inherit);
-
-        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => _setterMi.GetCustomAttributes(attributeType, inherit);
-
-        public override MethodImplAttributes GetMethodImplementationFlags() => _setterMi.GetMethodImplementationFlags();
-
-        public override ParameterInfo[] GetParameters() => _setterMi.GetParameters();
-
-        public override object? Invoke(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? parameters, CultureInfo? culture)
-        {
-            if (obj is IRealmObjectBase realmObject && realmObject.IsManaged && parameters?.Length >= 1)
+            // We don't call the setter if the current value is equal to the new value due to a bug in MAUI (https://github.com/realm/realm-dotnet/issues/3128)
+            if (currentValue?.Equals(newValue) == true || (currentValue == null && newValue == null))
             {
-                var currentValue = _getterMi.Invoke(realmObject, null);
-                var newValue = parameters[0];
-
-                // We don't call the setter if the current value is equal to the new value due to a bug in MAUI (https://github.com/realm/realm-dotnet/issues/3128)
-                if (currentValue?.Equals(newValue) == true || (currentValue == null && newValue == null))
-                {
-                    return null;
-                }
-
-                var managingRealm = realmObject.Realm;
-
-                // If managingRealm is not null and not currently in transaction, wrap setting the property in a realm.Write(...)
-                if (managingRealm?.IsInTransaction == false)
-                {
-                    return managingRealm.Write(() =>
-                    {
-                        return _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
-                    });
-                }
+                return null;
             }
 
-            return _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
+            var managingRealm = realmObject.Realm;
+
+            // If managingRealm is not null and not currently in transaction, wrap setting the property in a realm.Write(...)
+            if (managingRealm?.IsInTransaction == false)
+            {
+                return managingRealm.Write(() =>
+                {
+                    return _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
+                });
+            }
         }
 
-        public override bool IsDefined(Type attributeType, bool inherit) => _setterMi.IsDefined(attributeType, inherit);
+        return _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
     }
+
+    public override bool IsDefined(Type attributeType, bool inherit) => _setterMi.IsDefined(attributeType, inherit);
 }

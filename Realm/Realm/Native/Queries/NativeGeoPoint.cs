@@ -18,20 +18,19 @@
 
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Sequential)]
+internal readonly struct NativeGeoPoint
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal readonly struct NativeGeoPoint
+    private readonly double _latitude;
+    private readonly double _longitude;
+
+    public NativeGeoPoint(double latitude, double longitude)
     {
-        private readonly double _latitude;
-        private readonly double _longitude;
-
-        public NativeGeoPoint(double latitude, double longitude)
-        {
-            _latitude = latitude;
-            _longitude = longitude;
-        }
-
-        public override string ToString() => $"[{_latitude}, {_longitude}]";
+        _latitude = latitude;
+        _longitude = longitude;
     }
+
+    public override string ToString() => $"[{_latitude}, {_longitude}]";
 }

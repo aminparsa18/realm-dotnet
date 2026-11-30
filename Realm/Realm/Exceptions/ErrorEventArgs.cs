@@ -18,22 +18,21 @@
 
 using System;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// Provides error information for the <see cref="Realm.Error"/> event.
+/// </summary>
+public class ErrorEventArgs : EventArgs
 {
     /// <summary>
-    /// Provides error information for the <see cref="Realm.Error"/> event.
+    /// Gets the <see cref="Exception"/> that represents the error that occurred.
     /// </summary>
-    public class ErrorEventArgs : EventArgs
-    {
-        /// <summary>
-        /// Gets the <see cref="Exception"/> that represents the error that occurred.
-        /// </summary>
-        /// <value>The exception that has occurred.</value>
-        public Exception Exception { get; }
+    /// <value>The exception that has occurred.</value>
+    public Exception Exception { get; }
 
-        internal ErrorEventArgs(Exception ex)
-        {
-            Exception = ex;
-        }
+    internal ErrorEventArgs(Exception ex)
+    {
+        Exception = ex;
     }
 }

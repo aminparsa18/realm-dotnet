@@ -25,148 +25,147 @@ using System.Reflection;
 using Realms.DataBinding;
 using Realms.Schema;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// Represents the base class for an accessor to be used with an unmanaged object.
+/// </summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public abstract class UnmanagedAccessor : IRealmAccessor
 {
+    private readonly Type _objectType;
+
+    private Action<string>? _onNotifyPropertyChanged;
+
+    /// <inheritdoc/>
+    public bool IsManaged => false;
+
+    /// <inheritdoc/>
+    public bool IsValid => true;
+
+    /// <inheritdoc/>
+    public bool IsFrozen => false;
+
+    /// <inheritdoc/>
+    public Realm? Realm => null;
+
+    /// <inheritdoc/>
+    public virtual ObjectSchema? ObjectSchema => null;
+
+    /// <inheritdoc/>
+    public int BacklinksCount => 0;
+
+    /// <inheritdoc/>
+    public DynamicObjectApi DynamicApi => throw new NotSupportedException("Using the dynamic API to access a RealmObject is only possible for managed (persisted) objects.");
+
+    /// <inheritdoc/>
+    public IRealmObjectBase? GetParent() => null;
+
     /// <summary>
-    /// Represents the base class for an accessor to be used with an unmanaged object.
+    /// Initializes a new instance of the <see cref="UnmanagedAccessor"/> class.
     /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public abstract class UnmanagedAccessor : IRealmAccessor
+    /// <param name="objectType">The runtime type of the realm object.</param>
+    public UnmanagedAccessor(Type objectType)
     {
-        private readonly Type _objectType;
-
-        private Action<string>? _onNotifyPropertyChanged;
-
-        /// <inheritdoc/>
-        public bool IsManaged => false;
-
-        /// <inheritdoc/>
-        public bool IsValid => true;
-
-        /// <inheritdoc/>
-        public bool IsFrozen => false;
-
-        /// <inheritdoc/>
-        public Realm? Realm => null;
-
-        /// <inheritdoc/>
-        public virtual ObjectSchema? ObjectSchema => null;
-
-        /// <inheritdoc/>
-        public int BacklinksCount => 0;
-
-        /// <inheritdoc/>
-        public DynamicObjectApi DynamicApi => throw new NotSupportedException("Using the dynamic API to access a RealmObject is only possible for managed (persisted) objects.");
-
-        /// <inheritdoc/>
-        public IRealmObjectBase? GetParent() => null;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="UnmanagedAccessor"/> class.
-        /// </summary>
-        /// <param name="objectType">The runtime type of the realm object.</param>
-        public UnmanagedAccessor(Type objectType)
-        {
-            _objectType = objectType;
-        }
-
-        /// <inheritdoc/>
-        public IQueryable<T> GetBacklinks<T>(string propertyName)
-            where T : IRealmObjectBase
-            => throw new NotSupportedException("Using the GetBacklinks is only possible for managed (persisted) objects.");
-
-        /// <inheritdoc/>
-        public abstract IDictionary<string, TValue> GetDictionaryValue<TValue>(string propertyName);
-
-        /// <inheritdoc/>
-        public abstract IList<T> GetListValue<T>(string propertyName);
-
-        /// <inheritdoc/>
-        public abstract ISet<T> GetSetValue<T>(string propertyName);
-
-        /// <inheritdoc/>
-        public abstract RealmValue GetValue(string propertyName);
-
-        /// <inheritdoc/>
-        public abstract void SetValue(string propertyName, RealmValue val);
-
-        /// <inheritdoc/>
-        public abstract void SetValueUnique(string propertyName, RealmValue val);
-
-        /// <inheritdoc/>
-        public virtual void SubscribeForNotifications(Action<string> notifyPropertyChangedDelegate)
-        {
-            _onNotifyPropertyChanged = notifyPropertyChangedDelegate;
-        }
-
-        /// <inheritdoc/>
-        public virtual void UnsubscribeFromNotifications()
-        {
-            _onNotifyPropertyChanged = null;
-        }
-
-        /// <summary>
-        /// Invokes the property changed delegate.
-        /// </summary>
-        /// <param name="propertyName">The name of the property to notify about.</param>
-        protected void RaisePropertyChanged(string propertyName)
-        {
-            _onNotifyPropertyChanged?.Invoke(propertyName);
-        }
-
-        /// <inheritdoc/>
-        public TypeInfo GetTypeInfo(IRealmObjectBase obj)
-        {
-#pragma warning disable CA1062 // Validate arguments of public methods
-            return TypeInfoHelper.GetInfo(obj);
-#pragma warning restore CA1062 // Validate arguments of public methods
-        }
-
-        /// <inheritdoc/>
-        public override string? ToString() => $"{_objectType.Name} (unmanaged)";
-
-        /// <inheritdoc/>
-        public override bool Equals(object? obj)
-        {
-            return ReferenceEquals(this, obj);
-        }
+        _objectType = objectType;
     }
 
-    [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "Better code organisation")]
-    internal class GenericUnmanagedAccessor : UnmanagedAccessor
+    /// <inheritdoc/>
+    public IQueryable<T> GetBacklinks<T>(string propertyName)
+        where T : IRealmObjectBase
+        => throw new NotSupportedException("Using the GetBacklinks is only possible for managed (persisted) objects.");
+
+    /// <inheritdoc/>
+    public abstract IDictionary<string, TValue> GetDictionaryValue<TValue>(string propertyName);
+
+    /// <inheritdoc/>
+    public abstract IList<T> GetListValue<T>(string propertyName);
+
+    /// <inheritdoc/>
+    public abstract ISet<T> GetSetValue<T>(string propertyName);
+
+    /// <inheritdoc/>
+    public abstract RealmValue GetValue(string propertyName);
+
+    /// <inheritdoc/>
+    public abstract void SetValue(string propertyName, RealmValue val);
+
+    /// <inheritdoc/>
+    public abstract void SetValueUnique(string propertyName, RealmValue val);
+
+    /// <inheritdoc/>
+    public virtual void SubscribeForNotifications(Action<string> notifyPropertyChangedDelegate)
     {
-        public GenericUnmanagedAccessor(Type type) : base(type)
-        {
-        }
+        _onNotifyPropertyChanged = notifyPropertyChangedDelegate;
+    }
 
-        public override IList<T> GetListValue<T>(string propertyName)
-        {
-            return new List<T>();
-        }
+    /// <inheritdoc/>
+    public virtual void UnsubscribeFromNotifications()
+    {
+        _onNotifyPropertyChanged = null;
+    }
 
-        public override ISet<T> GetSetValue<T>(string propertyName)
-        {
-            return new HashSet<T>(RealmSet<T>.Comparer);
-        }
+    /// <summary>
+    /// Invokes the property changed delegate.
+    /// </summary>
+    /// <param name="propertyName">The name of the property to notify about.</param>
+    protected void RaisePropertyChanged(string propertyName)
+    {
+        _onNotifyPropertyChanged?.Invoke(propertyName);
+    }
 
-        public override IDictionary<string, TValue> GetDictionaryValue<TValue>(string propertyName)
-        {
-            return new Dictionary<string, TValue>();
-        }
+    /// <inheritdoc/>
+    public TypeInfo GetTypeInfo(IRealmObjectBase obj)
+    {
+#pragma warning disable CA1062 // Validate arguments of public methods
+        return TypeInfoHelper.GetInfo(obj);
+#pragma warning restore CA1062 // Validate arguments of public methods
+    }
 
-        public override RealmValue GetValue(string propertyName)
-        {
-            throw new NotSupportedException("This should not be used for now");
-        }
+    /// <inheritdoc/>
+    public override string? ToString() => $"{_objectType.Name} (unmanaged)";
 
-        public override void SetValue(string propertyName, RealmValue val)
-        {
-            throw new NotSupportedException("This should not be used for now");
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object? obj)
+    {
+        return ReferenceEquals(this, obj);
+    }
+}
 
-        public override void SetValueUnique(string propertyName, RealmValue val)
-        {
-            throw new NotSupportedException("This should not be used for now");
-        }
+[SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1402:File may only contain a single type", Justification = "Better code organisation")]
+internal class GenericUnmanagedAccessor : UnmanagedAccessor
+{
+    public GenericUnmanagedAccessor(Type type) : base(type)
+    {
+    }
+
+    public override IList<T> GetListValue<T>(string propertyName)
+    {
+        return new List<T>();
+    }
+
+    public override ISet<T> GetSetValue<T>(string propertyName)
+    {
+        return new HashSet<T>(RealmSet<T>.Comparer);
+    }
+
+    public override IDictionary<string, TValue> GetDictionaryValue<TValue>(string propertyName)
+    {
+        return new Dictionary<string, TValue>();
+    }
+
+    public override RealmValue GetValue(string propertyName)
+    {
+        throw new NotSupportedException("This should not be used for now");
+    }
+
+    public override void SetValue(string propertyName, RealmValue val)
+    {
+        throw new NotSupportedException("This should not be used for now");
+    }
+
+    public override void SetValueUnique(string propertyName, RealmValue val)
+    {
+        throw new NotSupportedException("This should not be used for now");
     }
 }

@@ -18,46 +18,45 @@
 
 using System.Runtime.InteropServices;
 
-namespace Realms.Native
+namespace Realms.Native;
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Schema
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Schema
+    public MarshaledVector<SchemaObject> objects;
+
+    public Schema(MarshaledVector<SchemaObject> objects)
     {
-        public MarshaledVector<SchemaObject> objects;
-
-        public Schema(MarshaledVector<SchemaObject> objects)
-        {
-            this.objects = objects;
-        }
+        this.objects = objects;
     }
+}
 
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct SchemaObject
-    {
-        public StringValue name;
+[StructLayout(LayoutKind.Sequential)]
+internal struct SchemaObject
+{
+    public StringValue name;
 
-        public MarshaledVector<SchemaProperty> properties;
+    public MarshaledVector<SchemaProperty> properties;
 
-        public StringValue primary_key;
+    public StringValue primary_key;
 
-        public Realms.Schema.ObjectSchema.ObjectType table_type;
-    }
+    public Realms.Schema.ObjectSchema.ObjectType table_type;
+}
 
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct SchemaProperty
-    {
-        public StringValue name;
+[StructLayout(LayoutKind.Sequential)]
+internal struct SchemaProperty
+{
+    public StringValue name;
 
-        public StringValue managed_name;
+    public StringValue managed_name;
 
-        public StringValue object_type;
+    public StringValue object_type;
 
-        public StringValue link_origin_property_name;
+    public StringValue link_origin_property_name;
 
-        public Realms.Schema.PropertyType type;
+    public Realms.Schema.PropertyType type;
 
-        public NativeBool is_primary;
+    public NativeBool is_primary;
 
-        public IndexType index;
-    }
+    public IndexType index;
 }

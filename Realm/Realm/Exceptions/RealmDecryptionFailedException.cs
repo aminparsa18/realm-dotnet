@@ -16,16 +16,15 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception, raised when file decryption is unsuccessful, most likely due to invalid
+/// <see cref="RealmConfiguration.EncryptionKey"/>.
+/// </summary>
+public class RealmDecryptionFailedException : RealmFileAccessErrorException
 {
-    /// <summary>
-    /// An exception, raised when file decryption is unsuccessful, most likely due to invalid
-    /// <see cref="RealmConfiguration.EncryptionKey"/>.
-    /// </summary>
-    public class RealmDecryptionFailedException : RealmFileAccessErrorException
+    internal RealmDecryptionFailedException(string message) : base(message)
     {
-        internal RealmDecryptionFailedException(string message) : base(message)
-        {
-        }
     }
 }

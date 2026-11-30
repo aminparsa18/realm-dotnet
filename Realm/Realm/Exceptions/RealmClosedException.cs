@@ -16,15 +16,14 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-namespace Realms.Exceptions
+namespace Realms.Exceptions;
+
+/// <summary>
+/// An exception thrown when trying to invoke members of a closed <see cref="Realm"/>.
+/// </summary>
+public class RealmClosedException : RealmException
 {
-    /// <summary>
-    /// An exception thrown when trying to invoke members of a closed <see cref="Realm"/>.
-    /// </summary>
-    public class RealmClosedException : RealmException
+    internal RealmClosedException(string message) : base(message)
     {
-        internal RealmClosedException(string message) : base(message)
-        {
-        }
     }
 }

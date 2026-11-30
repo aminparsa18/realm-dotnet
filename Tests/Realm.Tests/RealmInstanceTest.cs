@@ -20,56 +20,55 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Realms.Tests
+namespace Realms.Tests;
+
+[Preserve(AllMembers = true)]
+public abstract class RealmInstanceTest : RealmTest
 {
-    [Preserve(AllMembers = true)]
-    public abstract class RealmInstanceTest : RealmTest
+    protected RealmConfiguration _configuration = null!;
+
+    private Lazy<Realm> _lazyRealm = null!;
+
+    protected Realm _realm => _lazyRealm.Value;
+
+    protected virtual RealmConfiguration CreateConfiguration(string path) => new(path);
+
+    protected T Freeze<T>(T obj)
+        where T : IRealmObjectBase
     {
-        protected RealmConfiguration _configuration = null!;
+        var result = obj.Freeze();
+        CleanupOnTearDown(result.Realm!);
+        return result;
+    }
 
-        private Lazy<Realm> _lazyRealm = null!;
+    protected IRealmCollection<T> Freeze<T>(IRealmCollection<T> collection)
+        where T : IRealmObjectBase
+    {
+        var result = collection.Freeze();
+        CleanupOnTearDown(result.Realm);
+        return result;
+    }
 
-        protected Realm _realm => _lazyRealm.Value;
+    protected IList<T> Freeze<T>(IList<T> list)
+        where T : IRealmObjectBase
+    {
+        var result = list.Freeze();
+        CleanupOnTearDown(result.AsRealmCollection().Realm);
+        return result;
+    }
 
-        protected virtual RealmConfiguration CreateConfiguration(string path) => new(path);
+    protected IQueryable<T> Freeze<T>(IQueryable<T> query)
+        where T : IRealmObjectBase
+    {
+        var result = query.Freeze();
+        CleanupOnTearDown(result.AsRealmCollection().Realm);
+        return result;
+    }
 
-        protected T Freeze<T>(T obj)
-            where T : IRealmObjectBase
-        {
-            var result = obj.Freeze();
-            CleanupOnTearDown(result.Realm!);
-            return result;
-        }
-
-        protected IRealmCollection<T> Freeze<T>(IRealmCollection<T> collection)
-            where T : IRealmObjectBase
-        {
-            var result = collection.Freeze();
-            CleanupOnTearDown(result.Realm);
-            return result;
-        }
-
-        protected IList<T> Freeze<T>(IList<T> list)
-            where T : IRealmObjectBase
-        {
-            var result = list.Freeze();
-            CleanupOnTearDown(result.AsRealmCollection().Realm);
-            return result;
-        }
-
-        protected IQueryable<T> Freeze<T>(IQueryable<T> query)
-            where T : IRealmObjectBase
-        {
-            var result = query.Freeze();
-            CleanupOnTearDown(result.AsRealmCollection().Realm);
-            return result;
-        }
-
-        protected override void CustomSetUp()
-        {
-            _configuration = CreateConfiguration(Guid.NewGuid().ToString());
-            _lazyRealm = new Lazy<Realm>(() => GetRealm(_configuration));
-            base.CustomSetUp();
-        }
+    protected override void CustomSetUp()
+    {
+        _configuration = CreateConfiguration(Guid.NewGuid().ToString());
+        _lazyRealm = new Lazy<Realm>(() => GetRealm(_configuration));
+        base.CustomSetUp();
     }
 }

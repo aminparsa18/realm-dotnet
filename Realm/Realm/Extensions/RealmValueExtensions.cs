@@ -19,47 +19,46 @@
 using System.Collections.Generic;
 using Realms.Native;
 
-namespace Realms
+namespace Realms;
+
+internal static class RealmValueExtensions
 {
-    internal static class RealmValueExtensions
+    private static readonly HashSet<RealmValueType> _numericTypes = new()
     {
-        private static readonly HashSet<RealmValueType> _numericTypes = new()
+        RealmValueType.Int,
+        RealmValueType.Float,
+        RealmValueType.Double,
+        RealmValueType.Decimal128
+    };
+
+    private static readonly HashSet<RealmValueType> _collectionTypes = new()
+    {
+        RealmValueType.List,
+        RealmValueType.Set,
+        RealmValueType.Dictionary,
+    };
+
+    public static bool IsNumeric(this RealmValueType type) => _numericTypes.Contains(type);
+
+    public static bool IsCollection(this RealmValueType type) => _collectionTypes.Contains(type);
+
+    public static (NativeQueryArgument[] Values, RealmValue.HandlesToCleanup?[] Handles) ToNativeValues(this QueryArgument[] arguments)
+    {
+        var nativeArgs = new NativeQueryArgument[arguments.Length];
+        var handles = new RealmValue.HandlesToCleanup?[arguments.Length];
+        for (var i = 0; i < arguments.Length; i++)
         {
-            RealmValueType.Int,
-            RealmValueType.Float,
-            RealmValueType.Double,
-            RealmValueType.Decimal128
-        };
-
-        private static readonly HashSet<RealmValueType> _collectionTypes = new()
-        {
-            RealmValueType.List,
-            RealmValueType.Set,
-            RealmValueType.Dictionary,
-        };
-
-        public static bool IsNumeric(this RealmValueType type) => _numericTypes.Contains(type);
-
-        public static bool IsCollection(this RealmValueType type) => _collectionTypes.Contains(type);
-
-        public static (NativeQueryArgument[] Values, RealmValue.HandlesToCleanup?[] Handles) ToNativeValues(this QueryArgument[] arguments)
-        {
-            var nativeArgs = new NativeQueryArgument[arguments.Length];
-            var handles = new RealmValue.HandlesToCleanup?[arguments.Length];
-            for (var i = 0; i < arguments.Length; i++)
-            {
-                (nativeArgs[i], handles[i]) = arguments[i].ToNative();
-            }
-
-            return (nativeArgs, handles);
+            (nativeArgs[i], handles[i]) = arguments[i].ToNative();
         }
 
-        public static void Dispose(this RealmValue.HandlesToCleanup?[] handles)
+        return (nativeArgs, handles);
+    }
+
+    public static void Dispose(this RealmValue.HandlesToCleanup?[] handles)
+    {
+        foreach (var argHandles in handles)
         {
-            foreach (var argHandles in handles)
-            {
-                argHandles?.Dispose();
-            }
+            argHandles?.Dispose();
         }
     }
 }

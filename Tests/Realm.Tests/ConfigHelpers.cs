@@ -21,37 +21,36 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 
-namespace Realms.Tests
+namespace Realms.Tests;
+
+internal class ConfigHelpers
 {
-    internal class ConfigHelpers
+    private static readonly Dictionary<string, string> _settings = new();
+
+    static ConfigHelpers()
     {
-        private static readonly Dictionary<string, string> _settings = new();
-
-        static ConfigHelpers()
+        if (File.Exists("App.Local.config"))
         {
-            if (File.Exists("App.Local.config"))
-            {
-                var doc = new XmlDocument();
-                doc.Load("App.Local.config");
+            var doc = new XmlDocument();
+            doc.Load("App.Local.config");
 
-                foreach (var child in doc["appSettings"]?.ChildNodes?.OfType<XmlElement>() ?? Enumerable.Empty<XmlElement>())
+            foreach (var child in doc["appSettings"]?.ChildNodes?.OfType<XmlElement>() ?? Enumerable.Empty<XmlElement>())
+            {
+                if (child.Name == "add")
                 {
-                    if (child.Name == "add")
-                    {
-                        _settings[child.GetAttribute("key")] = child.GetAttribute("value");
-                    }
+                    _settings[child.GetAttribute("key")] = child.GetAttribute("value");
                 }
             }
         }
+    }
 
-        public static string? GetSetting(string key)
+    public static string? GetSetting(string key)
+    {
+        if (_settings.TryGetValue(key, out var value))
         {
-            if (_settings.TryGetValue(key, out var value))
-            {
-                return value;
-            }
-
-            return null;
+            return value;
         }
+
+        return null;
     }
 }

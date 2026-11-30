@@ -24,38 +24,37 @@ using System.Xml;
 using System.Xml.XPath;
 using System.Xml.Xsl;
 
-namespace Realms.Tests
+namespace Realms.Tests;
+
+public static class TransformHelpers
 {
-    public static class TransformHelpers
+    [SuppressMessage("Security", "CA3075:Insecure DTD processing in XML", Justification = "The xml is static and trusted.")]
+    [SuppressMessage("Security", "CA5372:Use XmlReader For XPathDocument", Justification = "The xml is static and trusted.")]
+    public static void TransformTestResults(string resultPath, string transformFilePath)
     {
-        [SuppressMessage("Security", "CA3075:Insecure DTD processing in XML", Justification = "The xml is static and trusted.")]
-        [SuppressMessage("Security", "CA5372:Use XmlReader For XPathDocument", Justification = "The xml is static and trusted.")]
-        public static void TransformTestResults(string resultPath, string transformFilePath)
+        var xpathDocument = new XPathDocument(resultPath);
+        var transform = new XslCompiledTransform();
+        transform.Load(transformFilePath);
+        using var writer = new XmlTextWriter(resultPath, null);
+        transform.Transform(xpathDocument, null, writer);
+    }
+
+    public static void ExtractBundledFile(string filename, string destPath)
+    {
+        if (!Path.IsPathRooted(destPath))
         {
-            var xpathDocument = new XPathDocument(resultPath);
-            var transform = new XslCompiledTransform();
-            transform.Load(transformFilePath);
-            using var writer = new XmlTextWriter(resultPath, null);
-            transform.Transform(xpathDocument, null, writer);
+            throw new Exception($"You need to provide an absolute path, instead of {destPath}");
         }
 
-        public static void ExtractBundledFile(string filename, string destPath)
+        var assembly = typeof(TransformHelpers).Assembly;
+        var resourceName = assembly.GetManifestResourceNames().SingleOrDefault(s => s.EndsWith("." + filename));
+        if (resourceName == null)
         {
-            if (!Path.IsPathRooted(destPath))
-            {
-                throw new Exception($"You need to provide an absolute path, instead of {destPath}");
-            }
-
-            var assembly = typeof(TransformHelpers).Assembly;
-            var resourceName = assembly.GetManifestResourceNames().SingleOrDefault(s => s.EndsWith("." + filename));
-            if (resourceName == null)
-            {
-                throw new Exception($"Couldn't find embedded resource '{filename}' in the RealmTests assembly");
-            }
-
-            using var stream = assembly.GetManifestResourceStream(resourceName)!;
-            using var destination = new FileStream(destPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
-            stream.CopyTo(destination);
+            throw new Exception($"Couldn't find embedded resource '{filename}' in the RealmTests assembly");
         }
+
+        using var stream = assembly.GetManifestResourceStream(resourceName)!;
+        using var destination = new FileStream(destPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+        stream.CopyTo(destination);
     }
 }

@@ -21,17 +21,16 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Realms.Helpers;
 
-namespace Realms.DataBinding
-{
-    internal static class TypeInfoHelper
-    {
-        // Holds Type -> RealmObjectTypeInfo map to avoid creating a new TypeDelegator for each IReflectableType.GetTypeInfo invocation.
-        private static readonly ConcurrentDictionary<Type, RealmObjectTypeDelegator> TypeCache = new();
+namespace Realms.DataBinding;
 
-        public static TypeInfo GetInfo(IRealmObjectBase obj)
-        {
-            Argument.NotNull(obj, nameof(obj));
-            return TypeCache.GetOrAdd(obj.GetType(), t => new RealmObjectTypeDelegator(t, obj.ObjectSchema));
-        }
+internal static class TypeInfoHelper
+{
+    // Holds Type -> RealmObjectTypeInfo map to avoid creating a new TypeDelegator for each IReflectableType.GetTypeInfo invocation.
+    private static readonly ConcurrentDictionary<Type, RealmObjectTypeDelegator> TypeCache = new();
+
+    public static TypeInfo GetInfo(IRealmObjectBase obj)
+    {
+        Argument.NotNull(obj, nameof(obj));
+        return TypeCache.GetOrAdd(obj.GetType(), t => new RealmObjectTypeDelegator(t, obj.ObjectSchema));
     }
 }

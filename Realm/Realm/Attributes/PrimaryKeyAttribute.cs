@@ -19,24 +19,23 @@
 using System;
 using MongoDB.Bson;
 
-namespace Realms
+namespace Realms;
+
+/// <summary>
+/// An attribute that indicates the primary key property. It allows quick lookup of objects and enforces uniqueness of the values stored. It may only be applied to a single property in a class.
+/// </summary>
+/// <remarks>
+/// Valid primary key types are <see cref="char"/>, <see cref="byte"/>, <see cref="short"/>, <see cref="int"/>, <see cref="long"/>,
+/// <see cref="string"/>, <see cref="ObjectId"/>, <see cref="Guid"/>, as well as their nullable versions.
+/// Once an object with a Primary Key has been added to the Realm, that property may not be changed.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Property)]
+public class PrimaryKeyAttribute : Attribute
 {
     /// <summary>
-    /// An attribute that indicates the primary key property. It allows quick lookup of objects and enforces uniqueness of the values stored. It may only be applied to a single property in a class.
+    /// Initializes a new instance of the <see cref="PrimaryKeyAttribute"/> class.
     /// </summary>
-    /// <remarks>
-    /// Valid primary key types are <see cref="char"/>, <see cref="byte"/>, <see cref="short"/>, <see cref="int"/>, <see cref="long"/>,
-    /// <see cref="string"/>, <see cref="ObjectId"/>, <see cref="Guid"/>, as well as their nullable versions.
-    /// Once an object with a Primary Key has been added to the Realm, that property may not be changed.
-    /// </remarks>
-    [AttributeUsage(AttributeTargets.Property)]
-    public class PrimaryKeyAttribute : Attribute
+    public PrimaryKeyAttribute()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PrimaryKeyAttribute"/> class.
-        /// </summary>
-        public PrimaryKeyAttribute()
-        {
-        }
     }
 }

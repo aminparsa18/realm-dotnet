@@ -28,413 +28,412 @@ using MongoDB.Bson;
 using Realms.Dynamic;
 using Realms.Helpers;
 
-namespace Realms
+namespace Realms;
+
+[Preserve(AllMembers = true)]
+[EditorBrowsable(EditorBrowsableState.Never)]
+[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented", Justification = "This should not be directly accessed by users.")]
+[SuppressMessage("Design", "CA1010:Generic interface should also be implemented", Justification = "IList conformance is needed for UWP databinding. IList<T> is not necessary.")]
+[DebuggerDisplay("Count = {Count}")]
+public class RealmSet<T> : RealmCollectionBase<T>, ISet<T>, IDynamicMetaObjectProvider
 {
-    [Preserve(AllMembers = true)]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1600:Elements should be documented", Justification = "This should not be directly accessed by users.")]
-    [SuppressMessage("Design", "CA1010:Generic interface should also be implemented", Justification = "IList conformance is needed for UWP databinding. IList<T> is not necessary.")]
-    [DebuggerDisplay("Count = {Count}")]
-    public class RealmSet<T> : RealmCollectionBase<T>, ISet<T>, IDynamicMetaObjectProvider
+    private readonly SetHandle _setHandle;
+
+    [SuppressMessage("Design", "CA1000:Do not declare static members on generic types", Justification = "We need to be on the generic class so that the weaver can use it.")]
+    public static IEqualityComparer<T> Comparer { get; }
+
+    static RealmSet()
     {
-        private readonly SetHandle _setHandle;
-
-        [SuppressMessage("Design", "CA1000:Do not declare static members on generic types", Justification = "We need to be on the generic class so that the weaver can use it.")]
-        public static IEqualityComparer<T> Comparer { get; }
-
-        static RealmSet()
+        if (typeof(T) == typeof(byte[]))
         {
-            if (typeof(T) == typeof(byte[]))
-            {
-                Comparer = (IEqualityComparer<T>)new BinaryEqualityComparer();
-            }
-            else if (typeof(T) == typeof(RealmValue))
-            {
-                Comparer = (IEqualityComparer<T>)new RealmValueEqualityComparer();
-            }
-            else
-            {
-                Comparer = EqualityComparer<T>.Default;
-            }
+            Comparer = (IEqualityComparer<T>)new BinaryEqualityComparer();
+        }
+        else if (typeof(T) == typeof(RealmValue))
+        {
+            Comparer = (IEqualityComparer<T>)new RealmValueEqualityComparer();
+        }
+        else
+        {
+            Comparer = EqualityComparer<T>.Default;
+        }
+    }
+
+    internal RealmSet(Realm realm, SetHandle adoptedSet, Metadata? metadata)
+        : base(realm, metadata)
+    {
+        _setHandle = adoptedSet;
+    }
+
+    public bool Add(T value)
+    {
+        if (Metadata is not null && value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
         }
 
-        internal RealmSet(Realm realm, SetHandle adoptedSet, Metadata? metadata)
-            : base(realm, metadata)
+        var realmValue = Operator.Convert<T, RealmValue>(value);
+
+        if (realmValue.Type.IsCollection())
         {
-            _setHandle = adoptedSet;
+            throw new InvalidOperationException("Set cannot contain other collections.");
         }
 
-        public bool Add(T value)
+        AddToRealmIfNecessary(realmValue);
+        return _setHandle.Add(realmValue);
+    }
+
+    public bool Remove(T value)
+    {
+        var realmValue = Operator.Convert<T, RealmValue>(value);
+
+        if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
         {
-            if (Metadata is not null && value is null)
-            {
-                throw new ArgumentNullException(nameof(value));
-            }
-
-            var realmValue = Operator.Convert<T, RealmValue>(value);
-
-            if (realmValue.Type.IsCollection())
-            {
-                throw new InvalidOperationException("Set cannot contain other collections.");
-            }
-
-            AddToRealmIfNecessary(realmValue);
-            return _setHandle.Add(realmValue);
+            return false;
         }
 
-        public bool Remove(T value)
+        return _setHandle.Remove(realmValue);
+    }
+
+    // IndexOf is not available on ISet<T>, but is available on IList and IRealmCollection.
+    // We provide an implementation here because in data-binding scenarios, the binding engine
+    // may cast the collection to IList and attempt to invoke IndexOf on it - most notably when
+    // binding to a ListView and changing the SelectedItem.
+    public override int IndexOf([AllowNull] T value)
+    {
+        var realmValue = Operator.Convert<T?, RealmValue>(value);
+
+        if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
         {
-            var realmValue = Operator.Convert<T, RealmValue>(value);
-
-            if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
-            {
-                return false;
-            }
-
-            return _setHandle.Remove(realmValue);
+            return -1;
         }
 
-        // IndexOf is not available on ISet<T>, but is available on IList and IRealmCollection.
-        // We provide an implementation here because in data-binding scenarios, the binding engine
-        // may cast the collection to IList and attempt to invoke IndexOf on it - most notably when
-        // binding to a ListView and changing the SelectedItem.
-        public override int IndexOf([AllowNull] T value)
+        return _setHandle.Find(realmValue);
+    }
+
+    public override bool Contains([AllowNull] T value)
+    {
+        var realmValue = Operator.Convert<T?, RealmValue>(value);
+
+        if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
         {
-            var realmValue = Operator.Convert<T?, RealmValue>(value);
-
-            if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
-            {
-                return -1;
-            }
-
-            return _setHandle.Find(realmValue);
+            return false;
         }
 
-        public override bool Contains([AllowNull] T value)
+        return _setHandle.Contains(realmValue);
+    }
+
+    void ICollection<T>.Add(T item) => Add(item);
+
+    DynamicMetaObject IDynamicMetaObjectProvider.GetMetaObject(Expression expression) => new MetaRealmSet(expression, this);
+
+    internal RealmResults<T> ToResults()
+    {
+        var resultsHandle = _setHandle.ToResults();
+        return new RealmResults<T>(Realm, resultsHandle, Metadata);
+    }
+
+    internal override RealmCollectionBase<T> CreateCollection(Realm realm, CollectionHandleBase handle) => new RealmSet<T>(realm, (SetHandle)handle, Metadata);
+
+    internal override CollectionHandleBase GetOrCreateHandle() => _setHandle;
+
+    protected override T GetValueAtIndex(int index) => _setHandle.GetValueAtIndex(index, Realm).As<T>();
+
+    #region Set methods
+
+    public void ExceptWith(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
         {
-            var realmValue = Operator.Convert<T?, RealmValue>(value);
-
-            if (realmValue.Type == RealmValueType.Object && !realmValue.AsIRealmObject().IsManaged)
-            {
-                return false;
-            }
-
-            return _setHandle.Contains(realmValue);
+            _setHandle.ExceptWith(realmCollection.Handle.Value);
+            return;
         }
 
-        void ICollection<T>.Add(T item) => Add(item);
-
-        DynamicMetaObject IDynamicMetaObjectProvider.GetMetaObject(Expression expression) => new MetaRealmSet(expression, this);
-
-        internal RealmResults<T> ToResults()
+        if (Count == 0)
         {
-            var resultsHandle = _setHandle.ToResults();
-            return new RealmResults<T>(Realm, resultsHandle, Metadata);
+            return;
         }
 
-        internal override RealmCollectionBase<T> CreateCollection(Realm realm, CollectionHandleBase handle) => new RealmSet<T>(realm, (SetHandle)handle, Metadata);
-
-        internal override CollectionHandleBase GetOrCreateHandle() => _setHandle;
-
-        protected override T GetValueAtIndex(int index) => _setHandle.GetValueAtIndex(index, Realm).As<T>();
-
-        #region Set methods
-
-        public void ExceptWith(IEnumerable<T> other)
+        foreach (var item in other)
         {
-            Argument.NotNull(other, nameof(other));
+            Remove(item);
+        }
+    }
 
-            if (other is RealmSet<T> realmCollection)
-            {
-                _setHandle.ExceptWith(realmCollection.Handle.Value);
-                return;
-            }
+    public void IntersectWith(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
 
-            if (Count == 0)
-            {
-                return;
-            }
+        if (other is RealmSet<T> realmCollection)
+        {
+            _setHandle.IntersectWith(realmCollection.Handle.Value);
+            return;
+        }
 
-            foreach (var item in other)
+        // intersection of anything with empty set is empty set, so return if count is 0
+        var count = Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        var otherSet = GetSet(other);
+
+        // Special case for when other is empty - just clear the set.
+        if (otherSet.Count == 0)
+        {
+            Clear();
+            return;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            var item = this[i];
+            if (!otherSet.Contains(item))
             {
                 Remove(item);
+                i--;
+                count--;
+            }
+        }
+    }
+
+    public void SymmetricExceptWith(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
+        {
+            _setHandle.SymmetricExceptWith(realmCollection.Handle.Value);
+            return;
+        }
+
+        // We create a new hashset because we're going to be manipulating the in-memory collection
+        // as that's cheaper.
+        var otherSet = new HashSet<T>(other, Comparer);
+
+        // Special case - this is a no-op
+        if (otherSet.Count == 0)
+        {
+            return;
+        }
+
+        var count = Count;
+        for (var i = 0; i < count; i++)
+        {
+            var item = this[i];
+            if (otherSet.Remove(item))
+            {
+                Remove(item);
+                i--;
+                count--;
             }
         }
 
-        public void IntersectWith(IEnumerable<T> other)
+        // We removed all duplicates, just add the remainder
+        UnionWith(otherSet);
+    }
+
+    public void UnionWith(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
         {
-            Argument.NotNull(other, nameof(other));
-
-            if (other is RealmSet<T> realmCollection)
-            {
-                _setHandle.IntersectWith(realmCollection.Handle.Value);
-                return;
-            }
-
-            // intersection of anything with empty set is empty set, so return if count is 0
-            var count = Count;
-            if (count == 0)
-            {
-                return;
-            }
-
-            var otherSet = GetSet(other);
-
-            // Special case for when other is empty - just clear the set.
-            if (otherSet.Count == 0)
-            {
-                Clear();
-                return;
-            }
-
-            for (var i = 0; i < count; i++)
-            {
-                var item = this[i];
-                if (!otherSet.Contains(item))
-                {
-                    Remove(item);
-                    i--;
-                    count--;
-                }
-            }
+            _setHandle.UnionWith(realmCollection.Handle.Value);
+            return;
         }
 
-        public void SymmetricExceptWith(IEnumerable<T> other)
+        foreach (var item in other)
         {
-            Argument.NotNull(other, nameof(other));
+            Add(item);
+        }
+    }
 
-            if (other is RealmSet<T> realmCollection)
-            {
-                _setHandle.SymmetricExceptWith(realmCollection.Handle.Value);
-                return;
-            }
+    public bool IsSubsetOf(IEnumerable<T> other) => IsSubsetCore(other, proper: false);
 
-            // We create a new hashset because we're going to be manipulating the in-memory collection
-            // as that's cheaper.
-            var otherSet = new HashSet<T>(other, Comparer);
+    public bool IsProperSubsetOf(IEnumerable<T> other) => IsSubsetCore(other, proper: true);
 
-            // Special case - this is a no-op
-            if (otherSet.Count == 0)
-            {
-                return;
-            }
+    public bool IsSupersetOf(IEnumerable<T> other) => IsSupersetCore(other, proper: false);
 
-            var count = Count;
-            for (var i = 0; i < count; i++)
-            {
-                var item = this[i];
-                if (otherSet.Remove(item))
-                {
-                    Remove(item);
-                    i--;
-                    count--;
-                }
-            }
+    public bool IsProperSupersetOf(IEnumerable<T> other) => IsSupersetCore(other, proper: true);
 
-            // We removed all duplicates, just add the remainder
-            UnionWith(otherSet);
+    public bool Overlaps(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
+        {
+            return _setHandle.Overlaps(realmCollection.Handle.Value);
         }
 
-        public void UnionWith(IEnumerable<T> other)
+        // Special case - empty set doesn't overlap with anything.
+        if (Count == 0)
         {
-            Argument.NotNull(other, nameof(other));
-
-            if (other is RealmSet<T> realmCollection)
-            {
-                _setHandle.UnionWith(realmCollection.Handle.Value);
-                return;
-            }
-
-            foreach (var item in other)
-            {
-                Add(item);
-            }
+            return false;
         }
 
-        public bool IsSubsetOf(IEnumerable<T> other) => IsSubsetCore(other, proper: false);
+        return other.Any(Contains);
+    }
 
-        public bool IsProperSubsetOf(IEnumerable<T> other) => IsSubsetCore(other, proper: true);
+    public bool SetEquals(IEnumerable<T> other)
+    {
+        Argument.NotNull(other, nameof(other));
 
-        public bool IsSupersetOf(IEnumerable<T> other) => IsSupersetCore(other, proper: false);
-
-        public bool IsProperSupersetOf(IEnumerable<T> other) => IsSupersetCore(other, proper: true);
-
-        public bool Overlaps(IEnumerable<T> other)
+        if (other is RealmSet<T> realmCollection)
         {
-            Argument.NotNull(other, nameof(other));
-
-            if (other is RealmSet<T> realmCollection)
-            {
-                return _setHandle.Overlaps(realmCollection.Handle.Value);
-            }
-
-            // Special case - empty set doesn't overlap with anything.
-            if (Count == 0)
-            {
-                return false;
-            }
-
-            return other.Any(Contains);
+            return _setHandle.SetEquals(realmCollection.Handle.Value);
         }
 
-        public bool SetEquals(IEnumerable<T> other)
+        var otherSet = GetSet(other);
+        if (otherSet.Count != Count)
         {
-            Argument.NotNull(other, nameof(other));
-
-            if (other is RealmSet<T> realmCollection)
-            {
-                return _setHandle.SetEquals(realmCollection.Handle.Value);
-            }
-
-            var otherSet = GetSet(other);
-            if (otherSet.Count != Count)
-            {
-                return false;
-            }
-
-            return otherSet.All(Contains);
+            return false;
         }
 
-        private bool IsSubsetCore(IEnumerable<T> other, bool proper)
-        {
-            Argument.NotNull(other, nameof(other));
+        return otherSet.All(Contains);
+    }
 
-            if (other is RealmSet<T> realmCollection)
+    private bool IsSubsetCore(IEnumerable<T> other, bool proper)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
+        {
+            return _setHandle.IsSubsetOf(realmCollection.Handle.Value, proper);
+        }
+
+        // The empty set is a subset of any set.
+        if (Count == 0)
+        {
+            return true;
+        }
+
+        var otherSet = GetSet(other);
+
+        var maximumCount = otherSet.Count;
+        if (proper)
+        {
+            // Proper subset means at least one element in addition to the subset
+            maximumCount--;
+        }
+
+        // Special case - we can't have a subset if we have more elements than the max count.
+        if (Count > maximumCount)
+        {
+            return false;
+        }
+
+        return this.All(otherSet.Contains);
+    }
+
+    private bool IsSupersetCore(IEnumerable<T> other, bool proper)
+    {
+        Argument.NotNull(other, nameof(other));
+
+        if (other is RealmSet<T> realmCollection)
+        {
+            return _setHandle.IsSupersetOf(realmCollection.Handle.Value, proper);
+        }
+
+        var count = Count;
+
+        // The empty set can't be a proper superset
+        if (count == 0 && proper)
+        {
+            return false;
+        }
+
+        var otherSet = GetSet(other);
+
+        var minimumCount = otherSet.Count;
+        if (proper)
+        {
+            // Proper superset means at least one element in addition to the subset
+            minimumCount++;
+        }
+
+        // Special case - we can't have a superset if we have less elements than the min count.
+        if (count < minimumCount)
+        {
+            return false;
+        }
+
+        return otherSet.All(Contains);
+    }
+
+    private static ISet<T> GetSet(IEnumerable<T> collection)
+    {
+        if (collection is HashSet<T> set && set.Comparer == Comparer)
+        {
+            return set;
+        }
+
+        return new HashSet<T>(collection, Comparer);
+    }
+
+    #endregion
+
+    private class BinaryEqualityComparer : EqualityComparer<byte[]>
+    {
+        public override bool Equals(byte[]? x, byte[]? y)
+        {
+            if (x == null || y == null)
             {
-                return _setHandle.IsSubsetOf(realmCollection.Handle.Value, proper);
+                return x == y;
             }
 
-            // The empty set is a subset of any set.
-            if (Count == 0)
+            if (ReferenceEquals(x, y))
             {
                 return true;
             }
 
-            var otherSet = GetSet(other);
-
-            var maximumCount = otherSet.Count;
-            if (proper)
-            {
-                // Proper subset means at least one element in addition to the subset
-                maximumCount--;
-            }
-
-            // Special case - we can't have a subset if we have more elements than the max count.
-            if (Count > maximumCount)
+            if (x.Length != y.Length)
             {
                 return false;
             }
 
-            return this.All(otherSet.Contains);
+            return x.SequenceEqual(y);
         }
 
-        private bool IsSupersetCore(IEnumerable<T> other, bool proper)
+        public override int GetHashCode(byte[] obj)
         {
-            Argument.NotNull(other, nameof(other));
-
-            if (other is RealmSet<T> realmCollection)
+            if (obj == null)
             {
-                return _setHandle.IsSupersetOf(realmCollection.Handle.Value, proper);
+                throw new ArgumentNullException(nameof(obj));
             }
 
-            var count = Count;
+            return obj.Length;
+        }
+    }
 
-            // The empty set can't be a proper superset
-            if (count == 0 && proper)
+    private class RealmValueEqualityComparer : EqualityComparer<RealmValue>
+    {
+        public override bool Equals(RealmValue x, RealmValue y)
+        {
+            // We're converting numeric types to Decimal128 as it can hold the entire range
+            // of long, float, and double
+            if (x.Type.IsNumeric() && y.Type.IsNumeric())
             {
-                return false;
+                var decimalX = x.As<Decimal128>();
+                var decimalY = x.As<Decimal128>();
+                return decimalX == decimalY;
             }
 
-            var otherSet = GetSet(other);
-
-            var minimumCount = otherSet.Count;
-            if (proper)
-            {
-                // Proper superset means at least one element in addition to the subset
-                minimumCount++;
-            }
-
-            // Special case - we can't have a superset if we have less elements than the min count.
-            if (count < minimumCount)
-            {
-                return false;
-            }
-
-            return otherSet.All(Contains);
+            return x == y;
         }
 
-        private static ISet<T> GetSet(IEnumerable<T> collection)
+        public override int GetHashCode(RealmValue obj)
         {
-            if (collection is HashSet<T> set && set.Comparer == Comparer)
+            // We're getting the hashcode of numeric types by casting them to double
+            // because Decimal128's hashcode function is incorrect: https://jira.mongodb.org/browse/CSHARP-3288
+            if (obj.Type.IsNumeric())
             {
-                return set;
+                return obj.As<double>().GetHashCode();
             }
 
-            return new HashSet<T>(collection, Comparer);
-        }
-
-        #endregion
-
-        private class BinaryEqualityComparer : EqualityComparer<byte[]>
-        {
-            public override bool Equals(byte[]? x, byte[]? y)
-            {
-                if (x == null || y == null)
-                {
-                    return x == y;
-                }
-
-                if (ReferenceEquals(x, y))
-                {
-                    return true;
-                }
-
-                if (x.Length != y.Length)
-                {
-                    return false;
-                }
-
-                return x.SequenceEqual(y);
-            }
-
-            public override int GetHashCode(byte[] obj)
-            {
-                if (obj == null)
-                {
-                    throw new ArgumentNullException(nameof(obj));
-                }
-
-                return obj.Length;
-            }
-        }
-
-        private class RealmValueEqualityComparer : EqualityComparer<RealmValue>
-        {
-            public override bool Equals(RealmValue x, RealmValue y)
-            {
-                // We're converting numeric types to Decimal128 as it can hold the entire range
-                // of long, float, and double
-                if (x.Type.IsNumeric() && y.Type.IsNumeric())
-                {
-                    var decimalX = x.As<Decimal128>();
-                    var decimalY = x.As<Decimal128>();
-                    return decimalX == decimalY;
-                }
-
-                return x == y;
-            }
-
-            public override int GetHashCode(RealmValue obj)
-            {
-                // We're getting the hashcode of numeric types by casting them to double
-                // because Decimal128's hashcode function is incorrect: https://jira.mongodb.org/browse/CSHARP-3288
-                if (obj.Type.IsNumeric())
-                {
-                    return obj.As<double>().GetHashCode();
-                }
-
-                return obj.GetHashCode();
-            }
+            return obj.GetHashCode();
         }
     }
 }

@@ -24,70 +24,69 @@ using System.Threading;
 using Realms.Helpers;
 using Realms.Logging;
 
-namespace Realms
+namespace Realms;
+
+internal static class NativeCommon
 {
-    internal static class NativeCommon
+    [DllImport(InteropConfig.DLL_NAME, EntryPoint = "realm_free", CallingConvention = CallingConvention.Cdecl)]
+    public static extern unsafe void realm_free(void* pointer);
+
+    [DllImport(InteropConfig.DLL_NAME, EntryPoint = "_realm_flip_guid_for_testing", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void flip_guid_for_testing([In, Out] byte[] guid_bytes);
+
+    private static int _isInitialized;
+
+    internal static void Initialize()
     {
-        [DllImport(InteropConfig.DLL_NAME, EntryPoint = "realm_free", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe void realm_free(void* pointer);
-
-        [DllImport(InteropConfig.DLL_NAME, EntryPoint = "_realm_flip_guid_for_testing", CallingConvention = CallingConvention.Cdecl)]
-        public static extern void flip_guid_for_testing([In, Out] byte[] guid_bytes);
-
-        private static int _isInitialized;
-
-        internal static void Initialize()
+        if (Interlocked.CompareExchange(ref _isInitialized, 1, 0) == 0)
         {
-            if (Interlocked.CompareExchange(ref _isInitialized, 1, 0) == 0)
+            if (OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
             {
-                if (OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
+                NativeLibrary.SetDllImportResolver(typeof(NativeCommon).Assembly, (libraryName, assembly, searchPath) =>
                 {
-                    NativeLibrary.SetDllImportResolver(typeof(NativeCommon).Assembly, (libraryName, assembly, searchPath) =>
+                    if (libraryName == InteropConfig.DLL_NAME)
                     {
-                        if (libraryName == InteropConfig.DLL_NAME)
-                        {
-                            libraryName = "@rpath/realm-wrappers.framework/realm-wrappers";
-                        }
+                        libraryName = "@rpath/realm-wrappers.framework/realm-wrappers";
+                    }
 
-                        return NativeLibrary.Load(libraryName, assembly, searchPath);
-                    });
-                }
-
-                SynchronizationContextScheduler.Initialize();
-                SharedRealmHandle.Initialize();
-
-                SerializationHelper.Initialize();
+                    return NativeLibrary.Load(libraryName, assembly, searchPath);
+                });
             }
+
+            SynchronizationContextScheduler.Initialize();
+            SharedRealmHandle.Initialize();
+
+            SerializationHelper.Initialize();
         }
-
-        /// <summary>
-        /// **WARNING**: This will close all native Realm instances and AppHandles. This method is extremely unsafe
-        /// to call in any circumstance where the user might be accessing anything Realm-related. The only places
-        /// where we do call it is in DomainUnload and Application.quitting on Unity. We expect that at this point
-        /// the Application/Domain is being torn down and the user should not be interacting with Realm.
-        /// </summary>
-        public static void CleanupNativeResources(string reason)
-        {
-            try
-            {
-                if (Interlocked.CompareExchange(ref _isInitialized, 0, 1) == 1)
-                {
-                    RealmLogger.Default.Log(LogLevel.Info, $"Realm: Force closing all native instances: {reason}");
-
-                    var sw = new Stopwatch();
-                    sw.Start();
-
-                    SharedRealmHandle.ForceCloseNativeRealms();
-
-                    sw.Stop();
-                    RealmLogger.Default.Log(LogLevel.Info, $"Realm: Closed all native instances in {sw.ElapsedMilliseconds} ms.");
-                }
-            }
-            catch (Exception ex)
-            {
-                RealmLogger.Default.Log(LogLevel.Error, $"Realm: Failed to close all native instances. You may need to restart your app. Error: {ex}");
-            }
-        }
-
     }
+
+    /// <summary>
+    /// **WARNING**: This will close all native Realm instances and AppHandles. This method is extremely unsafe
+    /// to call in any circumstance where the user might be accessing anything Realm-related. The only places
+    /// where we do call it is in DomainUnload and Application.quitting on Unity. We expect that at this point
+    /// the Application/Domain is being torn down and the user should not be interacting with Realm.
+    /// </summary>
+    public static void CleanupNativeResources(string reason)
+    {
+        try
+        {
+            if (Interlocked.CompareExchange(ref _isInitialized, 0, 1) == 1)
+            {
+                RealmLogger.Default.Log(LogLevel.Info, $"Realm: Force closing all native instances: {reason}");
+
+                var sw = new Stopwatch();
+                sw.Start();
+
+                SharedRealmHandle.ForceCloseNativeRealms();
+
+                sw.Stop();
+                RealmLogger.Default.Log(LogLevel.Info, $"Realm: Closed all native instances in {sw.ElapsedMilliseconds} ms.");
+            }
+        }
+        catch (Exception ex)
+        {
+            RealmLogger.Default.Log(LogLevel.Error, $"Realm: Failed to close all native instances. You may need to restart your app. Error: {ex}");
+        }
+    }
+
 }
