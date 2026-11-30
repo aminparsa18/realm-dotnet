@@ -1,24 +1,23 @@
-# Do not modify!
-# This file was generated from a template using https://github.com/StefMa/pkl-gha
-
 name: Publish Release
 'on':
   workflow_dispatch: {}
 env:
-  REALM_DISABLE_ANALYTICS: true
   DOTNET_NOLOGO: true
 jobs:
   main:
     name: Publish Release
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     environment:
       name: Production
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
     steps:
     - name: Checkout Code
       uses: actions/checkout@v4
       with:
         submodules: false
-        ref: ${{ github.event.pull_request.head.sha }}
     - name: Download all artifacts
       uses: dawidd6/action-download-artifact@09f2f74827fd3a8607589e5ad7f9398816f540fe
       with:
@@ -32,17 +31,9 @@ jobs:
       run: |-
         cd Realm/packages
         pkgVersion=$(find . -type f -regex ".*Realm.[1-9].*.nupkg" -exec basename {} \; | sed -n 's/Realm\.\(.*\)\.nupkg$/\1/p')
-        echo "package_version=$pkgVersion" >> $GITHUB_OUTPUT
+        echo "package_version=$pkgVersion" >> "$GITHUB_OUTPUT"
     - name: NuGet Publish Realm.${{ steps.get-version.outputs.package_version }}
       run: dotnet nuget push ${{ github.workspace }}/Realm/packages/Realm.${{ steps.get-version.outputs.package_version }}/Realm.${{ steps.get-version.outputs.package_version }}.nupkg --skip-duplicate --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
-    - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8
-      with:
-        node-version: 16.x
-        registry-url: https://registry.npmjs.org
-    - name: NPM publish io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: npm publish ${{ github.workspace }}/Realm/packages/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz --tag latest
     - name: Find Release PR
       id: find-pull-request
       uses: juliangruber/find-pull-request-action@48b6133aa6c826f267ebd33aa2d29470f9d9e7d0
@@ -57,7 +48,7 @@ jobs:
     - name: Publish Github Release
       uses: ncipollo/release-action@2c591bcc8ecdcd2db72b97d6147f871fcd833ba5
       with:
-        artifacts: Realm/packages/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz/io.realm.unity-${{ steps.get-version.outputs.package_version }}.tgz
+        artifacts: Realm/packages/Realm.${{ steps.get-version.outputs.package_version }}/Realm.${{ steps.get-version.outputs.package_version }}.nupkg
         bodyFile: Realm/packages/ExtractedChangelog/ExtractedChangelog.md
         name: ${{ steps.get-version.outputs.package_version }}
         commit: main
@@ -92,26 +83,19 @@ jobs:
         delete-branch: true
         base: main
         commit-message: Prepare for vNext
-        labels: no-jira-ticket
     - name: Merge Pull Request
       uses: juliangruber/merge-pull-request-action@9234b8714dda9a08f3d1df5b2a6a3abd7b695353
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         number: ${{ steps.vnext-pr.outputs.pull-request-number }}
         method: squash
-    - name: 'Post to #realm-releases'
-      uses: realm/ci-actions/release-to-slack@6418e15ed9bbdb19b7d456a347e5623779f95cdf
-      with:
-        changelog: Realm/packages/ExtractedChangelog/ExtractedChangelog.md
-        sdk: .NET
-        webhook-url: ${{ secrets.SLACK_RELEASE_WEBHOOK }}
-        version: ${{ steps.get-version.outputs.package_version }}
   deploy-docs:
     name: Deploy Docs
     needs:
     - main
     permissions:
       contents: read
+      actions: read
       id-token: write
       pages: write
     runs-on: ubuntu-latest
@@ -123,7 +107,6 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: false
-        ref: ${{ github.event.pull_request.head.sha }}
     - name: Download all artifacts
       uses: dawidd6/action-download-artifact@09f2f74827fd3a8607589e5ad7f9398816f540fe
       with:
