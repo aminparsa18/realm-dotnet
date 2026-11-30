@@ -9,7 +9,7 @@ param(
     [string[]]$Platforms = ('iOS'),
 
     [ValidateSet('Device', 'Simulator')]
-    [string]$Targets = 'Simulator',
+    [string]$Targets = 'Device',
 
     [Switch]$Incremental,
 
