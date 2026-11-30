@@ -5,7 +5,6 @@
   <!-- Realm runtime and tooling -->
   <ItemGroup>
     <PackageVersion Include="MongoDB.Bson" Version="3.14.1" />
-    <PackageVersion Include="Remotion.Linq" Version="2.2.0" />
     <PackageVersion Include="PolySharp" Version="1.17.1" />
   </ItemGroup>
   <!-- Build infrastructure -->

@@ -20,8 +20,6 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using Remotion.Linq.Parsing.ExpressionVisitors;
-using Remotion.Linq.Parsing.ExpressionVisitors.TreeEvaluation;
 
 namespace Realms
 {
@@ -65,15 +63,11 @@ namespace Realms
 
         public object? Execute(Expression expression)
         {
-            expression = PartialEvaluatingExpressionVisitor.EvaluateIndependentSubtrees(expression, new EvaluatableExpressionFilter());
+            expression = PartialEvaluator.EvaluateIndependentSubtrees(expression);
             var v = MakeVisitor();
             var visitResult = v.Visit(expression);
             var constExp = visitResult as ConstantExpression;
             return constExp?.Value;
-        }
-
-        private class EvaluatableExpressionFilter : EvaluatableExpressionFilterBase
-        {
         }
     }
 }
