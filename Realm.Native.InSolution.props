@@ -27,19 +27,19 @@
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework.Contains('-android')) AND '$(UseRealmNupkgsWithVersion)' == ''">
-    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86\librealm-wrappers.so">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86\librealm-wrappers.so')">
       <Link>lib\x86\librealm-wrappers.so</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </AndroidNativeLibrary>
-    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86_64\librealm-wrappers.so">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86_64\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-x86_64\librealm-wrappers.so')">
       <Link>lib\x86_64\librealm-wrappers.so</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </AndroidNativeLibrary>
-    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so')">
       <Link>lib\arm64-v8a\librealm-wrappers.so</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </AndroidNativeLibrary>
-    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-armeabi-v7a\librealm-wrappers.so">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-armeabi-v7a\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-armeabi-v7a\librealm-wrappers.so')">
       <Link>lib\armeabi-v7a\librealm-wrappers.so</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </AndroidNativeLibrary>
