@@ -33,9 +33,30 @@ namespace Tests.Maui.Platforms.Android
         {
         }
 
+        /// <summary>
+        /// Gets the instrumentation driving a headless run (<c>adb shell am instrument</c>), or <c>null</c> otherwise.
+        /// </summary>
+        public static TestRunnerInstrumentation? Current { get; private set; }
+
+        /// <summary>
+        /// Reports the run's result to <c>am instrument</c> and ends the instrumentation. The system then stops
+        /// the process, which avoids the native crash (RenderThread SIGSEGV) that <c>Environment.Exit</c> caused.
+        /// </summary>
+        /// <param name="exitCode">The test runner's exit code (0 when all tests passed).</param>
+        /// <param name="summary">Text shown by <c>am instrument</c> as the result stream.</param>
+        public void FinishRun(int exitCode, string summary)
+        {
+            var results = new Bundle();
+            results.PutInt("exitCode", exitCode);
+            results.PutString(ReportKeyStreamresult, $"{summary.TrimEnd()}\nexit code: {exitCode}\n");
+
+            Finish(exitCode == 0 ? Result.Ok : Result.Canceled, results);
+        }
+
         public override void OnCreate(Bundle? arguments)
         {
             base.OnCreate(arguments);
+            Current = this;
 
             var args = arguments?.GetString("args");
             if (args != null)

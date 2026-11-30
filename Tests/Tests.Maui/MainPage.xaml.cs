@@ -44,16 +44,43 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        await RunTests();
+        var (exitCode, summary) = await RunTests();
 
-        Environment.Exit(0);
+#if ANDROID
+        // Finishing through the instrumentation gives `am instrument` the result; Environment.Exit crashed in RenderThread.
+        if (Platforms.Android.TestRunnerInstrumentation.Current is { } instrumentation)
+        {
+            instrumentation.FinishRun(exitCode, summary);
+            return;
+        }
+#endif
+
+        Environment.Exit(exitCode);
     }
 
-    private async Task RunTests()
+    /// <summary>
+    /// Runs the tests and returns the runner's exit code (-1 if the runner itself failed, or a run was already
+    /// in progress) and the summary lines it printed.
+    /// </summary>
+    private async Task<(int ExitCode, string Summary)> RunTests()
     {
         if (!RunTestsButton.IsEnabled)
         {
-            return;
+            return (-1, "A test run is already in progress.");
+        }
+
+        var summary = new StringBuilder();
+        var inSummary = false;
+        void CollectSummary(string line)
+        {
+            lock (summary)
+            {
+                inSummary |= line.Contains("=== TEST EXECUTION SUMMARY ===", StringComparison.Ordinal);
+                if (inSummary)
+                {
+                    summary.AppendLine(line);
+                }
+            }
         }
 
         try
@@ -66,16 +93,26 @@ public partial class MainPage : ContentPage
             var arguments = GetRunnerArguments(MauiProgram.Args);
             Console.WriteLine($"[test-runner] xunit args: {string.Join(" ", arguments)}");
 
-            using var writer = new LineWriter(line => Dispatcher.Dispatch(() => AppendLogLine(line)));
+            using var writer = new LineWriter(line =>
+            {
+                CollectSummary(line);
+                Dispatcher.Dispatch(() => AppendLogLine(line));
+            });
             var exitCode = await Task.Run(() => TestRunner.RunAsync(arguments, writer));
 
             Console.WriteLine($"[test-runner] exit code: {exitCode}");
             ResultsLabel.Text = exitCode == 0 ? "Test run complete: all passed." : $"Test run complete: failures (exit code {exitCode}).";
+
+            lock (summary)
+            {
+                return (exitCode, summary.ToString());
+            }
         }
         catch (Exception e)
         {
             Console.WriteLine($"[test-runner] runner failed: {e}");
             ResultsLabel.Text = $"Test runner failed: {e.Message}";
+            return (-1, $"Test runner failed: {e}");
         }
         finally
         {
