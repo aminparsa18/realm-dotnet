@@ -17,7 +17,10 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 using Microsoft.CodeAnalysis;
 
 namespace Realms.SourceGenerator;
@@ -71,8 +74,7 @@ internal class DiagnosticsEmitter
             return;
         }
 
-        var diagnosticInfos = classInfo.Diagnostics.Select(Convert);
-        var serializedJson = Newtonsoft.Json.JsonConvert.SerializeObject(diagnosticInfos, Newtonsoft.Json.Formatting.Indented);
+        var serializedJson = ToJson(classInfo.Diagnostics.Select(Convert));
 
         var className = classInfo.HasDuplicatedName ? $"{classInfo.NamespaceInfo.ComputedName}_{classInfo.Name}" : classInfo.Name;
 
@@ -83,6 +85,68 @@ internal class DiagnosticsEmitter
         return;
 #endif
     }
+
+#if DEBUG
+    // Hand-written so the generator (netstandard2.0, loaded inside the compiler) carries no JSON library.
+    // The output is read back by Realm.SourceGenerator.Tests with System.Text.Json.
+    private static string ToJson(IEnumerable<DiagnosticInfo> infos)
+    {
+        var sb = new StringBuilder();
+        sb.Append('[');
+        var first = true;
+        foreach (var info in infos)
+        {
+            sb.Append(first ? "\n" : ",\n");
+            first = false;
+            sb.Append("  {\n");
+            sb.Append("    \"Id\": ").Append(Quote(info.Id)).Append(",\n");
+            sb.Append("    \"Severity\": ").Append((int)info.Severity).Append(",\n");
+            sb.Append("    \"Message\": ").Append(Quote(info.Message)).Append(",\n");
+            sb.Append("    \"Location\": {\n");
+            sb.Append("      \"StartLine\": ").Append(info.Location.StartLine).Append(",\n");
+            sb.Append("      \"StartColumn\": ").Append(info.Location.StartColumn).Append(",\n");
+            sb.Append("      \"EndLine\": ").Append(info.Location.EndLine).Append(",\n");
+            sb.Append("      \"EndColumn\": ").Append(info.Location.EndColumn).Append('\n');
+            sb.Append("    }\n");
+            sb.Append("  }");
+        }
+
+        sb.Append(first ? "]" : "\n]");
+        return sb.ToString();
+    }
+
+    private static string Quote(string value)
+    {
+        var sb = new StringBuilder(value.Length + 2);
+        sb.Append('"');
+        foreach (var c in value)
+        {
+            switch (c)
+            {
+                case '"': sb.Append("\\\""); break;
+                case '\\': sb.Append("\\\\"); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                case '\b': sb.Append("\\b"); break;
+                case '\f': sb.Append("\\f"); break;
+                default:
+                    if (c < ' ')
+                    {
+                        sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+
+                    break;
+            }
+        }
+
+        return sb.Append('"').ToString();
+    }
+#endif
 
     private static DiagnosticInfo Convert(Diagnostic diag)
     {

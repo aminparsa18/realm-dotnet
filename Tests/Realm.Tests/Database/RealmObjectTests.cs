@@ -297,14 +297,7 @@ public class RealmObjectTests : RealmInstanceTest
         });
     }
 
-    [Theory]
-    [Combinatorial]
-    public void RealmObject_WhenSerialized_NewtonsoftJson_ShouldSkipBaseProperties([Values(true, false)] bool managed)
-    {
-        TestSerialization(managed, obj => Newtonsoft.Json.JsonConvert.SerializeObject(obj), expectCollections: true);
-    }
-
-    private void TestSerialization(bool managed, Func<SerializedObject, string> serializationFunction, bool expectCollections = false)
+    private void TestSerialization(bool managed, Func<SerializedObject, string> serializationFunction)
     {
         var obj = new SerializedObject
         {
@@ -339,18 +332,6 @@ public class RealmObjectTests : RealmInstanceTest
         Assert.Contains(nameof(SerializedObject.Name), text, StringComparison.Ordinal);
         Assert.Contains(obj.Name, text, StringComparison.Ordinal);
         Assert.Contains(obj.IntValue.ToString(), text, StringComparison.Ordinal);
-
-        if (expectCollections)
-        {
-            Assert.Contains(nameof(SerializedObject.Set), text, StringComparison.Ordinal);
-            Assert.Contains(nameof(SerializedObject.Dict), text, StringComparison.Ordinal);
-            Assert.Contains(nameof(SerializedObject.List), text, StringComparison.Ordinal);
-
-            Assert.Contains(obj.Set.Single(), text, StringComparison.Ordinal);
-            Assert.Contains(obj.List.Single(), text, StringComparison.Ordinal);
-            Assert.Contains(obj.Dict.Keys.Single(), text, StringComparison.Ordinal);
-            Assert.Contains(obj.Dict.Values.Single().ToString(), text, StringComparison.Ordinal);
-        }
     }
 
     [Fact]

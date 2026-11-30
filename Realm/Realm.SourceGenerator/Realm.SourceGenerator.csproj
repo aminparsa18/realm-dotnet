@@ -34,21 +34,6 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- The following are necessary because SGs have a special behaviour for transient dependencies. The solution provided in the cookbook does not work.
-  But this is what they do in their own examples:
-  https://github.com/dotnet/roslyn-sdk/blob/main/samples/CSharp/SourceGenerators/SourceGeneratorSamples/CSharpSourceGeneratorSamples.csproj-->
-  <PropertyGroup>
-    <GetTargetPathDependsOn>$(GetTargetPathDependsOn);GetDependencyTargetPaths</GetTargetPathDependsOn>
-  </PropertyGroup>
-  <Target Name="GetDependencyTargetPaths">
-    <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <TargetPathWithTargetPlatformMoniker Include="$(PKGNewtonsoft_Json)\lib\netstandard2.0\Newtonsoft.Json.dll" IncludeRuntimeDependency="false" />
-    </ItemGroup>
-  </Target>
-  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
-    <PackageReference Include="Newtonsoft.Json" GeneratePathProperty="true" PrivateAssets="all" />
-  </ItemGroup>
-
   <ItemGroup>
     <Compile Include="..\Realm\Attributes\IndexType.cs" Link="IndexType.cs" />
   </ItemGroup>

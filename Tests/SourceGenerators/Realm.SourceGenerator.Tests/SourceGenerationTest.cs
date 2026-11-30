@@ -20,7 +20,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
-using Newtonsoft.Json;
+using System.Text.Json;
 using Realms.SourceGenerator;
 using RealmGeneratorVerifier = SourceGeneratorTests.CSharpSourceGeneratorVerifier<Realms.SourceGenerator.RealmGenerator>;
 
@@ -74,7 +74,7 @@ public abstract class SourceGenerationTest
     private protected List<DiagnosticInfo> GetDiagnosticsForClass(string className)
     {
         var fileName = Path.Combine(_generatedFilesPath, GetDiagnosticFileNameForClass(className));
-        return File.Exists(fileName) ? JsonConvert.DeserializeObject<List<DiagnosticInfo>>(File.ReadAllText(fileName))! : throw new Exception($"File not found: {fileName}");
+        return File.Exists(fileName) ? JsonSerializer.Deserialize<List<DiagnosticInfo>>(File.ReadAllText(fileName))! : throw new Exception($"File not found: {fileName}");
     }
 
     protected async Task RunComparisonTest(string fileName, IEnumerable<string> classNames)
