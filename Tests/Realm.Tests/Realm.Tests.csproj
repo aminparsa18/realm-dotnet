@@ -19,8 +19,6 @@
     <PackageReference Include="xunit.v3.extensibility.core" />
     <PackageReference Include="xunit.v3.assert" />
     <PackageReference Include="xunit.v3.runner.inproc.console" />
-    <!-- TEMPORARY: NUnit's assertions are still used until they are converted (see NUnitAssertAliases.cs). -->
-    <PackageReference Include="NUnit" />
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
 

@@ -183,11 +183,6 @@ internal static class DataSourceHelpers
         {
             args = row.GetData();
         }
-        else if (item?.GetType().FullName?.StartsWith("NUnit.Framework.TestCaseData", StringComparison.Ordinal) == true
-            && item.GetType().GetProperty("Arguments")?.GetValue(item) is object?[] testCaseArgs)
-        {
-            args = testCaseArgs;
-        }
         else if (item is object?[] array && !(parameters.Length == 1 && parameters[0].ParameterType.IsInstanceOfType(array)))
         {
             args = array;
