@@ -25,7 +25,10 @@ New-Item $build_directory -ItemType Directory -Force -ErrorAction Ignore > $null
 
 if (-Not $Incremental) {
     Remove-Item $build_directory/* -Recurse -Force -ErrorAction Ignore > $null
+    # realm-core defines _LIBCPP_REMOVE_TRANSITIVE_INCLUDES, but util/cli_args.cpp uses std::strtol without
+    # including <cstdlib>. Recent Xcode libc++ no longer provides it transitively, so force-include it.
     cmake -S "$PSScriptRoot" -B "$build_directory" -DCMAKE_BUILD_TYPE=$Configuration -GXcode `
+        -DCMAKE_CXX_FLAGS='-include cstdlib' `
         -DCMAKE_XCODE_ATTRIBUTE_DYLIB_INSTALL_NAME_BASE='@rpath' `
         -DCMAKE_TOOLCHAIN_FILE="$PSScriptRoot"'/realm-core/tools/cmake/xcode.toolchain.cmake' `
         -DCMAKE_LIBRARY_OUTPUT_DIRECTORY="$PSScriptRoot"'/build/$(PLATFORM_NAME)/$<CONFIG>' `
