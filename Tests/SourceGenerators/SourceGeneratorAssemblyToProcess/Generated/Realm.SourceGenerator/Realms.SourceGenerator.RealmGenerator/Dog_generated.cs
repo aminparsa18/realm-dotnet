@@ -38,6 +38,18 @@ namespace SourceGeneratorPlayground
             Realms.Schema.Property.Object("Owner", "Person", managedName: "Owner"),
         }.Build();
 
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial Person? Owner
+        {
+            get => Accessor.Owner!;
+            set => Accessor.Owner = value!;
+        }
+
         #region IRealmObject implementation
 
         private IDogAccessor? _accessor;
@@ -151,7 +163,7 @@ namespace SourceGeneratorPlayground
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

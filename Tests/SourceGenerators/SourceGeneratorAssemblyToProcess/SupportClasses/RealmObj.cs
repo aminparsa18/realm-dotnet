@@ -22,6 +22,6 @@ namespace SourceGeneratorPlayground
 {
     public partial class RealmObj : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 }

@@ -128,6 +128,40 @@ internal interface {_accessorInterfaceName} : Realms.IRealmAccessor
 }}";
         }
 
+        /// <summary>
+        /// Emits the implementing declaration of each partial persisted property, forwarding to the accessor.
+        /// It repeats the modifiers, type and accessors of the user's declaration, which partial properties require.
+        /// </summary>
+        private string GeneratePropertyImplementations()
+        {
+            var builder = new StringBuilder();
+
+            foreach (var property in _classInfo.Properties.Where(p => p.IsPartial))
+            {
+                var accessors = new StringBuilder();
+                foreach (var (modifiers, keyword) in property.DeclaredAccessors)
+                {
+                    var prefix = string.IsNullOrEmpty(modifiers) ? string.Empty : $"{modifiers} ";
+
+                    // The user's type and the accessor interface's type can differ in nullability annotations
+                    // (e.g. in a #nullable disable file), so the null-forgiving operator keeps both directions quiet.
+                    var body = keyword == "get"
+                        ? $"Accessor.{property.Name}!"
+                        : $"Accessor.{property.Name} = value!";
+
+                    accessors.AppendLine($"{prefix}{keyword} => {body};");
+                }
+
+                builder.AppendLine($@"{property.DeclarationModifiers} {property.DeclaredType} {property.Name}
+{{
+{accessors.Indent(trimNewLines: true)}
+}}");
+                builder.AppendLine();
+            }
+
+            return builder.ToString().TrimEnd();
+        }
+
         private string GeneratePartialClass()
         {
             var schemaProperties = new StringBuilder();
@@ -291,6 +325,8 @@ private {_classInfo.Name}() {{}}
 
 {parameterlessConstructorString}
 
+{GeneratePropertyImplementations()}
+
 #region {baseInterface} implementation
 
 private {_accessorInterfaceName}? _accessor;
@@ -399,7 +435,7 @@ public event PropertyChangedEventHandler? PropertyChanged
 /// <code>
 /// class MyClass : IRealmObject
 /// {
-///     public int StatusCodeRaw { get; set; }
+///     public partial int StatusCodeRaw { get; set; }
 ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
 ///     partial void OnPropertyChanged(string propertyName)
 ///     {

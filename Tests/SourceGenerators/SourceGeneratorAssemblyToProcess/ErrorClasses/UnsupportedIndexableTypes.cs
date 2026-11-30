@@ -22,46 +22,46 @@ namespace SourceGeneratorPlayground
     public partial class UnsupportedIndexableTypes : IRealmObject
     {
         [Indexed]
-        public RealmInteger<int>? NullableRealmIntegerProp { get; set; }
+        public partial RealmInteger<int>? NullableRealmIntegerProp { get; set; }
 
         [Indexed]
-        public byte[] ByteArrayProp { get; set; }
+        public partial byte[] ByteArrayProp { get; set; }
 
         [Indexed]
-        public float FloatProp { get; set; }
+        public partial float FloatProp { get; set; }
 
         [Indexed]
-        public double DoubleProp { get; set; }
+        public partial double DoubleProp { get; set; }
 
         [Indexed]
-        public RealmObj? ObjectProp { get; set; }
+        public partial RealmObj? ObjectProp { get; set; }
 
         [Indexed]
-        public decimal DecimalProp { get; set; }
+        public partial decimal DecimalProp { get; set; }
 
         [Indexed]
         public int[] UnsupportedProp { get; set; } = null!;
 
         [Indexed(IndexType.FullText)]
-        public int FtsIntProp { get; set; }
+        public partial int FtsIntProp { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public bool FtsBoolProp { get; set; }
+        public partial bool FtsBoolProp { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public RealmValue FtsRealmValueProp { get; set; }
+        public partial RealmValue FtsRealmValueProp { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public RealmObj? FtsObjectProp { get; set; }
+        public partial RealmObj? FtsObjectProp { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public double FtsDoubleProp { get; set; }
+        public partial double FtsDoubleProp { get; set; }
 
         [Indexed(IndexType.None)]
-        public int NoneIndexedInt { get; set; }
+        public partial int NoneIndexedInt { get; set; }
 
         [PrimaryKey]
         [Indexed]
-        public int IndexedPrimaryKeyProp { get; set; }
+        public partial int IndexedPrimaryKeyProp { get; set; }
     }
 }

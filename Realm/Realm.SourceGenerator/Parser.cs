@@ -48,7 +48,7 @@ namespace Realms.SourceGenerator
 
             if (realmClasses.Any() &&
                 _context.Compilation is CSharpCompilation comp &&
-                comp.LanguageVersion < LanguageVersion.CSharp8)
+                comp.LanguageVersion < LanguageVersion.CSharp13)
             {
                 result.GeneralDiagnostics.Add(Diagnostics.OldCSharpVersion());
                 return result;
@@ -286,6 +286,22 @@ namespace Realms.SourceGenerator
                 if (info.TypeInfo.IsCollection && !string.IsNullOrEmpty(info.Initializer) && !_equalsNullRegex.IsMatch(info.Initializer!))
                 {
                     classInfo.Diagnostics.Add(Diagnostics.InvalidCollectionInitializer(classInfo.Name, info.Name, propSyntax.GetLocation()));
+                }
+
+                // Persisted properties are declared partial and the generator emits the implementing declaration,
+                // which forwards to the accessor. A plain auto-property would only ever touch its own backing field.
+                info.IsPartial = propSyntax.Modifiers.Any(SyntaxKind.PartialKeyword);
+                if (info.IsPartial)
+                {
+                    info.DeclarationModifiers = propSyntax.Modifiers.ToString();
+                    info.DeclaredType = propSyntax.Type.ToString();
+                    info.DeclaredAccessors = propSyntax.AccessorList!.Accessors
+                        .Select(a => (a.Modifiers.ToString(), a.Keyword.ValueText))
+                        .ToArray();
+                }
+                else
+                {
+                    classInfo.Diagnostics.Add(Diagnostics.PersistedPropertyNotPartial(classInfo.Name, info.Name, propSyntax.GetLocation()));
                 }
 
                 yield return info;

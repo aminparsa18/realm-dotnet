@@ -78,10 +78,10 @@ namespace SourceGeneratorTests
             var className = "AllTypesClass";
             var source = GetSource(className, ClassFolder.Test);
             var error = new DiagnosticResult("RLM100", DiagnosticSeverity.Error)
-        .WithMessage("It is not possible to use the Realm source generator with C# versions older than 8.0.");
+        .WithMessage("It is not possible to use the Realm source generator with C# versions older than 13.0 (persisted properties are partial properties).");
 
             var test = new RealmGeneratorVerifier.Test();
-            test.LanguageVersion = Microsoft.CodeAnalysis.CSharp.LanguageVersion.CSharp7;
+            test.LanguageVersion = Microsoft.CodeAnalysis.CSharp.LanguageVersion.CSharp12;
             test.TestState.Sources.Add(source);
             test.TestState.ExpectedDiagnostics.Add(error);
 

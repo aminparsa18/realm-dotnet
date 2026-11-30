@@ -20,5 +20,5 @@ using Realms;
 
 public partial class NoNamespaceClass : IRealmObject
 {
-    public string Name { get; set; } = null!;
+    public partial string Name { get; set; }
 }

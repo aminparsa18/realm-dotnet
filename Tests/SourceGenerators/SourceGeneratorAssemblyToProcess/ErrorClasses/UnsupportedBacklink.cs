@@ -24,19 +24,19 @@ namespace SourceGeneratorPlayground
     public partial class UnsupportedBacklink : IRealmObject
     {
         [Backlink("WrongPropertyName")]
-        public IQueryable<BacklinkObj> WrongBacklinkProp { get; }
+        public partial IQueryable<BacklinkObj> WrongBacklinkProp { get; }
 
         [Backlink(nameof(BacklinkObj.InverseLink))]
-        public IQueryable<BacklinkObj> CorrectBacklinkProp { get; }
+        public partial IQueryable<BacklinkObj> CorrectBacklinkProp { get; }
 
         public IQueryable<string> IgnoredBacklink { get; }
     }
 
     public partial class BacklinkObj : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
         [PrimaryKey]
-        public UnsupportedBacklink? InverseLink { get; set; }
+        public partial UnsupportedBacklink? InverseLink { get; set; }
     }
 }

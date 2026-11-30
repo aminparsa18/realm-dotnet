@@ -44,6 +44,54 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.RealmValue("GeneralRealmValueProp", managedName: "GeneralRealmValueProp"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string FullTextProp
+        {
+            get => Accessor.FullTextProp!;
+            set => Accessor.FullTextProp = value!;
+        }
+
+        public partial string? NullableFullTextProp
+        {
+            get => Accessor.NullableFullTextProp!;
+            set => Accessor.NullableFullTextProp = value!;
+        }
+
+        public partial int IntProp
+        {
+            get => Accessor.IntProp!;
+            set => Accessor.IntProp = value!;
+        }
+
+        public partial Guid GuidProp
+        {
+            get => Accessor.GuidProp!;
+            set => Accessor.GuidProp = value!;
+        }
+
+        public partial Guid GeneralGuidProp
+        {
+            get => Accessor.GeneralGuidProp!;
+            set => Accessor.GeneralGuidProp = value!;
+        }
+
+        public partial RealmValue RealmValueProp
+        {
+            get => Accessor.RealmValueProp!;
+            set => Accessor.RealmValueProp = value!;
+        }
+
+        public partial RealmValue GeneralRealmValueProp
+        {
+            get => Accessor.GeneralRealmValueProp!;
+            set => Accessor.GeneralRealmValueProp = value!;
+        }
+
         #region IRealmObject implementation
 
         private IIndexedClassAccessor? _accessor;
@@ -171,7 +219,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -368,7 +416,7 @@ namespace SourceGeneratorAssemblyToProcess
                 }
             }
 
-            private string _fullTextProp = "";
+            private string _fullTextProp = null!;
             public string FullTextProp
             {
                 get => _fullTextProp;

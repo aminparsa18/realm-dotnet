@@ -23,9 +23,9 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class NamespaceObj : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
-        public OtherNamespaceObj? OtherNamespaceObj { get; set; }
+        public partial OtherNamespaceObj? OtherNamespaceObj { get; set; }
     }
 }
 
@@ -33,7 +33,7 @@ namespace OtherNamespace
 {
     public partial class OtherNamespaceObj : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 }
 

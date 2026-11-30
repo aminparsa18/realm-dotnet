@@ -218,7 +218,7 @@ namespace Realms.Schema
             /// <code>
             /// class Person : RealmObject
             /// {
-            ///     public string Name { get; set; }
+            ///     public partial string Name { get; set; }
             /// }
             ///
             /// var personSchema = new Builder(typeof(Person));

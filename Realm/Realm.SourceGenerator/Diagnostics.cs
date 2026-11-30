@@ -53,6 +53,7 @@ namespace Realms.SourceGenerator
             IndexedPrimaryKey = 28,
             InvalidCollectionInitializer = 29,
             InvalidCollectionInitializerInCtor = 30,
+            PersistedPropertyNotPartial = 31,
             OldCSharpVersion = 100,
             InvalidGeneratorConfiguration = 1000,
         }
@@ -73,7 +74,7 @@ namespace Realms.SourceGenerator
             return CreateDiagnosticError(
                 Id.OldCSharpVersion,
                 "Unsupported version of C#",
-                $"It is not possible to use the Realm source generator with C# versions older than 8.0.",
+                $"It is not possible to use the Realm source generator with C# versions older than 13.0 (persisted properties are partial properties).",
                 Location.None);
         }
 
@@ -338,6 +339,16 @@ namespace Realms.SourceGenerator
                 $"{className}.{propertyName} is a collection with an initializer that is not supported. Realm collections are always initialized internally and initializing them to a non-null value is not supported.",
                 location,
                 description: $"Either remove the initializer or replace it with '= null!' to silence the 'Non-nullable field '{propertyName}' is uninitialized' error.");
+        }
+
+        public static Diagnostic PersistedPropertyNotPartial(string className, string propertyName, Location location)
+        {
+            return CreateDiagnosticError(
+                Id.PersistedPropertyNotPartial,
+                "Persisted property is not partial",
+                $"{className}.{propertyName} is a persisted property and must be declared partial, e.g. 'public partial string Name {{ get; set; }}'. The Realm source generator provides its implementation.",
+                location,
+                description: "Declare the property partial, or mark it [Ignored] if it should not be persisted. Partial properties can't have initializers: set default values in the constructor instead.");
         }
 
         public static Diagnostic InvalidCollectionInitializerInCtor(string className, string propertyName, Location location)

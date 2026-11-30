@@ -22,6 +22,6 @@ namespace SourceGeneratorAssemblyToProcess.Realm
 {
     public partial class ConfusingNamespaceClass : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 }

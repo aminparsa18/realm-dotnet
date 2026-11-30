@@ -24,9 +24,9 @@ namespace SourceGeneratorPlayground
     {
         private partial class NestedClassWithoutPartialParent : IRealmObject
         {
-            public int Id { get; set; }
+            public partial int Id { get; set; }
 
-            public NestedClassWithoutPartialParent? Link { get; set; }
+            public partial NestedClassWithoutPartialParent? Link { get; set; }
         }
     }
 }

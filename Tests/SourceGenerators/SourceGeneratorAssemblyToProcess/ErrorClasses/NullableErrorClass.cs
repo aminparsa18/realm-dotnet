@@ -24,24 +24,24 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class NullableErrorClass : IRealmObject
     {
-        public IList<string>? NullableCollection { get; } = null!;
+        public partial IList<string>? NullableCollection { get; }
 
-        public NullableErrorClass NonNullableObject { get; set; } = null!;
+        public partial NullableErrorClass NonNullableObject { get; set; }
 
-        public RealmValue? NullableRealmValue { get; set; }
+        public partial RealmValue? NullableRealmValue { get; set; }
 
-        public NullableErrorClass? NullableObject { get; set; }
-
-        [Realms.Backlink(nameof(NullableObject))]
-        public IQueryable<NullableErrorClass>? NullableBacklink { get; }
-
-        public IList<NullableErrorClass?> ListNullableObject { get; } = null!;
-
-        public IList<NullableErrorClass?> SetNullableObject { get; } = null!;
-
-        public IDictionary<string, NullableErrorClass> DictionaryNonNullableObject { get; } = null!;
+        public partial NullableErrorClass? NullableObject { get; set; }
 
         [Realms.Backlink(nameof(NullableObject))]
-        public IQueryable<NullableErrorClass?> BacklinkOfNullableObject { get; } = null!;
+        public partial IQueryable<NullableErrorClass>? NullableBacklink { get; }
+
+        public partial IList<NullableErrorClass?> ListNullableObject { get; }
+
+        public partial IList<NullableErrorClass?> SetNullableObject { get; }
+
+        public partial IDictionary<string, NullableErrorClass> DictionaryNonNullableObject { get; }
+
+        [Realms.Backlink(nameof(NullableObject))]
+        public partial IQueryable<NullableErrorClass?> BacklinkOfNullableObject { get; }
     }
 }

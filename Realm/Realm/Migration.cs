@@ -87,13 +87,13 @@ namespace Realms
         /// // Model in the old schema
         /// class Dog : RealmObject
         /// {
-        ///     public string DogName { get; set; }
+        ///     public partial string DogName { get; set; }
         /// }
         ///
         /// // Model in the new schema
         /// class Dog : RealmObject
         /// {
-        ///     public string Name { get; set; }
+        ///     public partial string Name { get; set; }
         /// }
         ///
         /// //After the migration Dog.Name will contain the same values as Dog.DogName from the old realm, without the need to copy them explicitly

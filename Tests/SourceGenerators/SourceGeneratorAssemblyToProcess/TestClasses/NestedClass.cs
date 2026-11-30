@@ -6,9 +6,9 @@ namespace SourceGeneratorPlayground
     {
         private partial class NestedClass : IRealmObject
         {
-            public int Id { get; set; }
+            public partial int Id { get; set; }
 
-            public NestedClass? Link { get; set; }
+            public partial NestedClass? Link { get; set; }
         }
     }
 }

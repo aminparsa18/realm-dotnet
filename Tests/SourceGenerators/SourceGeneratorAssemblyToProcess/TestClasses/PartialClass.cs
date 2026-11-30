@@ -22,11 +22,11 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class PartialClass : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 
     public partial class PartialClass : IRealmObject
     {
-        public string Name { get; set; } = null!;
+        public partial string Name { get; set; }
     }
 }

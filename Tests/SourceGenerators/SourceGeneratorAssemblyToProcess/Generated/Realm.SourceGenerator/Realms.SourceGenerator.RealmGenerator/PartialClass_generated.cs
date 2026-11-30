@@ -38,6 +38,18 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.Primitive("Name", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Name"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial string Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
         #region IRealmObject implementation
 
         private IPartialClassAccessor? _accessor;
@@ -147,7 +159,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

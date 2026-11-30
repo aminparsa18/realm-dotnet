@@ -25,96 +25,102 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class AllTypesClass : IRealmObject
     {
-        public char CharProperty { get; set; }
+        public partial char CharProperty { get; set; }
 
-        public byte ByteProperty { get; set; }
+        public partial byte ByteProperty { get; set; }
 
-        public short Int16Property { get; set; }
+        public partial short Int16Property { get; set; }
 
-        public int Int32Property { get; set; }
+        public partial int Int32Property { get; set; }
 
-        public long Int64Property { get; set; }
+        public partial long Int64Property { get; set; }
 
-        public float SingleProperty { get; set; }
+        public partial float SingleProperty { get; set; }
 
-        public double DoubleProperty { get; set; }
+        public partial double DoubleProperty { get; set; }
 
-        public bool BooleanProperty { get; set; }
+        public partial bool BooleanProperty { get; set; }
 
-        public DateTimeOffset DateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset DateTimeOffsetProperty { get; set; }
 
-        public decimal DecimalProperty { get; set; }
+        public partial decimal DecimalProperty { get; set; }
 
-        public Decimal128 Decimal128Property { get; set; }
+        public partial Decimal128 Decimal128Property { get; set; }
 
-        public ObjectId ObjectIdProperty { get; set; }
+        public partial ObjectId ObjectIdProperty { get; set; }
 
-        public Guid GuidProperty { get; set; }
+        public partial Guid GuidProperty { get; set; }
 
-        public string RequiredStringProperty { get; set; } = "";
+        public partial string RequiredStringProperty { get; set; }
 
-        public string? StringProperty { get; set; }
+        public partial string? StringProperty { get; set; }
 
-        public byte[] RequiredByteArrayProperty { get; set; } = Array.Empty<byte>();
+        public partial byte[] RequiredByteArrayProperty { get; set; }
 
-        public byte[]? ByteArrayProperty { get; set; }
+        public partial byte[]? ByteArrayProperty { get; set; }
 
-        public char? NullableCharProperty { get; set; }
+        public partial char? NullableCharProperty { get; set; }
 
-        public byte? NullableByteProperty { get; set; }
+        public partial byte? NullableByteProperty { get; set; }
 
-        public short? NullableInt16Property { get; set; }
+        public partial short? NullableInt16Property { get; set; }
 
-        public int? NullableInt32Property { get; set; }
+        public partial int? NullableInt32Property { get; set; }
 
-        public long? NullableInt64Property { get; set; }
+        public partial long? NullableInt64Property { get; set; }
 
-        public float? NullableSingleProperty { get; set; }
+        public partial float? NullableSingleProperty { get; set; }
 
-        public double? NullableDoubleProperty { get; set; }
+        public partial double? NullableDoubleProperty { get; set; }
 
-        public bool? NullableBooleanProperty { get; set; }
+        public partial bool? NullableBooleanProperty { get; set; }
 
-        public DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
+        public partial DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
 
-        public decimal? NullableDecimalProperty { get; set; }
+        public partial decimal? NullableDecimalProperty { get; set; }
 
-        public Decimal128? NullableDecimal128Property { get; set; }
+        public partial Decimal128? NullableDecimal128Property { get; set; }
 
-        public ObjectId? NullableObjectIdProperty { get; set; }
+        public partial ObjectId? NullableObjectIdProperty { get; set; }
 
-        public Guid? NullableGuidProperty { get; set; }
+        public partial Guid? NullableGuidProperty { get; set; }
 
-        public RealmInteger<byte> ByteCounterProperty { get; set; }
+        public partial RealmInteger<byte> ByteCounterProperty { get; set; }
 
-        public RealmInteger<short> Int16CounterProperty { get; set; }
+        public partial RealmInteger<short> Int16CounterProperty { get; set; }
 
-        public RealmInteger<int> Int32CounterProperty { get; set; }
+        public partial RealmInteger<int> Int32CounterProperty { get; set; }
 
-        public RealmInteger<long> Int64CounterProperty { get; set; }
+        public partial RealmInteger<long> Int64CounterProperty { get; set; }
 
-        public RealmValue RealmValueProperty { get; set; }
+        public partial RealmValue RealmValueProperty { get; set; }
 
-        public AllTypesClass? ObjectProperty { get; set; }
+        public partial AllTypesClass? ObjectProperty { get; set; }
 
-        public IList<AllTypesClass> ObjectCollectionProperty { get; } = null!;
+        public partial IList<AllTypesClass> ObjectCollectionProperty { get; }
 
-        public IList<int> IntCollectionProperty { get; } = null!;
+        public partial IList<int> IntCollectionProperty { get; }
 
-        public IList<int?> NullableIntCollectionProperty { get; } = null!;
+        public partial IList<int?> NullableIntCollectionProperty { get; }
 
-        public IList<string> StringCollectionProperty { get; } = null!;
+        public partial IList<string> StringCollectionProperty { get; }
 
-        public IList<string> RequiredStringListProperty { get; } = null!;
+        public partial IList<string> RequiredStringListProperty { get; }
 
-        public ISet<string> RequiredStringSetProperty { get; } = null!;
+        public partial ISet<string> RequiredStringSetProperty { get; }
 
-        public IDictionary<string, string> RequiredStringDictionaryProperty { get; } = null!;
+        public partial IDictionary<string, string> RequiredStringDictionaryProperty { get; }
 
-        public IList<string?> NonRequiredStringListProperty { get; } = null!;
+        public partial IList<string?> NonRequiredStringListProperty { get; }
 
-        public ISet<string?> NonRequiredStringSetProperty { get; } = null!;
+        public partial ISet<string?> NonRequiredStringSetProperty { get; }
 
-        public IDictionary<string, string?> NonRequiredStringDictionaryProperty { get; } = null!;
+        public partial IDictionary<string, string?> NonRequiredStringDictionaryProperty { get; }
+
+        public AllTypesClass()
+        {
+            RequiredStringProperty = "";
+            RequiredByteArrayProperty = Array.Empty<byte>();
+        }
     }
 }

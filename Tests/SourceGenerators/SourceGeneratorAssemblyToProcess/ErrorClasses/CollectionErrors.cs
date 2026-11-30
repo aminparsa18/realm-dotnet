@@ -43,12 +43,12 @@ namespace SourceGeneratorPlayground
             3
         };
 
-        public IList<string> CollectionWithCtorInitializer { get; }
+        public partial IList<string> CollectionWithCtorInitializer { get; }
 
         // This should not generate error as it's initialized to null
-        public IList<string> ValidCollectionInitializer { get; } = null!;
+        public partial IList<string> ValidCollectionInitializer { get; }
 
-        public IList<string> ValidCollectionInitializerInCtor { get; }
+        public partial IList<string> ValidCollectionInitializerInCtor { get; }
 
         public CollectionErrors()
         {

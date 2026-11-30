@@ -41,7 +41,7 @@ namespace Realms
     /// <code>
     /// public class MyClass : RealmObject
     /// {
-    ///     public RealmValue MyValue { get; set; }
+    ///     public partial RealmValue MyValue { get; set; }
     /// }
     ///
     /// var obj = new MyClass();

@@ -6,7 +6,12 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class InitializerNamespaceClass : IRealmObject
     {
-        public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
+        public partial string Id { get; set; }
+
+        public InitializerNamespaceClass()
+        {
+            Id = ObjectId.GenerateNewId().ToString();
+        }
     }
 }
 

@@ -39,6 +39,18 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.Object("OtherNamespaceObj", "OtherNamespaceObj", managedName: "OtherNamespaceObj"),
         }.Build();
 
+        public partial int Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
+        public partial OtherNamespaceObj? OtherNamespaceObj
+        {
+            get => Accessor.OtherNamespaceObj!;
+            set => Accessor.OtherNamespaceObj = value!;
+        }
+
         #region IRealmObject implementation
 
         private INamespaceObjAccessor? _accessor;
@@ -152,7 +164,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

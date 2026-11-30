@@ -102,10 +102,10 @@ namespace Realms
         /// public partial class MyGeoPoint : IEmbeddedObject
         /// {
         ///     [MapTo("coordinates")]
-        ///     private IList&lt;double&gt; Coordinates { get; } = null!;
+        ///     private partial IList&lt;double&gt; Coordinates { get; }
         ///
         ///     [MapTo("type")]
-        ///     private string Type { get; set; } = "Point";
+        ///     private partial string Type { get; set; }
         ///
         ///     public double Latitude => Coordinates.Count > 1 ? Coordinates[1] : throw new Exception($"Invalid coordinate array. Expected at least 2 elements, but got: {Coordinates.Count}");
         ///
@@ -113,6 +113,7 @@ namespace Realms
         ///
         ///     public MyGeoPoint(double latitude, double longitude)
         ///     {
+        ///         Type = "Point";
         ///         Coordinates.Add(longitude);
         ///         Coordinates.Add(latitude);
         ///     }

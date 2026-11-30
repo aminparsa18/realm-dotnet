@@ -281,7 +281,7 @@ namespace Realms
         /// <code>
         /// class MyClass : RealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     protected override void OnPropertyChanged(string propertyName)
         ///     {

@@ -77,6 +77,17 @@
     }
   },
   {
+    "Id": "RLM031",
+    "Severity": 3,
+    "Message": "CollectionErrors.CollectionWithInitializer is a persisted property and must be declared partial, e.g. 'public partial string Name { get; set; }'. The Realm source generator provides its implementation.",
+    "Location": {
+      "StartLine": 39,
+      "StartColumn": 9,
+      "EndLine": 44,
+      "EndColumn": 11
+    }
+  },
+  {
     "Id": "RLM030",
     "Severity": 3,
     "Message": "CollectionErrors.CollectionWithCtorInitializer is a collection that is initialized in a constructor. Realm collections are always initialized internally and initializing them to a non-null value is not supported.",

@@ -27,23 +27,28 @@ namespace SourceGeneratorPlayground
         private string surname = "";
 
         [PrimaryKey]
-        public Guid Id { set; get; } = Guid.NewGuid();
+        public partial Guid Id { set; get; }
 
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
         [Realms.Backlink(nameof(Dog.Owner))]
-        public IQueryable<Dog> Dogs { get; } = null!;
+        public partial IQueryable<Dog> Dogs { get; }
 
         //Ignored properties
         public string Supername => $"Super{Name}";
 
         public string Surname { get => surname; set => surname = value; }
+
+        public Person()
+        {
+            Id = Guid.NewGuid();
+        }
     }
 
     public partial class Dog : IRealmObject
     {
-        public string? Name { get; set; }
+        public partial string? Name { get; set; }
 
-        public Person? Owner { get; set; }
+        public partial Person? Owner { get; set; }
     }
 }

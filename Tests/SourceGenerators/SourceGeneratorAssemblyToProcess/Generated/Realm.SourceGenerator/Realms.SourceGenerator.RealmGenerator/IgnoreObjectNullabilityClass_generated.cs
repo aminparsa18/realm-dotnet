@@ -46,6 +46,58 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.Backlinks("BacklinkNonNullableObject", "IgnoreObjectNullabilityClass", "NullableObject", managedName: "BacklinkNonNullableObject"),
         }.Build();
 
+        public partial IgnoreObjectNullabilityClass? NullableObject
+        {
+            get => Accessor.NullableObject!;
+            set => Accessor.NullableObject = value!;
+        }
+
+        public partial IgnoreObjectNullabilityClass NonNullableObject
+        {
+            get => Accessor.NonNullableObject!;
+            set => Accessor.NonNullableObject = value!;
+        }
+
+        public partial IList<IgnoreObjectNullabilityClass> ListNonNullableObject
+        {
+            get => Accessor.ListNonNullableObject!;
+        }
+
+        public partial IList<IgnoreObjectNullabilityClass?> ListNullableObject
+        {
+            get => Accessor.ListNullableObject!;
+        }
+
+        public partial ISet<IgnoreObjectNullabilityClass> SetNonNullableObject
+        {
+            get => Accessor.SetNonNullableObject!;
+        }
+
+        public partial ISet<IgnoreObjectNullabilityClass?> SetNullableObject
+        {
+            get => Accessor.SetNullableObject!;
+        }
+
+        public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNonNullableObject
+        {
+            get => Accessor.DictionaryNonNullableObject!;
+        }
+
+        public partial IDictionary<string, IgnoreObjectNullabilityClass> DictionaryNullableObject
+        {
+            get => Accessor.DictionaryNullableObject!;
+        }
+
+        public partial IQueryable<IgnoreObjectNullabilityClass?> BacklinkNullableObject
+        {
+            get => Accessor.BacklinkNullableObject!;
+        }
+
+        public partial IQueryable<IgnoreObjectNullabilityClass> BacklinkNonNullableObject
+        {
+            get => Accessor.BacklinkNonNullableObject!;
+        }
+
         #region IRealmObject implementation
 
         private IIgnoreObjectNullabilityClassAccessor? _accessor;
@@ -176,7 +228,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -442,7 +494,7 @@ namespace SourceGeneratorAssemblyToProcess
         {
             public override ObjectSchema ObjectSchema => IgnoreObjectNullabilityClass.RealmSchema;
 
-            private SourceGeneratorAssemblyToProcess.IgnoreObjectNullabilityClass? _nullableObject = null!;
+            private SourceGeneratorAssemblyToProcess.IgnoreObjectNullabilityClass? _nullableObject;
             public SourceGeneratorAssemblyToProcess.IgnoreObjectNullabilityClass? NullableObject
             {
                 get => _nullableObject;

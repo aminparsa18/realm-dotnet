@@ -23,9 +23,9 @@ namespace SourceGeneratorPlayground
     public partial class MultiplePrimaryKeys : IRealmObject
     {
         [PrimaryKey]
-        public int PrimaryKey1 { get; set; }
+        public partial int PrimaryKey1 { get; set; }
 
         [PrimaryKey]
-        public int PrimaryKey2 { get; set; }
+        public partial int PrimaryKey2 { get; set; }
     }
 }

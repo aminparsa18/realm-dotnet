@@ -23,6 +23,6 @@ namespace SourceGeneratorPlayground
     public partial class EmbeddedWithPrimaryKey : IEmbeddedObject
     {
         [PrimaryKey]
-        public int PrimaryKey1 { get; set; }
+        public partial int PrimaryKey1 { get; set; }
     }
 }

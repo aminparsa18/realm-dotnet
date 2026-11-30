@@ -22,7 +22,7 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class AutomaticPropertiesClass : IRealmObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
         public string NonAutomaticProp => "abc";
     }

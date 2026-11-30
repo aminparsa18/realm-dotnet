@@ -7,7 +7,7 @@
       "StartLine": 39,
       "StartColumn": 9,
       "EndLine": 40,
-      "EndColumn": 62
+      "EndColumn": 70
     }
   }
 ]

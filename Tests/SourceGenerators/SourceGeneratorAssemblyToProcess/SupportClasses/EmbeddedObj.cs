@@ -22,6 +22,6 @@ namespace SourceGeneratorPlayground
 {
     public partial class EmbeddedObj : IEmbeddedObject
     {
-        public int Id { get; set; }
+        public partial int Id { get; set; }
     }
 }

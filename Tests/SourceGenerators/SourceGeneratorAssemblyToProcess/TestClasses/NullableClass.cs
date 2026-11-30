@@ -25,42 +25,42 @@ namespace SourceGeneratorAssemblyToProcess
 #nullable enable
     public partial class NullableClass : IRealmObject
     {
-        public int NonNullableInt { get; set; }
+        public partial int NonNullableInt { get; set; }
 
-        public int? NullableInt { get; set; }
+        public partial int? NullableInt { get; set; }
 
-        public string NonNullableString { get; set; } = null!;
+        public partial string NonNullableString { get; set; }
 
-        public string? NullableString { get; set; }
+        public partial string? NullableString { get; set; }
 
-        public byte[] NonNullableData { get; set; } = null!;
+        public partial byte[] NonNullableData { get; set; }
 
-        public byte[]? NullableData { get; set; }
+        public partial byte[]? NullableData { get; set; }
 
-        public IList<int?> CollectionOfNullableInt { get; } = null!;
+        public partial IList<int?> CollectionOfNullableInt { get; }
 
-        public IList<int> CollectionOfNonNullableInt { get; } = null!;
+        public partial IList<int> CollectionOfNonNullableInt { get; }
 
-        public IList<string?> CollectionOfNullableString { get; } = null!;
+        public partial IList<string?> CollectionOfNullableString { get; }
 
-        public IList<string> CollectionOfNonNullableString { get; } = null!;
+        public partial IList<string> CollectionOfNonNullableString { get; }
 
-        public RealmInteger<int> NonNullableRealmInt { get; set; }
+        public partial RealmInteger<int> NonNullableRealmInt { get; set; }
 
-        public RealmInteger<int>?  NullableRealmInt { get; set; }
+        public partial RealmInteger<int>?  NullableRealmInt { get; set; }
 
-        public NullableClass? NullableObject { get; set; }
+        public partial NullableClass? NullableObject { get; set; }
 
-        public IList<NullableClass> ListNonNullabeObject { get; } = null!;
+        public partial IList<NullableClass> ListNonNullabeObject { get; }
 
-        public ISet<NullableClass> SetNonNullableObject { get; } = null!;
+        public partial ISet<NullableClass> SetNonNullableObject { get; }
 
-        public IDictionary<string, NullableClass?> DictionaryNullableObject { get; } = null!;
+        public partial IDictionary<string, NullableClass?> DictionaryNullableObject { get; }
 
-        public RealmValue NonNullableRealmValue { get; set; }
+        public partial RealmValue NonNullableRealmValue { get; set; }
 
         [Realms.Backlink(nameof(NullableObject))]
-        public IQueryable<NullableClass> Backlink { get; } = null!;
+        public partial IQueryable<NullableClass> Backlink { get; }
     }
 #nullable disable
 }

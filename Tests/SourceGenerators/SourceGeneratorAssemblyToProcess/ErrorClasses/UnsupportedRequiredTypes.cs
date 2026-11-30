@@ -27,37 +27,37 @@ namespace SourceGeneratorPlayground
     public partial class UnsupportedRequiredTypes : IRealmObject
     {
         [Required]
-        public RealmInteger<int>? NullableRealmIntegerProp { get; set; }
+        public partial RealmInteger<int>? NullableRealmIntegerProp { get; set; }
 
         [Required]
-        public byte[] ByteArrayProp { get; set; }
+        public partial byte[] ByteArrayProp { get; set; }
 
         [Required]
-        public bool BoolProp { get; set; }
+        public partial bool BoolProp { get; set; }
 
         [Required]
-        public DateTimeOffset DateProp { get; set; }
+        public partial DateTimeOffset DateProp { get; set; }
 
         [Required]
-        public float FloatProp { get; set; }
+        public partial float FloatProp { get; set; }
 
         [Required]
-        public double DoubleProp { get; set; }
+        public partial double DoubleProp { get; set; }
 
         [Required]
-        public RealmObj ObjectProp { get; set; }
+        public partial RealmObj ObjectProp { get; set; }
 
         [Required]
-        public RealmValue RealmvalueProp { get; set; }
+        public partial RealmValue RealmvalueProp { get; set; }
 
         [Required]
-        public decimal DecimalProp { get; set; }
+        public partial decimal DecimalProp { get; set; }
 
         [Required]
-        public ObjectId ObjectIdProp { get; set; }
+        public partial ObjectId ObjectIdProp { get; set; }
 
         [Required]
-        public Guid GuidProp { get; set; }
+        public partial Guid GuidProp { get; set; }
 
         [Required]
         public int[] UnsupportedProp { get; set; }

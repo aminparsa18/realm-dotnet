@@ -96,7 +96,7 @@ namespace Realms
     /// <code>
     /// public partial class Person : IRealmObject
     /// {
-    ///     public string Name { get; set; } = "";
+    ///     public partial string Name { get; set; }
     /// }
     /// </code>
     /// </example>
@@ -115,9 +115,9 @@ namespace Realms
     /// <code>
     /// public partial class Address : IEmbeddedObject
     /// {
-    ///     public string? City { get; set; }
+    ///     public partial string? City { get; set; }
     ///
-    ///     public string? Country { get; set; }
+    ///     public partial string? Country { get; set; }
     /// }
     /// </code>
     /// </example>

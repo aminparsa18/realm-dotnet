@@ -41,6 +41,12 @@ namespace SourceGeneratorAssemblyToProcess
         private ClassWithoutParameterlessConstructor() {}
         #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
+        public partial string Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
         #region IRealmObject implementation
 
         private IClassWithoutParameterlessConstructorAccessor? _accessor;
@@ -146,7 +152,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

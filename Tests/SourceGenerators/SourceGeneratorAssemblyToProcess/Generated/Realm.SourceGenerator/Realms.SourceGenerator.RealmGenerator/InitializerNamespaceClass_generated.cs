@@ -38,6 +38,12 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.Primitive("Id", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Id"),
         }.Build();
 
+        public partial string Id
+        {
+            get => Accessor.Id!;
+            set => Accessor.Id = value!;
+        }
+
         #region IRealmObject implementation
 
         private IInitializerNamespaceClassAccessor? _accessor;
@@ -143,7 +149,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -273,7 +279,7 @@ namespace SourceGeneratorAssemblyToProcess
         {
             public override ObjectSchema ObjectSchema => InitializerNamespaceClass.RealmSchema;
 
-            private string _id = ObjectId.GenerateNewId().ToString();
+            private string _id = null!;
             public string Id
             {
                 get => _id;

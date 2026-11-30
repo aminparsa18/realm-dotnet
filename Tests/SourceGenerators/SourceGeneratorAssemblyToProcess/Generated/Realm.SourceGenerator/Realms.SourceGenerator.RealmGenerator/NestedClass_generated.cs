@@ -40,6 +40,18 @@ namespace SourceGeneratorPlayground
                 Realms.Schema.Property.Object("Link", "NestedClass", managedName: "Link"),
             }.Build();
 
+            public partial int Id
+            {
+                get => Accessor.Id!;
+                set => Accessor.Id = value!;
+            }
+
+            public partial NestedClass? Link
+            {
+                get => Accessor.Link!;
+                set => Accessor.Link = value!;
+            }
+
             #region IRealmObject implementation
 
             private INestedClassAccessor? _accessor;
@@ -153,7 +165,7 @@ namespace SourceGeneratorPlayground
             /// <code>
             /// class MyClass : IRealmObject
             /// {
-            ///     public int StatusCodeRaw { get; set; }
+            ///     public partial int StatusCodeRaw { get; set; }
             ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
             ///     partial void OnPropertyChanged(string propertyName)
             ///     {

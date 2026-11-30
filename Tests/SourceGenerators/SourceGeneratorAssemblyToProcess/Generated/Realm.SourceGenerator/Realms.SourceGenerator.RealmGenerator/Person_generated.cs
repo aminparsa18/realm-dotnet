@@ -39,6 +39,23 @@ namespace SourceGeneratorPlayground
             Realms.Schema.Property.Backlinks("Dogs", "Dog", "Owner", managedName: "Dogs"),
         }.Build();
 
+        public partial Guid Id
+        {
+            set => Accessor.Id = value!;
+            get => Accessor.Id!;
+        }
+
+        public partial string? Name
+        {
+            get => Accessor.Name!;
+            set => Accessor.Name = value!;
+        }
+
+        public partial IQueryable<Dog> Dogs
+        {
+            get => Accessor.Dogs!;
+        }
+
         #region IRealmObject implementation
 
         private IPersonAccessor? _accessor;
@@ -151,7 +168,7 @@ namespace SourceGeneratorPlayground
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {
@@ -305,7 +322,7 @@ namespace SourceGeneratorPlayground
         {
             public override ObjectSchema ObjectSchema => Person.RealmSchema;
 
-            private System.Guid _id = Guid.NewGuid();
+            private System.Guid _id;
             public System.Guid Id
             {
                 get => _id;

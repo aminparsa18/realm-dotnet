@@ -24,27 +24,32 @@ namespace SourceGeneratorAssemblyToProcess
     internal partial class IndexedClass : IRealmObject
     {
         [PrimaryKey]
-        public int Id { get; set; }
+        public partial int Id { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public string FullTextProp { get; set; } = "";
+        public partial string FullTextProp { get; set; }
 
         [Indexed(IndexType.FullText)]
-        public string? NullableFullTextProp { get; set; }
+        public partial string? NullableFullTextProp { get; set; }
 
         [Indexed(IndexType.General)]
-        public int IntProp { get; set; }
+        public partial int IntProp { get; set; }
 
         [Indexed]
-        public Guid GuidProp { get; set; }
+        public partial Guid GuidProp { get; set; }
 
         [Indexed(IndexType.General)]
-        public Guid GeneralGuidProp { get; set; }
+        public partial Guid GeneralGuidProp { get; set; }
 
         [Indexed]
-        public RealmValue RealmValueProp { get; set; }
+        public partial RealmValue RealmValueProp { get; set; }
 
         [Indexed(IndexType.General)]
-        public RealmValue GeneralRealmValueProp { get; set; }
+        public partial RealmValue GeneralRealmValueProp { get; set; }
+
+        public IndexedClass()
+        {
+            FullTextProp = "";
+        }
     }
 }

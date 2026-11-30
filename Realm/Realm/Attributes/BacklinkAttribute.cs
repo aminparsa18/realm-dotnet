@@ -28,22 +28,22 @@ namespace Realms
     /// class Dog : RealmObject
     /// {
     ///     // One to many relationship with Person.Dogs
-    ///     public Person Owner { get; set; }
+    ///     public partial Person Owner { get; set; }
     /// }
     ///
     /// class Person : RealmObject
     /// {
     ///     [Backlink(nameof(Dog.Owner))]
-    ///     public IQueryable&lt;Dog&gt; Dogs { get; }
+    ///     public partial IQueryable&lt;Dog&gt; Dogs { get; }
     ///
     ///     // Many to many relationship with Hobby.PeopleWithThatHobby
-    ///     public IList&lt;Hobby&gt; Hobbies { get; }
+    ///     public partial IList&lt;Hobby&gt; Hobbies { get; }
     /// }
     ///
     /// class Hobby : RealmObject
     /// {
     ///     [Backlink(nameof(Person.Hobbies))]
-    ///     public IQueryable&lt;Person&gt; PeopleWithThatHobby { get; }
+    ///     public partial IQueryable&lt;Person&gt; PeopleWithThatHobby { get; }
     /// }
     /// </code>
     /// </example>

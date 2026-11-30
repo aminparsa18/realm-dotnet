@@ -103,6 +103,24 @@ namespace Realms.SourceGenerator
 
         public string? Initializer { get; set; }
 
+        /// <summary>
+        /// Gets or sets the modifiers of the user's partial property declaration (e.g. "public partial"),
+        /// which the generated implementing declaration has to repeat.
+        /// </summary>
+        public string DeclarationModifiers { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the property type exactly as the user wrote it.
+        /// </summary>
+        public string DeclaredType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the accessors of the user's declaration with their modifiers (e.g. "get", "private set").
+        /// </summary>
+        public IReadOnlyList<(string Modifiers, string Keyword)> DeclaredAccessors { get; set; } = Array.Empty<(string, string)>();
+
+        public bool IsPartial { get; set; }
+
         public string GetMappedOrOriginalName() => MapTo ?? Name;
 
         public string? GetMappedOrOriginalBacklink() => BacklinkMapTo ?? Backlink;

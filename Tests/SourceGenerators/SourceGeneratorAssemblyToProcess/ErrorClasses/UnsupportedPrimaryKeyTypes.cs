@@ -23,31 +23,31 @@ namespace SourceGeneratorPlayground
     public partial class UnsupportedPrimaryKeyTypes : IRealmObject
     {
         [PrimaryKey]
-        public RealmInteger<int> RealmIntegerProp { get; set; }
+        public partial RealmInteger<int> RealmIntegerProp { get; set; }
 
         [PrimaryKey]
-        public bool BoolProp { get; set; }
+        public partial bool BoolProp { get; set; }
 
         [PrimaryKey]
-        public byte[] ByteArrayProp { get; set; }
+        public partial byte[] ByteArrayProp { get; set; }
 
         [PrimaryKey]
-        public DateTimeOffset DateProp { get; set; }
+        public partial DateTimeOffset DateProp { get; set; }
 
         [PrimaryKey]
-        public float FloatProp { get; set; }
+        public partial float FloatProp { get; set; }
 
         [PrimaryKey]
-        public double DoubleProp { get; set; }
+        public partial double DoubleProp { get; set; }
 
         [PrimaryKey]
-        public RealmObj? ObjectProp { get; set; }
+        public partial RealmObj? ObjectProp { get; set; }
 
         [PrimaryKey]
-        public RealmValue RealmvalueProp { get; set; }
+        public partial RealmValue RealmvalueProp { get; set; }
 
         [PrimaryKey]
-        public decimal DecimalProp { get; set; }
+        public partial decimal DecimalProp { get; set; }
 
         [PrimaryKey]
         public int[] UnsupportedProp { get; set; }

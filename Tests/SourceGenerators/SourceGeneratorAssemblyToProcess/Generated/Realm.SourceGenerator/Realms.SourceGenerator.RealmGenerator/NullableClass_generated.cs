@@ -54,6 +54,106 @@ namespace SourceGeneratorAssemblyToProcess
             Realms.Schema.Property.Backlinks("Backlink", "NullableClass", "NullableObject", managedName: "Backlink"),
         }.Build();
 
+        public partial int NonNullableInt
+        {
+            get => Accessor.NonNullableInt!;
+            set => Accessor.NonNullableInt = value!;
+        }
+
+        public partial int? NullableInt
+        {
+            get => Accessor.NullableInt!;
+            set => Accessor.NullableInt = value!;
+        }
+
+        public partial string NonNullableString
+        {
+            get => Accessor.NonNullableString!;
+            set => Accessor.NonNullableString = value!;
+        }
+
+        public partial string? NullableString
+        {
+            get => Accessor.NullableString!;
+            set => Accessor.NullableString = value!;
+        }
+
+        public partial byte[] NonNullableData
+        {
+            get => Accessor.NonNullableData!;
+            set => Accessor.NonNullableData = value!;
+        }
+
+        public partial byte[]? NullableData
+        {
+            get => Accessor.NullableData!;
+            set => Accessor.NullableData = value!;
+        }
+
+        public partial IList<int?> CollectionOfNullableInt
+        {
+            get => Accessor.CollectionOfNullableInt!;
+        }
+
+        public partial IList<int> CollectionOfNonNullableInt
+        {
+            get => Accessor.CollectionOfNonNullableInt!;
+        }
+
+        public partial IList<string?> CollectionOfNullableString
+        {
+            get => Accessor.CollectionOfNullableString!;
+        }
+
+        public partial IList<string> CollectionOfNonNullableString
+        {
+            get => Accessor.CollectionOfNonNullableString!;
+        }
+
+        public partial RealmInteger<int> NonNullableRealmInt
+        {
+            get => Accessor.NonNullableRealmInt!;
+            set => Accessor.NonNullableRealmInt = value!;
+        }
+
+        public partial RealmInteger<int>? NullableRealmInt
+        {
+            get => Accessor.NullableRealmInt!;
+            set => Accessor.NullableRealmInt = value!;
+        }
+
+        public partial NullableClass? NullableObject
+        {
+            get => Accessor.NullableObject!;
+            set => Accessor.NullableObject = value!;
+        }
+
+        public partial IList<NullableClass> ListNonNullabeObject
+        {
+            get => Accessor.ListNonNullabeObject!;
+        }
+
+        public partial ISet<NullableClass> SetNonNullableObject
+        {
+            get => Accessor.SetNonNullableObject!;
+        }
+
+        public partial IDictionary<string, NullableClass?> DictionaryNullableObject
+        {
+            get => Accessor.DictionaryNullableObject!;
+        }
+
+        public partial RealmValue NonNullableRealmValue
+        {
+            get => Accessor.NonNullableRealmValue!;
+            set => Accessor.NonNullableRealmValue = value!;
+        }
+
+        public partial IQueryable<NullableClass> Backlink
+        {
+            get => Accessor.Backlink!;
+        }
+
         #region IRealmObject implementation
 
         private INullableClassAccessor? _accessor;
@@ -208,7 +308,7 @@ namespace SourceGeneratorAssemblyToProcess
         /// <code>
         /// class MyClass : IRealmObject
         /// {
-        ///     public int StatusCodeRaw { get; set; }
+        ///     public partial int StatusCodeRaw { get; set; }
         ///     public StatusCodeEnum StatusCode => (StatusCodeEnum)StatusCodeRaw;
         ///     partial void OnPropertyChanged(string propertyName)
         ///     {

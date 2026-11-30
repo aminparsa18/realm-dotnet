@@ -22,7 +22,7 @@ namespace SourceGeneratorAssemblyToProcess
 {
     public partial class ClassWithoutParameterlessConstructor : IRealmObject
     {
-        public string Name { get; set; }
+        public partial string Name { get; set; }
 
         public ClassWithoutParameterlessConstructor(string name)
         {
