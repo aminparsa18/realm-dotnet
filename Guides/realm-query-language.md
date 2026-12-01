@@ -1,21 +1,23 @@
 # Realm Query Language
 Realm Query Language (RQL) is a string-based query language to constrain
-searches when retrieving objects from a realm. SDK-specific methods pass queries
-to the Realm query engine, which retrieves matching objects from the realm.
-Realm Query Language syntax is based on [NSPredicate](https://developer.apple.com/documentation/foundation/nspredicate).
+searches when retrieving objects from a realm. In .NET you use it through the
+`Filter()` method, which is available on query results (`IQueryable<T>`) and on
+list and set properties:
+
+```csharp
+var items = realm.All<Item>();
+var aliItems = items.Filter("assignee == $0", "Ali");
+```
 
 Queries evaluate a predicate for every object in the collection being queried.
 If the predicate resolves to `true`, the results collection includes the object.
+RQL syntax is based on [NSPredicate](https://developer.apple.com/documentation/foundation/nspredicate).
 
-You can use Realm Query Language in most Realm SDKs with your SDK's filter
-or query methods.
-
-For further reading on SDK-specific methods for querying realms, see:
-- [Filter and Sort Data](crud/filter.md)
-
-You can also use Realm Query Language to browse for data in Realm
-Studio. Realm Studio is a visual tool to view, edit, and design Realm
-files.
+`Filter()` returns an `IQueryable<T>`, so you can combine it with LINQ operators
+such as `Where()` and `OrderBy()`. Prefer LINQ when it can express your query,
+because it is checked at compile time; use RQL for features LINQ doesn't support,
+such as aggregates over collections, subqueries, backlink queries, `DISTINCT`,
+and `LIMIT`. See [Filter and Sort Data](crud/filter.md).
 
 ## Examples on This Page
 Many of the examples in this page use a simple data set for a to-do list app.
@@ -24,55 +26,76 @@ The two Realm object types are `Project` and `Item`.
 - An `Item` has a name, assignee's name, and completed flag.
 There is also an arbitrary number for priority (higher is more important)
 and a count of minutes spent working on it.
-- A `Project` has zero or more `Items` and an optional quota
-for minimum number of to-do items expected to be completed.
+- A `Project` has zero or more `Items` and a quota
+for the minimum number of to-do items expected to be completed.
 
-See the schema for these two classes, `Project` and `Item`, below:
+The properties are mapped to lowercase internal names with `[MapTo]`. RQL
+accepts either the internal name (`assignee`) or the C# name (`Assignee`); the
+examples use the internal names.
 
 ```csharp
-public class Item : RealmObject
+public partial class Item : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+    public partial ObjectId Id { get; set; }
 
     [MapTo("name")]
     [Indexed(IndexType.FullText)]
-    public string Name { get; set; }
+    public partial string Name { get; set; }
 
     [MapTo("isComplete")]
-    public bool IsComplete { get; set; } = false;
+    public partial bool IsComplete { get; set; }
 
     [MapTo("assignee")]
-    public string Assignee { get; set; }
+    public partial string? Assignee { get; set; }
 
     [MapTo("priority")]
-    public int Priority { get; set; } = 0;
+    public partial int Priority { get; set; }
 
     [MapTo("progressMinutes")]
-    public int ProgressMinutes { get; set; } = 0;
+    public partial int ProgressMinutes { get; set; }
 
     [MapTo("projects")]
     [Backlink(nameof(Project.Items))]
-    public IQueryable<Project> Projects { get; }
+    public partial IQueryable<Project> Projects { get; }
+
+    public Item()
+    {
+        Id = ObjectId.GenerateNewId();
+        Name = string.Empty;
+    }
 }
 
-public class Project : RealmObject
+public partial class Project : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+    public partial ObjectId Id { get; set; }
 
     [MapTo("name")]
-    public string Name { get; set; }
+    public partial string Name { get; set; }
 
     [MapTo("items")]
-    public IList<Item> Items { get; }
+    public partial IList<Item> Items { get; }
 
     [MapTo("quota")]
-    public int Quota { get; set; }
+    public partial int Quota { get; set; }
+
+    public Project()
+    {
+        Id = ObjectId.GenerateNewId();
+        Name = string.Empty;
+    }
 }
 
+```
+
+The examples assume:
+
+```csharp
+var items = realm.All<Item>();
+var projects = realm.All<Project>();
 ```
 
 ## Expressions
@@ -85,43 +108,46 @@ expression `A + B`, the entirety of `A + B` is an expression, but `A`
 and `B` are also argument expressions to the operator `+`.
 - A value, such as a string (`'hello'`) or a number (`5`).
 
-```javascript
-"progressMinutes > 1 AND assignee == $0", "Ali"
+```csharp
+items.Filter("progressMinutes > 1 AND assignee == $0", "Ali");
 ```
 
 ## Parameterized Queries
-Create parameterized queries to interpolate variables into prepared
-Realm Query Language statements. The syntax for interpolated variables is
-`$<int>`, starting at `0`. Pass the positional arguments as
-additional arguments to Realm SDK methods that use Realm Query Language.
+Create parameterized queries to interpolate values into a query. The syntax for
+placeholders is `$<int>`, starting at `0`. Pass the values as additional
+arguments to `Filter()`, in order.
 
-Include just one parameter with `$0`.
+Include just one parameter with `$0`:
 
-```js
-"progressMinutes > 1 AND assignee == $0", "Ali"
+```csharp
+items.Filter("progressMinutes > 1 AND assignee == $0", "Ali");
 ```
 
-Include multiple parameters with ascending integers starting at `$0`.
+Include multiple parameters with ascending integers starting at `$0`:
 
-```js
-"progressMinutes > $0 AND assignee == $1", 1, "Alex"
+```csharp
+items.Filter("progressMinutes > $0 AND assignee == $1", 1, "Alex");
 ```
+
+Prefer parameters to building query strings yourself: values are passed with
+their types, and you don't need to quote or escape strings.
 
 ### Query Formats
-The following table shows how a query should be formatted when serialized and
-parameterized for the following data types:
+The following table shows how to write a value as a parameter and as a literal
+in the query string:
 
-|Type|Parameterized Example|Serialized Example|Note|
+|Type|Parameterized Example|Literal Example|Note|
 | --- | --- | --- | --- |
-|Boolean|"setting == $0", false|"setting == false"|`true` or `false` values.|
-|String|"name == $0", "George"|"name == 'George'"|Applies to `string` and `char` data type.|
-|Number|"age > $0", 5.50|"age > 5.50"|Applies to `int`, `short`, `long`, `double`, `Decimal128`, and `float` data types.|
-|Date|"date < $0", dateObject|"date < 2021-02-20@17:30:15:0"|For parameterized date queries, you must pass in a date object. For serialized date queries, you can represented the date in the following formats: As an explicit date and time- YYYY-MM-DD@HH:mm:ss:nn (year-month-day@hours:minutes:seconds:nanoseconds) As a `datetime` relative to the [Unix epoch](https://en.wikipedia.org/wiki/Unix_time)- Ts:n (T, designates the start of the time; `s`, seconds; `n`, nanoseconds) Parameterized `Date` object|
-|ObjectID|"_id == $0", oidValue|"_id == oid(507f1f77bcf86cd799439011)"|For parameterized ObjectId queries, you must pass in an ObjectId. For serialized ObjectId queries, the string representation is `oid(<ObjectId String>)`.|
-|UUID|"id == $0", uuidValue|"id == uuid(d1b186e1-e9e0-4768-a1a7-c492519d47ee)"|For parameterized UUID queries, you must pass in a UUID. For serialized UUID queries, the string representation is `uuid(<UUID String>)`.|
-|Binary|"value == $0", "binary"|"value == 'binary'"|For ASCII characters, RQL serializes the binary value like a string, with quotes. For non-printable characters, RQL serializes the binary to a base 64 value.|
-|List|"ANY items.name == {$0, $1}", "milk", "bread"|"ANY items.name == {'milk', 'bread'}"|Applies for list, collections, and sets. A parameterized value should be used for each member of the list.|
-|RealmObject|"ANY items == $0", obj("Item", oid(6489f036f7bd0546377303ab))|"ANY items == obj('Item', oid(6489f036f7bd0546377303ab))"|To pass in a RealmObject, you need the class and primary key of the object.|
+|Boolean|`"setting == $0", false`|`"setting == false"`|`true` or `false` values.|
+|String|`"name == $0", "George"`|`"name == 'George'"`|Applies to `string` and `char`.|
+|Number|`"age > $0", 5.50`|`"age > 5.50"`|Applies to `int`, `short`, `long`, `float`, `double`, and `decimal`.|
+|Date|`"date < $0", someDateTimeOffset`|`"date < 2021-02-20@17:30:15:0"`|Pass a `DateTimeOffset`. See [Date Operators](#date-operators) for the literal formats.|
+|ObjectId|`"_id == $0", objectId`|`"_id == oid(507f1f77bcf86cd799439011)"`|Pass an `ObjectId`. The literal form is `oid(<24 hex characters>)`.|
+|Guid|`"id == $0", guid`|`"id == uuid(d1b186e1-e9e0-4768-a1a7-c492519d47ee)"`|Pass a `Guid`. The literal form is `uuid(<Guid>)`.|
+|Binary|`"value == $0", bytes`|`"value == 'binary'"`|Pass a `byte[]`.|
+|List|`"ANY items.name == {$0, $1}", "milk", "bread"`|`"ANY items.name == {'milk', 'bread'}"`|Use one parameter for each member of the list. .NET can't pass a list or array as a single parameter.|
+|Realm object|`"ANY items == $0", RealmValue.Object(item)`|n/a|Wrap a managed object in `RealmValue.Object()`.|
+|Null|`"assignee == $0", (string?)null`|`"assignee == nil"`|Cast `null` to the property's type so the compiler can pick the parameter type.|
 
 ## Dot Notation
 When referring to an object property, you can use **dot notation** to refer
@@ -133,23 +159,20 @@ refers to a Workplace object. The Workplace object has an embedded object
 property, `address`. You can chain dot notations to refer to the zipcode
 property of that address:
 
-```js
-"workplace.address.zipcode == 10019"
+```csharp
+people.Filter("workplace.address.zipcode == 10019");
 ```
 
 ## Nil Type
-Realm Query Language include the `nil` type to represent a null pointer.
-You can either reference `nil` directly in your queries or with a parameterized query.
-If you're using a parameterized query, each SDK maps its respective null pointer
-to `nil`.
+Realm Query Language includes the `nil` type to represent a null value.
+You can either reference `nil` directly in your queries or pass a null
+parameter.
 
-```js
-"assignee == nil"
-```
+```csharp
+items.Filter("assignee == nil");
 
-```js
-// comparison to language null pointer
-"assignee == $0", null
+// Equivalent, with a parameter
+items.Filter("assignee == $0", (string?)null);
 ```
 
 ## Comparison Operators
@@ -158,60 +181,54 @@ values.
 
 > **IMPORTANT:**
 > The type on both sides of the operator must be equivalent. For
-example, comparing an ObjectId with string will result in a precondition
-failure with a message like:
+example, comparing an ObjectId with a string throws an exception with a message
+like:
 >
 > ```
-> "Expected object of type object id for property 'id' on object of type
-> 'User', but received: 11223344556677889900aabb (Invalid value)"
+> Expected object of type object id for property 'id' on object of type
+> 'User', but received: 11223344556677889900aabb (Invalid value)
 > ```
 >
 > You can compare any numeric type with any other numeric type,
-including decimal, float, and Decimal128.
+including `decimal`, `float`, and `double`.
 >
 
 |Operator|Description|
 | --- | --- |
 |`BETWEEN {number1, number2}`|Evaluates to `true` if the left-hand numerical or date expression is between or equal to the right-hand range. For dates, this evaluates to `true` if the left-hand date is within the right-hand date range.|
-|== , =|Evaluates to `true` if the left-hand expression is equal to the right-hand expression.|
-|>|Evaluates to `true` if the left-hand numerical or date expression is greater than the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is later than the right-hand date.|
-|>=|Evaluates to `true` if the left-hand numerical or date expression is greater than or equal to the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is later than or the same as the right-hand date.|
-|IN|Evaluates to `true` if the left-hand expression is in the right-hand list. This is equivalent to and used as a shorthand for `== ANY`.|
-|<|Evaluates to `true` if the left-hand numerical or date expression is less than the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is earlier than the right-hand date.|
-|<=|Evaluates to `true` if the left-hand numeric expression is less than or equal to the right-hand numeric expression. For dates, this evaluates to `true` if the left-hand date is earlier than or the same as the right-hand date.|
-|!= , <>|Evaluates to `true` if the left-hand expression is not equal to the right-hand expression.|
+|`==`, `=`|Evaluates to `true` if the left-hand expression is equal to the right-hand expression.|
+|`>`|Evaluates to `true` if the left-hand numerical or date expression is greater than the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is later than the right-hand date.|
+|`>=`|Evaluates to `true` if the left-hand numerical or date expression is greater than or equal to the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is later than or the same as the right-hand date.|
+|`IN`|Evaluates to `true` if the left-hand expression is in the right-hand list. This is equivalent to and used as a shorthand for `== ANY`.|
+|`<`|Evaluates to `true` if the left-hand numerical or date expression is less than the right-hand numerical or date expression. For dates, this evaluates to `true` if the left-hand date is earlier than the right-hand date.|
+|`<=`|Evaluates to `true` if the left-hand numeric expression is less than or equal to the right-hand numeric expression. For dates, this evaluates to `true` if the left-hand date is earlier than or the same as the right-hand date.|
+|`!=`, `<>`|Evaluates to `true` if the left-hand expression is not equal to the right-hand expression.|
 
 > **EXAMPLE:**
 > The following example uses Realm Query Language's comparison operators to:
 >
 > - Find high priority to-do items by comparing the value of the `priority`
-property value with a threshold number, above which priority can be considered high.
+property with a threshold number, above which priority can be considered high.
 > - Find long-running to-do items by seeing if the `progressMinutes` property
-is at or above a certain value.
+is above a certain value.
 > - Find unassigned to-do items by finding items where the `assignee` property
-is equal to `null`.
+is null.
 > - Find to-do items within a certain time range by finding items where the
 `progressMinutes` property is between two numbers.
 > - Find to-do items with a certain amount of `progressMinutes` from the
 given list.
 >
-> ```javascript
->   // Find high priority to-do items by comparing the value of the ``priority``
->   // property value with a threshold number, above which priority can be considered high.
->   "priority > $0", 5
+> ```csharp
+> var highPriority = items.Filter("priority > $0", 5);
 >
->   // Find long-running to-do items by seeing if the progressMinutes property is at or above a certain value.
->   "progressMinutes > $0", 120
+> var longRunning = items.Filter("progressMinutes > $0", 120);
 >
->   // Find unassigned to-do items by finding items where the assignee property is equal to null.
->   "assignee == $0", null
+> var unassigned = items.Filter("assignee == nil");
 >
->   // Find to-do items within a certain time range by finding items
->   // where the progressMinutes property is between two numbers.
->   "progressMinutes BETWEEN { $0 , $1 }", 30, 60
+> var halfHourToHour = items.Filter("progressMinutes BETWEEN { $0, $1 }", 30, 60);
 >
->   // Find to-do items with a certain amount of progressMinutes from the given list.
->   "progressMinutes IN { $0, $1, $2, $3, $4, $5 }", 10, 20, 30, 40, 50, 60
+> var roundNumbers = items.Filter("progressMinutes IN { $0, $1, $2, $3, $4, $5 }",
+>     10, 20, 30, 40, 50, 60);
 >
 > ```
 >
@@ -221,9 +238,9 @@ Make compound predicates using logical operators.
 
 |Operator|Description|
 | --- | --- |
-|AND &&|Evaluates to `true` if both left-hand and right-hand expressions are `true`.|
-|NOT !|Negates the result of the given expression.|
-|OR \\|\\||Evaluates to `true` if either expression returns `true`.|
+|`AND`, `&&`|Evaluates to `true` if both left-hand and right-hand expressions are `true`.|
+|`NOT`, `!`|Negates the result of the given expression.|
+|`OR`, <code>&#124;&#124;</code>|Evaluates to `true` if either expression returns `true`.|
 
 > **EXAMPLE:**
 > We can use the query language's logical operators to find
@@ -231,8 +248,8 @@ all of Ali's completed to-do items. That is, we find all items
 where the `assignee` property value is equal to 'Ali' AND
 the `isComplete` property value is `true`:
 >
-> ```javascript
-> "assignee == $0 AND isComplete == $1", "Ali", true
+> ```csharp
+> var aliCompleted = items.Filter("assignee == $0 AND isComplete == $1", "Ali", true);
 >
 > ```
 >
@@ -242,106 +259,101 @@ Compare string values using these string operators.
 Regex-like wildcards allow more flexibility in search.
 
 > **NOTE:**
-> You can use the following modifiers with the string operators:
->
-> - `[c]` for case insensitivity. `"name CONTAINS[c] $0", 'a'`
+> Add `[c]` to a string operator for a case-insensitive comparison, for
+example `"name CONTAINS[c] $0"`.
 >
 
 |Operator|Description|
 | --- | --- |
-|BEGINSWITH|Evaluates to `true` if the left-hand string expression begins with the right-hand string expression. This is similar to `contains`, but only matches if the right-hand string expression is found at the beginning of the left-hand string expression.|
-|CONTAINS|Evaluates to `true` if the right-hand string expression is found anywhere in the left-hand string expression.|
-|ENDSWITH|Evaluates to `true` if the left-hand string expression ends with the right-hand string expression. This is similar to `contains`, but only matches if the left-hand string expression is found at the very end of the right-hand string expression.|
-|LIKE|Evaluates to `true` if the left-hand string expression matches the right-hand string wildcard string expression. A wildcard string expression is a string that uses normal characters with two special wildcard characters: The `*` wildcard matches zero or more of any character The `?` wildcard matches any character. For example, the wildcard string "d?g" matches "dog", "dig", and "dug", but not "ding", "dg", or "a dog".|
-|== , =|Evaluates to `true` if the left-hand string is lexicographically equal to the right-hand string.|
-|!= , <>|Evaluates to `true` if the left-hand string is not lexicographically equal to the right-hand string.|
+|`BEGINSWITH`|Evaluates to `true` if the left-hand string expression begins with the right-hand string expression.|
+|`CONTAINS`|Evaluates to `true` if the right-hand string expression is found anywhere in the left-hand string expression.|
+|`ENDSWITH`|Evaluates to `true` if the left-hand string expression ends with the right-hand string expression.|
+|`LIKE`|Evaluates to `true` if the left-hand string expression matches the right-hand wildcard string expression. A wildcard string expression is a string that uses normal characters with two special wildcard characters: the `*` wildcard matches zero or more of any character, and the `?` wildcard matches exactly one character. For example, the wildcard string "d?g" matches "dog", "dig", and "dug", but not "ding", "dg", or "a dog".|
+|`==`, `=`|Evaluates to `true` if the left-hand string is lexicographically equal to the right-hand string.|
+|`!=`, `<>`|Evaluates to `true` if the left-hand string is not lexicographically equal to the right-hand string.|
 
 > **EXAMPLE:**
 > We use the query engine's string operators to find:
 >
-> - Projects with a name starting with the letter 'e'
+> - Projects with a name starting with the letter 'e' (in any case)
 > - Projects with names that contain 'ie'
 >
-> ```javascript
->   "name BEGINSWITH[c] $0", 'e'
+> ```csharp
+> var startsWithE = projects.Filter("name BEGINSWITH[c] $0", "e");
 >
->   "name CONTAINS $0", 'ie'
+> var containsIe = projects.Filter("name CONTAINS $0", "ie");
 >
 > ```
 >
 
-## ObjectId and UUID Operators
-Query [BSON ObjectIds](https://www.mongodb.com/docs/manual/reference/method/ObjectId/) and
-[UUIDs](https://www.mongodb.com/docs/manual/reference/method/UUID/).
-These data types are often used as primary keys.
+## ObjectId and Guid Operators
+Query [ObjectId](model-data/data-types/field-types.md#objectid) and `Guid`
+values. These types are often used as primary keys.
 
-To query with ObjectIds, use a parameterized query. Pass the ObjectId or UUID
-you're querying against as the argument.
+To query with an ObjectId or Guid, pass it as a parameter:
 
-```js
-"_id == $0", oidValue
-
+```csharp
+var item = items.Filter("_id == $0", itemId);
 ```
 
-You can also put a string representation of the ObjectId you're evaluating
-in `oid(<ObjectId String>)`.
+You can also put the string representation of the ObjectId in
+`oid(<ObjectId String>)`:
 
-```js
-"_id == oid(6001c033600510df3bbfd864)"
+```csharp
+items.Filter("_id == oid(6001c033600510df3bbfd864)");
 ```
 
-To query with UUIDs, put a string representation of the UUID you're evaluating
-in `uuid(<UUID String>)`.
+To write a Guid literal, put its string representation in `uuid(<Guid String>)`:
 
-```js
-"id == uuid(d1b186e1-e9e0-4768-a1a7-c492519d47ee)"
+```csharp
+people.Filter("id == uuid(d1b186e1-e9e0-4768-a1a7-c492519d47ee)");
 ```
 
 |Operator|Description|
 | --- | --- |
-|== , =|Evaluates to `true` if the left-hand value is equal to the right-hand value.|
-|!= , <>|Evaluates to `true` if the left-hand value is not equal to the right-hand value.|
+|`==`, `=`|Evaluates to `true` if the left-hand value is equal to the right-hand value.|
+|`!=`, `<>`|Evaluates to `true` if the left-hand value is not equal to the right-hand value.|
 
 ## Arithmetic Operators
 Perform basic arithmetic in one side of a RQL expression when evaluating
 numeric data types.
 
-```js
-  "2 * priority > 6"
-  // Is equivalent to
-  "priority >= 2 * (2 - 1) + 2"
+```csharp
+items.Filter("2 * priority > 6");
+// Is equivalent to (for integer priorities)
+items.Filter("priority >= 2 * (2 - 1) + 2");
 ```
 
-You can also use multiple object properties together in a mathematic operation.
+You can also use multiple object properties together in a mathematical operation.
 
-```js
-"progressMinutes * priority == 90"
+```csharp
+items.Filter("progressMinutes * priority == 90");
 ```
 
 |Operator|Description|
 | --- | --- |
-|*|Multiplication.|
-|/|Division.|
-|+|Addition.|
-|-|Subtraction.|
-|()|Group expressions together.|
+|`*`|Multiplication.|
+|`/`|Division.|
+|`+`|Addition.|
+|`-`|Subtraction.|
+|`()`|Group expressions together.|
 
 ## Type Operator
-Check the type of a property using the `@type` operator.
-You can only use the type operator with mixed types and dictionaries.
+Check the type of a value using the `@type` operator.
+You can only use the type operator with [RealmValue](model-data/data-types/realm-value.md)
+properties and dictionaries.
 
-Evaluate the property against a string representation of the data type name.
-Refer to SDK documentation on the mapping from the SDK language's data types
-to Realm data types.
+Compare the result with the name of a type as a string, such as `'string'`,
+`'bool'`, `'int'`, `'double'`, or `'null'`.
 
 |Operator|Description|
 | --- | --- |
-|`@type`|Check if type of a property is the property name as a string. Use `==` and `!=` to compare equality.|
+|`@type`|The type of the value. Use `==` and `!=` to compare it with a type name.|
 
-```js
-  "mixedType.@type == 'string'"
+```csharp
+objects.Filter("mixedValue.@type == 'string'");
 
-  "mixedType.@type == 'bool'"
+objects.Filter("mixedValue.@type == 'bool'");
 ```
 
 ## Dictionary Operators
@@ -352,70 +364,69 @@ Compare dictionary values using these dictionary operators.
 |`@values`|Returns objects that have the value specified in the right-hand expression.|
 |`@keys`|Returns objects that have the key specified in the right-hand expression.|
 |`@size`, `@count`|The number of elements in a dictionary.|
-|`Dictionary['key']`|Access the value at a key of a dictionary.|
-|`ALL \| ANY \| NONE <property>.@type`|Checks if the dictionary contains properties of certain type.|
+|`dictionary['key']`|Access the value at a key of a dictionary.|
+|`ALL \| ANY \| NONE <property>.@type`|Checks if the dictionary contains values of a certain type.|
 
 You can also use dictionary operators in combination with
 comparison operators to filter objects
-based on dictionary keys and values. The following examples show some ways
-to use dictionary operators with comparison operators. All examples query
+based on dictionary keys and values. The following examples query
 a collection of Realm objects with a dictionary property named `dict`.
 
 > **EXAMPLE:**
 > The following examples use various dictionary operators.
 >
-> ```js
->   // Evaluates if there is a dictionary key with the name 'foo'
->   "ANY dict.@keys == $0", 'foo'
+> ```csharp
+> // Objects with a dictionary key named 'foo'
+> objects.Filter("ANY dict.@keys == $0", "foo");
 >
->   // Evaluates if there is a dictionary key with key 'foo' and value 'bar
->   "dict['foo'] == $0", 'bar'
+> // Objects where the value at key 'foo' is 'bar'
+> objects.Filter("dict['foo'] == $0", "bar");
 >
->   // Evaluates if there is greater than one key-value pair in the dictionary
->   "dict.@count > $0", 1
+> // Objects with more than one key-value pair in the dictionary
+> objects.Filter("dict.@count > $0", 1);
 >
->   // Evaluates if dictionary has property of type 'string'
->   "ANY dict.@type == 'string'"
+> // Objects whose dictionary has at least one string value
+> objects.Filter("ANY dict.@type == 'string'");
 >
->   // Evaluates if all the dictionary's values are integers
->   "ALL dict.@type == 'bool'"
+> // Objects whose dictionary values are all booleans
+> objects.Filter("ALL dict.@type == 'bool'");
 >
->   // Evaluates if dictionary does not have any values of type int
->   "NONE dict.@type == 'double'"
+> // Objects whose dictionary has no double values
+> objects.Filter("NONE dict.@type == 'double'");
 >
->   // ANY is implied.
->   "dict.@type == 'string'"
+> // ANY is implied.
+> objects.Filter("dict.@type == 'string'");
 >
 > ```
 >
 
 ## Date Operators
-Query date types in a realm.
+Query `DateTimeOffset` properties.
 
-Generally, you should use a parameterized query to pass a date data type
-from the SDK language you are using to a query.
+Generally, you should pass a date as a `DateTimeOffset` parameter:
 
-```js
-"timeCompleted < $0", someDate
+```csharp
+tasks.Filter("timeCompleted < $0", someDate);
 ```
 
-You can also specify dates in the following two ways:
+You can also write dates as literals in two ways:
 
-- As a specific date (in UTC)- `YYYY-MM-DD@HH:mm:ss:nnnnnnnnnn` (year-month-day@hours:minutes:seconds:nanoseconds), UTC.
+- As a specific date (in UTC): `YYYY-MM-DD@HH:mm:ss:nnnnnnnnnn` (year-month-day@hours:minutes:seconds:nanoseconds).
 You can also use `T` instead of `@` to separate the date from the time.
-- As a time in seconds since the [Unix epoch](https://en.wikipedia.org/wiki/Unix_time)- `Ts:n`, where `T` designates the start of the time,
+- As a time in seconds since the [Unix epoch](https://en.wikipedia.org/wiki/Unix_time): `Ts:n`, where `T` designates the start of the time,
 `s` is the number of seconds, and `n` is the number of nanoseconds.
 
-Date supports comparison operators.
+Dates support the comparison operators.
 
 > **EXAMPLE:**
-> The following example shows how to use a parameterized query with
-a date object:
+> The following example shows a parameterized date query and the equivalent
+literal:
 >
-> ```js
-> var date = new Date("2021-02-20@17:30:15:0");
+> ```csharp
+> var date = new DateTimeOffset(2021, 2, 20, 17, 30, 15, TimeSpan.Zero);
+> tasks.Filter("timeCompleted > $0", date);
 >
->   "timeCompleted > $0", date
+> tasks.Filter("timeCompleted > 2021-02-20@17:30:15:0");
 > ```
 >
 
@@ -426,34 +437,33 @@ single value.
 
 |Operator|Description|
 | --- | --- |
-|@avg|Evaluates to the average value of a given numerical property across a collection. If any values are `null`, they are not counted in the result.|
-|@count|Evaluates to the number of objects in the given collection.|
-|@max|Evaluates to the highest value of a given numerical property across a collection. `null` values are ignored.|
-|@min|Evaluates to the lowest value of a given numerical property across a collection. `null` values are ignored.|
-|@sum|Evaluates to the sum of a given numerical property across a collection, excluding `null` values.|
+|`@avg`|Evaluates to the average value of a given numerical property across a collection. If any values are `null`, they are not counted in the result.|
+|`@count`|Evaluates to the number of objects in the given collection.|
+|`@max`|Evaluates to the highest value of a given numerical property across a collection. `null` values are ignored.|
+|`@min`|Evaluates to the lowest value of a given numerical property across a collection. `null` values are ignored.|
+|`@sum`|Evaluates to the sum of a given numerical property across a collection, excluding `null` values.|
 
 > **EXAMPLE:**
 > These examples all query for projects containing to-do items that meet
-this criteria:
+these criteria:
 >
-> - Projects with average item priority above 5.
-> - Projects with an item whose priority is less than 5.
-> - Projects with an item whose priority is greater than 5.
-> - Projects with more than 5 items.
-> - Projects with long-running items.
->
-> ```javascript
+> ```csharp
 > var priorityNum = 5;
 >
->   "items.@avg.priority > $0", priorityNum
+> // Projects whose items have an average priority above 5
+> projects.Filter("items.@avg.priority > $0", priorityNum);
 >
->   "items.@max.priority < $0", priorityNum
+> // Projects whose items all have a priority below 5
+> projects.Filter("items.@max.priority < $0", priorityNum);
 >
->   "items.@min.priority > $0", priorityNum
+> // Projects whose items all have a priority above 5
+> projects.Filter("items.@min.priority > $0", priorityNum);
 >
->   "items.@count > $0", 5
+> // Projects with more than 5 items
+> projects.Filter("items.@count > $0", 5);
 >
->   "items.@sum.progressMinutes > $0", 100
+> // Projects whose items have more than 100 minutes of work in total
+> projects.Filter("items.@sum.progressMinutes > $0", 100);
 >
 > ```
 >
@@ -474,21 +484,21 @@ If the predicate returns true, the object is included in the output collection.
 > This example uses collection operators to find projects that contain to-do items
 matching certain criteria:
 >
-> ```js
->   // Projects with no complete items.
->   "NONE items.isComplete == $0", true
+> ```csharp
+> // Projects with no complete items.
+> projects.Filter("NONE items.isComplete == $0", true);
 >
->   // Projects that contain a item with priority 10
->   "ANY items.priority == $0", 10
+> // Projects that contain an item with priority 10
+> projects.Filter("ANY items.priority == $0", 10);
 >
->   // Projects that only contain completed items
->   "ALL items.isComplete == $0", true
+> // Projects that only contain completed items
+> projects.Filter("ALL items.isComplete == $0", true);
 >
->   // Projects with at least one item assigned to either Alex or Ali
->   "ANY items.assignee IN { $0 , $1 }", "Alex", "Ali"
+> // Projects with at least one item assigned to either Alex or Ali
+> projects.Filter("ANY items.assignee IN { $0, $1 }", "Alex", "Ali");
 >
->   // Projects with no items assigned to either Alex or Ali
->   "NONE items.assignee IN { $0 , $1 }", "Alex", "Ali"
+> // Projects with no items assigned to either Alex or Ali
+> projects.Filter("NONE items.assignee IN { $0, $1 }", "Alex", "Ali");
 >
 > ```
 >
@@ -500,21 +510,24 @@ on lists of data.
 
 You can compare any type of valid list. This includes:
 
-- collections of Realm objects, which let you filter against other data
-in the realm. `"oid(631a072f75120729dc9223d9) IN items.id"
-`
-- lists defined directly in the query, which let you filter against
+- Collections of Realm objects, which let you filter against other data
+in the realm: `"oid(631a072f75120729dc9223d9) IN items._id"`.
+- Lists defined directly in the query, which let you filter against
 static data. You define static lists as a comma-separated list of
-literal values enclosed in opening (`{`) and closing (`}`) braces. `"priority IN {0, 1, 2}"
-`
-- native list objects passed in a parameterized expression, which let you pass application data
-directly to your queries. `const ids = [
-  new BSON.ObjectId("631a072f75120729dc9223d9"),
-  new BSON.ObjectId("631a0737c98f89f5b81cd24d"),
-  new BSON.ObjectId("631a073c833a34ade21db2b2"),
-];
-const parameterizedQuery = realm.objects("Item").filtered("id IN $0", ids);
-`
+literal values or parameters enclosed in opening (`{`) and closing (`}`)
+braces: `"priority IN {0, 1, 2}"` or `"priority IN {$0, $1, $2}"`.
+
+In .NET, pass each list member as its own parameter; a C# list or array can't
+be passed as a single parameter. To match against a list of values that you
+build at runtime, generate the placeholders:
+
+```csharp
+var ids = new[] { id1, id2, id3 };
+var placeholders = string.Join(", ", ids.Select((_, i) => $"${i}"));
+var args = ids.Select(id => (QueryArgument)id).ToArray();
+
+var matching = items.Filter($"_id IN {{{placeholders}}}", args);
+```
 
 If you do not define a collection operator, a list expression defaults
 to the `ANY` operator.
@@ -537,7 +550,7 @@ operators interact with lists and comparison operators:
 
 |Expression|Match?|Reason|
 | --- | --- | --- |
-|`ANY {1, 2, 3} > ALL {1, 2}`|true|A value on the left (3) is greater than some value on the right (both 1 and 2)|
+|`ANY {1, 2, 3} > ALL {1, 2}`|true|A value on the left (3) is greater than every value on the right (1 and 2)|
 |`ANY {1, 2, 3} == NONE {1, 2}`|true|3 does not match either of 1 or 2|
 |`ANY {4, 8} == ANY {5, 9, 11}`|false|Neither 4 nor 8 matches any value on the right (5, 9 or 11)|
 |`ANY {1, 2, 7} <= NONE {1, 2}`|true|A value on the left (7) is not less than or equal to both 1 and 2|
@@ -550,16 +563,9 @@ operators interact with lists and comparison operators:
 
 ## Full Text Search
 You can use RQL to query on properties that have a full-text search (FTS)
-annotation. FTS supports boolean match word searches, rather than searches for relevance.
-For information on enabling FTS on a property, see the FTS documentation for
-your SDK:
-
-- Flutter SDK
-- Kotlin SDK
-- .NET SDK
-- Node.js SDK
-- React Native SDK
-- Swift SDK does not yet support Full-Text Search.
+index. FTS supports boolean match word searches, rather than searches for relevance.
+To add an FTS index to a property, see
+[Full-Text Search Indexes](model-data/define-object-model.md#full-text-search-indexes).
 
 To query these properties, use the `TEXT` predicate in your query.
 
@@ -571,17 +577,19 @@ searching is not currently supported.
 
 In the following example, we query the `Item.name` property:
 
-```js
-    // Filter for items with 'write' in the name
-    "name TEXT $0", "write"
+```csharp
+// Filter for items with 'write' in the name
+items.Filter("name TEXT $0", "write");
 
-    // Find items with 'write' but not 'tests' using '-'
-    "name TEXT $0", "write -tests"
+// Find items with 'write' but not 'tests' using '-'
+items.Filter("name TEXT $0", "write -tests");
 
-    // Find items starting with 'wri-' using '*'
-    "name TEXT $0", "wri*"
+// Find items starting with 'wri-' using '*'
+items.Filter("name TEXT $0", "wri*");
 
 ```
+
+LINQ queries can use `QueryMethods.FullTextSearch()` for the same searches.
 
 ### Full-Text Search Tokenizer Details
 Full-Text Search (FTS) indexes support:
@@ -589,7 +597,7 @@ Full-Text Search (FTS) indexes support:
 - Tokens are diacritics- and case-insensitive.
 - Tokens can only consist of characters from ASCII and the Latin-1 supplement (western languages).
 All other characters are considered whitespace.
-- Words split by a hyphen (-) are split into two tokens.  For example, `full-text`
+- Words split by a hyphen (-) are split into two tokens. For example, `full-text`
 splits into `full` and `text`.
 
 ## Geospatial Queries
@@ -609,72 +617,77 @@ To query geospatial data:
 
 1. Create an object with a property containing the embedded geospatial data.
 2. Define the geospatial shape to set the boundary for the query.
-3. Query using the `geoWithin` RQL operator.
+3. Query using the `geoWithin` RQL operator, passing the shape as a parameter.
 
 In the following query, we are checking that the coordinates of the embedded
-`location` property are contained within the `GeoCircle` shape, `smallCircle`:
+`Location` property are contained within the `GeoCircle` shape, `smallCircle`:
 
-```js
-"location geoWithin $0", smallCircle
+```csharp
+var smallCircle = new GeoCircle((47.8, -122.6), Distance.FromKilometers(10));
+companies.Filter("Location geoWithin $0", smallCircle);
 ```
 
 For more information on defining geospatial shapes and objects with embedded geospatial data,
-see the geospatial documentation.
+see [Geospatial Data](model-data/data-types/geospatials.md).
 
 ## Backlink Queries
 A backlink is an inverse relationship link that lets you look up objects
 that reference another object. Backlinks use the to-one and to-many
 relationships defined in your object schemas but reverse the direction.
 Every relationship that you define in your schema implicitly has a
-corresponding backlink.
+corresponding backlink, even if you don't declare a backlink property.
 
 You can access backlinks in queries using the
 `@links.<ObjectType>.<PropertyName>` syntax, where `<ObjectType>`
 and `<PropertyName>` refer to a specific property on an object type
 that references the queried object type.
 
-```js
+```csharp
 // Find items that belong to a project with a quota greater than 10 (@links)
-"@links.Project.items.quota > 10"
+items.Filter("@links.Project.items.quota > 10");
 ```
 
-You can also define a `linkingObjects` property to explicitly include
-the backlink in your data model. This lets you reference the backlink
-through an assigned property name using standard dot notation.
+You can also declare a `[Backlink]` property to include the backlink in your
+data model (see [Inverse Relationship](model-data/relationships.md#inverse-relationship)).
+This lets you reference the backlink through its property name using standard
+dot notation.
 
-```js
-// Find items that belong to a project with a quota greater than 10 (LinkingObjects)
-"projects.quota > 10"
+```csharp
+// Find items that belong to a project with a quota greater than 10 ([Backlink] property)
+items.Filter("projects.quota > 10");
 ```
 
 The result of a backlink is treated like a collection and supports
 collection operators.
 
-```js
-  // Find items where any project that references the item has a quota greater than 0
-  "ANY @links.Project.items.quota > 0"
-  // Find items where all projects that reference the item have a quota greater than 0
-  "ALL @links.Project.items.quota > 0"
+```csharp
+// Find items where any project that references the item has a quota greater than 0
+items.Filter("ANY @links.Project.items.quota > 0");
+
+// Find items where all projects that reference the item have a quota greater than 0
+items.Filter("ALL @links.Project.items.quota > 0");
 ```
 
 You can use aggregate operators on the backlink collection.
 
-```js
-  // Find items that are referenced by multiple projects
-  "projects.@count > 1"
-  // Find items that are not referenced by any project
-  "@links.Project.items.@count == 0"
-  // Find items that belong to a project where the average item has
-  // been worked on for at least 5 minutes
-  "@links.Project.items.items.@avg.progressMinutes > 10"
+```csharp
+// Find items that are referenced by multiple projects
+items.Filter("projects.@count > 1");
+
+// Find items that are not referenced by any project
+items.Filter("@links.Project.items.@count == 0");
+
+// Find items that belong to a project whose items have been worked on
+// for more than 10 minutes on average
+items.Filter("ANY @links.Project.items.items.@avg.progressMinutes > 10");
 ```
 
 You can query the count of all relationships that point to an object by
 using the `@count` operator directly on `@links`.
 
-```js
+```csharp
 // Find items that are not referenced by another object of any type
-"@links.@count == 0"
+items.Filter("@links.@count == 0");
 ```
 
 ## Subqueries
@@ -688,7 +701,7 @@ Subqueries are useful for the following scenarios:
 
 `SUBQUERY()` has the following structure:
 
-```js
+```
 SUBQUERY(<collection>, <variableName>, <predicate>)
 ```
 
@@ -714,20 +727,22 @@ number `0` to return all matching objects.
 > **EXAMPLE:**
 > The following example shows two subquery filters on a collection of projects.
 >
-> ```js
->   // Returns projects with items that have not been completed
->   // by a user named Alex.
->   "SUBQUERY(items, $item, $item.isComplete == false AND $item.assignee == 'Alex').@count > 0"
+> ```csharp
+> // Returns projects with items that have not been completed
+> // by a user named Alex.
+> projects.Filter("SUBQUERY(items, $item, $item.isComplete == false AND $item.assignee == 'Alex').@count > 0");
 >
->   // Returns the projects where the number of completed items is
->   // greater than or equal to the value of a project's `quota` property.
->   "SUBQUERY(items, $item, $item.isComplete == true).@count >= quota"
+> // Returns the projects where the number of completed items is
+> // greater than or equal to the value of a project's `quota` property.
+> projects.Filter("SUBQUERY(items, $item, $item.isComplete == true).@count >= quota");
 >
 > ```
 >
 
 ## Sort, Distinct & Limit
-Sort and limit the results collection of your query using additional operators.
+Sort and limit the results collection of your query using additional operators
+at the end of the predicate. To use them without a filter, start the query with
+`TRUEPREDICATE`.
 
 |Operator|Description|
 | --- | --- |
@@ -743,8 +758,11 @@ where the assignee is Ali:
 > - Enforcing uniqueness by name
 > - Limiting the results to 5 items
 >
-> ```javascript
-> "assignee == 'Ali' SORT(priority DESC) DISTINCT(name) LIMIT(5)"
+> ```csharp
+> items.Filter("assignee == 'Ali' SORT(priority DESC) DISTINCT(name) LIMIT(5)");
+>
+> // Without a filter:
+> items.Filter("TRUEPREDICATE SORT(priority DESC) LIMIT(10)");
 >
 > ```
 >

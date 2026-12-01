@@ -1,59 +1,57 @@
-# User Guides for Realm SDK for .NET
-Use the Realm SDK for .NET to develop cross-platform mobile and
-desktop apps with C# and MAUI.
+# User Guides for Realm SDK for .NET MAUI
+Use this SDK to store data locally in .NET MAUI apps for Android and iOS. Realm
+is an object database: you define your data as C# classes and work with live
+objects instead of tables and rows.
 
-These docs provide minimal-explanation code examples of how to work
-with the Realm SDK for .NET.
-Use the SDK's open-source database - Realm - as an object store on the
-device.
+These docs provide short, example-driven explanations of how to work with the
+SDK.
 
 > **TIP:** See the [Quick Start](quick-start.md) to integrate
 > Realm into your app and get started.
 >
 
-You can use the Realm SDK for .NET to develop apps in C# .NET with several frameworks, including
-[.NET MAUI](https://dotnet.microsoft.com/en-us/apps/maui),
-[Xamarin](https://dotnet.microsoft.com/apps/xamarin),
-[Avalonia UI](https://avaloniaui.net/),
-[UWP](https://docs.microsoft.com/en-us/windows/uwp/get-started/),
-[Unity](https://unity.com/), and others.
+## Get Started
+- [Install the .NET SDK](install.md): reference the SDK and build the native library.
+- [Quick Start](quick-start.md): define a model, open a realm, and read and write data.
+- [Platform and Framework Compatibility](compatibility.md): supported platforms, .NET and C# versions.
 
-### Install the .NET SDK
-To get started, use NuGet to install the .NET SDK in your solution.
-Then, import the SDK in your source files to get started.
+## Define Your Data
+Define models as `partial` C# classes with `partial` properties; the source
+generator does the rest.
 
-### Define an Object Schema
-Use C# to idiomatically define an object schema.
+- [Model Data](model-data.md): object models, data types, relationships,
+  migrations, and data binding.
 
-### Configure & Open a Database
-You can configure your database to do things like populate initial
-data on load, use an encryption key to secure data, and more.
+## Configure & Open a Database
+Choose where the database file lives, encrypt it, ship it with initial data, and
+keep its size in check.
 
-To begin working with your data, configure and open a database.
+- [Work with Realm Files](realm-files.md)
 
-### Read and Write Data
-You can:
-- Create, read, update, and delete objects from the database on the device.
-- Construct complex queries to filter data using idiomatic LINQ Syntax
-  or the database's Realm Query Language (RQL).
+## Read and Write Data
+Create, read, update, and delete objects, and build queries with LINQ or the
+Realm Query Language (RQL).
 
-### React to Changes
-Live objects mean that your data is always up-to-date.
+- [CRUD](crud.md): write transactions, create, read, filter and sort, update,
+  delete, and threading.
+- [Realm Query Language](realm-query-language.md): the full RQL reference.
 
-Register a change listener to react to changes and perform logic like updating your UI.
+## React to Changes
+Live objects mean that your data is always up to date. Bind objects and
+collections to your UI, or register listeners to run your own logic.
+
+- [React to Changes](react-to-changes.md)
+- [Data Binding](model-data/data-binding.md)
+
+## Diagnose Problems
+- [Logging](logging.md)
+- [Troubleshooting](troubleshooting.md)
 
 ## Recommended Reading
 ### .NET API Reference
-Generate reference docs for the SDK's .NET APIs from the [Docs/](/../Docs/Readme.md) directory.
+Generate reference docs for the SDK's .NET APIs with DocFX, as described in
+[Docs/Readme.md](../Docs/Readme.md).
 
-### Integrate the SDK with Unity
-Find out how to [integrate the SDK with your Unity project](unity.md).
-
-### Example Projects
-Explore engineering and expert-provided example projects to learn best
-practices and common development patterns using the .NET SDK:
-
-- [Realm .NET Samples](https://github.com/realm/realm-dotnet-samples)
-  GitHub repo
-- [QuickJournal](examples/QuickJournal) example application
-- [SimpleToDo](examples/SimpleToDoAvalonia) example application
+### Example Project
+[QuickJournal](../examples/QuickJournal) is a small MAUI journaling app that uses
+the SDK with data binding and MVVM.

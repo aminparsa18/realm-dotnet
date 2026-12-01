@@ -1,86 +1,72 @@
 # Install the .NET SDK
-You can use the Realm SDK for .NET to develop apps in C# .NET with several frameworks, including
-[.NET MAUI](https://dotnet.microsoft.com/en-us/apps/maui),
-[Xamarin](https://dotnet.microsoft.com/apps/xamarin),
-[Avalonia UI](https://avaloniaui.net/),
-[UWP](https://docs.microsoft.com/en-us/windows/uwp/get-started/),
-[Unity](https://unity.com/), and others.
+This SDK is a local database library for [.NET MAUI](https://dotnet.microsoft.com/en-us/apps/maui)
+apps. For supported platforms and versions, see
+[Platform and Framework Compatibility](compatibility.md).
 
-For more information about specific version support for .NET, .NET MAUI, UWP, and
-Xamarin, see Platform and Framework Compatibility.
-
-> **NOTE:**
-> Integrating the .NET SDK with Unity has different prerequisites and
-> install steps than the ones below. Learn how to Integrate the SDK
-> with Unity.
+> **IMPORTANT:**
+> This fork is not published to NuGet yet. The `Realm` package on nuget.org is
+> the original upstream SDK, which uses the Fody weaver and is not compatible
+> with these guides. Do not install it.
 >
 
 ## Prerequisites
-Before getting started, ensure you have installed [Visual Studio](https://visualstudio.microsoft.com/downloads/) (2015 Update 2 or later)
+- The .NET 10 SDK or later, with the MAUI workload for your target platforms.
+- C# 13 or later (the default for projects that target .NET 10).
+- The native Realm library built for your platforms (see below).
 
-## Installation
-> **TIP:**
-> The SDK uses Realm Core database for device data persistence. When
-> you install the .NET SDK, the package names reflect Realm naming.
->
+## Reference the SDK from Source
+Until a package is published, reference the library projects directly, the same
+way the sample app in `examples/QuickJournal` does.
 
-Follow these steps to add the .NET SDK to your project.
+### 1. Get the source
+Clone the repository with its `realm-core` submodule:
 
-> **IMPORTANT:**
-> If you have a multi-platform solution, be sure to install the SDK
-> for *all of the platform projects*, even if the given project
-> doesn't contain any SDK-specific code.
->
+```bash
+git clone --recurse-submodules https://github.com/aminparsa18/realm-dotnet.git
+```
 
-### Mac
+### 2. Build the native library
+The managed library calls into a native library (`realm-wrappers`) that must
+be built for each platform. See `wrappers/README.md` for the full instructions
+and tool requirements.
 
-#### Open the NuGet Package Manager
-In the Solution Explorer, right-click your solution and select
-**Manage NuGet Packages...** to open the NuGet
-Package management window.
+- **Android (arm64):** requires the Android NDK (`ANDROID_NDK_LATEST_HOME`).
 
-> **NOTE:**
-> Adding the package at the Solution level allows you to add it to
-> every project in one step.
->
+  ```bash
+  ./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release
+  ```
 
-#### Add the Realm Package
-In the search bar, search for **Realm**. Select the
-result and click Add Package.
+- **iOS simulator:** requires Xcode and CMake.
 
-If you are using Xamarin, you may be prompted to select which projects
-use the Realm package.
+  ```bash
+  pwsh ./wrappers/build-apple-platform.ps1 iOS -Configuration Release
+  ```
 
-Select all of the projects, and then click Ok.
+The output goes to `wrappers/build/`.
 
-### Windows
-
-#### Open the NuGet Package Manager
-In the Solution Explorer, right-click your solution and
-select **Manage NuGet Packages for Solution...**
-to open the NuGet Package management window.
-
-#### Add the Realm Package
-In the search bar, search for **Realm**. Select the
-result and click Install.
-
-When prompted, select all projects and click Ok.
-
-#### Add the Realm Weaver to FodyWeavers.xml
-> **NOTE:**
-> You can skip this step if you were *not* already using [Fody](https://github.com/Fody/Fody) in your project. Visual Studio will generate a properly-configured `FodyWeavers.xml` file for you when you first build.
->
-
-If your project was already using [Fody](https://github.com/Fody/Fody), you must manually add the
-Realm weaver to your `FodyWeavers.xml` file.
-
-When done, your `FodyWeavers.xml` file should look similar to:
+### 3. Reference the projects from your app
+Add the library and the source generator to your MAUI app's `.csproj`, and
+import the props file that adds the native library for each platform:
 
 ```xml
-<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
-  <Realm />
-</Weavers>
+<ItemGroup>
+  <ProjectReference Include="path/to/realm-dotnet/Realm/Realm/Realm.csproj" PrivateAssets="None" />
+  <ProjectReference Include="path/to/realm-dotnet/Realm/Realm.SourceGenerator/Realm.SourceGenerator.csproj"
+                    OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+</ItemGroup>
+
+<Import Project="path/to/realm-dotnet/Realm.Native.InSolution.props" />
 ```
+
+`Realm.Native.InSolution.props` also restricts Android builds to
+`android-arm64`, the only ABI the native library is built for.
+
+> **IMPORTANT:**
+> The props file picks the native library by build configuration
+(`wrappers/build/.../$(Configuration)-...`). If you only built the `Release`
+wrappers, build your app with `-c Release`; a `Debug` build then includes no
+native library and fails at the first Realm call.
+>
 
 ## Import the SDK
 Add the following line to the top of your source files to use the SDK:
@@ -88,3 +74,5 @@ Add the following line to the top of your source files to use the SDK:
 ```csharp
 using Realms;
 ```
+
+Then define your first model and open a realm: see the [Quick Start](quick-start.md).

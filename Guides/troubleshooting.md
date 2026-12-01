@@ -1,57 +1,58 @@
 # Troubleshooting - .NET SDK
+## Build Errors in Model Classes
+The source generator reports problems with model classes as build errors with an
+`RLM` prefix. The most common ones are:
+
+|Error|Cause|Fix|
+| --- | --- | --- |
+|RLM003|The model class is not declared `partial`.|Add `partial` to the class declaration (and to any classes it is nested in, RLM027).|
+|RLM031|A persisted property is not declared `partial`.|Declare it as `public partial T Name { get; set; }`. Mark properties you don't want to store with `[Ignored]`.|
+|RLM100|The project uses a C# version older than 13.|Remove any `LangVersion` setting below 13. Projects targeting .NET 10 use C# 14 by default.|
+|RLM023|A property is a `DateTime`.|Use `DateTimeOffset`.|
+|RLM029, RLM030|A collection property is assigned in its declaration or constructor.|Remove the assignment. Collections are created automatically.|
+
+See [Define an Object Model](model-data/define-object-model.md) for the model rules.
+
+### "Partial property must have an implementation part"
+If every `partial` property in your models reports error CS9248, the source
+generator is not running. Check that your project references
+`Realm.SourceGenerator` as an analyzer (see [Install the .NET SDK](install.md)):
+
+```xml
+<ProjectReference Include="path/to/realm-dotnet/Realm/Realm.SourceGenerator/Realm.SourceGenerator.csproj"
+                  OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+```
+
+## Native Library Not Found
+If the first call into Realm throws a `DllNotFoundException`, or a
+`TypeInitializationException` whose inner exception is one, the native
+`realm-wrappers` library is missing from the app. Check that:
+
+- The app runs on a supported platform and architecture. On Android only
+  `arm64-v8a` is supported: an `x86_64` emulator won't work. See
+  [Platform and Framework Compatibility](compatibility.md).
+- The native library was built for the configuration you are building. When
+  referencing the SDK from source, `Realm.Native.InSolution.props` picks the
+  library from `wrappers/build/` by `$(Configuration)`, so if only the `Release`
+  wrappers are built, build the app with `-c Release`.
+
 ## Resolve a 'No Properties in Class' Exception
 You may see a `System.InvalidOperationException` with the message
-`"No properties in class, has linker stripped it?"`.
+`"No properties in <ClassName>, has linker stripped it?"`.
 
-There are three known causes of this exception:
+Realm reads each model's schema from a static `RealmSchema` field that the source
+generator adds to the class. This exception means Realm found no persisted
+properties for the class. Known causes:
 
-- You have no woven `RealmObjects`, probably because something went wrong
-with Fody. If this is the case, `RealmSchema` throws an exception. See
-Fody Weave Exceptions section for details on how to fix this.
-- A linker has stripped properties from one or more `RealmObjects`, and Realm thinks
-those properties don't exist. This can occur if you have your
-[Linker Behavior](https://docs.microsoft.com/en-us/xamarin/ios/deploy-test/linker?tabs=macos)
-set to `Link all assemblies` but have not used the `[Preserve(AllMembers = true)]`
-attribute on the class declaration. The linker only preserves class members
-that you have referenced explicitly in the code or marked with the
-`[Preserve(AllMembers = true)]` attribute. This means that if you want to
-persist a property in realm and it is not referenced anywhere
-in your code, the linker may remove it, causing a schema mismatch.
-- You are using a code obfuscation tool which is interfering with
-model name detection. Realm relies on class names to generate the schema, so
-if a code obfuscation tool has hidden those class names, schema generation
-fails. To solve this, set your code obfuscation tool to ignore your model classes.
-
-## Fody: 'An Unhandled Exception Occurred'
-This common build failure is triggered when you have already built a
-project and then add a new `RealmObject` sub-class. Choosing to
-Build or Run your project does not rebuild the project
-thoroughly enough to invoke the Fody Weaver. To fix this,
-choose to **Rebuild your project**.
-
-## Fody Weave Exceptions
-You may see a warning in the build log about classes not having been woven. This
-indicates that the Fody weaving package is not properly installed. Here are some
-things to check:
-
-1. Check that the `FodyWeavers.xml` file contains an entry for Realm.
-2. It is also possible that the installation of Fody has failed. Users have
-experienced this with Visual Studio 2015 and versions of NuGet Package Manager
-prior to version 3.2. To diagnose this, use a text editor to check that your
-`.csproj` has a line importing
-Fody.targets`, such as:
-```xml
-<Import Project="..\packages\Fody.1.29.3\build\portable-net+sl+win+wpa+wp\Fody.targets"
- Condition="Exists('..\packages\Fody.1.29.3\build\portable-net+sl+win+wpa+wp\Fody.targets')" />
- ```
-The easiest fix is to upgrade to a later version of NuGet Package Manager. If
-this doesn't work, there may be a problem with Fody and `Microsoft.Bcl.Build.targets`.
-Removing the following line from your .csproj file might help:
-
-```xml
-<Import Project="..\..\packages\Microsoft.Bcl.Build.1.0.21\build\Microsoft.Bcl.Build.targets"
- Condition="Exists('..\..\packages\Microsoft.Bcl.Build.1.0.21\build\Microsoft.Bcl.Build.targets')" />
-```
+- The class has no persisted properties, for example because all of them are
+  `[Ignored]` or not `partial` (the latter is also a build error, RLM031).
+- The trimmer removed generated members. The generated code is marked with
+  `[Preserve(AllMembers = true)]`, but custom trimming settings can still remove
+  it. If you have changed the app's trimming configuration (`TrimMode`,
+  `TrimmerRootDescriptor`, and so on), make sure your model assemblies are not
+  fully trimmed.
+- A code obfuscation tool is interfering with the model classes. Configure the
+  tool to ignore your model classes.
 
 ## Troubleshooting WriteAsync Issues
 Inside the `WriteAsync()` method, we check for a non-null
@@ -60,52 +61,56 @@ the UI thread. This check may be inaccurate if you have set `Current` in your
 worker threads. If you have set `SynchronizationContext.Current` in a
 worker thread, call the `Write()` method instead of `WriteAsync()`.
 
-For more information, see Asynchronous Writes.
+For more information, see [Asynchronous Writes](crud/threading.md#asynchronous-writes).
 
-## Resolving a 'AddDefaultTypes should be called before creating a Realm instance' Exception
+## Resolving an 'AddDefaultTypes should be called before creating a Realm instance' Exception
 You may see a `System.NotSupportedException` with the message "AddDefaultTypes
 should be called before creating a Realm instance". This can happen when you have
 multiple projects containing Realm models and you open a Realm instance before
 all of them have been loaded in memory.
 
 ### Explanation of the Cause
-.NET uses lazy loading to improve performance. An assembly is not loaded until
-one or more of the types it contains is needed. However, Realm relies on the
-[module initializer](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/module-initializers)
-to register all of the types in its default schema. When you first open a realm,
-the default schema gets locked, and any attempt to register more types will result
-in the exception above.
+.NET loads an assembly only when one of its types is first needed. The source
+generator adds a module initializer to each assembly with models, which registers
+those models in the default schema when the assembly loads. When you first open a
+realm with the default schema, the schema is locked, and registering more types
+afterwards results in the exception above.
 
 ### Resolution
-There are 3 ways to resolve this issue:
+There are four ways to resolve this issue:
 
-1. You can place your realm models in the same assembly where you call `Realm.GetInstance`.
-2. You can pre-load the assembly that contains your realm objects by creating a
-static method on the assembly, and then call that method from your app
-code:
+1. Place your Realm models in the same assembly where you call `Realm.GetInstance`.
+2. Load the assembly that contains your Realm models before opening the first
+realm, by referencing one of its types:
+
 ```csharp
 // In your models assembly
 public static class MyAssemblyLoader
 {
     public static void LoadMe() {}
 }
-// In your app
-public void Initialize()
-{
-    MyAssemblyLoader.LoadMe();
-}
+
+// In your app, before opening a realm
+MyAssemblyLoader.LoadMe();
 ```
-3. You can explicitly specify the Realm schema when initializing the
-   realm:
+
+3. Register the model types yourself before opening the first realm:
+
+```csharp
+RealmSchema.AddDefaultTypes(new[] { typeof(Person), typeof(Company) });
+```
+
+4. Specify the schema explicitly in the realm's configuration:
+
 ```csharp
 var config = new RealmConfiguration
 {
-    Schema = new[] { typeof(Person), typeof(Company), ... }
-}
+    Schema = new[] { typeof(Person), typeof(Company) }
+};
 ```
 
-## iOS/iPad OS Bad Alloc/Not Enough Memory Available
-In iOS or iPad devices with little available memory, or where you have a
+## iOS/iPadOS Bad Alloc/Not Enough Memory Available
+On iOS or iPadOS devices with little available memory, or where you have a
 memory-intensive application that uses multiple realms or many notifications,
 you may encounter the following error:
 
@@ -116,11 +121,12 @@ libc++abi: terminating due to an uncaught exception of type std::bad_alloc: std:
 This error typically indicates that a resource cannot be allocated because
 not enough memory is available.
 
-If you are building for iOS 15+ or iPad 15+, you can add the
+If you are building for iOS 15 or iPadOS 15 or later, you can add the
 [Extended Virtual Addressing Entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_developer_kernel_extended-virtual-addressing)
 to resolve this issue.
 
-Add these keys to your Property List, and set the values to `true`:
+In a MAUI app, add these keys to `Platforms/iOS/Entitlements.plist` and set the
+values to `true`:
 
 ```xml
 <key>com.apple.developer.kernel.extended-virtual-addressing</key>
@@ -128,3 +134,6 @@ Add these keys to your Property List, and set the values to `true`:
 <key>com.apple.developer.kernel.increased-memory-limit</key>
 <true/>
 ```
+
+The entitlements must also be enabled for your App ID in the Apple Developer
+portal.
