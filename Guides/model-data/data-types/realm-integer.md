@@ -3,8 +3,8 @@
 Realm offers
 `RealmInteger` as a
 special integer type you can use as a logical counter. `RealmInteger<T>`
-exposes an additional API that can more clearly express intent and generate
-better conflict resolution steps when using Synchronized Realms. The type
+exposes `Increment()` and `Decrement()` methods that express the intent of a
+counter and update the stored value in place. The type
 argument `<T>` can be of type `byte`, `short`, `int`, or `long`. The
 following example shows how to use a `RealmInteger` property that maps to
 an `int`:
@@ -13,29 +13,22 @@ an `int`:
 public partial class MyRealmClass : IRealmObject
 {
     [PrimaryKey]
-    public int _id { get; set; }
-    public RealmInteger<int> Counter { get; set; }
+    public partial int _id { get; set; }
+    public partial RealmInteger<int> Counter { get; set; }
 }
 
 ```
 
 ## Implementing a Counter
-Traditionally, you would implement a counter by reading a value, incrementing
-it, and then setting it (`myObject.Counter += 1`). This does not work well in
-an asynchronous situation like when two clients are offline. Consider
-the following scenario:
+With a plain `int` you would implement a counter by reading a value,
+incrementing it, and setting it (`myObject.Counter += 1`). Inside a write
+transaction this is already safe: only one write transaction runs at a time,
+and it always starts from the latest version of the data, so two increments on
+different threads cannot overwrite each other.
 
-- The realm object has a `counter` property of type `int`. It is currently
-set to a value of `10`.
-- Clients 1 and 2 both read the `counter` property (`10`) and each increments
-the value by `1`.
-- When each client regains connectivity and merges their changes, they expect a
-value of 11, and there is no conflict. However, the counter value should be
-`12`!
-
-When using a `RealmInteger`, however, you can call the `Increment()` and
-`Decrement()` methods, and to reset the counter, you set it to `0`, just as
-you would an `int`:
+`RealmInteger` lets you write the same thing as an explicit increment. Call
+`Increment()` and `Decrement()` on a managed object inside a write transaction.
+To reset the counter, set it to `0`, just as you would an `int`:
 
 ```csharp
 var myObject = realm.Find<MyRealmClass>(id);
@@ -55,17 +48,15 @@ realm.Write(() =>
     // Reset the RealmInteger
     myObject.Counter = 0;
 
-    // RealmInteger<T> is implicitly convertable to T:
+    // RealmInteger<T> is implicitly convertible to T:
     int bar = myObject.Counter;
 });
 
 ```
 
-> **IMPORTANT:**
-> When you reset a `RealmInteger`, you may run into the offline merge issue
-described above.
->
+`Increment()` and `Decrement()` throw a `NotSupportedException` on an object
+that has not been added to a realm yet.
 
-A `RealmInteger` is backed by traditional `integer` type, so no schema
+A `RealmInteger` is stored as a regular integer, so no schema
 migration is required when changing a property type from `T` to
 `RealmInteger<T>`.

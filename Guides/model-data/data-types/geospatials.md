@@ -1,6 +1,4 @@
 # Geospatial Data Types - .NET SDK
-> Version added: 11.1.0
-
 Geospatial data, or "geodata", specifies points and geometric objects on the Earth's
 surface. With the geodata types, you can create queries that check whether a given
 point is contained within a shape. For example, you can find all coffee shops within
@@ -16,8 +14,8 @@ The SDK supports geospatial queries using the following data types:
 
 The SDK provides these geospatial data types to simplify querying geospatial data. You *cannot* persist these data types directly.
 
-For information on how to persist geospatial data, refer to the
-Persisting GeoPoint Data section on this page.
+For information on how to persist geospatial data, refer to
+[Persisting GeoPoint Data](#persisting-geopoint-data).
 
 ### GeoPoint
 A `GeoPoint` defines a specific
@@ -52,7 +50,7 @@ var circle2 = new GeoCircle(
 
 ```
 
-![Two GeoCircles](/images/geocircles.png)
+![Two GeoCircles](../../images/geocircles.png)
 
 ### GeoBox
 A `GeoBox` defines a rectangle on
@@ -69,7 +67,7 @@ var box2 = new GeoBox(new GeoPoint(47.5, -122.4),
 
 ```
 
-![2 GeoBoxes](/images/geoboxes.png)
+![2 GeoBoxes](../../images/geoboxes.png)
 
 ### GeoPolygon
 A `GeoPolygon` defines a polygon
@@ -115,27 +113,31 @@ var polygonWithTwoHoles =
 
 ```
 
-![3 GeoPolygons](/images/geopolygons.png)
+![3 GeoPolygons](../../images/geopolygons.png)
 
 ## Persisting GeoPoint Data
 > **IMPORTANT:**
-> Currently, you can only persist geospatial data. Geospatial data types *cannot* be persisted directly. For example, you
-can't declare a property that is of type `GeoBox`.
+> Geospatial data types *cannot* be persisted directly. For example, you
+can't declare a property that is of type `GeoPoint` or `GeoBox`.
 >
 > These types can only be used as arguments for geospatial queries.
 >
 
-If you want to persist `GeoPoint` data, it must conform to the
-[GeoJSON spec](https://datatracker.ietf.org/doc/html/rfc7946).
+To persist point data that you can query geospatially, store it in an embedded
+object whose shape follows the
+[GeoJSON spec](https://datatracker.ietf.org/doc/html/rfc7946) for a point.
 
 ### Creating a GeoJSON-Compatible Class
 To create a class that conforms to the GeoJSON spec, you:
 
-1. Create an embedded realm object (a class that inherits from
+1. Create an embedded Realm object (a class that implements
 `IEmbeddedObject`).
-2. At a minimum, add the two fields required by the GeoJSON spec: A field of type `IList<double>` that maps to a "coordinates" (case sensitive)
-property in the realm schema.A field of type `string` that maps to a "type" property. The value of this
-field must be "Point".
+2. At a minimum, add the two properties required by the GeoJSON spec:
+   - A property of type `IList<double>` that maps to a `coordinates` (case
+     sensitive) property in the Realm schema. GeoJSON stores longitude first,
+     then latitude.
+   - A property of type `string` that maps to a `type` property. Its value must
+     be `"Point"`.
 
 The following example shows an embedded class named "CustomGeoPoint" that is used
 to persist GeoPoint data:
@@ -144,13 +146,14 @@ to persist GeoPoint data:
 public partial class CustomGeoPoint : IEmbeddedObject
 {
     [MapTo("coordinates")]
-    public IList<double> Coordinates { get; } = null!;
+    public partial IList<double> Coordinates { get; }
 
     [MapTo("type")]
-    private string Type { get; set; } = "Point";
+    private partial string Type { get; set; }
 
     public CustomGeoPoint(double latitude, double longitude)
     {
+        Type = "Point";
         Coordinates.Add(longitude);
         Coordinates.Add(latitude);
     }
@@ -167,11 +170,14 @@ public partial class Company : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public partial Guid Id { get; private set; }
 
-    public CustomGeoPoint? Location { get; set; }
+    public partial CustomGeoPoint? Location { get; set; }
 
-    public Company() { }
+    public Company()
+    {
+        Id = Guid.NewGuid();
+    }
 }
 
 ```
@@ -179,7 +185,7 @@ public partial class Company : IRealmObject
 You then add instances of your class to realm just like any other Realm model:
 
 ```csharp
-realm.WriteAsync(() =>
+await realm.WriteAsync(() =>
 {
     realm.Add(new Company
     {
@@ -195,14 +201,14 @@ realm.WriteAsync(() =>
 
 The following image shows the results of creating these two company objects.
 
-![2 GeoPoints](/images/geopoints.png)
+![2 GeoPoints](../../images/geopoints.png)
 
 ## Query Geospatial Data
 To query against geospatial data, you can use the
 `GeoWithin`
 method, or you can use the `geoWithin` operator with RQL.
-The `GeoWithin` method takes the "coordinates" property of an embedded object
-that defines the point we're querying, and one of the geospatial shapes to
+The `GeoWithin` method takes the embedded object that holds the point
+(here, `Company.Location`), and one of the geospatial shapes to
 check if that point is contained within the shape.
 
 > **NOTE:**
@@ -214,10 +220,10 @@ The following example shows the difference between querying with the `GeoWithin`
 method and RQL:
 
 ```csharp
-var GeoWthinExample = realm.All<Company>()
+var geoWithinExample = realm.All<Company>()
     .Where(c => QueryMethods.GeoWithin(c.Location, circle1));
 
-var RQLExample = realm.All<Company>()
+var rqlExample = realm.All<Company>()
     .Filter("Location geoWithin $0", circle2);
 
 ```
@@ -236,7 +242,7 @@ var companiesInSmallerCircle = realm.All<Company>()
 
 ```
 
-![Querying a GeoCircle example.](/images/geocircles-query.png)
+![Querying a GeoCircle example.](../../images/geocircles-query.png)
 
 **GeoBox**
 
@@ -249,7 +255,7 @@ var companiesInBox2 = realm.All<Company>()
 
 ```
 
-![Querying a GeoBox example.](/images/geoboxes-query.png)
+![Querying a GeoBox example.](../../images/geoboxes-query.png)
 
 **GeoPolygon**
 
@@ -264,4 +270,4 @@ var companiesInPolygon = realm.All<Company>()
 
 ```
 
-![Querying a GeoPolygon example.](/images/geopolygons-query.png)
+![Querying a GeoPolygon example.](../../images/geopolygons-query.png)

@@ -1,38 +1,23 @@
 # Manually Define a Schema - .NET SDK
-When Realm processes Realm objects, it
-generates a schema for each class based on the class properties.
+The source generator builds a schema for each model class from its
+properties.
 However, there may be times that you want to manually define the schema,
 and the .NET SDK provides a mechanism for doing so.
 
 > **IMPORTANT:**
-> All Realm objects inherit from the
-`IRealmObject`,
-`IEmbeddedObject`, or
-`IAsymmetricObject`
-interface and must be declared `partial` classes.
->
-> In versions of the .NET SDK older than 10.18.0, objects derive from
-`RealmObject`,
-`EmbeddedObject`, or
-`AsymmetricObject`
-base classes. This approach to Realm model definition is still supported, but
-does not include new features such as the nullability annotations. In a future SDK release, the
-base classes will become deprecated. You should use the interfaces for any
-new classes that you write and should consider migrating your existing
-classes.
+> Realm model classes implement the `IRealmObject` or `IEmbeddedObject`
+interface and must be declared `partial`. The source generator writes the
+rest of the implementation.
 >
 
 ## Use the Schema Property
 You use the
-`Schema`
-property of the
-`RealmConfigurationBase`
-object to control how schemas are defined. The following code example shows three
+`Schema` property of the `RealmConfiguration` object to control how schemas are defined. The following code example shows three
 ways to do this, from easiest to most complex: automatic configuration, manual
 configuration, and a mix of both methods.
 
 ```csharp
-// By default, all loaded RealmObject classes are included.
+// By default, all model classes in loaded assemblies are included.
 // Use the RealmConfiguration when you want to
 // construct a schema for only specific C# classes:
 var config = new RealmConfiguration
@@ -45,7 +30,7 @@ var manualConfig = new RealmConfiguration
 {
     Schema = new RealmSchema.Builder
     {
-        new Builder("ClassA", ObjectType.EmbeddedObject)
+        new ObjectSchema.Builder("ClassA", ObjectType.RealmObject)
         {
             Property.Primitive("Id",
                 RealmValueType.Guid,

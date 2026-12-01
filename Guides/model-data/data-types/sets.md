@@ -1,13 +1,9 @@
 # Sets - .NET SDK
-> Version added: 10.2.0
-
 ## Overview
 A Realm set, like the C#
-[HashSet<>](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1?view=net-5.0),
+[HashSet<T>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1),
 is an implementation of
-[ICollection<>](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.icollection-1?view=net-5.0)
-and
-[IEnumerable<>](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1?view=net-5.0).
+[ISet<T>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.iset-1).
 It supports values of any
 Realm type except collections.
 To define a set, use a getter-only `ISet<TValue>` property, where `TValue`
@@ -18,11 +14,9 @@ in which it existed. Therefore, a set of objects will never contain null objects
 However, sets of primitive types can contain null values. If you do not
 want to allow null values in a set, then either use non-nullable types in
 the set declaration (for example, use `ISet<double>` instead of
-`ISet<double?>`). If you are using the older schema
-type definition (your classes derive from the `RealmObject` base class),
-or you do not have nullability enabled, you will need to use the
-[Required] attribute if the set
-contains nullable reference types, such as `string` or `byte[]`.
+`ISet<double?>`). If you do not have nullable annotations enabled, use the
+`[Required]` attribute if the set contains reference types, such as `string`
+or `byte[]`.
 
 ## Set Types
 The following code shows examples of set types:
@@ -31,14 +25,14 @@ The following code shows examples of set types:
 public partial class Inventory : IRealmObject
 {
     // A Set can contain any Realm-supported type, including
-    // objects that inherit from RealmObject
-    public ISet<Plant> PlantSet { get; }
+    // objects that implement IRealmObject (but not embedded objects)
+    public partial ISet<Plant> PlantSet { get; }
 
-    public ISet<double> DoubleSet { get; }
+    public partial ISet<double> DoubleSet { get; }
 
-    public ISet<int?> NullableIntsSet { get; }
+    public partial ISet<int?> NullableIntsSet { get; }
 
-    public ISet<string> RequiredStrings { get; }
+    public partial ISet<string> RequiredStrings { get; }
 }
 
 ```
@@ -53,7 +47,7 @@ inventory.DoubleSet.Add(123.45);
 
 realm.Write(() =>
 {
-    realm.Add<Inventory>(inventory);
+    realm.Add(inventory);
 });
 
 // convert the Plant Set to an IQueryable and apply a filter
@@ -64,7 +58,7 @@ var pricklyPearPlants = inventory.PlantSet
     .Filter("Name == 'Prickly Pear'");
 
 // Find all Inventory items that have at least one value in their
-// DoubleSet that is larger than 5
+// DoubleSet that is larger than 100
 var moreThan100 = realm.All<Inventory>()
     .Filter("DoubleSet.@values > 100");
 

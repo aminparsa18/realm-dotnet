@@ -1,10 +1,9 @@
 # Field Types - .NET SDK
 ## Overview
-The .NET SDK supports three categories of data types:
+The .NET SDK supports two categories of data types:
 
 - .NET types
-- Bson types
-- Realm-Specific types
+- Realm-specific types
 
 ## .NET Types
 Realm supports the following .NET data types and their
@@ -15,82 +14,78 @@ nullable counterparts:
 - `short`
 - `int`
 - `long`
+- `char`
 - `float`
 - `double`
 - `decimal`
-- `char`
 - `string`
 - `byte[]`
-- `DateTimeOffset` (note: Realm converts `DateTimeOffset` values to UTC before storing in the database and does not store the timezone information. See [Issue #1835](https://github.com//realm/realm-dotnet/issues/1835) for more information.)
+- `DateTimeOffset` (note: Realm converts `DateTimeOffset` values to UTC before storing in the database and does not store the timezone information. See [Issue #1835](https://github.com/realm/realm-dotnet/issues/1835) for more information.)
 - `Guid`
-- `IList<T>`, where T is any of the supported data types
-(see Lists)
+
+`DateTime` is not supported; use `DateTimeOffset` instead. The source
+generator reports an error for `DateTime` properties.
 
 > **NOTE:**
-> The `byte`, `char`, `short`, `int`, and `long` types  are all stored
-as 64 bit integer values within Realm.
+> The `byte`, `char`, `short`, `int`, and `long` types are all stored
+as 64-bit integer values within Realm.
 >
 
-## Bson Types
-- `ObjectId`
-- `Decimal128`
-
-### Guid and ObjectId Properties
-The `ObjectId` Bson type is a 12-byte unique value, while the
-built-in .NET type `Guid` is a 16-byte universally-unique value. Both types are
-indexable, and either can be used as a
-Primary Key.
-
 ### Using Decimal Values
-Realm supports 128-bit decimal values with the `Decimal128` Bson type. When
-defining a decimal type, you can use the `Decimal128` Bson type or the .NET
-`decimal` type, even though it is only a 96-bit decimal. The SDK automatically
-converts between the two, although you risk losing precision or range. The
-following example shows how to use both the `Decimal128` Bson type and the .NET
-`decimal` type:
+Use the .NET `decimal` type for decimal properties. Realm stores decimals as
+128-bit IEEE 754 decimal values, which can represent every .NET `decimal`
+value, so no precision or range is lost when you write and read a `decimal`.
 
 ```csharp
-public class MyClassWithDecimals
+public partial class MyClassWithDecimals : IRealmObject
 {
     [PrimaryKey]
-    public ObjectId _id { get; } = ObjectId.GenerateNewId();
+    [MapTo("_id")]
+    public partial ObjectId Id { get; set; }
 
-    // Standard (96-bit) decimal value type
-    public decimal VeryPreciseNumber { get; set; }
+    public partial decimal VeryPreciseNumber { get; set; }
 
-    // 128-bit Decimal128
-    public Decimal128 EvenMorePreciseNumber { get; set; }
-    public Decimal128 AnotherEvenMorePreciseNumber { get; set; }
+    // Nullable decimals are supported, too
+    public partial decimal? MaybeDecimal { get; set; }
 
-    // Nullable decimal or Decimal128 are supported, too
-    public decimal? MaybeDecimal { get; set; }
-    public Decimal128? MaybeDecimal128 { get; set; }
-
-    public void DoDecimalStuff()
+    public MyClassWithDecimals()
     {
-        var myInstance = new MyClassWithDecimals();
-        // To store decimal values:
-        realm.Write(() =>
-        {
-            myInstance.VeryPreciseNumber = 1.234567890123456789M;
-            myInstance.EvenMorePreciseNumber = Decimal128.Parse("987654321.123456789");
-
-            // Decimal128 has explicit constructors that take a float or a double
-            myInstance.EvenMorePreciseNumber = new Decimal128(9.99999);
-        });
-
+        Id = ObjectId.GenerateNewId();
     }
 }
 
 ```
 
-## Realm-Specific Types
-Any class that implements `RealmObject` or `EmbeddedObject` can contain a
-`RealmObject` subclass and/or an Embedded Objects
-subclass. In addition, Realm supports the following custom types:
+```csharp
+realm.Write(() =>
+{
+    myInstance.VeryPreciseNumber = 1.234567890123456789M;
+});
 
-- Collections
-- Dictionaries
-- Sets
-- RealmInteger
-- RealmValue
+```
+
+## Realm-Specific Types
+### ObjectId
+`Realms.ObjectId` is a 12-byte unique identifier with the same layout as a
+BSON ObjectId: a 4-byte timestamp followed by random and counter bytes. Create
+a new value with `ObjectId.GenerateNewId()`, or parse one from its 24-character
+hex string with `ObjectId.Parse()`.
+
+### Guid and ObjectId Properties
+`ObjectId` is a 12-byte unique value, while the built-in .NET type `Guid` is a
+16-byte universally unique value. Both types are indexable, and either can be
+used as a [primary key](../define-object-model.md#primary-key).
+
+### Objects, Collections, and Other Types
+A Realm object can also contain:
+
+- Other Realm objects (`IRealmObject`), as
+[relationships](../relationships.md)
+- [Embedded objects](embedded-objects.md) (`IEmbeddedObject`)
+- [Lists](lists.md) (`IList<T>`)
+- [Sets](sets.md) (`ISet<T>`)
+- [Dictionaries](dictionaries.md) (`IDictionary<string, T>`)
+- Backlinks (`IQueryable<T>` with `[Backlink]`), see
+[Inverse Relationship](../relationships.md#inverse-relationship)
+- [RealmInteger](realm-integer.md)
+- [RealmValue](realm-value.md)

@@ -4,10 +4,10 @@ A **migration** transforms an existing realm and its objects from its
 current Realm Schema version to a newer one.
 Application data models typically change over time to accommodate new
 requirements and features. Migrations give you the flexibility to
-automatically update your existing application data whenever a client
-application upgrades to a newer version.
+automatically update the data already stored on a device when a user
+upgrades your app to a newer version.
 
-Consider the following example, in which we have a `RealmObject`
+Consider the following example, in which we have a Realm object
 called "Person":
 
 ```csharp
@@ -15,10 +15,10 @@ public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FullName { get; set; }
-    public int Age { get; set; }
+    public partial string FullName { get; set; }
+    public partial int Age { get; set; }
 }
 
 ```
@@ -31,35 +31,35 @@ public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public int Age { get; set; }
+    public partial string FirstName { get; set; }
+    public partial string LastName { get; set; }
+    public partial int Age { get; set; }
 }
 
 ```
 
 At this point, there is a mismatch between the model and any saved data, and
-an exception will be thrown when you try to open the realm.
+a `RealmMigrationNeededException` is thrown when you try to open the realm
+without bumping the schema version.
 
 ## Schema Version
 The **schema version** identifies the state of a Realm Schema at some point in time. Realm tracks the schema
 version of each realm and uses it to map the objects in each realm
 to the correct schema.
 
-Schema versions are integers that you may include
-in the realm configuration when you open a realm. If a client
-application does not specify a version number when it opens a realm then
-the realm defaults to version `0`.
+Schema versions are integers (`SchemaVersion`, a `ulong`) that you set
+in the realm configuration when you open a realm. If the app does not
+specify a version number when it opens a realm, the realm defaults to
+version `0`.
 
 > **IMPORTANT:**
 > Migrations must update a realm to a
-higher schema version. Realm will throw an error if a client
-application opens a realm with a schema version that is lower than
-the realm's current version or if the specified schema version is the
-same as the realm's current version but includes different
-object schemas.
+higher schema version. Realm throws an exception if the app
+opens a realm with a schema version that is lower than
+the realm's current version, or if the specified schema version is the
+same as the realm's current version but the object schemas differ.
 >
 
 ## Migrate a Schema
@@ -84,16 +84,16 @@ public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FirstName { get; set; }
-    public int Age { get; set; }
+    public partial string FirstName { get; set; }
+    public partial int Age { get; set; }
 }
 
 ```
 
 ## Add a Property
-The following example adds a `LastName` property to the
+Schema version `2` adds a `LastName` property to the
 original Person schema:
 
 ```csharp
@@ -101,17 +101,17 @@ public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public int Age { get; set; }
+    public partial string FirstName { get; set; }
+    public partial string LastName { get; set; }
+    public partial int Age { get; set; }
 }
 
 ```
 
 ## Delete a Property
-The following example uses a combined
+Schema version `3` uses a combined
 `FullName` property instead of the separate `FirstName` and
 `LastName` property in the original Person schema:
 
@@ -120,28 +120,27 @@ public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FullName { get; set; }
-    public int Age { get; set; }
+    public partial string FullName { get; set; }
+    public partial int Age { get; set; }
 }
 
 ```
 
 ## Modify a Property Type or Rename a Property
-The following example modifies the `Age` property in the
-original Person schema by
-renaming it to `Birthday` and changing the type to `DateTimeOffset`:
+Schema version `4` replaces the `Age` property with a `Birthday`
+property of type `DateTimeOffset`:
 
 ```csharp
 public partial class Person : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; }
+    public partial ObjectId Id { get; set; }
 
-    public string FullName { get; set; }
-    public DateTimeOffset Birthday { get; set; }
+    public partial string FullName { get; set; }
+    public partial DateTimeOffset Birthday { get; set; }
 }
 
 ```
@@ -157,6 +156,13 @@ require a migration.
 > Never release an app to production with this flag set to `true`.
 >
 
+Adding and removing properties is handled automatically once you raise the
+schema version; you only need a migration callback when existing data has to be
+transformed. In the callback, `migration.OldRealm` is a dynamic view of the data
+before the migration (use the string-based `DynamicApi`, because the old
+properties no longer exist on your C# class) and `migration.NewRealm` uses
+your current model classes.
+
 To migrate the realm to conform to the updated `Person` schema,
 set the realm's schema version to
 `4` and define a migration function to set the value of
@@ -169,44 +175,48 @@ var config = new RealmConfiguration
     SchemaVersion = 4,
     MigrationCallback = (migration, oldSchemaVersion) =>
     {
-        var oldVersionPeople = migration.OldRealm.DynamicApi.All("Person");
-        var newVersionPeople = migration.NewRealm.All<Person>();
-
-        // Migrate Person objects
-        for (var i = 0; i < newVersionPeople.Count(); i++)
+        // Adding LastName (1 -> 2) and removing properties happen
+        // automatically; the callback only moves data.
+        foreach (var newPerson in migration.NewRealm.All<Person>())
         {
-            var oldVersionPerson = oldVersionPeople.ElementAt(i);
-            var newVersionPerson = newVersionPeople.ElementAt(i);
+            // Find the same object in the old realm by its primary key.
+            var oldPerson = migration.OldRealm.DynamicApi.Find("Person", newPerson.Id)!;
 
-            // Changes from version 1 to 2 (adding LastName) will
-            // occur automatically when Realm detects the change
-
-            // Migrate Person from version 2 to 3:
-            // Replace FirstName and LastName with FullName
-            // LastName doesn't exist in version 1
-            var firstName = oldVersionPerson.DynamicApi.Get<string>("FirstName");
-            var lastName = oldVersionPerson.DynamicApi.Get<string>("LastName");
-
-            if (oldSchemaVersion < 2)
+            // Version 1 or 2 -> 3: replace FirstName (and LastName) with FullName.
+            // LastName doesn't exist in version 1.
+            if (oldSchemaVersion < 3)
             {
-                newVersionPerson.FullName = firstName;
-            }
-            else if (oldSchemaVersion < 3)
-            {
-                newVersionPerson.FullName = $"{firstName} {lastName}";
+                var firstName = oldPerson.DynamicApi.Get<string>("FirstName");
+                newPerson.FullName = oldSchemaVersion < 2
+                    ? firstName
+                    : $"{firstName} {oldPerson.DynamicApi.Get<string>("LastName")}";
             }
 
-            // Migrate Person from version 3 to 4: replace Age with Birthday
+            // Version 3 -> 4: replace Age with Birthday.
             if (oldSchemaVersion < 4)
             {
-                var birthYear =
-                    DateTimeOffset.UtcNow.Year - oldVersionPerson.DynamicApi.Get<int>("Age");
-                newVersionPerson.Birthday =
-                    new DateTimeOffset(birthYear, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                var birthYear = DateTimeOffset.UtcNow.Year - oldPerson.DynamicApi.Get<int>("Age");
+                newPerson.Birthday = new DateTimeOffset(birthYear, 1, 1, 0, 0, 0, TimeSpan.Zero);
             }
         }
     }
 };
+
 var realm = Realm.GetInstance(config);
+
+```
+
+To rename a property without losing its data, use `RenameProperty` instead of
+copying values:
+
+```csharp
+MigrationCallback = (migration, oldSchemaVersion) =>
+{
+    if (oldSchemaVersion < 5)
+    {
+        // Keeps the stored values; the C# class now has Nickname instead of Alias.
+        migration.RenameProperty(nameof(Person), "Alias", nameof(Person.Nickname));
+    }
+};
 
 ```

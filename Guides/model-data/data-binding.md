@@ -1,19 +1,18 @@
 # Data Binding - .NET SDK
-In .NET applications built with Xamarin, MAUI, Avalonia UI and other MVVM-based
-frameworks, data binding enables UI updates when an underlying object or
-collection changes and vice versa.
+In .NET MAUI apps, data binding updates the UI when an underlying object or
+collection changes, and updates the object when the user edits a bound control.
 
 Realm objects and collections are live and update
-automatically to reflect data changes. This is because
-Realm objects implement
-[INotifyPropertyChanged](https://docs.microsoft.com/en-us/dotnet/api/system.componentmodel.inotifypropertychanged)
+automatically to reflect data changes. Realm objects implement
+[INotifyPropertyChanged](https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.inotifypropertychanged)
 and Realm collections implement
-[INotifyCollectionChanged](https://docs.microsoft.com/en-us/dotnet/api/system.collections.specialized.inotifycollectionchanged).
-When you bind live collections and objects to your UI, both the UI and live
-objects and collections update at the same time.
+[INotifyCollectionChanged](https://learn.microsoft.com/en-us/dotnet/api/system.collections.specialized.inotifycollectionchanged),
+so when you bind live collections and objects to your UI, the UI updates
+whenever the data changes, including changes made on other threads.
 
 > **NOTE:**
-> The Realm SDK does not support [Compiled Bindings](https://docs.microsoft.com/en-us/xamarin/xamarin-forms/app-fundamentals/data-binding/compiled-bindings).
+> Notifications are delivered on the thread the realm was opened on. Open the
+realm you bind to on the UI thread.
 >
 
 ## Data Binding Examples
@@ -25,50 +24,51 @@ public partial class Employee : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+    public partial ObjectId Id { get; set; }
 
-    [MapTo("employee_id")]
-    public string EmployeeId { get; set; }
+    public partial string EmployeeId { get; set; }
 
-    [MapTo("name")]
-    public string Name { get; set; }
+    public partial string Name { get; set; }
 
-    [MapTo("items")]
-    public IList<Item> Items { get; }
+    public partial IList<Item> Items { get; }
+
+    public Employee()
+    {
+        Id = ObjectId.GenerateNewId();
+    }
 }
 
 public partial class Item : IRealmObject
 {
     [PrimaryKey]
     [MapTo("_id")]
-    public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+    public partial ObjectId Id { get; set; }
 
-    [MapTo("owner_id")]
-    public string OwnerId { get; set; }
+    public partial string Summary { get; set; }
 
-    [MapTo("summary")]
-    public string Summary { get; set; }
+    public partial bool IsComplete { get; set; }
 
-    [MapTo("isComplete")]
-    public bool IsComplete { get; set; }
+    public Item()
+    {
+        Id = ObjectId.GenerateNewId();
+    }
 }
 
 ```
 
 > **NOTE:**
 > Because Realm collections are live, you should not call `ToList()` when
-obtaining a collection of Realm objects. Doing so forces loading the
-collection from memory, so the resulting collection is no longer a live
-object.
+binding a collection of Realm objects. Doing so copies the current results
+into a plain `List<T>`, which no longer updates when the data changes.
 >
 
 ### Binding to a Single Realm Object
 In the following example, we create a public property of type `Employee`.
 Elsewhere in our class, we query our realm for the `Employee` with an
-"EmployeeId" of "123":
+`EmployeeId` of "123":
 
 ```csharp
-public Employee Employee123 { get; }
+public Employee? Employee123 { get; }
 ...
 Employee123 = realm.All<Employee>()
     .FirstOrDefault(e => e.EmployeeId == "123");
@@ -79,15 +79,15 @@ In our XAML, we bind the Employee's `Name` property to a `Label` control's
 `Text` property:
 
 ```xml
-<Label Text="{Binding Employee123.Name}"/>
+<Label Text="{Binding Employee123.Name}" />
 
 ```
 
 ### Binding to a Realm Collection
 There are two types of collections we can bind to. First, we can bind to a
-collection of Realm objects. In this code example, we create a public
-`IEnumerable` of the `Employee` Realm object and then populate that
-collection with all of the objects in the Employees collection:
+query result. In this code example, we create a public
+`IEnumerable<Employee>` property and set it to all of the `Employee` objects
+in the realm:
 
 ```csharp
 public IEnumerable<Employee> Employees { get; }
@@ -96,87 +96,84 @@ Employees = realm.All<Employee>();
 
 ```
 
-In the associated XAML file, we bind a `ListView` to the Employees
-`IEnumerable` to show a list of all Employees. In this case, we're listing
-each employee's "EmployeeId" value:
+In the associated XAML file, we bind a `CollectionView` to `Employees`
+to show a list of all employees. In this case, we're listing
+each employee's `EmployeeId` value:
 
 ```xml
-<ListView x:Name="listAllEmployees" ItemsSource="{Binding Employees}">
-   <ListView.ItemTemplate>
+<CollectionView ItemsSource="{Binding Employees}">
+    <CollectionView.ItemTemplate>
         <DataTemplate>
-            <ViewCell>
-                <Label Text="{Binding EmployeeId}"/>
-            </ViewCell>
+            <Label Text="{Binding EmployeeId}" />
         </DataTemplate>
-    </ListView.ItemTemplate>
-</ListView>
+    </CollectionView.ItemTemplate>
+</CollectionView>
 
 ```
 
 We can also bind to a *collection property* of a Realm object. In this example,
-we bind to the `Items` property of a specific `Employee`. The `Items`
-property on the `Employee` class is of type `IList<Item>`.
+we bind to the incomplete items in the `Items` list of a specific `Employee`.
+The `Items` property on the `Employee` class is of type `IList<Item>`.
 
 ```csharp
-public Employee Employee123 { get; }
+public IEnumerable<Item> IncompleteItems { get; }
 ...
-IncompleteItems = Employee123.Items
+IncompleteItems = Employee123!.Items
     .AsRealmQueryable()
-    .Where(i => i.IsComplete == false);
+    .Where(i => !i.IsComplete);
 
 ```
 
 > **NOTE:**
-> Note that we are calling the `AsRealmQueryable()`
-method. This is required because we are filtering the collection. If we want
-to list all of the Items in the `Items` collection, we do not need to call
-`AsRealmQueryable()`.
+> We call `AsRealmQueryable()` because we are filtering the collection;
+it turns the list into a live Realm query. If we want to show all of the
+items in the `Items` list, we can bind to `Employee123.Items` directly.
 >
 
 The XAML implementation is similar to the example above:
 
 ```xml
-<ListView x:Name="listIncompleteItems" ItemsSource="{Binding IncompleteItems}">
-   <ListView.ItemTemplate>
+<CollectionView ItemsSource="{Binding IncompleteItems}">
+    <CollectionView.ItemTemplate>
         <DataTemplate>
-            <ViewCell>
-                <Label Text="{Binding Summary}"/>
-            </ViewCell>
+            <Label Text="{Binding Summary}" />
         </DataTemplate>
-    </ListView.ItemTemplate>
-</ListView>
+    </CollectionView.ItemTemplate>
+</CollectionView>
 
 ```
 
+## Two-Way Binding
+Bindings work *in both directions*: if a bound control changes a property of a
+managed Realm object, the setter writes to the realm. Every write must happen
+inside a [write transaction](../crud/write-transactions.md), so a `TwoWay`
+binding to a managed object fails unless a transaction is open. Either open a
+transaction for the duration of the edit (and commit or roll it back when the
+user saves or cancels), or bind the control to a ViewModel property and write
+to the object yourself inside `realm.Write()`.
+
 ## Data Binding and MVVM
-When building a .NET app using the
-[MVVM](https://docs.microsoft.com/en-us/xamarin/xamarin-forms/xaml/xaml-basics/data-bindings-to-mvvm)
-pattern, you often want proper data binding *in both directions* between the
-View and ViewModel: if a property value changes in the UI, the ViewModel should
-be notified, and vice-versa. ViewModels typically implement
-the [INotifyPropertyChange](https://docs.microsoft.com/en-us/dotnet/api/system.componentmodel.inotifypropertychanged?view=net-5.0)
-interface to ensure this.
+When building a .NET MAUI app using the
+[MVVM](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm)
+pattern, ViewModels typically implement
+[INotifyPropertyChanged](https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.inotifypropertychanged)
+so that the View updates when ViewModel properties change.
 
-However, when you bind UI elements to a `RealmObject`,
-this notification happens automatically, thus greatly simplifying your ViewModel code.
-
-You can also bind a UI element to a realm Live Query.
-For example, if you bind a
-[ListView](https://docs.microsoft.com/en-us/dotnet/api/xamarin.forms.listview?view=xamarin-forms)
-to a live query, then the list will update automatically when the results of the
-query change; you do not need to implement the `INotifyPropertyChange`
-interface.
-
-For example, if you bind a ListView to a query that returns all Product
-objects, the list of available products updates automatically
-when a product is added, changed, or removed from the realm:
+When you bind UI elements to a Realm object, this notification happens
+automatically, which greatly simplifies your ViewModel code. You can also bind
+a UI element to a live query. For example, if you bind a `CollectionView`
+to a query that returns all `Product` objects, the list updates automatically
+when a product is added, changed, or removed from the realm. You do not need
+to raise any change notifications yourself:
 
 ```csharp
 // Somewhere in your ViewModel
-AllProducts = realm.All<Products>();
+AllProducts = realm.All<Product>();
 ```
 
-```xaml
+```xml
 <!-- Somewhere in your View -->
-<ListView ItemsSource="{Binding AllProducts}">
+<CollectionView ItemsSource="{Binding AllProducts}" />
 ```
+
+For a complete MAUI example, see the `QuickJournal` app in `examples/QuickJournal`.

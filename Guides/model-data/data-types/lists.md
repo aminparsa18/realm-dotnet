@@ -1,7 +1,7 @@
 # Lists - .NET SDK
 ## Overview
 A Realm list implements
-[IList<T>](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ilist-1?view=net-5.0),
+[IList<T>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ilist-1),
 and contains zero or more instances of a
 Realm type. Like a C# `List`,
 a Realm collection is homogenous (all objects in a collection are of
@@ -10,9 +10,9 @@ the same type).
 ## Lists
 Realm objects can contain lists of any supported data type.
 You create a collection by defining a getter-only property of type
-[IList<T>](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ilist-1?view=net-5.0),
-where `T` can be any data type (except other collections). A list of realm
-objects represents a to-many relationship
+`IList<T>`,
+where `T` can be any supported data type (except other collections). A list of Realm
+objects represents a [to-many relationship](../relationships.md#to-many-relationship)
 between two Realm types, the containing class and the type in the list.
 
 Lists are mutable: within a write transaction, you can add and remove elements
@@ -24,13 +24,12 @@ where it existed. Therefore, a list of objects will never contain deleted object
 However, lists of primitive types can contain null values. If you do not
 want to allow null values in a list, then either use non-nullable types in
 the list declaration (for example, use `IList<double>` instead of
-`IList<double?>`). If you are using the older schema
-type definition (your classes derive from the `RealmObject` base class),
-or you do not have nullability enabled, use the
-[Required] attribute if the list
-contains nullable reference types, such as `string` or `byte[]`.
+`IList<double?>`, or `IList<string>` instead of `IList<string?>`). If you do
+not have nullable annotations enabled, use the `[Required]` attribute if the
+list contains reference types, such as `string` or `byte[]`.
 
-For more information, refer to Required and Optional Properties.
+For more information, refer to
+[Required and Optional Properties](../define-object-model.md#required-and-optional-properties).
 
 ## Watching For Changes
 You can use the [INotifyCollectionChanged.CollectionChanged](https://learn.microsoft.com/en-us/dotnet/api/system.collections.specialized.inotifycollectionchanged.collectionchanged)
