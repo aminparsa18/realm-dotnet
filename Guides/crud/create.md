@@ -1,19 +1,20 @@
 # Create Data - .NET SDK
 ## Create a Realm Object
-When creating or updating documents, all writes must happen in a
-transaction.
+All writes, including creating objects, must happen inside a
+[write transaction](write-transactions.md).
 
-The following code shows two methods for creating a new Realm object. In the
-first example, we create the object first, and then add it to the realm within
-`WriteAsync()`
-method. In the second example, we create the document within the `WriteAsync`
-block, which returns a realm object we can further work with.
+The examples on this page use the `Item` model from [Read Data](read.md).
+
+The following code shows two ways to create a new Realm object. In the
+first example, we create the object first and then add it to the realm inside
+`WriteAsync()`. In the second example, we create the object inside the
+`WriteAsync()` block, which returns the managed object so we can keep working
+with it.
 
 ```csharp
 var testItem = new Item
 {
     Name = "Do this thing",
-    Status = ItemStatus.Open.ToString(),
     Assignee = "Aimee"
 };
 
@@ -22,28 +23,32 @@ await realm.WriteAsync(() =>
     realm.Add(testItem);
 });
 
-// Or 
+// Or
 
-var testItem2 =
-    await realm.WriteAsync(() =>
+var testItem2 = await realm.WriteAsync(() =>
+{
+    return realm.Add(new Item
     {
-        return realm.Add<Item>(new Item
-        {
-            Name = "Do this thing, too",
-            Status = ItemStatus.InProgress.ToString(),
-            Assignee = "Satya"
-        });
-    }
-);
+        Name = "Do this thing, too",
+        Assignee = "Satya"
+    });
+});
 
 ```
 
+`Realm.Add()` returns the managed instance. When you pass an unmanaged object,
+the same instance becomes managed, so `testItem` above can be used directly
+after the write.
+
 ## Upsert a Realm Object
-Upserting a document is the same as creating a new one, except you set the
-optional `update` parameter to `true`. In this example, we create a new
-`Item` object with a unique `Id`. We then insert an item with the
-same id but a different `Name` value. Because we have set the `update`
-parameter to `true`, the existing record is updated with the new name.
+An upsert inserts an object, or updates it if an object with the same primary
+key already exists. The match is made on the primary key, so the type must
+have a `[PrimaryKey]` property for an existing object to be found.
+
+To upsert, call `Add()` with the optional `update` parameter set to `true`.
+In this example, we create a new `Item` with a unique `Id`. We then add an
+item with the same `Id` but a different `Name`. Because `update` is `true`,
+the existing object is updated with the new name.
 
 ```csharp
 var id = ObjectId.GenerateNewId();
@@ -55,8 +60,7 @@ var item1 = new Item
     Assignee = "Aimee"
 };
 
-// Add a new person to the realm. Since nobody with the existing Id
-// has been added yet, this person is added.
+// No Item with this Id exists yet, so item1 is added.
 await realm.WriteAsync(() =>
 {
     realm.Add(item1, update: true);
@@ -69,14 +73,16 @@ var item2 = new Item
     Assignee = "Aimee"
 };
 
-// Based on the unique Id field, we have an existing person,
-// but with a different name. When `update` is true, you overwrite
-// the original entry.
+// An Item with this Id already exists, so because `update` is true,
+// its properties are overwritten with the values from item2.
 await realm.WriteAsync(() =>
 {
     realm.Add(item2, update: true);
 });
 // item1 now has a Name of "Fluxify the Turbo Encabulator"
-// and item2 was not added as a new Item in the collection.
+// and no second Item was added.
 
 ```
+
+Without `update: true`, adding an object whose primary key already exists
+throws a `RealmDuplicatePrimaryKeyValueException`.

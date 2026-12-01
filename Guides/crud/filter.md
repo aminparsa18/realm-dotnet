@@ -9,39 +9,15 @@ You should use LINQ syntax for querying when possible, as it aligns with
 .NET conventions.
 
 > **NOTE:**
-> The examples in this page use a simple data set for a
-task list app. The two Realm object types are `Project`
-and `Task`. A `Task` has a name, assignee's name, and
-completed flag. There is also an arbitrary number for
-priority -- higher is more important -- and a count of
-minutes spent working on it. A `Project` has zero or more
-`Tasks`.
->
-> See the schema for these two classes, `Project` and
-`Task`, below:
+> The examples on this page use the `Project` and `Item` model from
+[Read Data](read.md). An `Item` has a name, an assignee's name, and a
+completed flag. There is also an arbitrary number for priority (higher is
+more important) and a count of minutes spent working on it. A `Project` has
+zero or more `Items`. The examples assume:
 >
 > ```csharp
-> public partial class Items : IRealmObject
-> {
->     [PrimaryKey]
->     [MapTo("_id")]
->     public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
->     public string Name { get; set; }
->     public string Assignee { get; set; }
->     public bool IsComplete { get; set; }
->     public int Priority { get; set; }
->     public int ProgressMinutes { get; set; }
-> }
->
-> public partial class Project : IRealmObject
-> {
->     [PrimaryKey]
->     [MapTo("_id")]
->     public ObjectId ID { get; set; } = ObjectId.GenerateNewId();
->     public string Name { get; set; }
->     public IList<Items> Items { get; }
-> }
->
+> var projects = realm.All<Project>();
+> var items = realm.All<Item>();
 > ```
 >
 
@@ -63,7 +39,7 @@ An expression consists of one of the following:
 
 > **NOTE:**
 > The Realm .NET SDK does not currently support all of the LINQ operators. Refer
-to the Unsupported LINQ Operators section for a list of those unsupported
+to [Unsupported LINQ Operators](#unsupported-linq-operators) for a list of those unsupported
 operators.
 >
 
@@ -83,14 +59,14 @@ Value comparisons
 > The following example uses the query engine's
 comparison operators to:
 >
-> - Find high priority tasks by comparing the value of the `priority` property
+> - Find high priority items by comparing the value of the `Priority` property
 value with a threshold number, above which priority can be considered high.
-> - Find just-started or short-running tasks by seeing if the `progressMinutes`
+> - Find just-started or short-running items by seeing if the `ProgressMinutes`
 property falls within a certain range.
-> - Find unassigned tasks by finding tasks where the `assignee` property is
+> - Find unassigned items by finding items where the `Assignee` property is
 equal to `null`.
-> - Find tasks assigned to specific teammates Ali or Jamie by seeing if the
-`assignee` property is in a list of names.
+> - Find items assigned to specific teammates Ali or Jamie by seeing if the
+`Assignee` property is either of those names.
 >
 > ```csharp
 > var highPri = items.Where(i => i.Priority > 5);
@@ -121,9 +97,9 @@ predicates:
 
 > **EXAMPLE:**
 > We can use the query language's logical operators to find
-all of Ali's completed tasks. That is, we find all tasks
-where the `assignee` property value is equal to 'Ali' AND
-the `isComplete` property value is `true`:
+all of Ali's completed items. That is, we find all items
+where the `Assignee` property value is equal to "Ali" AND
+the `IsComplete` property value is `true`:
 >
 > ```csharp
 > var completedItemsForAli = items
@@ -138,16 +114,16 @@ table. Regex-like wildcards allow more flexibility in search.
 
 |Operator|Description|
 | --- | --- |
-|`StartsWith`|Evaluates to `true` if the left-hand string expression begins with the right-hand string expression. This is similar to `contains`, but only matches if the left-hand string expression is found at the beginning of the right-hand string expression.|
+|StartsWith|Evaluates to `true` if the left-hand string expression begins with the right-hand string expression. This is similar to `contains`, but only matches if the left-hand string expression is found at the beginning of the right-hand string expression.|
 |EndsWith|Evaluates to `true` if the left-hand string expression ends with the right-hand string expression. This is similar to `contains`, but only matches if the left-hand string expression is found at the very end of the right-hand string expression.|
-|Like|Evaluates to `true` if the left-hand string expression matches the right-hand string wildcard string expression. A wildcard string expression is a string that uses normal characters with two special wildcard characters: The `*` wildcard matches zero or more of any character The `?` wildcard matches any character. For example, the wildcard string "d?g" matches "dog", "dig", and "dug", but not "ding", "dg", or "a dog".|
+|QueryMethods.Like|Evaluates to `true` if the left-hand string expression matches the right-hand string wildcard string expression. A wildcard string expression is a string that uses normal characters with two special wildcard characters: the `*` wildcard matches zero or more of any character The `?` wildcard matches exactly one character. For example, the wildcard string "d?g" matches "dog", "dig", and "dug", but not "ding", "dg", or "a dog".|
 |Equals|Evaluates to `true` if the left-hand string is [lexicographically](https://en.wikipedia.org/wiki/Lexicographic_order) equal to the right-hand string.|
-|Contains|Evaluates to `true` if the left-hand string expression is found anywhere in the right-hand string expression.|
-|string.IsNullOrEmpty|Evaluates to `true` if the left-hand string expression is null or empty. Note that `IsNullOrEmpty()` is a static method on `string`.|
+|Contains|Evaluates to `true` if the right-hand string expression is found anywhere in the left-hand string expression.|
+|string.IsNullOrEmpty|Evaluates to `true` if the string expression is null or empty. Note that `IsNullOrEmpty()` is a static method on `string`.|
 
 > **EXAMPLE:**
 > The following examples use the query engine's string operators to find
-tasks:
+items:
 >
 > ```csharp
 >
@@ -157,10 +133,10 @@ tasks:
 > // Last(), or LastOrDefault().
 >
 > // Get all items where the Assignee's name starts with "E" or "e"
-> var ItemssStartWithE = items.Where(i => i.Assignee.StartsWith("E",
+> var itemsStartWithE = items.Where(i => i.Assignee.StartsWith("E",
 >     StringComparison.OrdinalIgnoreCase));
 >
-> // Get all items where the Assignee's name ends wth "is"
+> // Get all items where the Assignee's name ends with "is"
 > // (lower case only)
 > var endsWith = items.Where(t =>
 >     t.Assignee.EndsWith("is", StringComparison.Ordinal));
@@ -171,23 +147,28 @@ tasks:
 >      StringComparison.OrdinalIgnoreCase));
 >
 > // Get all items that have no assignee
-> var null_or_empty = items.Where(i => string.IsNullOrEmpty(i.Assignee));
+> var noAssignee = items.Where(i => string.IsNullOrEmpty(i.Assignee));
 >
+> // Get all items where the Assignee's name matches "?li*"
+> // (case-insensitive), e.g. "Ali" or "Elise"
+> var likeAli = items.Where(i => QueryMethods.Like(i.Assignee, "?li*", false));
 >
 > ```
 >
 
 > **IMPORTANT:**
-> When evaluating strings, the second parameter in all functions *except* `Like`
-must be either `StringComparison.OrdinalIgnoreCase` or
-`StringComparison.Ordinal`. For the `Like()` method, the second
-parameter is a boolean value (where "true" means "case sensitive").
+> When you pass a `StringComparison` to a string method, it must be either
+`StringComparison.Ordinal` or `StringComparison.OrdinalIgnoreCase`. Other
+comparison types are not supported. `QueryMethods.Like()` takes the string,
+the pattern, and an optional third `bool caseSensitive` parameter that
+defaults to `true`.
 >
 
 ### Full Text Search
 You can use LINQ to query on properties that have Full-Text Search Indexes (FTS) on
 them. To query these properties, use `QueryMethods.FullTextSearch`.
-The following examples query the `Person.Biography` field:
+The following examples query a `Person.Biography` property declared with
+`[Indexed(IndexType.FullText)]`:
 
 ```csharp
 // Find all people with "scientist" and "Nobel" in their biography
@@ -205,14 +186,14 @@ The following LINQ operators are not currently supported by the Realm .NET SDK:
 
 |Category|Unsupported Operators|
 | --- | --- |
-|Concatenation|`Concat` `Join`. While `Join` is not supported, it is not needed with Realm. Instead of using keys in a Join statement, as you would in a traditional relational database, you can reference another type as a property. For more information, refer to Embedded Objects - .NET SDK. `GroupJoin`|
+|Concatenation|`Concat` `Join`. While `Join` is not supported, it is not needed with Realm. Instead of using keys in a Join statement, as you would in a traditional relational database, you can reference another type as a property. For more information, refer to [Relationships](../model-data/relationships.md) and [Embedded Objects](../model-data/data-types/embedded-objects.md). `GroupJoin`|
 |Grouping|`GroupBy`|
 |Partitioning|`Take` `Skip` `TakeWhile` `SkipWhile`|
-|Projection|`SelectMany` `Select`, with one exception: when used with the query syntax, `Select` is supported as long as you select the Realm object itself and not a derivative: `var tasks = from t in realm.All<Task>() where t.Assignee == "Caleb" select t;`|
+|Projection|`SelectMany` `Select`, with one exception: when used with the query syntax, `Select` is supported as long as you select the Realm object itself and not a derivative: `var aliItems = from i in realm.All<Item>() where i.Assignee == "Ali" select i;`|
 |Sets|`Distinct` `Union` `Intersect` `Except`|
 
 ## Query with Realm Query Language
-You can also use the Realm Query Language (RQL)
+You can also use the [Realm Query Language](../realm-query-language.md) (RQL)
 to query realms. RQL is a string-based query language used to access the query
 engine. When using RQL, you use the
 `Filter()`
@@ -226,8 +207,8 @@ var elvisProjects = projects.Filter("Items.Assignee == $0", "Elvis");
 > **IMPORTANT:**
 > Because LINQ provides compile-time error checking
 of queries, you should use it instead of RQL in most cases. If you require
-features beyond LINQ's current capabilities, such as using
-aggregation, use RQL.
+features beyond LINQ's current capabilities, such as aggregates over
+related collections, `DISTINCT`, or `LIMIT`, use RQL.
 >
 
 ### Aggregate Operators
@@ -236,16 +217,16 @@ collection and reduce it
 to a single value. Note that aggregations use the
 `Filter()`
 method, which can be used to create more complex queries that are currently
-unsupported by the LINQ provider. `Filter()` supports SORT and DISTINCT
+unsupported by the LINQ provider. `Filter()` supports `SORT`, `DISTINCT`, and `LIMIT`
 clauses in addition to filtering.
 
 For more information on the available aggregate operators, refer to the
-Realm Query Language aggregate operator reference.
+[Realm Query Language aggregate operator reference](../realm-query-language.md#aggregate-operators).
 
 The following examples show different ways to aggregate data:
 
 ```csharp
-// Get all projects with an average Item priorty > 5:
+// Get all projects with an average Item priority > 5:
 var avgPriority = projects.Filter(
     "Items.@avg.Priority > $0", 5);
 
@@ -290,6 +271,11 @@ alphabetical order (i.e. "descending" order).
 >
 > ```csharp
 > var projectsSorted = projects.OrderByDescending(p => p.Name);
+>
+> // Sort by more than one property with ThenBy / ThenByDescending:
+> var itemsSorted = items
+>     .OrderByDescending(i => i.Priority)
+>     .ThenBy(i => i.Name);
 >
 > ```
 >

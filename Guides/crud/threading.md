@@ -28,6 +28,7 @@ background threads.
 Before exploring Realm's tools for multithreaded apps, you need to
 understand and follow these three rules:
 
+### Don't lock to read
 Realm's Multiversion Concurrency Control (MVCC)
 architecture eliminates the need to lock for read operations. The values you
 read will never be corrupted or in a partially-modified state. You can freely
@@ -35,14 +36,16 @@ read from the same Realm file on any thread without the need for locks or
 mutexes. Unnecessarily locking would be a performance bottleneck since each
 thread might need to wait its turn before reading.
 
+### Avoid synchronous writes on the UI thread if you write on background threads
 You can write to a Realm file from any
 thread, but there can be only one writer at a time. Synchronous
 write transactions block each other. So, a synchronous write on the main thread
 may result in your app appearing unresponsive while it waits for a write on a
 background thread to complete. To prevent this, the SDK provides the
 `WriteAsync()`
-method. For more information, see Asynchronous Writes.
+method. For more information, see [Asynchronous Writes](#asynchronous-writes).
 
+### Don't pass live objects, collections, or realms to other threads
 Live objects, collections, and realm instances are
 **thread-confined**: that is, they are only valid on the
 thread on which they were created. Practically speaking,
@@ -67,33 +70,70 @@ When you need to communicate across threads, you have
 several options depending on your use case:
 
 - To modify an object on two threads, query
-for the object on both threads.
+for the object on both threads, for example with `Realm.Find()` and its
+primary key.
 - To react to changes made on any thread, use Realm's
-notifications.
+[notifications](../react-to-changes.md).
 - To see changes that happened on another thread in the current thread's realm
-instance, refresh your realm instance.
+instance, [refresh](#refreshing-realms) your realm instance.
 - To send a fast, read-only view of the object to other threads,
-"freeze" the object.
-- To keep and share many read-only views of the object in your app, copy
-the object from the realm.
+[freeze](#frozen-objects) the object.
+- To keep and share many read-only views of the data in your app, copy
+the values you need into your own plain (unmanaged) types.
+
+```csharp
+// On a background thread, open a realm with the same configuration
+// and look the object up again by its primary key.
+await Task.Run(() =>
+{
+    using var backgroundRealm = Realm.GetInstance(config);
+    var item = backgroundRealm.Find<Item>(itemId);
+    backgroundRealm.Write(() => item!.IsComplete = true);
+});
+```
+
+### Awaiting on Background Threads
+On the UI thread, code after an `await` resumes on the UI thread, because MAUI
+installs a `SynchronizationContext` there. A background thread (for example,
+inside `Task.Run`) has no `SynchronizationContext`, so code after an `await`
+can resume on a *different* thread-pool thread. A realm, object, or collection
+obtained before the `await` must not be used after it. Open the realm, do the
+work, and dispose of it without awaiting in between, or open a new instance
+after the `await`:
+
+```csharp
+await Task.Run(async () =>
+{
+    using (var realm = Realm.GetInstance(config))
+    {
+        realm.Write(() => realm.Add(new Item { Name = "Before" }));
+    } // disposed before the await
+
+    await Task.Delay(1000); // may resume on another thread
+
+    using (var realm = Realm.GetInstance(config))
+    {
+        realm.Write(() => realm.Add(new Item { Name = "After" }));
+    }
+});
+```
 
 ## Refreshing Realms
-On the main UI thread (or any thread with a run loop), Realm
-automatically refreshes objects at the start of every run loop iteration.
-Between run loop iterations, you will be working on the snapshot, so
-individual methods always see a consistent view and never have to worry
-about what happens on other threads.
+On the UI thread (or any thread with a `SynchronizationContext`), Realm
+automatically refreshes the realm when another thread or process commits a
+change. The refresh is posted to the `SynchronizationContext`, so code that is
+already running keeps working on a consistent snapshot and never sees
+the data change underneath it.
 
 When you initially open a realm on a thread, its state will be the most
 recent successful write commit, and it will remain on that version until
-refreshed. If a thread has no run loop (which is generally the case in a
-background thread), then the
-`Realm.Refresh()`
-method must be called manually in order to advance the transaction to the most
-recent state.
+refreshed. On a thread without a `SynchronizationContext` (which is generally
+the case for a background thread), call `Realm.Refresh()` manually to advance
+the realm to the most recent state. `Realm.RefreshAsync()` waits until the
+realm has been refreshed, which is useful in tests and on the UI thread.
 
-Realms are also refreshed when write transactions are committed with
-`Transaction.Commit()`.
+A realm is also brought to the latest version when a write transaction begins,
+and stays there after the transaction is committed.
 
 > **NOTE:**
 > Failing to refresh Realms on a regular basis could lead to some transaction
@@ -105,46 +145,28 @@ by that version, leading to larger file sizes.
 The `WriteAsync()`
 method provides a simple way to offload the UI thread. Realm will asynchronously
 begin and commit the transaction, but the actual write block will execute
-on the original thread. So, waiting for changes is asynchronous, but the callback
-is executed on the main thread. This means that objects and queries created
-before the write block can be used inside the block without relying on
-threadsafe references.
-
-The following code shows two examples of creating an object with `AsyncWrite()`.
+on the original thread. So, waiting for the write lock and for the commit to
+reach disk is asynchronous, but the delegate is executed on the calling thread.
+This means that objects and queries created before the write block can be used
+inside the block without passing them between threads.
 
 ```csharp
-var testItem = new Item
-{
-    Name = "Do this thing",
-    Status = ItemStatus.Open.ToString(),
-    Assignee = "Aimee"
-};
+var item = realm.Find<Item>(itemId);
 
+// Doesn't block the UI thread while waiting for other writers.
 await realm.WriteAsync(() =>
 {
-    realm.Add(testItem);
+    item!.IsComplete = true;
 });
-
-// Or
-
-var testItem2 =
-    await realm.WriteAsync(() =>
-    {
-        return realm.Add<Item>(new Item
-        {
-            Name = "Do this thing, too",
-            Status = ItemStatus.InProgress.ToString(),
-            Assignee = "Satya"
-        });
-    }
-);
 
 ```
 
+For more examples, see [Create Data](create.md).
+
 > **NOTE:**
-> If you call `WriteAsync()` in a background thread, Realm runs synchronously on
-the thread, so it is the equivalent of calling
-`Write()`.
+> If you call `WriteAsync()` on a thread without a `SynchronizationContext`
+(such as a background thread), Realm runs the write synchronously on that
+thread, so it is the equivalent of calling `Write()`.
 >
 
 ## Frozen Objects
@@ -170,9 +192,25 @@ the following throws an exception:
 - Modifying a frozen object.
 - Adding a change listener to a frozen realm, collection, or object.
 
+To freeze a realm, call `Realm.Freeze()`. To freeze an object, call the
+`Freeze()` extension method on it; to freeze a query result or collection, call
+`Freeze()` on the collection. Each returns a frozen copy and leaves the
+original live.
+
+```csharp
+var frozenItem = item.Freeze();
+var frozenOpenItems = realm.All<Item>().Where(i => !i.IsComplete).Freeze();
+
+await Task.Run(() =>
+{
+    // Safe to read on any thread.
+    Console.WriteLine(frozenItem.Name);
+});
+```
+
 Once frozen, it is not possible to unfreeze an object. You
-can use the `IsFrozen` method to check if the object is frozen.
-This method is always thread-safe.
+can use the `IsFrozen` property to check if a realm, object, or collection is
+frozen. This property is always thread-safe.
 
 To modify a frozen object, query for it on an unfrozen
 realm, then modify it.
@@ -187,14 +225,14 @@ frozen.
 Frozen objects remain valid as long as the live realm that
 spawned them stays open. Therefore, avoid closing the live
 realm until all threads are done with the frozen objects.
-You can close frozen realm before the live realm is closed.
+You can close a frozen realm before the live realm is closed.
 
 > **IMPORTANT:**
 > Caching too many frozen objects can have a negative
 impact on the realm file size. "Too many" depends on your
 specific target device and the size of your Realm
 objects. If you need to cache a large number of versions,
-consider copying what you need out of the realm instead.
+consider copying the values you need out of the realm instead.
 >
 
 ## Realm's Threading Model in Depth
@@ -250,7 +288,7 @@ version is guaranteed to be valid.
 > **EXAMPLE:**
 > The following diagram illustrates the commit process:
 >
-> ![Realm copies the relevant part of the tree for writes, then replaces the latest version by updating a pointer.](/images/mvcc-diagram.png)
+> ![Realm copies the relevant part of the tree for writes, then replaces the latest version by updating a pointer.](../images/mvcc-diagram.png)
 >
 > 1. The realm is structured as a tree.  The realm has a pointer
 to its latest version, V1.
@@ -273,11 +311,12 @@ the write to disk has been validated.
 
 ## Summary
 - Realm enables simple and safe multithreaded code when you follow
-three rules: don't lock to readavoid synchronous writes on the UI thread if you write on background threads.
+three rules: don't lock to read, avoid synchronous writes on the UI thread if
+you write on background threads, and don't pass live objects to other threads.
 - There is a proper way to share objects across threads for each use case.
 - In order to see changes made on other threads in your realm
-instance, you must manually **refresh** realm instances that do
-not exist on "loop" threads or that have auto-refresh disabled.
+instance, you must manually **refresh** realm instances on threads without a
+`SynchronizationContext`.
 - For apps based on reactive, event-stream-based architectures, you can
 **freeze** objects, collections, and realms in order to pass
 shallow copies around efficiently to different threads for processing.

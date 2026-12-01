@@ -1,4 +1,8 @@
 # Delete Data - .NET SDK
+All deletes must happen inside a [write transaction](write-transactions.md).
+The examples on this page use the `Dog` and `Person` model from
+[Update a Collection](update.md#update-a-collection).
+
 ## Delete an Object
 > **EXAMPLE:**
 > The following code shows how to delete one object from
@@ -9,10 +13,11 @@ its realm:
 > {
 >     // Remove the instance from the realm.
 >     realm.Remove(dog);
->
->     // Discard the reference.
->     dog = null;
 > });
+>
+> // The object is now invalid: dog.IsValid is false and reading
+> // its properties throws. Discard the reference.
+> dog = null;
 >
 > ```
 >
@@ -65,7 +70,7 @@ then deleting Ali:
 > ```
 >
 
-## Delete All Object of a Specific Type
+## Delete All Objects of a Specific Type
 Realm supports deleting all instances of a
 Realm type from a
 realm.
