@@ -9,16 +9,13 @@ to prevent it from growing too large. You can use manual compaction strategies w
 automatic compaction is not sufficient for your use case.
 
 ## Automatic Compaction
-> Version added: 10.20.0
-
 The SDK automatically compacts Realm files in the background by continuously reallocating data
 within the file and removing unused file space. Automatic compaction is sufficient for minimizing the Realm file size
 for most applications.
 
 ## Manual Compaction Options
 Manual compaction can be used for applications that
-require stricter management of file size or that use an older version
-of the SDK that does not support automatic compaction.
+require stricter management of file size.
 
 Realm reduces the file size by writing a new (compact) version of the file, and
 then replacing the original with the newly-written file. Therefore, to compact,
@@ -30,12 +27,11 @@ realm instance.
 
 ### Realm Configuration File
 You can configure Realm to check the realm file each time
-it is opened by specifying a
-`ShouldCompactDelegate`
+it is opened by setting `ShouldCompactOnLaunch` (a `ShouldCompactDelegate`)
 in the configuration. The following code example shows how to do this:
 
 ```csharp
-config = new RealmConfiguration()
+var config = new RealmConfiguration()
 {
     ShouldCompactOnLaunch = (totalBytes, usedBytes) =>
     {
@@ -58,8 +54,8 @@ var realm = await Realm.GetInstanceAsync(config);
 
 ```
 
-If the delegate returns `true` -- and the file is not in use -- the realm file
-is compacted prior to making the instance available.
+If the delegate returns `true` and the file is not open anywhere else, the realm
+file is compacted before the instance is returned.
 
 ### Realm.Compact() Method
 Alternatively, you can compact a realm file without first obtaining an instance
@@ -68,12 +64,15 @@ to the realm by calling the
 method. The following example shows how to do this:
 
 ```csharp
-config = new RealmConfiguration("my.realm");
-Realm.Compact(config);
+var config = new RealmConfiguration("my.realm");
+var compacted = Realm.Compact(config);
 
 ```
 
-The `Compact` method will return true if the operation is successful.
+`Compact` returns `true` if the operation is successful and `false` if a file
+operation failed, in which case the file is left untouched. The realm must not
+be open on any other thread, and `Compact` must not be called inside a write
+transaction.
 
 ### Tips for Manually Compacting a Realm
 Manually compacting a realm can be a resource-intensive operation.
@@ -99,7 +98,7 @@ Then, check for that to be less than 50%. This means that greater than
 compact. After experimentation, you may find a different percentage
 works best for your application.
 
-These calculations might look like this in your delegate:
+These calculations might look like this in your delegate's body:
 
 ```csharp
 // Set a maxFileSize equal to 20MB in bytes
