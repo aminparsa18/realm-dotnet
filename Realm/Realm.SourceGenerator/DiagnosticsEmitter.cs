@@ -27,9 +27,9 @@ namespace Realms.SourceGenerator;
 
 internal class DiagnosticsEmitter
 {
-    private readonly GeneratorExecutionContext _context;
+    private readonly SourceProductionContext _context;
 
-    public DiagnosticsEmitter(GeneratorExecutionContext context, GeneratorConfig generatorConfig)
+    public DiagnosticsEmitter(SourceProductionContext context, GeneratorConfig generatorConfig)
     {
         _context = context;
 
@@ -66,7 +66,7 @@ internal class DiagnosticsEmitter
         parsingResults.GeneralDiagnostics.ForEach(_context.ReportDiagnostic);
     }
 
-    private static void SerializeDiagnostics(GeneratorExecutionContext context, ClassInfo classInfo)
+    private static void SerializeDiagnostics(SourceProductionContext context, ClassInfo classInfo)
     {
 #if DEBUG
         if (Environment.GetEnvironmentVariable("NO_GENERATOR_DIAGNOSTICS") != null)

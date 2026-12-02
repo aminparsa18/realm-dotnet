@@ -28,12 +28,14 @@ namespace Realms.SourceGenerator;
 
 internal class CodeEmitter
 {
-    private readonly GeneratorExecutionContext _context;
+    private readonly SourceProductionContext _context;
+    private readonly Compilation _compilation;
     private readonly GeneratorConfig _generatorConfig;
 
-    public CodeEmitter(GeneratorExecutionContext context, GeneratorConfig generatorConfig)
+    public CodeEmitter(SourceProductionContext context, Compilation compilation, GeneratorConfig generatorConfig)
     {
         _context = context;
+        _compilation = compilation;
         _generatorConfig = generatorConfig;
     }
 
@@ -81,7 +83,7 @@ internal class CodeEmitter
     private void EmitModuleInitializer(List<ITypeSymbol> types)
     {
         // An assembly marked [Explicit] opts all of its types out of the default schema.
-        if (HasExplicitAttribute(_context.Compilation.Assembly))
+        if (HasExplicitAttribute(_compilation.Assembly))
         {
             return;
         }
@@ -101,7 +103,7 @@ internal class CodeEmitter
             return;
         }
 
-        var supportsModuleInitializer = _context.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") != null;
+        var supportsModuleInitializer = _compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") != null;
         var attribute = supportsModuleInitializer
             ? $"    [global::System.Runtime.CompilerServices.ModuleInitializer]{Environment.NewLine}"
             : string.Empty;

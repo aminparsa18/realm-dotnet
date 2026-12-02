@@ -64,10 +64,6 @@ Builds, test runs, restores and anything else that can take more than a few seco
 
 ## Known leftovers / backlog
 
-- CI workflows in `.github/` still reference removed pieces (Unity packages, weaver tests, `TestWeavedClasses`) and are stale.
-- `Guides/`, `Docs/`, README, CONTRIBUTING, SUPPORT still describe the old multi-platform / Fody workflow.
-- Doc comments in the library still mention the weaver and `RealmObject`.
-- Source generator uses the old `ISourceGenerator` API (analyzer `RS1042` is suppressed); migrate to `IIncrementalGenerator`.
 - Native packaging still includes Linux, Windows x86 and Mac Catalyst binaries; decide what to keep.
 - Android 16 KB page-size alignment needs a native rebuild.
 - Xamarin/IL2CPP workaround comments (e.g. `Operator.cs`) are kept until verified obsolete.

@@ -17,6 +17,9 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 
 namespace Realms.SourceGenerator;
 
@@ -24,30 +27,101 @@ namespace Realms.SourceGenerator;
 /// Generates the implementation of classes that implement <c>IRealmObject</c> or <c>IEmbeddedObject</c>.
 /// </summary>
 [Generator]
-public class RealmGenerator : ISourceGenerator
+public class RealmGenerator : IIncrementalGenerator
 {
     /// <inheritdoc/>
-    public void Initialize(GeneratorInitializationContext context)
+    public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        context.RegisterForSyntaxNotifications(() => new SyntaxContextReceiver());
+        var realmClasses = context.SyntaxProvider.CreateSyntaxProvider<RealmClassDeclaration>(
+            static (node, _) => node is ClassDeclarationSyntax,
+            static (syntaxContext, cancellationToken) =>
+            {
+                var declaration = (ClassDeclarationSyntax)syntaxContext.Node;
+                var classSymbol = syntaxContext.SemanticModel.GetDeclaredSymbol(declaration, cancellationToken) as ITypeSymbol;
+                return classSymbol?.IsAnyRealmObjectType() == true
+                    ? new RealmClassDeclaration(classSymbol, declaration)
+                    : default;
+            })
+            .Where(static candidate => candidate.IsMatch)
+            .Collect();
+
+        var config = context.AnalyzerConfigOptionsProvider.Select(
+            static (options, _) => GeneratorConfig.ParseConfig(options.GlobalOptions));
+
+        context.RegisterSourceOutput(
+            realmClasses.Combine(context.CompilationProvider).Combine(config),
+            static (productionContext, input) =>
+            {
+                var ((candidates, compilation), generatorConfig) = input;
+                Execute(productionContext, compilation, candidates, generatorConfig);
+            });
     }
 
-    /// <inheritdoc/>
-    public void Execute(GeneratorExecutionContext context)
+    private static void Execute(
+        SourceProductionContext context,
+        Compilation compilation,
+        ImmutableArray<RealmClassDeclaration> candidates,
+        GeneratorConfig generatorConfig)
     {
-        if (context.SyntaxContextReceiver is not SyntaxContextReceiver scr)
+        var realmClasses = new Dictionary<ITypeSymbol, RealmClassDefinition>(SymbolEqualityComparer.Default);
+
+        foreach (var candidate in candidates)
         {
-            return;
+            if (!candidate.IsMatch)
+            {
+                continue;
+            }
+
+            if (realmClasses.TryGetValue(candidate.ClassSymbol!, out var definition))
+            {
+                definition.ClassDeclarations.Add(candidate.Declaration!);
+            }
+            else
+            {
+                realmClasses.Add(
+                    candidate.ClassSymbol!,
+                    new RealmClassDefinition(
+                        candidate.ClassSymbol!,
+                        new List<ClassDeclarationSyntax> { candidate.Declaration! }));
+            }
         }
 
-        var generatorConfig = GeneratorConfig.ParseConfig(context.AnalyzerConfigOptions.GlobalOptions);
-        var parser = new Parser(context, generatorConfig);
-        var parsingResults = parser.Parse(scr.RealmClasses);
+        var parser = new Parser(compilation, generatorConfig);
+        var parsingResults = parser.Parse(realmClasses.Values);
 
         var diagnosticsEmitter = new DiagnosticsEmitter(context, generatorConfig);
         diagnosticsEmitter.Emit(parsingResults);
 
-        var codeEmitter = new CodeEmitter(context, generatorConfig);
+        var codeEmitter = new CodeEmitter(context, compilation, generatorConfig);
         codeEmitter.Emit(parsingResults);
     }
+}
+
+internal readonly struct RealmClassDeclaration
+{
+    public RealmClassDeclaration(ITypeSymbol classSymbol, ClassDeclarationSyntax declaration)
+    {
+        ClassSymbol = classSymbol;
+        Declaration = declaration;
+        IsMatch = true;
+    }
+
+    public ITypeSymbol ClassSymbol { get; } = null!;
+
+    public ClassDeclarationSyntax Declaration { get; } = null!;
+
+    public bool IsMatch { get; }
+}
+
+internal readonly struct RealmClassDefinition
+{
+    public RealmClassDefinition(ITypeSymbol classSymbol, List<ClassDeclarationSyntax> classDeclarations)
+    {
+        ClassSymbol = classSymbol;
+        ClassDeclarations = classDeclarations;
+    }
+
+    public ITypeSymbol ClassSymbol { get; }
+
+    public List<ClassDeclarationSyntax> ClassDeclarations { get; }
 }

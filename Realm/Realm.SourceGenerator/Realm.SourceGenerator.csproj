@@ -7,7 +7,7 @@
     <Title>Realm.SourceGenerator</Title>
     <ReleaseNotes>https://www.mongodb.com/docs/realm-sdks/dotnet/latest/CHANGELOG.html</ReleaseNotes>
     <Description>Realm.SourceGenerator is a Source Generator used to generate the implementation of Realm model classes. </Description>
-    <NoWarn>1701;1702;NU1701;NU5128;RS1042</NoWarn>
+    <NoWarn>1701;1702;NU1701;NU5128</NoWarn>
     <LangVersion>latest</LangVersion>
     <IsRoslynComponent>true</IsRoslynComponent>
     <IsPackable>true</IsPackable>

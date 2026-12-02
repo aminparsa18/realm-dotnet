@@ -5,5 +5,5 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-[assembly: SuppressMessage("Usage", "CA1801:Review unused parameters", Justification = "The parameters are used when DEBUG is set", Scope = "member", Target = "~M:Realms.SourceGenerator.DiagnosticsEmitter.SerializeDiagnostics(Microsoft.CodeAnalysis.GeneratorExecutionContext,Realms.SourceGenerator.ClassInfo)")]
+[assembly: SuppressMessage("Usage", "CA1801:Review unused parameters", Justification = "The parameters are used when DEBUG is set", Scope = "member", Target = "~M:Realms.SourceGenerator.DiagnosticsEmitter.SerializeDiagnostics(Microsoft.CodeAnalysis.SourceProductionContext,Realms.SourceGenerator.ClassInfo)")]
 [assembly: SuppressMessage("MicrosoftCodeAnalysisCorrectness", "RS1035:Do not use APIs banned for analyzers", Justification = "There's no clear guidance on how to handle newline generation", Scope = "module")]

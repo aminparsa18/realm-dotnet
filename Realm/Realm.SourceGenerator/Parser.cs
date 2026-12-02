@@ -31,12 +31,12 @@ internal class Parser
     private static readonly Regex _equalsNullRegex = new(@"\s*=\s*null!?");
     private static readonly Regex _nullRegex = new(@"^null!?$");
 
-    private readonly GeneratorExecutionContext _context;
+    private readonly Compilation _compilation;
     private readonly GeneratorConfig _generatorConfig;
 
-    public Parser(GeneratorExecutionContext context, GeneratorConfig generatorConfig)
+    public Parser(Compilation compilation, GeneratorConfig generatorConfig)
     {
-        _context = context;
+        _compilation = compilation;
         _generatorConfig = generatorConfig;
     }
 
@@ -47,7 +47,7 @@ internal class Parser
         var duplicateClassNames = new HashSet<string>();
 
         if (realmClasses.Any() &&
-            _context.Compilation is CSharpCompilation comp &&
+            _compilation is CSharpCompilation comp &&
             comp.LanguageVersion < LanguageVersion.CSharp13)
         {
             result.GeneralDiagnostics.Add(Diagnostics.OldCSharpVersion());
@@ -112,7 +112,7 @@ internal class Parser
                 // Properties
                 foreach (var classDeclarationSyntax in classDeclarations)
                 {
-                    var semanticModel = _context.Compilation.GetSemanticModel(classDeclarationSyntax.SyntaxTree);
+                    var semanticModel = _compilation.GetSemanticModel(classDeclarationSyntax.SyntaxTree);
                     var propertiesSyntax = classDeclarationSyntax.ChildNodes().OfType<PropertyDeclarationSyntax>();
 
                     classInfo.Usings.AddRange(GetUsings(classDeclarationSyntax));
