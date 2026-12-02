@@ -24,14 +24,18 @@
     </None>
   </ItemGroup>
 
-  <!-- Only arm64-v8a Android wrappers are built, so build the app for that ABI only (package or in-solution). -->
+  <!-- Build the app for the Android ABIs supported by the native wrappers. -->
   <PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
-    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup Condition="$(TargetFramework.Contains('-android')) AND '$(UseRealmNupkgsWithVersion)' == ''">
-    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\android\$(Configuration)-arm64-v8a\librealm-wrappers.so')">
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\Android\$(Configuration)-arm64-v8a\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\Android\$(Configuration)-arm64-v8a\librealm-wrappers.so')">
       <Link>lib\arm64-v8a\librealm-wrappers.so</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </AndroidNativeLibrary>
+    <AndroidNativeLibrary Include="$(MSBuildThisFileDirectory)wrappers\build\Android\$(Configuration)-x86_64\librealm-wrappers.so" Condition="Exists('$(MSBuildThisFileDirectory)wrappers\build\Android\$(Configuration)-x86_64\librealm-wrappers.so')">
+      <Link>lib\x86_64\librealm-wrappers.so</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </AndroidNativeLibrary>
   </ItemGroup>

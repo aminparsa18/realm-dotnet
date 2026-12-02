@@ -38,6 +38,11 @@
       <PackagePath>runtimes\android-arm64\native</PackagePath>
       <Link>wrappers\Android\arm64-v8a\librealm-wrappers.so</Link>
     </None>
+    <None Include="..\..\wrappers\build\Android\$(Configuration)-x86_64\librealm-wrappers.so">
+      <Pack>true</Pack>
+      <PackagePath>runtimes\android-x64\native</PackagePath>
+      <Link>wrappers\Android\x86_64\librealm-wrappers.so</Link>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <None Update="Helpers\Operator.tt">

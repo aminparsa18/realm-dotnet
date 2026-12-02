@@ -52,7 +52,7 @@ The library targets `net10.0` and requires C# 13 or later.
 
 |Platform|Status|
 | --- | --- |
-|Android|`arm64-v8a`|
+|Android|`arm64-v8a`, `x86_64`|
 |iOS|Simulator only (device builds not yet included)|
 |Windows|Not yet: no native build|
 
@@ -82,8 +82,9 @@ Prerequisites:
 Steps:
 
 1. Clone with submodules: `git clone --recurse-submodules <repo-url>`.
-1. Build the native libraries as described in [`wrappers/README.md`](wrappers/README.md), for example
-   `./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release`.
+1. Build the Android native libraries as described in [`wrappers/README.md`](wrappers/README.md):
+   `./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release` and
+   `./wrappers/build-android.sh --ARCH=x86_64 --configuration=Release`.
 1. Build the library: `dotnet build Realm/Realm/Realm.csproj`.
 
 ### Running the Tests

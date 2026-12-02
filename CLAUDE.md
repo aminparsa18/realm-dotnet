@@ -25,11 +25,11 @@ Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `ma
 - `Tests/Tests.Maui`, `Tests/Benchmarks/Benchmarks.Maui`, `examples/QuickJournal`: MAUI apps.
 - `Tests/Benchmarks/PerformanceTests`: BenchmarkDotNet classes shared with `Benchmarks.Maui`.
 - `Realm.Native.InSolution.props`: shared native-library wiring for the MAUI heads.
-- `wrappers/`: native wrapper sources and build scripts. `wrappers/realm-core` is an initialized submodule. Built Android wrappers live in `wrappers/build/Android/Release-arm64-v8a/librealm-wrappers.so` (arm64 only, Release only).
+- `wrappers/`: native wrapper sources and build scripts. `wrappers/realm-core` is an initialized submodule. Built Android wrappers live in `wrappers/build/Android/Release-arm64-v8a/` and `wrappers/build/Android/Release-x86_64/` (Release only).
 
 ## Environment limits (do not "fix" these by guessing)
 
-- Native wrappers exist for **Android arm64 Release only**. `Realm.Native.InSolution.props` picks them up by `$(Configuration)`, so Android builds that need native code must use `-c Release`; a Debug build packages no `.so` and fails at the first native call. No iOS or Windows wrappers are built.
+- Native wrappers exist for **Android arm64 and x86_64 Release only**. `Realm.Native.InSolution.props` picks them up by `$(Configuration)`, so Android builds that need native code must use `-c Release`; a Debug build packages no `.so` and fails at the first native call. No iOS or Windows wrappers are built.
 - The native interop surface (all 175 `DllImport`s and marshalled structs) is unchanged from upstream 20.1.0 (`a4133ff5`), so the official Realm 20.1.0 package's `librealm-wrappers.so` is binary-compatible if a rebuild is ever impractical.
 - iOS builds need Xcode 27.2 (machine has 26.6). Mac Catalyst and Windows workloads are not installed.
 - Only SDKs 9, 10 and 11 are installed. `net8.0` runtimes are absent.
@@ -67,5 +67,4 @@ Builds, test runs, restores and anything else that can take more than a few seco
 - Native packaging still includes Linux, Windows x86 and Mac Catalyst binaries; decide what to keep.
 - Android 16 KB page-size alignment needs a native rebuild.
 - Xamarin/IL2CPP workaround comments (e.g. `Operator.cs`) are kept until verified obsolete.
-- `Realm.Native.InSolution.props` references `wrappers/build/android/...` but the folder is `Android`; it only works on case-insensitive file systems.
 - `Operator.cs` is generated from `Operator.tt` (T4), but T4 is not run here; keep both in sync by hand.

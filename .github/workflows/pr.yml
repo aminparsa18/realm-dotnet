@@ -66,10 +66,10 @@ jobs:
           $suffix = "alpha.$env:GITHUB_RUN_NUMBER"
         }
         echo "build_suffix=$suffix" >> $Env:GITHUB_OUTPUT
-    - name: Fetch wrappers for android-arm64-v8a
+    - name: Fetch Android wrappers
       uses: actions/download-artifact@v4
       with:
-        name: wrappers-android-arm64-v8a
+        name: wrappers-android
         path: wrappers/build
     - name: Fetch wrappers for iOS-Simulator
       uses: actions/download-artifact@v4

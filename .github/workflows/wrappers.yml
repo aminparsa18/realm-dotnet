@@ -10,7 +10,7 @@ jobs:
     env:
       CACHE_SKIP_SAVE: true
     outputs:
-      wrappers-android-arm64-v8a: ${{ steps.check-cache-android-arm64-v8a.outputs.cache-hit }}
+      wrappers-android: ${{ steps.check-cache-android.outputs.cache-hit }}
       wrappers-iOS-Simulator: ${{ steps.check-cache-iOS-Simulator.outputs.cache-hit }}
     steps:
     - name: Checkout Code
@@ -18,17 +18,17 @@ jobs:
       with:
         submodules: recursive
         ref: ${{ github.event.pull_request.head.sha }}
-    - name: Check Cache for android-arm64-v8a
-      id: check-cache-android-arm64-v8a
+    - name: Check Cache for Android wrappers
+      id: check-cache-android
       uses: actions/cache/restore@v4
       with:
         path: ./wrappers/build/**
-        key: wrappers-android-arm64-v8a-Release-${{hashFiles('./wrappers/**')}}
-    - name: Store artifacts for wrappers-android-arm64-v8a
-      if: steps.check-cache-android-arm64-v8a.outputs.cache-hit == 'true'
+        key: wrappers-android-Release-${{hashFiles('./wrappers/**')}}
+    - name: Store artifacts for wrappers-android
+      if: steps.check-cache-android.outputs.cache-hit == 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: wrappers-android-arm64-v8a
+        name: wrappers-android
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
@@ -87,9 +87,9 @@ jobs:
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
   android:
-    name: Android (arm64-v8a)
+    name: Android (arm64-v8a, x86_64)
     # Runs after iOS. always() keeps it running when iOS was skipped (cache hit); a failed iOS build skips it.
-    if: always() && !cancelled() && needs.check-cache.result == 'success' && needs.ios.result != 'failure' && needs.check-cache.outputs.wrappers-android-arm64-v8a != 'true'
+    if: always() && !cancelled() && needs.check-cache.result == 'success' && needs.ios.result != 'failure' && needs.check-cache.outputs.wrappers-android != 'true'
     needs:
     - check-cache
     - ios
@@ -101,12 +101,12 @@ jobs:
       with:
         submodules: recursive
         ref: ${{ github.event.pull_request.head.sha }}
-    - name: Check Cache for android-arm64-v8a
+    - name: Check Cache for Android wrappers
       id: check-cache
       uses: actions/cache@v4
       with:
         path: ./wrappers/build/**
-        key: wrappers-android-arm64-v8a-Release-${{hashFiles('./wrappers/**')}}
+        key: wrappers-android-Release-${{hashFiles('./wrappers/**')}}
     - name: Install Android NDK r27
       if: steps.check-cache.outputs.cache-hit != 'true'
       # realm-core doesn't build with the runner's latest NDK: its libc++ dropped transitive includes realm-core
@@ -119,11 +119,13 @@ jobs:
         echo "ANDROID_NDK_LATEST_HOME=$ANDROID_HOME/ndk/${ndk#ndk;}" >> "$GITHUB_ENV"
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
-      run: ./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release
-    - name: Store artifacts for wrappers-android-arm64-v8a
+      run: |-
+        ./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release
+        ./wrappers/build-android.sh --ARCH=x86_64 --configuration=Release
+    - name: Store artifacts for wrappers-android
       uses: actions/upload-artifact@v4
       with:
-        name: wrappers-android-arm64-v8a
+        name: wrappers-android
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
