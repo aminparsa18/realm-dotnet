@@ -170,24 +170,14 @@ public class ListOfPrimitivesTests : RealmInstanceTest
         new decimal?[] { 1.4M },
         new decimal?[] { null },
         new decimal?[] { decimal.MinValue, decimal.MaxValue, 0 },
-        new decimal?[] { -1, 3.4M, null, 5.3M, 9.54375843758349634963634M }
+        new decimal?[] { decimal.MinValue, decimal.MinValue, decimal.MaxValue, decimal.MaxValue, 0 },
+        new decimal?[] { -1, 3.4M, null, 5.3M, 9.54375843758349634963634M },
+        new decimal?[] { -1, 3.4M, null, 5.3M, -23.424389584396384963M }
     };
 
     public static readonly object?[] DecimalTestValues = GetTestCases(_decimalValues);
 
     public static readonly object?[] NullableDecimalTestValues = GetNullableTestCases(_decimalValues);
-
-    private static readonly IEnumerable<decimal?[]> _decimal128Values = new[]
-    {
-        new decimal?[] { 1.4M },
-        new decimal?[] { null },
-        new decimal?[] { decimal.MinValue, decimal.MinValue, decimal.MaxValue, decimal.MaxValue, 0 },
-        new decimal?[] { -1, 3.4M, null, 5.3M, -23.424389584396384963M }
-    };
-
-    public static readonly object?[] Decimal128TestValues = GetTestCases(_decimal128Values);
-
-    public static readonly object?[] NullableDecimal128TestValues = GetNullableTestCases(_decimal128Values);
 
     private static readonly IEnumerable<ObjectId?[]> _objectIdValues = new[]
     {
@@ -345,13 +335,6 @@ public class ListOfPrimitivesTests : RealmInstanceTest
     }
 
     [Theory]
-    [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Test_ManagedDecimal128List(decimal[] values)
-    {
-        RunManagedTests(obj => obj.Decimal128List, values);
-    }
-
-    [Theory]
     [TestCaseSource(nameof(ObjectIdTestValues))]
     public void Test_ManagedObjectIdList(ObjectId[] values)
     {
@@ -440,13 +423,6 @@ public class ListOfPrimitivesTests : RealmInstanceTest
     public void Test_ManagedNullableDecimalList(decimal?[] values)
     {
         RunManagedTests(obj => obj.NullableDecimalList, values);
-    }
-
-    [Theory]
-    [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void Test_ManagedNullableDecimal128List(decimal?[] values)
-    {
-        RunManagedTests(obj => obj.NullableDecimal128List, values);
     }
 
     [Theory]
@@ -597,13 +573,6 @@ public class ListOfPrimitivesTests : RealmInstanceTest
     }
 
     [Theory]
-    [TestCaseSource(nameof(Decimal128TestValues))]
-    public void Test_UnmanagedDecimal128List(decimal[] values)
-    {
-        RunUnmanagedTests(obj => obj.Decimal128List, values);
-    }
-
-    [Theory]
     [TestCaseSource(nameof(ObjectIdTestValues))]
     public void Test_UnmanagedObjectIdList(ObjectId[] values)
     {
@@ -678,13 +647,6 @@ public class ListOfPrimitivesTests : RealmInstanceTest
     public void Test_UnmanagedNullableDecimalList(decimal?[] values)
     {
         RunUnmanagedTests(obj => obj.NullableDecimalList, values);
-    }
-
-    [Theory]
-    [TestCaseSource(nameof(NullableDecimal128TestValues))]
-    public void Test_UnmanagedNullableDecimal128List(decimal?[] values)
-    {
-        RunUnmanagedTests(obj => obj.NullableDecimal128List, values);
     }
 
     [Theory]

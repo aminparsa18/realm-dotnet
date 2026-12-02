@@ -31,19 +31,12 @@ namespace Realms.Tests
         public static Realms.Schema.ObjectSchema RealmSchema = new Realms.Schema.ObjectSchema.Builder("DecimalsObject", ObjectSchema.ObjectType.RealmObject)
         {
             Realms.Schema.Property.Primitive("DecimalValue", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DecimalValue"),
-            Realms.Schema.Property.Primitive("Decimal128Value", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Decimal128Value"),
         }.Build();
 
         public partial decimal DecimalValue
         {
             get => Accessor.DecimalValue!;
             set => Accessor.DecimalValue = value!;
-        }
-
-        public partial decimal Decimal128Value
-        {
-            get => Accessor.Decimal128Value!;
-            set => Accessor.Decimal128Value = value!;
         }
 
         #region IRealmObject implementation
@@ -93,10 +86,6 @@ namespace Realms.Tests
                 if (!skipDefaults || oldAccessor.DecimalValue != default(decimal))
                 {
                     newAccessor.DecimalValue = oldAccessor.DecimalValue;
-                }
-                if (!skipDefaults || oldAccessor.Decimal128Value != default(decimal))
-                {
-                    newAccessor.Decimal128Value = oldAccessor.Decimal128Value;
                 }
             }
 
@@ -271,8 +260,6 @@ namespace Realms.Tests
         internal interface IDecimalsObjectAccessor : Realms.IRealmAccessor
         {
             decimal DecimalValue { get; set; }
-
-            decimal Decimal128Value { get; set; }
         }
 
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
@@ -282,12 +269,6 @@ namespace Realms.Tests
             {
                 get => (decimal)GetValue("DecimalValue");
                 set => SetValue("DecimalValue", value);
-            }
-
-            public decimal Decimal128Value
-            {
-                get => (decimal)GetValue("Decimal128Value");
-                set => SetValue("Decimal128Value", value);
             }
         }
 
@@ -307,17 +288,6 @@ namespace Realms.Tests
                 }
             }
 
-            private decimal _decimal128Value;
-            public decimal Decimal128Value
-            {
-                get => _decimal128Value;
-                set
-                {
-                    _decimal128Value = value;
-                    RaisePropertyChanged("Decimal128Value");
-                }
-            }
-
             public DecimalsObjectUnmanagedAccessor(Type objectType) : base(objectType)
             {
             }
@@ -327,7 +297,6 @@ namespace Realms.Tests
                 return propertyName switch
                 {
                     "DecimalValue" => _decimalValue,
-                    "Decimal128Value" => _decimal128Value,
                     _ => throw new MissingMemberException($"The object does not have a gettable Realm property with name {propertyName}"),
                 };
             }
@@ -338,9 +307,6 @@ namespace Realms.Tests
                 {
                     case "DecimalValue":
                         DecimalValue = (decimal)val;
-                        return;
-                    case "Decimal128Value":
-                        Decimal128Value = (decimal)val;
                         return;
                     default:
                         throw new MissingMemberException($"The object does not have a settable Realm property with name {propertyName}");

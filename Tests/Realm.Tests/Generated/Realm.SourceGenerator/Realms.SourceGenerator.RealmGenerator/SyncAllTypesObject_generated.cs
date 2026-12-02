@@ -41,7 +41,6 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("BooleanProperty", Realms.RealmValueType.Bool, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "BooleanProperty"),
             Realms.Schema.Property.Primitive("DateTimeOffsetProperty", Realms.RealmValueType.Date, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DateTimeOffsetProperty"),
             Realms.Schema.Property.Primitive("DecimalProperty", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DecimalProperty"),
-            Realms.Schema.Property.Primitive("Decimal128Property", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Decimal128Property"),
             Realms.Schema.Property.Primitive("ObjectIdProperty", Realms.RealmValueType.ObjectId, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "ObjectIdProperty"),
             Realms.Schema.Property.Primitive("GuidProperty", Realms.RealmValueType.Guid, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "GuidProperty"),
             Realms.Schema.Property.Primitive("StringProperty", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "StringProperty"),
@@ -115,12 +114,6 @@ namespace Realms.Tests
         {
             get => Accessor.DecimalProperty!;
             set => Accessor.DecimalProperty = value!;
-        }
-
-        public partial decimal Decimal128Property
-        {
-            get => Accessor.Decimal128Property!;
-            set => Accessor.Decimal128Property = value!;
         }
 
         public partial ObjectId ObjectIdProperty
@@ -249,10 +242,6 @@ namespace Realms.Tests
                 if (!skipDefaults || oldAccessor.DecimalProperty != default(decimal))
                 {
                     newAccessor.DecimalProperty = oldAccessor.DecimalProperty;
-                }
-                if (!skipDefaults || oldAccessor.Decimal128Property != default(decimal))
-                {
-                    newAccessor.Decimal128Property = oldAccessor.Decimal128Property;
                 }
                 if (!skipDefaults || oldAccessor.ObjectIdProperty != default(Realms.ObjectId))
                 {
@@ -471,8 +460,6 @@ namespace Realms.Tests
 
             decimal DecimalProperty { get; set; }
 
-            decimal Decimal128Property { get; set; }
-
             Realms.ObjectId ObjectIdProperty { get; set; }
 
             System.Guid GuidProperty { get; set; }
@@ -555,12 +542,6 @@ namespace Realms.Tests
             {
                 get => (decimal)GetValue("DecimalProperty");
                 set => SetValue("DecimalProperty", value);
-            }
-
-            public decimal Decimal128Property
-            {
-                get => (decimal)GetValue("Decimal128Property");
-                set => SetValue("Decimal128Property", value);
             }
 
             public Realms.ObjectId ObjectIdProperty
@@ -732,17 +713,6 @@ namespace Realms.Tests
                 }
             }
 
-            private decimal _decimal128Property;
-            public decimal Decimal128Property
-            {
-                get => _decimal128Property;
-                set
-                {
-                    _decimal128Property = value;
-                    RaisePropertyChanged("Decimal128Property");
-                }
-            }
-
             private Realms.ObjectId _objectIdProperty;
             public Realms.ObjectId ObjectIdProperty
             {
@@ -839,7 +809,6 @@ namespace Realms.Tests
                     "BooleanProperty" => _booleanProperty,
                     "DateTimeOffsetProperty" => _dateTimeOffsetProperty,
                     "DecimalProperty" => _decimalProperty,
-                    "Decimal128Property" => _decimal128Property,
                     "ObjectIdProperty" => _objectIdProperty,
                     "GuidProperty" => _guidProperty,
                     "StringProperty" => _stringProperty,
@@ -886,9 +855,6 @@ namespace Realms.Tests
                         return;
                     case "DecimalProperty":
                         DecimalProperty = (decimal)val;
-                        return;
-                    case "Decimal128Property":
-                        Decimal128Property = (decimal)val;
                         return;
                     case "ObjectIdProperty":
                         ObjectIdProperty = (Realms.ObjectId)val;

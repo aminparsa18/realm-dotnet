@@ -62,12 +62,7 @@ public class AccessTests : RealmInstanceTest
         new object[] { "DecimalProperty", decimal.One },
         new object[] { "DecimalProperty", decimal.MinusOne },
         new object[] { "DecimalProperty", decimal.Zero },
-        new object[] { "Decimal128Property", System.Convert.ToDecimal(564.42343424323) },
-        new object[] { "Decimal128Property", System.Convert.ToDecimal(decimal.MinValue) },
-        new object[] { "Decimal128Property", System.Convert.ToDecimal(decimal.MaxValue) },
-        new object[] { "Decimal128Property", decimal.MinValue },
-        new object[] { "Decimal128Property", decimal.MaxValue },
-        new object[] { "Decimal128Property", decimal.Zero },
+        new object[] { "DecimalProperty", System.Convert.ToDecimal(564.42343424323) },
         new object[] { "ObjectIdProperty", ObjectId.Empty },
         new object[] { "ObjectIdProperty", new ObjectId("5f63e882536de46d71877979") },
         new object[] { "GuidProperty", Guid.Empty },
@@ -108,7 +103,6 @@ public class AccessTests : RealmInstanceTest
         new object[] { "NullableDoubleProperty", 123.123 },
         new object[] { "NullableBooleanProperty", true },
         new object[] { "NullableDecimalProperty", 123.456M },
-        new object[] { "NullableDecimal128Property", System.Convert.ToDecimal(123.456) },
         new object[] { "ByteArrayProperty", new byte[] { 0xde, 0xad, 0xbe, 0xef } },
         new object[] { "ByteArrayProperty", Array.Empty<byte>() },
         new object[] { "StringProperty", "hello" },
@@ -299,7 +293,6 @@ public class AccessTests : RealmInstanceTest
         Assert.Equal(default(int), obj.Int32Property);
         Assert.Equal(default(long), obj.Int64Property);
         Assert.Equal(default(decimal), obj.DecimalProperty);
-        Assert.Equal(default(decimal), obj.Decimal128Property);
         Assert.Equal(default(ObjectId), obj.ObjectIdProperty);
         Assert.Equal(default(Guid), obj.GuidProperty);
         Assert.Equal(default(bool?), obj.NullableBooleanProperty);
@@ -312,7 +305,6 @@ public class AccessTests : RealmInstanceTest
         Assert.Equal(default(int?), obj.NullableInt32Property);
         Assert.Equal(default(long?), obj.NullableInt64Property);
         Assert.Equal(default(decimal?), obj.NullableDecimalProperty);
-        Assert.Equal(default(decimal?), obj.NullableDecimal128Property);
         Assert.Equal(default(ObjectId?), obj.NullableObjectIdProperty);
         Assert.Equal(default(Guid?), obj.NullableGuidProperty);
     }

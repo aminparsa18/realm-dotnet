@@ -39,7 +39,6 @@ public class RealmValueTests : RealmInstanceTest
     public static long[] LongValues = { 0, 1, -1, long.MaxValue, long.MinValue };
     public static float[] FloatValues = { 0, 1, -1, float.MaxValue, float.MinValue };
     public static double[] DoubleValues = { 0, 1, -1, double.MaxValue, double.MinValue };
-    public static decimal[] Decimal128Values = { 0, 1, -1, decimal.MaxValue, decimal.MinValue };
     public static decimal[] DecimalValues = { 0, 1, -1, decimal.MaxValue, decimal.MinValue };
     public static bool[] BoolValues = { false, true };
     public static DateTimeOffset[] DateValues = { _someDate, DateTimeOffset.MaxValue, DateTimeOffset.MinValue };
@@ -198,30 +197,6 @@ public class RealmValueTests : RealmInstanceTest
         Assert.True(rv.As<double?>() == value);
         Assert.True(rv.AsDouble() == value);
         Assert.True(rv.AsNullableDouble() == value);
-        Assert.True(rv != RealmValue.Null);
-    }
-
-    [Theory]
-    [Combinatorial]
-    public void Decimal128Tests(
-        [ValueSource(nameof(Decimal128Values))] decimal value,
-        [Values(true, false)] bool isManaged)
-    {
-        RealmValue rv = value;
-
-        if (isManaged)
-        {
-            var retrievedObject = PersistAndFind(rv);
-            rv = retrievedObject.RealmValueProperty;
-        }
-
-        Assert.True(rv == value);
-        Assert.Equal(RealmValueType.Decimal128, rv.Type);
-
-        Assert.True((decimal)rv == value);
-        Assert.True(rv.As<decimal>() == value);
-        Assert.True((decimal?)rv == value);
-        Assert.True(rv.As<decimal?>() == value);
         Assert.True(rv != RealmValue.Null);
     }
 

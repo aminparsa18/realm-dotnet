@@ -38,7 +38,6 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("SingleProperty", Realms.RealmValueType.Float, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "SingleProperty"),
             Realms.Schema.Property.Primitive("DoubleProperty", Realms.RealmValueType.Double, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DoubleProperty"),
             Realms.Schema.Property.Primitive("DecimalProperty", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DecimalProperty"),
-            Realms.Schema.Property.Primitive("Decimal128Property", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Decimal128Property"),
             Realms.Schema.Property.Primitive("BooleanProperty", Realms.RealmValueType.Bool, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "BooleanProperty"),
             Realms.Schema.Property.Primitive("StringProperty", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "StringProperty"),
             Realms.Schema.Property.Primitive("DateTimeOffsetProperty", Realms.RealmValueType.Date, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "DateTimeOffsetProperty"),
@@ -54,7 +53,6 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("NullableDoubleProperty", Realms.RealmValueType.Double, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableDoubleProperty"),
             Realms.Schema.Property.Primitive("NullableBooleanProperty", Realms.RealmValueType.Bool, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableBooleanProperty"),
             Realms.Schema.Property.Primitive("NullableDecimalProperty", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableDecimalProperty"),
-            Realms.Schema.Property.Primitive("NullableDecimal128Property", Realms.RealmValueType.Decimal128, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableDecimal128Property"),
             Realms.Schema.Property.Primitive("NullableDateTimeOffsetProperty", Realms.RealmValueType.Date, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "NullableDateTimeOffsetProperty"),
             Realms.Schema.Property.Primitive("ByteCounterProperty", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "ByteCounterProperty"),
             Realms.Schema.Property.Primitive("Int16CounterProperty", Realms.RealmValueType.Int, isPrimaryKey: false, indexType: IndexType.None, isNullable: false, managedName: "Int16CounterProperty"),
@@ -113,12 +111,6 @@ namespace Realms.Tests
         {
             get => Accessor.DecimalProperty!;
             set => Accessor.DecimalProperty = value!;
-        }
-
-        public partial decimal Decimal128Property
-        {
-            get => Accessor.Decimal128Property!;
-            set => Accessor.Decimal128Property = value!;
         }
 
         public partial bool BooleanProperty
@@ -209,12 +201,6 @@ namespace Realms.Tests
         {
             get => Accessor.NullableDecimalProperty!;
             set => Accessor.NullableDecimalProperty = value!;
-        }
-
-        public partial decimal? NullableDecimal128Property
-        {
-            get => Accessor.NullableDecimal128Property!;
-            set => Accessor.NullableDecimal128Property = value!;
         }
 
         public partial DateTimeOffset? NullableDateTimeOffsetProperty
@@ -356,10 +342,6 @@ namespace Realms.Tests
                 {
                     newAccessor.DecimalProperty = oldAccessor.DecimalProperty;
                 }
-                if (!skipDefaults || oldAccessor.Decimal128Property != default(decimal))
-                {
-                    newAccessor.Decimal128Property = oldAccessor.Decimal128Property;
-                }
                 if (!skipDefaults || oldAccessor.BooleanProperty != default(bool))
                 {
                     newAccessor.BooleanProperty = oldAccessor.BooleanProperty;
@@ -416,10 +398,6 @@ namespace Realms.Tests
                 if (!skipDefaults || oldAccessor.NullableDecimalProperty != default(decimal?))
                 {
                     newAccessor.NullableDecimalProperty = oldAccessor.NullableDecimalProperty;
-                }
-                if (!skipDefaults || oldAccessor.NullableDecimal128Property != default(decimal?))
-                {
-                    newAccessor.NullableDecimal128Property = oldAccessor.NullableDecimal128Property;
                 }
                 newAccessor.NullableDateTimeOffsetProperty = oldAccessor.NullableDateTimeOffsetProperty;
                 if (!skipDefaults || oldAccessor.ByteCounterProperty != default(Realms.RealmInteger<byte>))
@@ -642,8 +620,6 @@ namespace Realms.Tests
 
             decimal DecimalProperty { get; set; }
 
-            decimal Decimal128Property { get; set; }
-
             bool BooleanProperty { get; set; }
 
             string? StringProperty { get; set; }
@@ -673,8 +649,6 @@ namespace Realms.Tests
             bool? NullableBooleanProperty { get; set; }
 
             decimal? NullableDecimalProperty { get; set; }
-
-            decimal? NullableDecimal128Property { get; set; }
 
             System.DateTimeOffset? NullableDateTimeOffsetProperty { get; set; }
 
@@ -746,12 +720,6 @@ namespace Realms.Tests
             {
                 get => (decimal)GetValue("DecimalProperty");
                 set => SetValue("DecimalProperty", value);
-            }
-
-            public decimal Decimal128Property
-            {
-                get => (decimal)GetValue("Decimal128Property");
-                set => SetValue("Decimal128Property", value);
             }
 
             public bool BooleanProperty
@@ -842,12 +810,6 @@ namespace Realms.Tests
             {
                 get => (decimal?)GetValue("NullableDecimalProperty");
                 set => SetValue("NullableDecimalProperty", value);
-            }
-
-            public decimal? NullableDecimal128Property
-            {
-                get => (decimal?)GetValue("NullableDecimal128Property");
-                set => SetValue("NullableDecimal128Property", value);
             }
 
             public System.DateTimeOffset? NullableDateTimeOffsetProperty
@@ -1009,17 +971,6 @@ namespace Realms.Tests
                 {
                     _decimalProperty = value;
                     RaisePropertyChanged("DecimalProperty");
-                }
-            }
-
-            private decimal _decimal128Property;
-            public decimal Decimal128Property
-            {
-                get => _decimal128Property;
-                set
-                {
-                    _decimal128Property = value;
-                    RaisePropertyChanged("Decimal128Property");
                 }
             }
 
@@ -1188,17 +1139,6 @@ namespace Realms.Tests
                 }
             }
 
-            private decimal? _nullableDecimal128Property;
-            public decimal? NullableDecimal128Property
-            {
-                get => _nullableDecimal128Property;
-                set
-                {
-                    _nullableDecimal128Property = value;
-                    RaisePropertyChanged("NullableDecimal128Property");
-                }
-            }
-
             private System.DateTimeOffset? _nullableDateTimeOffsetProperty;
             public System.DateTimeOffset? NullableDateTimeOffsetProperty
             {
@@ -1316,7 +1256,6 @@ namespace Realms.Tests
                     "SingleProperty" => _singleProperty,
                     "DoubleProperty" => _doubleProperty,
                     "DecimalProperty" => _decimalProperty,
-                    "Decimal128Property" => _decimal128Property,
                     "BooleanProperty" => _booleanProperty,
                     "StringProperty" => _stringProperty,
                     "DateTimeOffsetProperty" => _dateTimeOffsetProperty,
@@ -1332,7 +1271,6 @@ namespace Realms.Tests
                     "NullableDoubleProperty" => _nullableDoubleProperty,
                     "NullableBooleanProperty" => _nullableBooleanProperty,
                     "NullableDecimalProperty" => _nullableDecimalProperty,
-                    "NullableDecimal128Property" => _nullableDecimal128Property,
                     "NullableDateTimeOffsetProperty" => _nullableDateTimeOffsetProperty,
                     "ByteCounterProperty" => _byteCounterProperty,
                     "Int16CounterProperty" => _int16CounterProperty,
@@ -1374,9 +1312,6 @@ namespace Realms.Tests
                         return;
                     case "DecimalProperty":
                         DecimalProperty = (decimal)val;
-                        return;
-                    case "Decimal128Property":
-                        Decimal128Property = (decimal)val;
                         return;
                     case "BooleanProperty":
                         BooleanProperty = (bool)val;
@@ -1422,9 +1357,6 @@ namespace Realms.Tests
                         return;
                     case "NullableDecimalProperty":
                         NullableDecimalProperty = (decimal?)val;
-                        return;
-                    case "NullableDecimal128Property":
-                        NullableDecimal128Property = (decimal?)val;
                         return;
                     case "NullableDateTimeOffsetProperty":
                         NullableDateTimeOffsetProperty = (System.DateTimeOffset?)val;

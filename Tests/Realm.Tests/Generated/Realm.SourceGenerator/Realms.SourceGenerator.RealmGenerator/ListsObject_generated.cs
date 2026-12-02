@@ -39,7 +39,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveList("DoubleList", Realms.RealmValueType.Double, areElementsNullable: false, managedName: "DoubleList"),
             Realms.Schema.Property.PrimitiveList("BooleanList", Realms.RealmValueType.Bool, areElementsNullable: false, managedName: "BooleanList"),
             Realms.Schema.Property.PrimitiveList("DecimalList", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "DecimalList"),
-            Realms.Schema.Property.PrimitiveList("Decimal128List", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "Decimal128List"),
             Realms.Schema.Property.PrimitiveList("ObjectIdList", Realms.RealmValueType.ObjectId, areElementsNullable: false, managedName: "ObjectIdList"),
             Realms.Schema.Property.PrimitiveList("GuidList", Realms.RealmValueType.Guid, areElementsNullable: false, managedName: "GuidList"),
             Realms.Schema.Property.PrimitiveList("StringList", Realms.RealmValueType.String, areElementsNullable: false, managedName: "StringList"),
@@ -55,7 +54,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveList("NullableBooleanList", Realms.RealmValueType.Bool, areElementsNullable: true, managedName: "NullableBooleanList"),
             Realms.Schema.Property.PrimitiveList("NullableDateTimeOffsetList", Realms.RealmValueType.Date, areElementsNullable: true, managedName: "NullableDateTimeOffsetList"),
             Realms.Schema.Property.PrimitiveList("NullableDecimalList", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimalList"),
-            Realms.Schema.Property.PrimitiveList("NullableDecimal128List", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimal128List"),
             Realms.Schema.Property.PrimitiveList("NullableObjectIdList", Realms.RealmValueType.ObjectId, areElementsNullable: true, managedName: "NullableObjectIdList"),
             Realms.Schema.Property.PrimitiveList("NullableGuidList", Realms.RealmValueType.Guid, areElementsNullable: true, managedName: "NullableGuidList"),
             Realms.Schema.Property.PrimitiveList("NullableStringList", Realms.RealmValueType.String, areElementsNullable: true, managedName: "NullableStringList"),
@@ -106,11 +104,6 @@ namespace Realms.Tests
         public partial IList<decimal> DecimalList
         {
             get => Accessor.DecimalList!;
-        }
-
-        public partial IList<decimal> Decimal128List
-        {
-            get => Accessor.Decimal128List!;
         }
 
         public partial IList<ObjectId> ObjectIdList
@@ -186,11 +179,6 @@ namespace Realms.Tests
         public partial IList<decimal?> NullableDecimalList
         {
             get => Accessor.NullableDecimalList!;
-        }
-
-        public partial IList<decimal?> NullableDecimal128List
-        {
-            get => Accessor.NullableDecimal128List!;
         }
 
         public partial IList<ObjectId?> NullableObjectIdList
@@ -273,7 +261,6 @@ namespace Realms.Tests
                     newAccessor.DoubleList.Clear();
                     newAccessor.BooleanList.Clear();
                     newAccessor.DecimalList.Clear();
-                    newAccessor.Decimal128List.Clear();
                     newAccessor.ObjectIdList.Clear();
                     newAccessor.GuidList.Clear();
                     newAccessor.StringList.Clear();
@@ -289,7 +276,6 @@ namespace Realms.Tests
                     newAccessor.NullableBooleanList.Clear();
                     newAccessor.NullableDateTimeOffsetList.Clear();
                     newAccessor.NullableDecimalList.Clear();
-                    newAccessor.NullableDecimal128List.Clear();
                     newAccessor.NullableObjectIdList.Clear();
                     newAccessor.NullableGuidList.Clear();
                     newAccessor.NullableStringList.Clear();
@@ -306,7 +292,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DoubleList, newAccessor.DoubleList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.BooleanList, newAccessor.BooleanList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DecimalList, newAccessor.DecimalList, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.Decimal128List, newAccessor.Decimal128List, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectIdList, newAccessor.ObjectIdList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.GuidList, newAccessor.GuidList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.StringList, newAccessor.StringList, update, skipDefaults);
@@ -322,7 +307,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableBooleanList, newAccessor.NullableBooleanList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDateTimeOffsetList, newAccessor.NullableDateTimeOffsetList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimalList, newAccessor.NullableDecimalList, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimal128List, newAccessor.NullableDecimal128List, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableObjectIdList, newAccessor.NullableObjectIdList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableGuidList, newAccessor.NullableGuidList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableStringList, newAccessor.NullableStringList, update, skipDefaults);
@@ -518,8 +502,6 @@ namespace Realms.Tests
 
             System.Collections.Generic.IList<decimal> DecimalList { get; }
 
-            System.Collections.Generic.IList<decimal> Decimal128List { get; }
-
             System.Collections.Generic.IList<Realms.ObjectId> ObjectIdList { get; }
 
             System.Collections.Generic.IList<System.Guid> GuidList { get; }
@@ -549,8 +531,6 @@ namespace Realms.Tests
             System.Collections.Generic.IList<System.DateTimeOffset?> NullableDateTimeOffsetList { get; }
 
             System.Collections.Generic.IList<decimal?> NullableDecimalList { get; }
-
-            System.Collections.Generic.IList<decimal?> NullableDecimal128List { get; }
 
             System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList { get; }
 
@@ -689,20 +669,6 @@ namespace Realms.Tests
                     }
 
                     return _decimalList;
-                }
-            }
-
-            private System.Collections.Generic.IList<decimal> _decimal128List = null!;
-            public System.Collections.Generic.IList<decimal> Decimal128List
-            {
-                get
-                {
-                    if (_decimal128List == null)
-                    {
-                        _decimal128List = GetListValue<decimal>("Decimal128List");
-                    }
-
-                    return _decimal128List;
                 }
             }
 
@@ -916,20 +882,6 @@ namespace Realms.Tests
                 }
             }
 
-            private System.Collections.Generic.IList<decimal?> _nullableDecimal128List = null!;
-            public System.Collections.Generic.IList<decimal?> NullableDecimal128List
-            {
-                get
-                {
-                    if (_nullableDecimal128List == null)
-                    {
-                        _nullableDecimal128List = GetListValue<decimal?>("NullableDecimal128List");
-                    }
-
-                    return _nullableDecimal128List;
-                }
-            }
-
             private System.Collections.Generic.IList<Realms.ObjectId?> _nullableObjectIdList = null!;
             public System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList
             {
@@ -1024,8 +976,6 @@ namespace Realms.Tests
 
             public System.Collections.Generic.IList<decimal> DecimalList { get; } = new List<decimal>();
 
-            public System.Collections.Generic.IList<decimal> Decimal128List { get; } = new List<decimal>();
-
             public System.Collections.Generic.IList<Realms.ObjectId> ObjectIdList { get; } = new List<Realms.ObjectId>();
 
             public System.Collections.Generic.IList<System.Guid> GuidList { get; } = new List<System.Guid>();
@@ -1055,8 +1005,6 @@ namespace Realms.Tests
             public System.Collections.Generic.IList<System.DateTimeOffset?> NullableDateTimeOffsetList { get; } = new List<System.DateTimeOffset?>();
 
             public System.Collections.Generic.IList<decimal?> NullableDecimalList { get; } = new List<decimal?>();
-
-            public System.Collections.Generic.IList<decimal?> NullableDecimal128List { get; } = new List<decimal?>();
 
             public System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList { get; } = new List<Realms.ObjectId?>();
 
@@ -1100,7 +1048,6 @@ namespace Realms.Tests
                     "DoubleList" => (IList<T>)DoubleList,
                     "BooleanList" => (IList<T>)BooleanList,
                     "DecimalList" => (IList<T>)DecimalList,
-                    "Decimal128List" => (IList<T>)Decimal128List,
                     "ObjectIdList" => (IList<T>)ObjectIdList,
                     "GuidList" => (IList<T>)GuidList,
                     "StringList" => (IList<T>)StringList,
@@ -1116,7 +1063,6 @@ namespace Realms.Tests
                     "NullableBooleanList" => (IList<T>)NullableBooleanList,
                     "NullableDateTimeOffsetList" => (IList<T>)NullableDateTimeOffsetList,
                     "NullableDecimalList" => (IList<T>)NullableDecimalList,
-                    "NullableDecimal128List" => (IList<T>)NullableDecimal128List,
                     "NullableObjectIdList" => (IList<T>)NullableObjectIdList,
                     "NullableGuidList" => (IList<T>)NullableGuidList,
                     "NullableStringList" => (IList<T>)NullableStringList,

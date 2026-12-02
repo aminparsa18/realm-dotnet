@@ -67,6 +67,5 @@ Builds, test runs, restores and anything else that can take more than a few seco
 - Native packaging still includes Linux, Windows x86 and Mac Catalyst binaries; decide what to keep.
 - Android 16 KB page-size alignment needs a native rebuild.
 - Xamarin/IL2CPP workaround comments (e.g. `Operator.cs`) are kept until verified obsolete.
-- `Realm.Tests` still has former `Decimal128` test cases and model properties (`Decimal128Property`, `Decimal128List`, ...) retyped to `decimal`; many duplicate the existing `decimal` tests. Remove the duplicates (the suite runs on device now).
 - `Realm.Native.InSolution.props` references `wrappers/build/android/...` but the folder is `Android`; it only works on case-insensitive file systems.
 - `Operator.cs` is generated from `Operator.tt` (T4), but T4 is not run here; keep both in sync by hand.

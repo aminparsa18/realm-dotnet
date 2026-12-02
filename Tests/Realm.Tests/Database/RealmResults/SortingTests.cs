@@ -350,7 +350,7 @@ public class SortingTests : PeopleTestsBase
     [InlineData(false)]
     public void SortsByDecimal(bool ascending)
     {
-        var data = new[] { 1.23M, 9.123M, 5.323423M, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
+        var data = new[] { 1.23M, 1, 94, 9.123M, 5.323423M, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
         _realm.Write(() =>
         {
             foreach (var value in data)
@@ -367,32 +367,6 @@ public class SortingTests : PeopleTestsBase
         else
         {
             var sortedDecimals = _realm.All<DecimalsObject>().OrderByDescending(d => d.DecimalValue).ToArray().Select(d => d.DecimalValue);
-            Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
-        }
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void SortsByDecimal128(bool ascending)
-    {
-        var data = new decimal[] { 1.23M, 1, 94, 9.123M, 5.323423M, decimal.MinValue, decimal.MaxValue, decimal.Zero, -123.324M, 9.123M, decimal.MinValue, decimal.Zero, decimal.MaxValue };
-        _realm.Write(() =>
-        {
-            foreach (var value in data)
-            {
-                _realm.Add(new DecimalsObject { Decimal128Value = value });
-            }
-        });
-
-        if (ascending)
-        {
-            var sortedDecimals = _realm.All<DecimalsObject>().OrderBy(d => d.Decimal128Value).ToArray().Select(d => d.Decimal128Value);
-            Assert.Equal(data.OrderBy(d => d), sortedDecimals);
-        }
-        else
-        {
-            var sortedDecimals = _realm.All<DecimalsObject>().OrderByDescending(d => d.Decimal128Value).ToArray().Select(d => d.Decimal128Value);
             Assert.Equal(data.OrderByDescending(d => d), sortedDecimals);
         }
     }

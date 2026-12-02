@@ -39,7 +39,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveSet("DoubleSet", Realms.RealmValueType.Double, areElementsNullable: false, managedName: "DoubleSet"),
             Realms.Schema.Property.PrimitiveSet("BooleanSet", Realms.RealmValueType.Bool, areElementsNullable: false, managedName: "BooleanSet"),
             Realms.Schema.Property.PrimitiveSet("DecimalSet", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "DecimalSet"),
-            Realms.Schema.Property.PrimitiveSet("Decimal128Set", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "Decimal128Set"),
             Realms.Schema.Property.PrimitiveSet("ObjectIdSet", Realms.RealmValueType.ObjectId, areElementsNullable: false, managedName: "ObjectIdSet"),
             Realms.Schema.Property.PrimitiveSet("StringSet", Realms.RealmValueType.String, areElementsNullable: false, managedName: "StringSet"),
             Realms.Schema.Property.PrimitiveSet("NullableStringSet", Realms.RealmValueType.String, areElementsNullable: true, managedName: "NullableStringSet"),
@@ -56,7 +55,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveSet("NullableBooleanSet", Realms.RealmValueType.Bool, areElementsNullable: true, managedName: "NullableBooleanSet"),
             Realms.Schema.Property.PrimitiveSet("NullableDateTimeOffsetSet", Realms.RealmValueType.Date, areElementsNullable: true, managedName: "NullableDateTimeOffsetSet"),
             Realms.Schema.Property.PrimitiveSet("NullableDecimalSet", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimalSet"),
-            Realms.Schema.Property.PrimitiveSet("NullableDecimal128Set", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimal128Set"),
             Realms.Schema.Property.PrimitiveSet("NullableObjectIdSet", Realms.RealmValueType.ObjectId, areElementsNullable: true, managedName: "NullableObjectIdSet"),
             Realms.Schema.Property.ObjectSet("ObjectSet", "IntPropertyObject", managedName: "ObjectSet"),
             Realms.Schema.Property.RealmValueSet("RealmValueSet", managedName: "RealmValueSet"),
@@ -69,7 +67,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveList("DoubleList", Realms.RealmValueType.Double, areElementsNullable: false, managedName: "DoubleList"),
             Realms.Schema.Property.PrimitiveList("BooleanList", Realms.RealmValueType.Bool, areElementsNullable: false, managedName: "BooleanList"),
             Realms.Schema.Property.PrimitiveList("DecimalList", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "DecimalList"),
-            Realms.Schema.Property.PrimitiveList("Decimal128List", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "Decimal128List"),
             Realms.Schema.Property.PrimitiveList("ObjectIdList", Realms.RealmValueType.ObjectId, areElementsNullable: false, managedName: "ObjectIdList"),
             Realms.Schema.Property.PrimitiveList("StringList", Realms.RealmValueType.String, areElementsNullable: false, managedName: "StringList"),
             Realms.Schema.Property.PrimitiveList("NullableStringList", Realms.RealmValueType.String, areElementsNullable: true, managedName: "NullableStringList"),
@@ -86,7 +83,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveList("NullableBooleanList", Realms.RealmValueType.Bool, areElementsNullable: true, managedName: "NullableBooleanList"),
             Realms.Schema.Property.PrimitiveList("NullableDateTimeOffsetList", Realms.RealmValueType.Date, areElementsNullable: true, managedName: "NullableDateTimeOffsetList"),
             Realms.Schema.Property.PrimitiveList("NullableDecimalList", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimalList"),
-            Realms.Schema.Property.PrimitiveList("NullableDecimal128List", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimal128List"),
             Realms.Schema.Property.PrimitiveList("NullableObjectIdList", Realms.RealmValueType.ObjectId, areElementsNullable: true, managedName: "NullableObjectIdList"),
             Realms.Schema.Property.ObjectList("ObjectList", "IntPropertyObject", managedName: "ObjectList"),
             Realms.Schema.Property.ObjectList("EmbeddedObjectList", "EmbeddedIntPropertyObject", managedName: "EmbeddedObjectList"),
@@ -100,7 +96,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveDictionary("DoubleDict", Realms.RealmValueType.Double, areElementsNullable: false, managedName: "DoubleDict"),
             Realms.Schema.Property.PrimitiveDictionary("BooleanDict", Realms.RealmValueType.Bool, areElementsNullable: false, managedName: "BooleanDict"),
             Realms.Schema.Property.PrimitiveDictionary("DecimalDict", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "DecimalDict"),
-            Realms.Schema.Property.PrimitiveDictionary("Decimal128Dict", Realms.RealmValueType.Decimal128, areElementsNullable: false, managedName: "Decimal128Dict"),
             Realms.Schema.Property.PrimitiveDictionary("ObjectIdDict", Realms.RealmValueType.ObjectId, areElementsNullable: false, managedName: "ObjectIdDict"),
             Realms.Schema.Property.PrimitiveDictionary("StringDict", Realms.RealmValueType.String, areElementsNullable: false, managedName: "StringDict"),
             Realms.Schema.Property.PrimitiveDictionary("NullableStringDict", Realms.RealmValueType.String, areElementsNullable: true, managedName: "NullableStringDict"),
@@ -117,7 +112,6 @@ namespace Realms.Tests
             Realms.Schema.Property.PrimitiveDictionary("NullableBooleanDict", Realms.RealmValueType.Bool, areElementsNullable: true, managedName: "NullableBooleanDict"),
             Realms.Schema.Property.PrimitiveDictionary("NullableDateTimeOffsetDict", Realms.RealmValueType.Date, areElementsNullable: true, managedName: "NullableDateTimeOffsetDict"),
             Realms.Schema.Property.PrimitiveDictionary("NullableDecimalDict", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimalDict"),
-            Realms.Schema.Property.PrimitiveDictionary("NullableDecimal128Dict", Realms.RealmValueType.Decimal128, areElementsNullable: true, managedName: "NullableDecimal128Dict"),
             Realms.Schema.Property.PrimitiveDictionary("NullableObjectIdDict", Realms.RealmValueType.ObjectId, areElementsNullable: true, managedName: "NullableObjectIdDict"),
             Realms.Schema.Property.ObjectDictionary("ObjectDict", "IntPropertyObject", managedName: "ObjectDict"),
             Realms.Schema.Property.RealmValueDictionary("RealmValueDict", managedName: "RealmValueDict"),
@@ -166,11 +160,6 @@ namespace Realms.Tests
         public partial ISet<decimal> DecimalSet
         {
             get => Accessor.DecimalSet!;
-        }
-
-        public partial ISet<decimal> Decimal128Set
-        {
-            get => Accessor.Decimal128Set!;
         }
 
         public partial ISet<ObjectId> ObjectIdSet
@@ -253,11 +242,6 @@ namespace Realms.Tests
             get => Accessor.NullableDecimalSet!;
         }
 
-        public partial ISet<decimal?> NullableDecimal128Set
-        {
-            get => Accessor.NullableDecimal128Set!;
-        }
-
         public partial ISet<ObjectId?> NullableObjectIdSet
         {
             get => Accessor.NullableObjectIdSet!;
@@ -316,11 +300,6 @@ namespace Realms.Tests
         public partial IList<decimal> DecimalList
         {
             get => Accessor.DecimalList!;
-        }
-
-        public partial IList<decimal> Decimal128List
-        {
-            get => Accessor.Decimal128List!;
         }
 
         public partial IList<ObjectId> ObjectIdList
@@ -403,11 +382,6 @@ namespace Realms.Tests
             get => Accessor.NullableDecimalList!;
         }
 
-        public partial IList<decimal?> NullableDecimal128List
-        {
-            get => Accessor.NullableDecimal128List!;
-        }
-
         public partial IList<ObjectId?> NullableObjectIdList
         {
             get => Accessor.NullableObjectIdList!;
@@ -471,11 +445,6 @@ namespace Realms.Tests
         public partial IDictionary<string, decimal> DecimalDict
         {
             get => Accessor.DecimalDict!;
-        }
-
-        public partial IDictionary<string, decimal> Decimal128Dict
-        {
-            get => Accessor.Decimal128Dict!;
         }
 
         public partial IDictionary<string, ObjectId> ObjectIdDict
@@ -558,11 +527,6 @@ namespace Realms.Tests
             get => Accessor.NullableDecimalDict!;
         }
 
-        public partial IDictionary<string, decimal?> NullableDecimal128Dict
-        {
-            get => Accessor.NullableDecimal128Dict!;
-        }
-
         public partial IDictionary<string, ObjectId?> NullableObjectIdDict
         {
             get => Accessor.NullableObjectIdDict!;
@@ -633,7 +597,6 @@ namespace Realms.Tests
                     newAccessor.DoubleSet.Clear();
                     newAccessor.BooleanSet.Clear();
                     newAccessor.DecimalSet.Clear();
-                    newAccessor.Decimal128Set.Clear();
                     newAccessor.ObjectIdSet.Clear();
                     newAccessor.StringSet.Clear();
                     newAccessor.NullableStringSet.Clear();
@@ -650,7 +613,6 @@ namespace Realms.Tests
                     newAccessor.NullableBooleanSet.Clear();
                     newAccessor.NullableDateTimeOffsetSet.Clear();
                     newAccessor.NullableDecimalSet.Clear();
-                    newAccessor.NullableDecimal128Set.Clear();
                     newAccessor.NullableObjectIdSet.Clear();
                     newAccessor.ObjectSet.Clear();
                     newAccessor.RealmValueSet.Clear();
@@ -663,7 +625,6 @@ namespace Realms.Tests
                     newAccessor.DoubleList.Clear();
                     newAccessor.BooleanList.Clear();
                     newAccessor.DecimalList.Clear();
-                    newAccessor.Decimal128List.Clear();
                     newAccessor.ObjectIdList.Clear();
                     newAccessor.StringList.Clear();
                     newAccessor.NullableStringList.Clear();
@@ -680,7 +641,6 @@ namespace Realms.Tests
                     newAccessor.NullableBooleanList.Clear();
                     newAccessor.NullableDateTimeOffsetList.Clear();
                     newAccessor.NullableDecimalList.Clear();
-                    newAccessor.NullableDecimal128List.Clear();
                     newAccessor.NullableObjectIdList.Clear();
                     newAccessor.ObjectList.Clear();
                     newAccessor.EmbeddedObjectList.Clear();
@@ -694,7 +654,6 @@ namespace Realms.Tests
                     newAccessor.DoubleDict.Clear();
                     newAccessor.BooleanDict.Clear();
                     newAccessor.DecimalDict.Clear();
-                    newAccessor.Decimal128Dict.Clear();
                     newAccessor.ObjectIdDict.Clear();
                     newAccessor.StringDict.Clear();
                     newAccessor.NullableStringDict.Clear();
@@ -711,7 +670,6 @@ namespace Realms.Tests
                     newAccessor.NullableBooleanDict.Clear();
                     newAccessor.NullableDateTimeOffsetDict.Clear();
                     newAccessor.NullableDecimalDict.Clear();
-                    newAccessor.NullableDecimal128Dict.Clear();
                     newAccessor.NullableObjectIdDict.Clear();
                     newAccessor.ObjectDict.Clear();
                     newAccessor.RealmValueDict.Clear();
@@ -726,7 +684,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DoubleSet, newAccessor.DoubleSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.BooleanSet, newAccessor.BooleanSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DecimalSet, newAccessor.DecimalSet, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.Decimal128Set, newAccessor.Decimal128Set, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectIdSet, newAccessor.ObjectIdSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.StringSet, newAccessor.StringSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableStringSet, newAccessor.NullableStringSet, update, skipDefaults);
@@ -743,7 +700,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableBooleanSet, newAccessor.NullableBooleanSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDateTimeOffsetSet, newAccessor.NullableDateTimeOffsetSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimalSet, newAccessor.NullableDecimalSet, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimal128Set, newAccessor.NullableDecimal128Set, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableObjectIdSet, newAccessor.NullableObjectIdSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectSet, newAccessor.ObjectSet, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.RealmValueSet, newAccessor.RealmValueSet, update, skipDefaults);
@@ -756,7 +712,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DoubleList, newAccessor.DoubleList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.BooleanList, newAccessor.BooleanList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DecimalList, newAccessor.DecimalList, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.Decimal128List, newAccessor.Decimal128List, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectIdList, newAccessor.ObjectIdList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.StringList, newAccessor.StringList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableStringList, newAccessor.NullableStringList, update, skipDefaults);
@@ -773,7 +728,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableBooleanList, newAccessor.NullableBooleanList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDateTimeOffsetList, newAccessor.NullableDateTimeOffsetList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimalList, newAccessor.NullableDecimalList, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimal128List, newAccessor.NullableDecimal128List, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableObjectIdList, newAccessor.NullableObjectIdList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectList, newAccessor.ObjectList, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.EmbeddedObjectList, newAccessor.EmbeddedObjectList, update, skipDefaults);
@@ -787,7 +741,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DoubleDict, newAccessor.DoubleDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.BooleanDict, newAccessor.BooleanDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.DecimalDict, newAccessor.DecimalDict, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.Decimal128Dict, newAccessor.Decimal128Dict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectIdDict, newAccessor.ObjectIdDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.StringDict, newAccessor.StringDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableStringDict, newAccessor.NullableStringDict, update, skipDefaults);
@@ -804,7 +757,6 @@ namespace Realms.Tests
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableBooleanDict, newAccessor.NullableBooleanDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDateTimeOffsetDict, newAccessor.NullableDateTimeOffsetDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimalDict, newAccessor.NullableDecimalDict, update, skipDefaults);
-                Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableDecimal128Dict, newAccessor.NullableDecimal128Dict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.NullableObjectIdDict, newAccessor.NullableObjectIdDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.ObjectDict, newAccessor.ObjectDict, update, skipDefaults);
                 Realms.CollectionExtensions.PopulateCollection(oldAccessor.RealmValueDict, newAccessor.RealmValueDict, update, skipDefaults);
@@ -998,8 +950,6 @@ namespace Realms.Tests
 
             System.Collections.Generic.ISet<decimal> DecimalSet { get; }
 
-            System.Collections.Generic.ISet<decimal> Decimal128Set { get; }
-
             System.Collections.Generic.ISet<Realms.ObjectId> ObjectIdSet { get; }
 
             System.Collections.Generic.ISet<string> StringSet { get; }
@@ -1032,8 +982,6 @@ namespace Realms.Tests
 
             System.Collections.Generic.ISet<decimal?> NullableDecimalSet { get; }
 
-            System.Collections.Generic.ISet<decimal?> NullableDecimal128Set { get; }
-
             System.Collections.Generic.ISet<Realms.ObjectId?> NullableObjectIdSet { get; }
 
             System.Collections.Generic.ISet<Realms.Tests.IntPropertyObject> ObjectSet { get; }
@@ -1057,8 +1005,6 @@ namespace Realms.Tests
             System.Collections.Generic.IList<bool> BooleanList { get; }
 
             System.Collections.Generic.IList<decimal> DecimalList { get; }
-
-            System.Collections.Generic.IList<decimal> Decimal128List { get; }
 
             System.Collections.Generic.IList<Realms.ObjectId> ObjectIdList { get; }
 
@@ -1092,8 +1038,6 @@ namespace Realms.Tests
 
             System.Collections.Generic.IList<decimal?> NullableDecimalList { get; }
 
-            System.Collections.Generic.IList<decimal?> NullableDecimal128List { get; }
-
             System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList { get; }
 
             System.Collections.Generic.IList<Realms.Tests.IntPropertyObject> ObjectList { get; }
@@ -1119,8 +1063,6 @@ namespace Realms.Tests
             System.Collections.Generic.IDictionary<string, bool> BooleanDict { get; }
 
             System.Collections.Generic.IDictionary<string, decimal> DecimalDict { get; }
-
-            System.Collections.Generic.IDictionary<string, decimal> Decimal128Dict { get; }
 
             System.Collections.Generic.IDictionary<string, Realms.ObjectId> ObjectIdDict { get; }
 
@@ -1153,8 +1095,6 @@ namespace Realms.Tests
             System.Collections.Generic.IDictionary<string, System.DateTimeOffset?> NullableDateTimeOffsetDict { get; }
 
             System.Collections.Generic.IDictionary<string, decimal?> NullableDecimalDict { get; }
-
-            System.Collections.Generic.IDictionary<string, decimal?> NullableDecimal128Dict { get; }
 
             System.Collections.Generic.IDictionary<string, Realms.ObjectId?> NullableObjectIdDict { get; }
 
@@ -1289,20 +1229,6 @@ namespace Realms.Tests
                     }
 
                     return _decimalSet;
-                }
-            }
-
-            private System.Collections.Generic.ISet<decimal> _decimal128Set = null!;
-            public System.Collections.Generic.ISet<decimal> Decimal128Set
-            {
-                get
-                {
-                    if (_decimal128Set == null)
-                    {
-                        _decimal128Set = GetSetValue<decimal>("Decimal128Set");
-                    }
-
-                    return _decimal128Set;
                 }
             }
 
@@ -1530,20 +1456,6 @@ namespace Realms.Tests
                 }
             }
 
-            private System.Collections.Generic.ISet<decimal?> _nullableDecimal128Set = null!;
-            public System.Collections.Generic.ISet<decimal?> NullableDecimal128Set
-            {
-                get
-                {
-                    if (_nullableDecimal128Set == null)
-                    {
-                        _nullableDecimal128Set = GetSetValue<decimal?>("NullableDecimal128Set");
-                    }
-
-                    return _nullableDecimal128Set;
-                }
-            }
-
             private System.Collections.Generic.ISet<Realms.ObjectId?> _nullableObjectIdSet = null!;
             public System.Collections.Generic.ISet<Realms.ObjectId?> NullableObjectIdSet
             {
@@ -1709,20 +1621,6 @@ namespace Realms.Tests
                     }
 
                     return _decimalList;
-                }
-            }
-
-            private System.Collections.Generic.IList<decimal> _decimal128List = null!;
-            public System.Collections.Generic.IList<decimal> Decimal128List
-            {
-                get
-                {
-                    if (_decimal128List == null)
-                    {
-                        _decimal128List = GetListValue<decimal>("Decimal128List");
-                    }
-
-                    return _decimal128List;
                 }
             }
 
@@ -1950,20 +1848,6 @@ namespace Realms.Tests
                 }
             }
 
-            private System.Collections.Generic.IList<decimal?> _nullableDecimal128List = null!;
-            public System.Collections.Generic.IList<decimal?> NullableDecimal128List
-            {
-                get
-                {
-                    if (_nullableDecimal128List == null)
-                    {
-                        _nullableDecimal128List = GetListValue<decimal?>("NullableDecimal128List");
-                    }
-
-                    return _nullableDecimal128List;
-                }
-            }
-
             private System.Collections.Generic.IList<Realms.ObjectId?> _nullableObjectIdList = null!;
             public System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList
             {
@@ -2143,20 +2027,6 @@ namespace Realms.Tests
                     }
 
                     return _decimalDict;
-                }
-            }
-
-            private System.Collections.Generic.IDictionary<string, decimal> _decimal128Dict = null!;
-            public System.Collections.Generic.IDictionary<string, decimal> Decimal128Dict
-            {
-                get
-                {
-                    if (_decimal128Dict == null)
-                    {
-                        _decimal128Dict = GetDictionaryValue<decimal>("Decimal128Dict");
-                    }
-
-                    return _decimal128Dict;
                 }
             }
 
@@ -2384,20 +2254,6 @@ namespace Realms.Tests
                 }
             }
 
-            private System.Collections.Generic.IDictionary<string, decimal?> _nullableDecimal128Dict = null!;
-            public System.Collections.Generic.IDictionary<string, decimal?> NullableDecimal128Dict
-            {
-                get
-                {
-                    if (_nullableDecimal128Dict == null)
-                    {
-                        _nullableDecimal128Dict = GetDictionaryValue<decimal?>("NullableDecimal128Dict");
-                    }
-
-                    return _nullableDecimal128Dict;
-                }
-            }
-
             private System.Collections.Generic.IDictionary<string, Realms.ObjectId?> _nullableObjectIdDict = null!;
             public System.Collections.Generic.IDictionary<string, Realms.ObjectId?> NullableObjectIdDict
             {
@@ -2464,8 +2320,6 @@ namespace Realms.Tests
 
             public System.Collections.Generic.ISet<decimal> DecimalSet { get; } = new HashSet<decimal>(RealmSet<decimal>.Comparer);
 
-            public System.Collections.Generic.ISet<decimal> Decimal128Set { get; } = new HashSet<decimal>(RealmSet<decimal>.Comparer);
-
             public System.Collections.Generic.ISet<Realms.ObjectId> ObjectIdSet { get; } = new HashSet<Realms.ObjectId>(RealmSet<Realms.ObjectId>.Comparer);
 
             public System.Collections.Generic.ISet<string> StringSet { get; } = new HashSet<string>(RealmSet<string>.Comparer);
@@ -2498,8 +2352,6 @@ namespace Realms.Tests
 
             public System.Collections.Generic.ISet<decimal?> NullableDecimalSet { get; } = new HashSet<decimal?>(RealmSet<decimal?>.Comparer);
 
-            public System.Collections.Generic.ISet<decimal?> NullableDecimal128Set { get; } = new HashSet<decimal?>(RealmSet<decimal?>.Comparer);
-
             public System.Collections.Generic.ISet<Realms.ObjectId?> NullableObjectIdSet { get; } = new HashSet<Realms.ObjectId?>(RealmSet<Realms.ObjectId?>.Comparer);
 
             public System.Collections.Generic.ISet<Realms.Tests.IntPropertyObject> ObjectSet { get; } = new HashSet<Realms.Tests.IntPropertyObject>(RealmSet<Realms.Tests.IntPropertyObject>.Comparer);
@@ -2523,8 +2375,6 @@ namespace Realms.Tests
             public System.Collections.Generic.IList<bool> BooleanList { get; } = new List<bool>();
 
             public System.Collections.Generic.IList<decimal> DecimalList { get; } = new List<decimal>();
-
-            public System.Collections.Generic.IList<decimal> Decimal128List { get; } = new List<decimal>();
 
             public System.Collections.Generic.IList<Realms.ObjectId> ObjectIdList { get; } = new List<Realms.ObjectId>();
 
@@ -2558,8 +2408,6 @@ namespace Realms.Tests
 
             public System.Collections.Generic.IList<decimal?> NullableDecimalList { get; } = new List<decimal?>();
 
-            public System.Collections.Generic.IList<decimal?> NullableDecimal128List { get; } = new List<decimal?>();
-
             public System.Collections.Generic.IList<Realms.ObjectId?> NullableObjectIdList { get; } = new List<Realms.ObjectId?>();
 
             public System.Collections.Generic.IList<Realms.Tests.IntPropertyObject> ObjectList { get; } = new List<Realms.Tests.IntPropertyObject>();
@@ -2585,8 +2433,6 @@ namespace Realms.Tests
             public System.Collections.Generic.IDictionary<string, bool> BooleanDict { get; } = new Dictionary<string, bool>();
 
             public System.Collections.Generic.IDictionary<string, decimal> DecimalDict { get; } = new Dictionary<string, decimal>();
-
-            public System.Collections.Generic.IDictionary<string, decimal> Decimal128Dict { get; } = new Dictionary<string, decimal>();
 
             public System.Collections.Generic.IDictionary<string, Realms.ObjectId> ObjectIdDict { get; } = new Dictionary<string, Realms.ObjectId>();
 
@@ -2619,8 +2465,6 @@ namespace Realms.Tests
             public System.Collections.Generic.IDictionary<string, System.DateTimeOffset?> NullableDateTimeOffsetDict { get; } = new Dictionary<string, System.DateTimeOffset?>();
 
             public System.Collections.Generic.IDictionary<string, decimal?> NullableDecimalDict { get; } = new Dictionary<string, decimal?>();
-
-            public System.Collections.Generic.IDictionary<string, decimal?> NullableDecimal128Dict { get; } = new Dictionary<string, decimal?>();
 
             public System.Collections.Generic.IDictionary<string, Realms.ObjectId?> NullableObjectIdDict { get; } = new Dictionary<string, Realms.ObjectId?>();
 
@@ -2660,7 +2504,6 @@ namespace Realms.Tests
                     "DoubleList" => (IList<T>)DoubleList,
                     "BooleanList" => (IList<T>)BooleanList,
                     "DecimalList" => (IList<T>)DecimalList,
-                    "Decimal128List" => (IList<T>)Decimal128List,
                     "ObjectIdList" => (IList<T>)ObjectIdList,
                     "StringList" => (IList<T>)StringList,
                     "NullableStringList" => (IList<T>)NullableStringList,
@@ -2677,7 +2520,6 @@ namespace Realms.Tests
                     "NullableBooleanList" => (IList<T>)NullableBooleanList,
                     "NullableDateTimeOffsetList" => (IList<T>)NullableDateTimeOffsetList,
                     "NullableDecimalList" => (IList<T>)NullableDecimalList,
-                    "NullableDecimal128List" => (IList<T>)NullableDecimal128List,
                     "NullableObjectIdList" => (IList<T>)NullableObjectIdList,
                     "ObjectList" => (IList<T>)ObjectList,
                     "EmbeddedObjectList" => (IList<T>)EmbeddedObjectList,
@@ -2699,7 +2541,6 @@ namespace Realms.Tests
                     "DoubleSet" => (ISet<T>)DoubleSet,
                     "BooleanSet" => (ISet<T>)BooleanSet,
                     "DecimalSet" => (ISet<T>)DecimalSet,
-                    "Decimal128Set" => (ISet<T>)Decimal128Set,
                     "ObjectIdSet" => (ISet<T>)ObjectIdSet,
                     "StringSet" => (ISet<T>)StringSet,
                     "NullableStringSet" => (ISet<T>)NullableStringSet,
@@ -2716,7 +2557,6 @@ namespace Realms.Tests
                     "NullableBooleanSet" => (ISet<T>)NullableBooleanSet,
                     "NullableDateTimeOffsetSet" => (ISet<T>)NullableDateTimeOffsetSet,
                     "NullableDecimalSet" => (ISet<T>)NullableDecimalSet,
-                    "NullableDecimal128Set" => (ISet<T>)NullableDecimal128Set,
                     "NullableObjectIdSet" => (ISet<T>)NullableObjectIdSet,
                     "ObjectSet" => (ISet<T>)ObjectSet,
                     "RealmValueSet" => (ISet<T>)RealmValueSet,
@@ -2737,7 +2577,6 @@ namespace Realms.Tests
                     "DoubleDict" => (IDictionary<string, TValue>)DoubleDict,
                     "BooleanDict" => (IDictionary<string, TValue>)BooleanDict,
                     "DecimalDict" => (IDictionary<string, TValue>)DecimalDict,
-                    "Decimal128Dict" => (IDictionary<string, TValue>)Decimal128Dict,
                     "ObjectIdDict" => (IDictionary<string, TValue>)ObjectIdDict,
                     "StringDict" => (IDictionary<string, TValue>)StringDict,
                     "NullableStringDict" => (IDictionary<string, TValue>)NullableStringDict,
@@ -2754,7 +2593,6 @@ namespace Realms.Tests
                     "NullableBooleanDict" => (IDictionary<string, TValue>)NullableBooleanDict,
                     "NullableDateTimeOffsetDict" => (IDictionary<string, TValue>)NullableDateTimeOffsetDict,
                     "NullableDecimalDict" => (IDictionary<string, TValue>)NullableDecimalDict,
-                    "NullableDecimal128Dict" => (IDictionary<string, TValue>)NullableDecimal128Dict,
                     "NullableObjectIdDict" => (IDictionary<string, TValue>)NullableObjectIdDict,
                     "ObjectDict" => (IDictionary<string, TValue>)ObjectDict,
                     "RealmValueDict" => (IDictionary<string, TValue>)RealmValueDict,

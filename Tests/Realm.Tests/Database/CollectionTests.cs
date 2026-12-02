@@ -1193,7 +1193,7 @@ public class CollectionTests : RealmInstanceTest
         new object[] { new StringQueryTestData(nameof(AllTypesObject.BooleanProperty), true, false) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.DateTimeOffsetProperty), new DateTimeOffset(1956, 6, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2020, 8, 2, 0, 0, 0, TimeSpan.Zero)) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.DecimalProperty), 0.9999999999999999999999999999, 0.3333333333333333333333333333) },
-        new object[] { new StringQueryTestData(nameof(AllTypesObject.Decimal128Property), System.Convert.ToDecimal(564.42343424323), System.Convert.ToDecimal(666.42300000003)) },
+        new object[] { new StringQueryTestData(nameof(AllTypesObject.DecimalProperty), System.Convert.ToDecimal(564.42343424323), System.Convert.ToDecimal(666.42300000003)) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.ObjectIdProperty), new ObjectId("5f64cd9f1691c361b2451d96"), new ObjectId("5ffffffffffff22222222222")) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.GuidProperty), new Guid("0f8fad5b-d9cb-469f-a165-70867728950e"), new Guid("0ffffffb-dddd-4444-aaaa-70000000000e")) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.StringProperty), "hello world", "no salute") },
@@ -1247,7 +1247,6 @@ public class CollectionTests : RealmInstanceTest
         new object[] { new StringQueryTestData(nameof(AllTypesObject.BooleanProperty), true, 1) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.DateTimeOffsetProperty), new DateTimeOffset(1956, 6, 1, 0, 0, 0, TimeSpan.Zero), 5) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.DecimalProperty), 7m, new byte[] { 0x1, 0x2, 0x3 }) },
-        new object[] { new StringQueryTestData(nameof(AllTypesObject.Decimal128Property), System.Convert.ToDecimal(564.42343424323), new byte[] { 0x3, 0x2, 0x1 }) },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.ObjectIdProperty), new ObjectId("5f64cd9f1691c361b2451d96"), "hello world") },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.GuidProperty), new Guid("0f8fad5b-d9cb-469f-a165-70867728950e"), 'v') },
         new object[] { new StringQueryTestData(nameof(AllTypesObject.StringProperty), "hello you", 13m) },
@@ -2143,9 +2142,6 @@ public class CollectionTests : RealmInstanceTest
         QueryArgument decimalArg = 1.23456789123456789M;
         Assert.Equal(1.23456789123456789M.ToString(CultureInfo.InvariantCulture), decimalArg.ToString());
 
-        QueryArgument decimal128Arg = (decimal)10.20M;
-        Assert.Equal(10.20M.ToString(CultureInfo.InvariantCulture), decimal128Arg.ToString());
-
         QueryArgument objectIdArg = new ObjectId("507f1f77bcf86cd799439011");
         Assert.Equal("507f1f77bcf86cd799439011", objectIdArg.ToString());
 
@@ -2181,9 +2177,6 @@ public class CollectionTests : RealmInstanceTest
 
         QueryArgument nullableDecimalArg = (decimal?)1.23456789123456789M;
         Assert.Equal(1.23456789123456789M.ToString(CultureInfo.InvariantCulture), nullableDecimalArg.ToString());
-
-        QueryArgument nullableDecimal128Arg = (decimal?)10.20M;
-        Assert.Equal(10.20M.ToString(CultureInfo.InvariantCulture), nullableDecimal128Arg.ToString());
 
         QueryArgument nullableObjectIdArg = (ObjectId?)new ObjectId("507f1f77bcf86cd799439011");
         Assert.Equal("507f1f77bcf86cd799439011", nullableObjectIdArg.ToString());

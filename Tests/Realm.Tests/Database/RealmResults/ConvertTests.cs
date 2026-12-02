@@ -31,8 +31,6 @@ public class ConvertTests : RealmInstanceTest
     private const float FloatOne = 1;
     private const double DoubleOne = 1;
     private const decimal DecimalOne = 1;
-    private static readonly decimal Decimal128One = 1;
-
     private static readonly int? NullableOne = 1;
     private static readonly int? NullableZero = 0;
 
@@ -69,9 +67,7 @@ public class ConvertTests : RealmInstanceTest
                 SingleProperty = 1,
                 RequiredStringProperty = string.Empty,
                 DecimalProperty = 1,
-                Decimal128Property = 1,
                 NullableDecimalProperty = 1,
-                NullableDecimal128Property = 1,
             });
 
             _realm.Add(new CounterObject());
@@ -125,7 +121,7 @@ public class ConvertTests : RealmInstanceTest
     [Fact]
     public void Equal_WhenUsingBroaderType_Decimal()
     {
-        var singleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == Decimal128One).ToArray();
+        var singleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == DecimalOne).ToArray();
         Assert.Equal(1, singleQuery.Length);
         Assert.Equal(DoubleOne, singleQuery[0].DoubleProperty);
     }
@@ -192,22 +188,6 @@ public class ConvertTests : RealmInstanceTest
         var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == ByteOne).ToArray();
         Assert.Equal(1, decimalQuery.Length);
         Assert.Equal(DecimalOne, decimalQuery[0].DecimalProperty);
-    }
-
-    [Fact]
-    public void Equal_WhenUsingNarrowerType_Decimal128()
-    {
-        var decimalByDecimalQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == DecimalOne).ToArray();
-        Assert.Equal(1, decimalByDecimalQuery.Length);
-        Assert.Equal(Decimal128One, decimalByDecimalQuery[0].Decimal128Property);
-
-        var decimalByLongQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == LongOne).ToArray();
-        Assert.Equal(1, decimalByLongQuery.Length);
-        Assert.Equal(Decimal128One, decimalByLongQuery[0].Decimal128Property);
-
-        var decimalByByteQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == ByteOne).ToArray();
-        Assert.Equal(1, decimalByByteQuery.Length);
-        Assert.Equal(Decimal128One, decimalByByteQuery[0].Decimal128Property);
     }
 
     [Fact]
@@ -305,33 +285,9 @@ public class ConvertTests : RealmInstanceTest
         Assert.Equal(1, decimalQuery.Length);
         Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
 
-        decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty == Decimal128One).ToArray();
-        Assert.Equal(1, decimalQuery.Length);
-        Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
-
         decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimalProperty != null).ToArray();
         Assert.Equal(1, decimalQuery.Length);
         Assert.Equal(1, decimalQuery[0].NullableDecimalProperty);
-    }
-
-    [Fact]
-    public void Equal_WhenPropertyIsNullable_Decimal128()
-    {
-        var decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == Decimal128One).ToArray();
-        Assert.Equal(1, decimalQuery.Length);
-        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
-
-        decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == DecimalOne).ToArray();
-        Assert.Equal(1, decimalQuery.Length);
-        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
-
-        decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property == LongOne).ToArray();
-        Assert.Equal(1, decimalQuery.Length);
-        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
-
-        decimalQuery = _realm.All<AllTypesObject>().Where(o => o.NullableDecimal128Property != null).ToArray();
-        Assert.Equal(1, decimalQuery.Length);
-        Assert.Equal(Decimal128One, decimalQuery[0].NullableDecimal128Property);
     }
 
     [Fact]
@@ -482,15 +438,6 @@ public class ConvertTests : RealmInstanceTest
         var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.DecimalProperty == decimalValue).ToArray();
         Assert.Equal(1, doubleQuery.Length);
         Assert.Equal(decimalValue, doubleQuery[0].DecimalProperty);
-    }
-
-    [Fact]
-    public void Equal_WhenVariableIsNullable_Decimal128()
-    {
-        decimal? decimalValue = 1;
-        var doubleQuery = _realm.All<AllTypesObject>().Where(o => o.Decimal128Property == decimalValue).ToArray();
-        Assert.Equal(1, doubleQuery.Length);
-        Assert.Equal(decimalValue, doubleQuery[0].Decimal128Property);
     }
 
     [Fact]
