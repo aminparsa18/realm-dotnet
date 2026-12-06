@@ -239,3 +239,6 @@ Tools/AssetStorePublisher/UserSettings
 Tests/Tests.Unity/UserSettings
 Realm/Realm.Unity/Editor/Dependencies
 graphify-out/
+
+# Personal VS Code multi-root workspace
+*.code-workspace
