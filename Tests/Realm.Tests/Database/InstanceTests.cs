@@ -43,6 +43,24 @@ public class InstanceTests : RealmTest
         GetRealm().Dispose();
     }
 
+    // Repro for realm-dotnet#3726: repeated open/write/commit/dispose cycles segfaulted.
+    [Fact]
+    public void GetInstance_RepeatedOpenWriteDispose_DoesNotCrash()
+    {
+        var config = new RealmConfiguration(Guid.NewGuid().ToString());
+        for (var i = 0; i < 5000; i++)
+        {
+            var realm = Realm.GetInstance(config);
+            var transaction = realm.BeginWrite();
+            realm.Add(new Person { FirstName = i.ToString() });
+            transaction.Commit();
+            transaction.Dispose();
+            realm.Dispose();
+        }
+
+        Realm.DeleteRealm(config);
+    }
+
     [Fact]
     public void ReadOnlyInstance_ThrowsOnRefresh()
     {
