@@ -48,6 +48,33 @@ To avoid packaging an app for ABIs Realm can't run on, restrict the app to
 Use an arm64 emulator image (the default on Apple silicon Macs) or a physical
 arm64 device for testing.
 
+## Trimming and NativeAOT
+The `Realm` library is marked trimmable and AOT-compatible (`IsTrimmable`,
+`IsAotCompatible`) and builds without trim or AOT warnings. Source-generated
+models need no extra configuration: Realm reaches each model's schema and
+factory methods through the generated helper class, which is annotated so the
+trimmer and the NativeAOT compiler keep it. You don't need `[Preserve]`,
+`TrimmerRootAssembly` or linker descriptor files for your models.
+
+|Configuration|Status|
+| --- | --- |
+|Android, default Release trimming (`TrimMode=partial`)|Verified on device.|
+|Android, `TrimMode=full`|Verified on device.|
+|Android, NativeAOT (`PublishAot=true`)|Verified on device.|
+|iOS (trimming and NativeAOT)|Not verified yet.|
+|Windows|Not verified: no native build is included yet.|
+
+A few APIs depend on reflection and are not supported in trimmed or NativeAOT
+apps:
+
+- **The C# `dynamic` keyword** on Realm objects and lists (for example
+  `dynamic person = obj; person.Name`). The compiler reports trim and AOT
+  warnings at those call sites. Use the string-based `DynamicApi` instead
+  (`obj.DynamicApi.Get<string>("Name")`), which is trim-safe; it is also what
+  [migrations](model-data/change-an-object-model.md) use.
+- **Reflection (string-path) data bindings.** Use compiled bindings; see
+  [Data Binding](model-data/data-binding.md#data-binding-in-trimmed-and-nativeaot-apps).
+
 ## Limitations
 The SDK has limits imposed to balance flexibility with performance. The SDK
 throws an exception when a realm is opened with a schema that exceeds these

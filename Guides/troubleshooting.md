@@ -38,21 +38,34 @@ If the first call into Realm throws a `DllNotFoundException`, or a
 
 ## Resolve a 'No Properties in Class' Exception
 You may see a `System.InvalidOperationException` with the message
-`"No properties in <ClassName>, has linker stripped it?"`.
+`"No properties in <ClassName>. A Realm model needs at least one persisted property."`.
 
-Realm reads each model's schema from a static `RealmSchema` field that the source
-generator adds to the class. This exception means Realm found no persisted
-properties for the class. Known causes:
+Realm reads each model's schema from the code the source generator adds to the
+class. This exception means the generated schema has no persisted properties,
+for example because all of them are `[Ignored]` or not `partial` (the latter is
+also a build error, RLM031). Add at least one persisted property.
 
-- The class has no persisted properties, for example because all of them are
-  `[Ignored]` or not `partial` (the latter is also a build error, RLM031).
-- The trimmer removed generated members. The generated code is marked with
-  `[Preserve(AllMembers = true)]`, but custom trimming settings can still remove
-  it. If you have changed the app's trimming configuration (`TrimMode`,
-  `TrimmerRootDescriptor`, and so on), make sure your model assemblies are not
-  fully trimmed.
-- A code obfuscation tool is interfering with the model classes. Configure the
-  tool to ignore your model classes.
+Trimming does not cause this error: the generated code is annotated so the
+trimmer and NativeAOT keep it (see
+[Trimming and NativeAOT](compatibility.md#trimming-and-nativeaot)). Older Realm
+versions reported `"No properties in <ClassName>, has linker stripped it?"`
+in trimmed apps; that message no longer exists.
+
+## Resolve a 'Has No Generated Implementation' Exception
+You may see a `Realms.Exceptions.RealmException` with the message
+`"<Type> has no generated implementation. Declare it as a partial class implementing IRealmObject or IEmbeddedObject..."`.
+
+The class implements `IRealmObject` or `IEmbeddedObject`, but the Realm source
+generator did not process it. Check that:
+
+- The class is declared `partial` and implements `IRealmObject` or
+  `IEmbeddedObject` directly.
+- The project that declares the class references the `Realm` package, which
+  carries the source generator. A model in a separate class library needs the
+  reference in that library.
+- The build has no source generator errors (diagnostics starting with `RLM`).
+- A code obfuscation tool is not renaming or removing the generated members.
+  Configure the tool to ignore your model classes.
 
 ## Troubleshooting WriteAsync Issues
 Inside the `WriteAsync()` method, we check for a non-null

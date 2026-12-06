@@ -146,11 +146,29 @@ The XAML implementation is similar to the example above:
 ## Two-Way Binding
 Bindings work *in both directions*: if a bound control changes a property of a
 managed Realm object, the setter writes to the realm. Every write must happen
-inside a [write transaction](../crud/write-transactions.md), so a `TwoWay`
-binding to a managed object fails unless a transaction is open. Either open a
-transaction for the duration of the edit (and commit or roll it back when the
-user saves or cancels), or bind the control to a ViewModel property and write
-to the object yourself inside `realm.Write()`.
+inside a [write transaction](../crud/write-transactions.md). What happens when
+no transaction is open depends on the kind of binding:
+
+- **Compiled bindings** (`x:DataType` set on the page or template) call the
+  property setter directly, so a `TwoWay` binding to a managed object throws
+  unless a transaction is open.
+- **Reflection bindings** (a string path without `x:DataType`) go through the
+  object's `IReflectableType` implementation, and Realm wraps the setter in
+  `realm.Write()` when no transaction is open. Each edit is committed
+  immediately.
+
+For explicit control, open a transaction for the duration of the edit (and
+commit or roll it back when the user saves or cancels), or bind the control to a
+ViewModel property and write to the object yourself inside `realm.Write()`.
+Prefer this over relying on the automatic write, because compiled bindings are
+the ones that work in trimmed and NativeAOT apps.
+
+## Data Binding in Trimmed and NativeAOT Apps
+Release builds of MAUI apps are trimmed. Use compiled bindings (`x:DataType`)
+for Realm objects and collections: they don't use reflection, so trimming
+doesn't affect them. Reflection bindings look up properties by name at run
+time; MAUI reports trim warnings for them, and members the trimmer removed can't
+be bound. See [Trimming and NativeAOT](../compatibility.md#trimming-and-nativeaot).
 
 ## Data Binding and MVVM
 When building a .NET MAUI app using the
