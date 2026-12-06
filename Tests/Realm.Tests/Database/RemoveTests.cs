@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Realms.Exceptions;
 using Xunit;
 
@@ -107,6 +108,81 @@ public class RemoveTests : RealmInstanceTest
 
         // Assert
         Assert.Equal(0, _realm.All<Person>().Count());
+    }
+
+    // Stress test for realm-dotnet#3701: realm-core asserted in array.cpp (dest_begin <= m_size)
+    // during RemoveAll<T>() under concurrent access.
+    [Fact]
+    public async Task RemoveAll_UnderConcurrentWritersAndReaders_DoesNotCrash()
+    {
+        var config = new RealmConfiguration(Guid.NewGuid().ToString());
+        using (var seed = GetRealm(config))
+        {
+            seed.Write(() => seed.Add(new Owner { Name = "seed" }));
+        }
+
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+
+        Task Writer(int id) => Task.Run(() =>
+        {
+            using var realm = Realm.GetInstance(config);
+            var round = 0;
+            while (DateTime.UtcNow < deadline)
+            {
+                realm.Write(() =>
+                {
+                    for (var i = 0; i < 200; i++)
+                    {
+                        var owner = realm.Add(new Owner { Name = $"{id}-{round}-{i}" });
+                        var dog = realm.Add(new Dog { Name = $"d{i}" });
+                        owner.TopDog = dog;
+                        owner.ListOfDogs.Add(dog);
+                        owner.SetOfDogs.Add(dog);
+                        owner.DictOfDogs["k"] = dog;
+                    }
+                });
+
+                realm.Write(() =>
+                {
+                    if (round % 2 == 0)
+                    {
+                        realm.RemoveAll<Dog>();
+                    }
+                    else
+                    {
+                        realm.RemoveAll<Owner>();
+                    }
+                });
+
+                round++;
+            }
+        });
+
+        Task Reader() => Task.Run(() =>
+        {
+            using var realm = Realm.GetInstance(config);
+            var dogs = realm.All<Dog>();
+            using var token = dogs.SubscribeForNotifications((_, _) => { });
+            while (DateTime.UtcNow < deadline)
+            {
+                realm.Refresh();
+                _ = dogs.Count();
+                var seen = 0;
+                foreach (var owner in realm.All<Owner>())
+                {
+                    _ = owner.ListOfDogs.Count;
+                    _ = owner.TopDog?.Name;
+                    if (++seen == 20)
+                    {
+                        break;
+                    }
+                }
+            }
+        });
+
+        await Task.WhenAll(Writer(1), Writer(2), Writer(3), Reader(), Reader());
+
+        Realm.DeleteRealm(config);
     }
 
     [Fact]
