@@ -23,7 +23,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
 using Realms.Helpers;
 using Realms.Native;
 
@@ -253,30 +252,18 @@ public class ObjectSchema : IReadOnlyCollection<Property>
 
             RealmSchemaType = type.GetRealmSchemaType();
 
-            var schemaField = type.GetField("RealmSchema", BindingFlags.Public | BindingFlags.Static);
-            if (schemaField != null)
-            {
-                var objectSchema = (ObjectSchema)schemaField.GetValue(null)!;
-                Name = objectSchema.Name;
+            // The generated helper returns the model's generated static schema; no reflection over the model's members.
+            var objectSchema = WovenAttribute.CreateHelper(type).ObjectSchema;
+            Name = objectSchema.Name;
 
-                foreach (var prop in objectSchema)
-                {
-                    Add(prop);
-                }
-            }
-            else
+            foreach (var prop in objectSchema)
             {
-                Name = type.GetMappedOrOriginalName();
-                foreach (var property in type.GetTypeInfo().DeclaredProperties.Where(p => !p.IsStatic() && p.HasCustomAttribute<WovenPropertyAttribute>()))
-                {
-                    Add(Property.FromPropertyInfo(property));
-                }
+                Add(prop);
             }
 
             if (Count == 0)
             {
-                throw new InvalidOperationException(
-                    $"No properties in {type.Name}, has linker stripped it? See https://www.mongodb.com/docs/atlas/device-sdks/sdk/dotnet/troubleshooting/#resolve-a--no-properties-in-class--exception");
+                throw new InvalidOperationException($"No properties in {type.Name}. A Realm model needs at least one persisted property.");
             }
 
             Type = type;

@@ -24,6 +24,12 @@ namespace Realms.Weaving;
 public interface IRealmObjectHelper
 {
     /// <summary>
+    /// Gets the schema of the class this helper was generated for.
+    /// </summary>
+    /// <value>The <see cref="Schema.ObjectSchema"/> describing the class.</value>
+    Schema.ObjectSchema ObjectSchema { get; }
+
+    /// <summary>
     /// Creates an instance of a RealmObjectBase.
     /// </summary>
     /// <returns>The RealmObjectBase.</returns>

@@ -566,6 +566,8 @@ public override string? ToString() => Accessor.ToString();")}";
         return $@"[EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
 private class {_helperClassName} : Realms.Weaving.IRealmObjectHelper
 {{
+    public Realms.Schema.ObjectSchema ObjectSchema => {_classInfo.Name}.RealmSchema;
+
     public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
     {{
         throw new InvalidOperationException(""This method should not be called for source generated classes."");

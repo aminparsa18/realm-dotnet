@@ -21,7 +21,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -246,13 +245,7 @@ public class Realm : IDisposable
 
         if (schema.Type != null && !Config.IsDynamic)
         {
-            var wovenAtt = schema.Type.GetCustomAttribute<WovenAttribute>();
-            if (wovenAtt is null)
-            {
-                throw new RealmException($"Fody not properly installed. {schema.Type.FullName} is a RealmObjectBase but has not been woven.");
-            }
-
-            helper = (IRealmObjectHelper)Activator.CreateInstance(wovenAtt.HelperType)!;
+            helper = WovenAttribute.CreateHelper(schema.Type);
         }
         else
         {

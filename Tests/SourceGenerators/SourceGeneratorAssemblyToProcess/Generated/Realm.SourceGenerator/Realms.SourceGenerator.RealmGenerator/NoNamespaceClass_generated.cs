@@ -230,6 +230,8 @@ public partial class NoNamespaceClass : IRealmObject, INotifyPropertyChanged, IR
     [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
     private class NoNamespaceClassObjectHelper : Realms.Weaving.IRealmObjectHelper
     {
+        public Realms.Schema.ObjectSchema ObjectSchema => NoNamespaceClass.RealmSchema;
+
         public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
         {
             throw new InvalidOperationException("This method should not be called for source generated classes.");

@@ -244,6 +244,8 @@ namespace SourceGeneratorAssemblyToProcess
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
         private class PartialClassObjectHelper : Realms.Weaving.IRealmObjectHelper
         {
+            public Realms.Schema.ObjectSchema ObjectSchema => PartialClass.RealmSchema;
+
             public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
             {
                 throw new InvalidOperationException("This method should not be called for source generated classes.");

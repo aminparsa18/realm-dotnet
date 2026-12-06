@@ -235,6 +235,8 @@ namespace Realms.Tests.Database
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
         private class Level3ObjectHelper : Realms.Weaving.IRealmObjectHelper
         {
+            public Realms.Schema.ObjectSchema ObjectSchema => Level3.RealmSchema;
+
             public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
             {
                 throw new InvalidOperationException("This method should not be called for source generated classes.");

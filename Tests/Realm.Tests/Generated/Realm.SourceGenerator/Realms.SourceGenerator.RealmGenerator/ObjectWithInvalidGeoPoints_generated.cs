@@ -259,6 +259,8 @@ namespace Realms.Tests.Database
             [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
             private class ObjectWithInvalidGeoPointsObjectHelper : Realms.Weaving.IRealmObjectHelper
             {
+                public Realms.Schema.ObjectSchema ObjectSchema => ObjectWithInvalidGeoPoints.RealmSchema;
+
                 public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
                 {
                     throw new InvalidOperationException("This method should not be called for source generated classes.");

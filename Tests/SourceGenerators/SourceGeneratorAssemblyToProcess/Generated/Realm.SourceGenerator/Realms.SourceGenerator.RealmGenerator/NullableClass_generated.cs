@@ -393,6 +393,8 @@ namespace SourceGeneratorAssemblyToProcess
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
         private class NullableClassObjectHelper : Realms.Weaving.IRealmObjectHelper
         {
+            public Realms.Schema.ObjectSchema ObjectSchema => NullableClass.RealmSchema;
+
             public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
             {
                 throw new InvalidOperationException("This method should not be called for source generated classes.");

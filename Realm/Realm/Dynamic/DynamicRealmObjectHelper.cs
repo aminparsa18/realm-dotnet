@@ -25,23 +25,22 @@ namespace Realms.Dynamic;
 
 internal class DynamicRealmObjectHelper : IRealmObjectHelper
 {
-    private static readonly DynamicRealmObjectHelper _embeddedInstance = new(ObjectSchema.ObjectType.EmbeddedObject);
-    private static readonly DynamicRealmObjectHelper _objectInstance = new(ObjectSchema.ObjectType.RealmObject);
-
     private readonly ObjectSchema.ObjectType _schemaType;
 
     internal static DynamicRealmObjectHelper Instance(ObjectSchema schema) =>
         schema.BaseType switch
         {
-            ObjectSchema.ObjectType.RealmObject => _objectInstance,
-            ObjectSchema.ObjectType.EmbeddedObject => _embeddedInstance,
+            ObjectSchema.ObjectType.RealmObject or ObjectSchema.ObjectType.EmbeddedObject => new(schema),
             _ => throw new NotSupportedException($"{schema.BaseType} type not supported, yet."),
         };
 
-    private DynamicRealmObjectHelper(ObjectSchema.ObjectType realmSchemaType)
+    private DynamicRealmObjectHelper(ObjectSchema schema)
     {
-        _schemaType = realmSchemaType;
+        ObjectSchema = schema;
+        _schemaType = schema.BaseType;
     }
+
+    public ObjectSchema ObjectSchema { get; }
 
     public void CopyToRealm(IRealmObjectBase instance, bool update, bool setPrimaryKey)
     {

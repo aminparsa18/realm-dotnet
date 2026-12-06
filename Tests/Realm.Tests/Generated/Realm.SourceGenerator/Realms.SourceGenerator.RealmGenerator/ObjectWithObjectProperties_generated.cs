@@ -249,6 +249,8 @@ namespace Realms.Tests
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
         private class ObjectWithObjectPropertiesObjectHelper : Realms.Weaving.IRealmObjectHelper
         {
+            public Realms.Schema.ObjectSchema ObjectSchema => ObjectWithObjectProperties.RealmSchema;
+
             public void CopyToRealm(Realms.IRealmObjectBase instance, bool update, bool skipDefaults)
             {
                 throw new InvalidOperationException("This method should not be called for source generated classes.");

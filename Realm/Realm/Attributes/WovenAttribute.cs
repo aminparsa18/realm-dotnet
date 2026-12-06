@@ -18,24 +18,48 @@
 
 using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using Realms.Exceptions;
+using Realms.Weaving;
 
 namespace Realms;
 
 /// <summary>
-/// An attribute that indicates that a class has been woven. It is applied automatically by the RealmWeaver and should not be used manually.
+/// An attribute that links a model class to its generated <see cref="IRealmObjectHelper"/>. It is applied automatically by the
+/// Realm source generator and should not be used manually.
 /// </summary>
+/// <remarks>
+/// The helper type is annotated so that trimming and NativeAOT keep its parameterless constructor: the helper is the only
+/// way the library reaches a model's schema and factory methods, so no other reflection over model types is needed.
+/// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class)]
 public class WovenAttribute : Attribute
 {
-    internal Type HelperType { get; private set; }
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
+    internal Type HelperType { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WovenAttribute"/> class.
     /// </summary>
     /// <param name="helperType">The type of the generated RealmObjectHelper for that class.</param>
-    public WovenAttribute(Type helperType)
+    public WovenAttribute([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type helperType)
     {
         HelperType = helperType;
+    }
+
+    /// <summary>
+    /// Creates the generated helper for a model type.
+    /// </summary>
+    /// <param name="type">A class implementing <see cref="IRealmObject"/> or <see cref="IEmbeddedObject"/>.</param>
+    /// <returns>A new instance of the helper generated for <paramref name="type"/>.</returns>
+    /// <exception cref="RealmException">Thrown if <paramref name="type"/> was not processed by the Realm source generator.</exception>
+    internal static IRealmObjectHelper CreateHelper(Type type)
+    {
+        var wovenAtt = type.GetCustomAttribute<WovenAttribute>()
+            ?? throw new RealmException($"{type.FullName} has no generated implementation. Declare it as a partial class implementing IRealmObject or IEmbeddedObject so the Realm source generator can implement it.");
+
+        return (IRealmObjectHelper)Activator.CreateInstance(wovenAtt.HelperType)!;
     }
 }
