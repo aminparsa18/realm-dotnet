@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using Realms.Schema;
@@ -36,6 +37,8 @@ internal class RealmObjectTypeDelegator : TypeDelegator
         _schema = schema;
     }
 
+    // Same annotation as the overridden TypeDelegator.GetPropertyImpl: bindings only look up public properties of the model.
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties)]
     protected override PropertyInfo? GetPropertyImpl(string name, BindingFlags bindingAttr, Binder? binder, Type? returnType, Type[]? types, ParameterModifier[]? modifiers)
     {
         var result = base.GetPropertyImpl(name, bindingAttr, binder, returnType, types, modifiers);

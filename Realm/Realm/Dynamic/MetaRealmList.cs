@@ -17,12 +17,15 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
 
 namespace Realms.Dynamic;
 
+[RequiresUnreferencedCode(DynamicBinding.Reason)]
+[RequiresDynamicCode(DynamicBinding.Reason)]
 internal class MetaRealmList : DynamicMetaObject
 {
     internal MetaRealmList(Expression expression, object value) : base(expression, BindingRestrictions.Empty, value)

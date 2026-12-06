@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq.Expressions;
 
@@ -29,6 +30,8 @@ public class DynamicEmbeddedObject : DynamicRealmObjectBase, IEmbeddedObject, ID
 {
     public IRealmObjectBase? Parent => Accessor.GetParent();
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DynamicBinding.SuppressionJustification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = DynamicBinding.SuppressionJustification)]
     public DynamicMetaObject GetMetaObject(Expression parameter)
     {
         return new MetaRealmObject(parameter, this);

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
@@ -29,6 +30,8 @@ using Realms.Schema;
 
 namespace Realms.Dynamic;
 
+[RequiresUnreferencedCode(DynamicBinding.Reason)]
+[RequiresDynamicCode(DynamicBinding.Reason)]
 internal class MetaRealmObject : DynamicMetaObject
 {
     private const BindingFlags PrivateBindingFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;

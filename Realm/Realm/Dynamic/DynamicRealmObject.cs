@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq.Expressions;
 
@@ -27,6 +28,8 @@ namespace Realms.Dynamic;
 [Ignored]
 public class DynamicRealmObject : DynamicRealmObjectBase, IRealmObject, IDynamicMetaObjectProvider
 {
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DynamicBinding.SuppressionJustification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = DynamicBinding.SuppressionJustification)]
     public DynamicMetaObject GetMetaObject(Expression parameter)
     {
         return new MetaRealmObject(parameter, this);

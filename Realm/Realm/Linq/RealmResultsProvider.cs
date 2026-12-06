@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -44,6 +45,10 @@ internal class RealmResultsProvider : IQueryProvider
         return new RealmResults<T>(_realm, Metadata, this, expression);
     }
 
+    // Queryable operators call the generic CreateQuery<T>; this overload is only reached by callers that build queries
+    // from a non-generic IQueryable. Realm query results are always over model types, which are reference types, so
+    // RealmResults<T> uses the shared canonical code that CreateQuery<T> already compiles.
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "RealmResults<T> elements are model types (reference types), which use shared generic code.")]
     public IQueryable CreateQuery(Expression expression)
     {
         var elementType = GetElementType(expression.Type);

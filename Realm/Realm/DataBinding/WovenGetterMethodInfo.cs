@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Realms.Helpers;
@@ -57,6 +58,7 @@ internal class WovenGetterMethodInfo : MethodInfo
 
     public override ParameterInfo[] GetParameters() => _mi.GetParameters();
 
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "Only creates the default of a value type (Activator.CreateInstance boxes default(T) without a constructor). The type is a persisted property type, so it is kept by the generated accessor.")]
     public override object? Invoke(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? parameters, CultureInfo? culture)
     {
         if (obj is not IRealmObjectBase ro || ro.IsValid)

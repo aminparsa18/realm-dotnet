@@ -197,6 +197,8 @@ public class RealmList<T> : RealmCollectionBase<T>, IList<T>, IDynamicMetaObject
 
     protected override T GetValueAtIndex(int index) => _listHandle.GetValueAtIndex(index, Realm).As<T>();
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DynamicBinding.SuppressionJustification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = DynamicBinding.SuppressionJustification)]
     DynamicMetaObject IDynamicMetaObjectProvider.GetMetaObject(Expression expression) => new MetaRealmList(expression, this);
 
     private static void ValidateIndex(int index, string name = "index")

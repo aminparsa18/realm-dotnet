@@ -10,6 +10,9 @@
     <Nullable>enable</Nullable>
     <NoWarn>NU5100</NoWarn>
     <PackageReadmeFile>NuGet.md</PackageReadmeFile>
+    <!-- Trimmed and NativeAOT MAUI apps: implies EnableTrimAnalyzer, EnableAotAnalyzer and EnableSingleFileAnalyzer. -->
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Realm.SourceGenerator\Realm.SourceGenerator.csproj" PrivateAssets="Compile">
