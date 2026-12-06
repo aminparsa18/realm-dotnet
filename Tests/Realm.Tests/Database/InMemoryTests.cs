@@ -175,6 +175,38 @@ public class InMemoryTests : RealmTest
     }
 
     [Fact]
+    public void InMemoryConfiguration_WithAbsolutePathIdentifier_UsesThatLocation()
+    {
+        var directory = Path.Combine(InteropConfig.GetDefaultStorageFolder("No writable folder"), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(directory);
+
+        try
+        {
+            var identifier = Path.Combine(directory, "custom-in-memory");
+            var config = new InMemoryConfiguration(identifier);
+
+            Assert.Equal(identifier, config.Identifier);
+            Assert.Equal(identifier, config.DatabasePath);
+
+            using (var realm = GetRealm(config))
+            {
+                realm.Write(() => realm.Add(new IntPropertyObject { Int = 42 }));
+
+                Assert.True(File.Exists(identifier));
+
+                using var secondInstance = GetRealm(config);
+                Assert.Equal(42, secondInstance.All<IntPropertyObject>().Single().Int);
+            }
+
+            Assert.False(File.Exists(identifier));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void InMemoryConfiguration_GetInstanceAsync()
     {
         TestHelpers.RunAsyncTest(async () =>

@@ -42,6 +42,9 @@ public class InMemoryConfiguration : RealmConfigurationBase
     /// Different instances with the same identifier will see the same data.
     /// When all instances with a particular identifier have been removed, the data will be deleted and no longer accessible.
     /// The identifier must not be the same as the file name of a persisted Realm.
+    /// The identifier is resolved like a Realm file path: a relative value is placed in the default storage folder,
+    /// and an absolute path is used as is. Pass an absolute path to control where the lock and management files
+    /// that accompany the in-memory Realm are created, for example a temporary folder in unit tests.
     /// </remarks>
     public InMemoryConfiguration(string identifier) : base(identifier)
     {
