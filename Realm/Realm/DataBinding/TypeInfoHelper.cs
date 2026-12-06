@@ -20,6 +20,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Reflection;
 using Realms.Helpers;
+using Realms.Schema;
 
 namespace Realms.DataBinding;
 
@@ -31,6 +32,6 @@ internal static class TypeInfoHelper
     public static TypeInfo GetInfo(IRealmObjectBase obj)
     {
         Argument.NotNull(obj, nameof(obj));
-        return TypeCache.GetOrAdd(obj.GetType(), t => new RealmObjectTypeDelegator(t, obj.ObjectSchema));
+        return TypeCache.GetOrAdd(obj.GetType(), t => new RealmObjectTypeDelegator(t, obj.ObjectSchema ?? ObjectSchema.FromType(t)));
     }
 }

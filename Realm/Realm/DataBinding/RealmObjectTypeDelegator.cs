@@ -29,9 +29,9 @@ internal class RealmObjectTypeDelegator : TypeDelegator
     // Holds property name -> PropertyInfo map to avoid creating a new WovenPropertyInfo for each GetDeclaredProperty call.
     private readonly ConcurrentDictionary<string, PropertyInfo> _propertyCache = new();
 
-    private readonly ObjectSchema? _schema;
+    private readonly ObjectSchema _schema;
 
-    internal RealmObjectTypeDelegator(Type type, ObjectSchema? schema) : base(type)
+    internal RealmObjectTypeDelegator(Type type, ObjectSchema schema) : base(type)
     {
         _schema = schema;
     }
@@ -45,8 +45,7 @@ internal class RealmObjectTypeDelegator : TypeDelegator
             return null;
         }
 
-        // Schema is null only for woven unmanaged objects
-        if (_schema?.Any(p => p.ManagedName == name) ?? result.GetCustomAttribute<WovenPropertyAttribute>() != null)
+        if (_schema.Any(p => p.ManagedName == name))
         {
             return _propertyCache.GetOrAdd(name, _ => new WovenPropertyInfo(result));
         }

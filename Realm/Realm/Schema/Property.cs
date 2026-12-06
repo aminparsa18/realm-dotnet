@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Reflection;
 using Realms.Helpers;
 using Realms.Native;
@@ -409,30 +408,6 @@ public readonly struct Property
         Argument.NotNullOrEmpty(originPropertyName, nameof(originPropertyName));
 
         return new Property(name, PropertyType.Array | PropertyType.LinkingObjects, originObjectType, originPropertyName, managedName: managedName);
-    }
-
-    internal static Property FromPropertyInfo(PropertyInfo prop)
-    {
-        var propertyName = prop.GetMappedOrOriginalName();
-        var backlinksAttribute = prop.GetCustomAttribute<BacklinkAttribute>();
-        if (backlinksAttribute != null)
-        {
-            var innerType = prop.PropertyType.GenericTypeArguments.Single();
-            var linkOriginProperty = innerType.GetProperty(backlinksAttribute.Property)!;
-
-            return Backlinks(propertyName, innerType.GetMappedOrOriginalName(), linkOriginProperty.GetMappedOrOriginalName());
-        }
-
-        var propertyType = prop.PropertyType.ToPropertyType(out var objectType);
-        if (prop.HasCustomAttribute<RequiredAttribute>())
-        {
-            propertyType &= ~PropertyType.Nullable;
-        }
-
-        var objectTypeName = objectType?.GetMappedOrOriginalName();
-        var isPrimaryKey = prop.HasCustomAttribute<PrimaryKeyAttribute>();
-        var indexType = prop.GetCustomAttribute<IndexedAttribute>()?.Type ?? IndexType.None;
-        return new Property(propertyName, propertyType, objectTypeName, isPrimaryKey: isPrimaryKey, indexType: indexType, managedName: prop.Name);
     }
 
     private static Property PrimitiveCore(string name, RealmValueType type, PropertyType collectionModifier = default, bool isPrimaryKey = false, IndexType indexType = IndexType.None,

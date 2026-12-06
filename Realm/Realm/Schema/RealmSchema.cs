@@ -41,30 +41,8 @@ public class RealmSchema : IReadOnlyCollection<ObjectSchema>
 {
     private static readonly HashSet<Type> _defaultTypes = new();
     private readonly ReadOnlyDictionary<string, ObjectSchema> _objects;
-    private static readonly Lazy<RealmSchema> _default = new(() =>
-    {
-        if (_defaultTypes.Count == 0)
-        {
-            // this was introduced because Unity's IL2CPP won't behave as expected with module initializers
-            // so we manually do what .Net-like frameworks usually do with module initializers
-            try
-            {
-                var moduleInitializers = AppDomain.CurrentDomain.GetAssemblies()
-                    .Select(assembly => assembly.GetType("RealmModuleInitializer")?.GetMethod("Initialize"))
-                    .Where(method => method != null);
-
-                foreach (var moduleInitializer in moduleInitializers)
-                {
-                    moduleInitializer!.Invoke(null, null);
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        return _defaultTypes;
-    });
+    // Model types are registered by the RealmModuleInitializer the source generator emits into each assembly with models.
+    private static readonly Lazy<RealmSchema> _default = new(() => _defaultTypes);
 
     /// <summary>
     /// Adds a collection of types to the default schema.

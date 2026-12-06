@@ -46,7 +46,7 @@ internal class RealmResultsProvider : IQueryProvider
 
     public IQueryable CreateQuery(Expression expression)
     {
-        var elementType = TypeSystem.GetElementType(expression.Type);
+        var elementType = GetElementType(expression.Type);
         try
         {
             var resultsType = typeof(RealmResults<>).MakeGenericType(elementType);
@@ -57,6 +57,16 @@ internal class RealmResultsProvider : IQueryProvider
         {
             throw tie.InnerException ?? tie;
         }
+    }
+
+    private static Type GetElementType(Type queryableType)
+    {
+        if (queryableType.IsGenericType && typeof(IQueryable).IsAssignableFrom(queryableType) && queryableType.GetGenericArguments() is [var elementType])
+        {
+            return elementType;
+        }
+
+        throw new NotSupportedException($"Cannot create a Realm query from an expression of type {queryableType}.");
     }
 
     public T Execute<T>(Expression expression) => (T)Execute(expression)!;

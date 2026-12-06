@@ -183,12 +183,6 @@ public class ObjectIntegrationTests : PeopleTestsBase
     }
 
     [Fact]
-    public void NonAutomaticPropertiesShouldNotBeWoven()
-    {
-        Assert.Empty(typeof(Person).GetProperty("Nickname")!.GetCustomAttributes(typeof(WovenPropertyAttribute), false));
-    }
-
-    [Fact]
     public void NonAutomaticPropertiesShouldBeIgnored()
     {
         _realm.Write(() =>

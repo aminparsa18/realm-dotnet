@@ -47,15 +47,6 @@ internal static class Argument
         }
     }
 
-    public static void Ensure<T>([DoesNotReturnIf(false)] bool condition, string message)
-        where T : Exception
-    {
-        if (!condition)
-        {
-            throw (T)Activator.CreateInstance(typeof(T), message)!;
-        }
-    }
-
     public static T EnsureType<T>(object obj, string message, string paramName)
     {
         if (obj is not T tObj)
