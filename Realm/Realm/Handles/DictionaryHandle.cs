@@ -153,7 +153,7 @@ internal class DictionaryHandle : CollectionHandleBase
             keyPathsCollection.Type, callback, nativeKeyPathsArray, (IntPtr)nativeKeyPathsArray.Length, out var nativeException);
         nativeException.ThrowIfNecessary();
 
-        return new NotificationTokenHandle(Root!, result);
+        return new NotificationTokenHandle(Root!, result, callback);
     }
 
     public NotificationTokenHandle AddKeyNotificationCallback(IntPtr managedObjectHandle)

@@ -24,7 +24,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Xml.Serialization;
 using Realms.Exceptions;
@@ -194,11 +193,21 @@ public abstract class RealmCollectionBase<T>
 
         if (keyPathsCollection.Type == KeyPathsCollectionType.Explicit)
         {
-            var managedResultsHandle = GCHandle.Alloc(this, GCHandleType.Weak);
-            var callbackHandle = GCHandle.Alloc(callback, GCHandleType.Weak);
+            var managedResultsHandle = NotificationGCHandles.AllocWeak(this);
+            var callbackHandle = NotificationGCHandles.AllocWeak(callback);
 
-            var token = Handle.Value.AddNotificationCallback(GCHandle.ToIntPtr(managedResultsHandle), keyPathsCollection,
-                GCHandle.ToIntPtr(callbackHandle));
+            NotificationTokenHandle token;
+            try
+            {
+                // On success the token owns both handles and frees them when it is released.
+                token = Handle.Value.AddNotificationCallback(managedResultsHandle, keyPathsCollection, callbackHandle);
+            }
+            catch
+            {
+                NotificationGCHandles.Free(managedResultsHandle);
+                NotificationGCHandles.Free(callbackHandle);
+                throw;
+            }
 
             return NotificationToken.Create(callback, _ => token.Dispose());
         }
@@ -657,8 +666,8 @@ internal class NotificationCallbacks<T>
                 // It's possible that we unsubscribed in the meantime, so only add a notification callback if we still have callbacks
                 if (_subscriptions.TryGetValue(kpcType, out var sub) && sub.Callbacks.Count > 0)
                 {
-                    var managedResultsHandle = GCHandle.Alloc(_parent, GCHandleType.Weak);
-                    _subscriptions[kpcType] = (_parent.Handle.Value.AddNotificationCallback(GCHandle.ToIntPtr(managedResultsHandle), keyPathsCollection), sub.DeliveredInitialNotification, sub.Callbacks);
+                    var token = NotificationGCHandles.Subscribe(_parent, h => _parent.Handle.Value.AddNotificationCallback(h, keyPathsCollection));
+                    _subscriptions[kpcType] = (token, sub.DeliveredInitialNotification, sub.Callbacks);
                 }
             });
         }

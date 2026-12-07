@@ -169,7 +169,7 @@ internal class ResultsHandle : CollectionHandleBase
             keyPathsCollection.Type, callback, nativeKeyPathsArray, (IntPtr)nativeKeyPathsArray.Length, out var nativeException);
         nativeException.ThrowIfNecessary();
 
-        return new NotificationTokenHandle(Root!, result);
+        return new NotificationTokenHandle(Root!, result, callback);
     }
 
     public override ThreadSafeReferenceHandle GetThreadSafeReference()

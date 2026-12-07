@@ -150,7 +150,7 @@ internal class SetHandle : CollectionHandleBase
             keyPathsCollection.Type, callback, nativeKeyPathsArray, (IntPtr)nativeKeyPathsArray.Length, out var nativeException);
         nativeException.ThrowIfNecessary();
 
-        return new(Root!, result);
+        return new(Root!, result, callback);
     }
 
     public override int Count()

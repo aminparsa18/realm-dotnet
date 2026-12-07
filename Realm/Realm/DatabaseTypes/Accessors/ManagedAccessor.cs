@@ -23,7 +23,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Threading;
 using Realms.DataBinding;
 using Realms.Exceptions;
@@ -199,8 +198,7 @@ public abstract class ManagedAccessor
         {
             if (ObjectHandle.IsValid)
             {
-                var managedObjectHandle = GCHandle.Alloc(this, GCHandleType.Weak);
-                _notificationToken = ObjectHandle.AddNotificationCallback(GCHandle.ToIntPtr(managedObjectHandle));
+                _notificationToken = NotificationGCHandles.Subscribe(this, ObjectHandle.AddNotificationCallback);
             }
         });
     }

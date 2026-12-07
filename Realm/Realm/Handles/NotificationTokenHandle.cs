@@ -33,8 +33,13 @@ internal class NotificationTokenHandle : RealmHandle
 #pragma warning restore IDE1006 // Naming Styles
     }
 
-    public NotificationTokenHandle(SharedRealmHandle root, IntPtr handle) : base(root, handle)
+    // The GCHandle of the managed callback for key-path filtered subscriptions. Native code only borrows it,
+    // so it is freed here once the native token is destroyed and can no longer invoke the callback.
+    private readonly IntPtr _managedCallbackHandle;
+
+    public NotificationTokenHandle(SharedRealmHandle root, IntPtr handle, IntPtr managedCallbackHandle = default) : base(root, handle)
     {
+        _managedCallbackHandle = managedCallbackHandle;
     }
 
     protected override bool ReleaseHandle()
@@ -43,7 +48,8 @@ internal class NotificationTokenHandle : RealmHandle
         {
             var managedObjectHandle = NativeMethods.destroy_notificationtoken(handle, out var nativeException);
             nativeException.ThrowIfNecessary();
-            GCHandle.FromIntPtr(managedObjectHandle).Free();
+            NotificationGCHandles.Free(managedObjectHandle);
+            NotificationGCHandles.Free(_managedCallbackHandle);
         }
         catch
         {

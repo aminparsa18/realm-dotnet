@@ -24,7 +24,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime.InteropServices;
 using Realms.Dynamic;
 using Realms.Helpers;
 
@@ -221,8 +220,7 @@ public class RealmDictionary<TValue>
 
         Realm.ExecuteOutsideTransaction(() =>
         {
-            var managedResultsHandle = GCHandle.Alloc(this, GCHandleType.Weak);
-            _keyNotificationToken = _dictionaryHandle.AddKeyNotificationCallback(GCHandle.ToIntPtr(managedResultsHandle));
+            _keyNotificationToken = NotificationGCHandles.Subscribe(this, _dictionaryHandle.AddKeyNotificationCallback);
         });
     }
 
