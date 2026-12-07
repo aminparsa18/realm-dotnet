@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Realms.Exceptions;
 using Xunit;
@@ -1393,6 +1394,97 @@ public class SimpleLINQtests : PeopleTestsBase
 
         Assert.Equal(expected, query.ToList().Count);
         Assert.Equal(expected, query.Count());
+    }
+
+    [Fact]
+    public void In_Array_MatchesAnyValue()
+    {
+        var names = new[] { "Smith", "Jameson" };
+        var query = _realm.All<Person>().Where(p => names.Contains(p.LastName));
+
+        Assert.Equal("Jameson,Smith", string.Join(",", query.ToList().Select(p => p.LastName).OrderBy(n => n)));
+        Assert.Equal(2, query.Count());
+        Assert.Equal(2, _realm.All<Person>().Count(p => new[] { "John" }.Contains(p.FirstName)));
+    }
+
+    [Fact]
+    public void In_ListHashSetAndEnumerable_MatchAnyValue()
+    {
+        var names = new List<string?> { "Doe", "Nobody" };
+        var salaries = new HashSet<long> { 30000, 87000 };
+        IEnumerable<long> enumerable = new List<long> { 60000 };
+
+        Assert.Equal("Doe", _realm.All<Person>().Where(p => names.Contains(p.LastName)).ToList().Single().LastName);
+        Assert.Equal(2, _realm.All<Person>().Count(p => salaries.Contains(p.Salary)));
+        Assert.Equal(1, _realm.All<Person>().Where(p => enumerable.Contains(p.Salary)).ToList().Count);
+    }
+
+    [Fact]
+    public void In_WithNullValue_MatchesNullProperty()
+    {
+        var addresses = new List<string?> { null, string.Empty };
+
+        Assert.Equal("Doe,Jameson", string.Join(",", _realm.All<Person>().Where(p => addresses.Contains(p.OptionalAddress)).ToList().Select(p => p.LastName).OrderBy(n => n)));
+    }
+
+    [Fact]
+    public void In_CombinedWithOtherConditions()
+    {
+        var names = new[] { "Smith", "Doe" };
+
+        Assert.Equal(1, _realm.All<Person>().Count(p => !names.Contains(p.LastName)));
+        Assert.Equal(1, _realm.All<Person>().Count(p => p.IsInteresting && names.Contains(p.LastName)));
+        Assert.Equal(3, _realm.All<Person>().Where(p => p.Salary > 80000 || names.Contains(p.LastName)).ToList().Count);
+        Assert.Equal("Doe", _realm.All<Person>().Where(p => names.Contains(p.LastName)).OrderByDescending(p => p.Salary).First().LastName);
+    }
+
+    [Fact]
+    public void In_EmptyCollection_MatchesNothing()
+    {
+        var none = Array.Empty<string>();
+
+        Assert.Empty(_realm.All<Person>().Where(p => none.Contains(p.LastName)).ToList());
+        Assert.Equal(0, _realm.All<Person>().Count(p => none.Contains(p.LastName)));
+        Assert.Equal(2, _realm.All<Person>().Count(p => p.IsInteresting || none.Contains(p.LastName)));
+        Assert.Equal(3, _realm.All<Person>().Where(p => !none.Contains(p.LastName)).ToList().Count);
+    }
+
+    [Fact]
+    public void In_LargeCollection()
+    {
+        // 0, 10, ..., 99990: 10,000 values that include all three salaries (30000, 60000, 87000).
+        var salaries = Enumerable.Range(0, 10000).Select(i => (long)i * 10).ToList();
+
+        Assert.Equal(3, _realm.All<Person>().Count(p => salaries.Contains(p.Salary)));
+    }
+
+    [Fact]
+    public void In_ManagedObjects_MatchesLinks()
+    {
+        Dog rex = null!;
+        _realm.Write(() =>
+        {
+            rex = _realm.Add(new Dog { Name = "Rex" });
+            var fido = _realm.Add(new Dog { Name = "Fido" });
+            _realm.Add(new Owner { Name = "Alice", TopDog = rex });
+            _realm.Add(new Owner { Name = "Bob", TopDog = fido });
+            _realm.Add(new Owner { Name = "Carol" });
+        });
+
+        var dogs = new List<Dog> { rex };
+        Assert.Equal("Alice", _realm.All<Owner>().Where(o => dogs.Contains(o.TopDog!)).ToList().Single().Name);
+
+        var unmanaged = new List<Dog> { new() { Name = "Ghost" } };
+        Assert.Throws<NotSupportedException>(() => _realm.All<Owner>().Where(o => unmanaged.Contains(o.TopDog!)).ToList());
+    }
+
+    [Fact]
+    public void In_UnsupportedShapes_Throw()
+    {
+        var names = new[] { "Smith" };
+
+        Assert.Throws<NotSupportedException>(() => _realm.All<Person>().Where(p => names.Contains(p.LastName + "x")).ToList());
+        Assert.Throws<NotSupportedException>(() => _realm.All<Person>().Where(p => names.Contains(p.LastName, StringComparer.OrdinalIgnoreCase)).ToList());
     }
 
     [Fact]

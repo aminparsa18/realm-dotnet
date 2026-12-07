@@ -16,6 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System.Linq;
 using System.Linq.Expressions;
 
 namespace Realms;
@@ -95,6 +96,22 @@ internal sealed class PredicateSimplifier : ExpressionVisitor
         if (visited.NodeType == ExpressionType.Not && AsBoolConstant(((UnaryExpression)visited).Operand) is bool value)
         {
             return Constant(!value);
+        }
+
+        return visited;
+    }
+
+    protected override Expression VisitMethodCall(MethodCallExpression node)
+    {
+        var visited = base.VisitMethodCall(node);
+
+        // values.Contains(p.X) with an empty collection matches nothing. Folding it here lets the surrounding
+        // && / || / ! simplify; Core has no node for false.
+        if (visited is MethodCallExpression call &&
+            RealmResultsVisitor.TryGetInClause(call, out var values, out _) &&
+            !values.Cast<object?>().Any())
+        {
+            return Constant(false);
         }
 
         return visited;

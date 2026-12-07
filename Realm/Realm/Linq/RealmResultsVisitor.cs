@@ -17,6 +17,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -307,6 +308,12 @@ internal class RealmResultsVisitor : ExpressionVisitor
             }
         }
 
+        if (TryGetInClause(node, out var inValues, out var inItem))
+        {
+            AddInClause(node, inValues, inItem);
+            return node;
+        }
+
         if (node.Method.DeclaringType == typeof(QueryMethods))
         {
             if (AreMethodsSame(node.Method, Methods.EmbeddedObject.GeoWithin.Value))
@@ -446,6 +453,102 @@ internal class RealmResultsVisitor : ExpressionVisitor
         }
 
         throw new NotSupportedException($"The method '{node.Method.Name}' is not supported");
+    }
+
+    /// <summary>
+    /// Recognizes <c>values.Contains(p.Property)</c> (SQL <c>IN</c>) where <c>values</c> is a captured collection,
+    /// in the three shapes the compiler emits: <c>Enumerable.Contains(values, item)</c>, an instance
+    /// <c>Contains</c> on the collection (<see cref="List{T}"/>, <see cref="HashSet{T}"/>, ...), and, for arrays
+    /// since C# 14, <c>MemoryExtensions.Contains(op_Implicit(values), item)</c>.
+    /// </summary>
+    internal static bool TryGetInClause(MethodCallExpression node, [NotNullWhen(true)] out IEnumerable? values, [NotNullWhen(true)] out Expression? item)
+    {
+        values = null;
+        item = null;
+
+        if (node.Method.Name != nameof(Enumerable.Contains))
+        {
+            return false;
+        }
+
+        Expression source;
+        if (node.Object == null)
+        {
+            if (node.Arguments.Count != 2 ||
+                (node.Method.DeclaringType != typeof(Enumerable) && node.Method.DeclaringType != typeof(MemoryExtensions)))
+            {
+                return false;
+            }
+
+            source = node.Arguments[0];
+        }
+        else
+        {
+            if (node.Arguments.Count != 1 || node.Method.DeclaringType == typeof(string))
+            {
+                return false;
+            }
+
+            source = node.Object;
+        }
+
+        // The array-to-ReadOnlySpan conversion cannot be evaluated up front (a span cannot be boxed), so the
+        // partial evaluator leaves it in place with the array itself already turned into a constant.
+        if (source is MethodCallExpression { Method.Name: "op_Implicit", Arguments.Count: 1 } spanConversion)
+        {
+            source = spanConversion.Arguments[0];
+        }
+
+        if (!TryExtractConstantValue(source, out var value) || value is not IEnumerable enumerable || value is string || value is IQueryable)
+        {
+            return false;
+        }
+
+        values = enumerable;
+        item = node.Arguments[^1];
+        return true;
+    }
+
+    private void AddInClause(MethodCallExpression node, IEnumerable values, Expression item)
+    {
+        var member = item as MemberExpression;
+        while (member == null && item.NodeType == ExpressionType.Convert)
+        {
+            item = ((UnaryExpression)item).Operand;
+            member = item as MemberExpression;
+        }
+
+        if (member == null)
+        {
+            throw new NotSupportedException($"The argument of '{node.Method.Name}' must be a direct access to a persisted property in Realm.\nUnable to process '{item}'.");
+        }
+
+        var columnName = GetColumnName(member, node.NodeType);
+        var items = values.Cast<object?>().ToList();
+
+        // PredicateSimplifier rewrites an empty collection to false; an empty group here would match everything.
+        if (items.Count == 0)
+        {
+            throw new InvalidOperationException($"The collection passed to '{node.Method.Name}' was modified while the query was being built.");
+        }
+
+        _coreQueryHandle.GroupBegin();
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] is IRealmObjectBase obj && (!obj.IsManaged || !obj.IsValid))
+            {
+                throw new NotSupportedException($"The objects in the collection passed to '{node.Method.Name}' should be managed RealmObjectBase instances.\nUnable to process '{obj}'.");
+            }
+
+            if (i > 0)
+            {
+                _coreQueryHandle.Or();
+            }
+
+            AddQueryEqual(_coreQueryHandle, columnName, items[i], member.Type);
+        }
+
+        _coreQueryHandle.GroupEnd();
     }
 
     // Compares two methods for equality. .NET Native's == doesn't return expected results.
