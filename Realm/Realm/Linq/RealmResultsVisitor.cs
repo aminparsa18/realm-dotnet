@@ -43,6 +43,11 @@ internal class RealmResultsVisitor : ExpressionVisitor
     // Core has no query node for false, so the results are filtered with FALSEPREDICATE instead.
     private bool _matchesNothing;
 
+    // Greater than zero while the body of a predicate or key selector lambda is being visited. Queryable operators
+    // are only valid on the query itself; inside a predicate (e.g. on a backlinks property) they would run against
+    // the outer query and be silently dropped.
+    private int _predicateDepth;
+
     private static class Methods
     {
         internal static LazyMethod Capture<T>(Expression<Action<T>> lambda)
@@ -119,8 +124,46 @@ internal class RealmResultsVisitor : ExpressionVisitor
         Visit(m.Arguments[0]); // creates the query or recurse to "Where"
         if (m.Arguments.Count > 1)
         {
-            var lambda = (LambdaExpression)StripQuotes(m.Arguments[1]);
+            VisitPredicate((LambdaExpression)StripQuotes(m.Arguments[1]));
+        }
+    }
+
+    private void VisitPredicate(LambdaExpression lambda)
+    {
+        _predicateDepth++;
+        try
+        {
             Visit(lambda.Body);
+        }
+        finally
+        {
+            _predicateDepth--;
+        }
+    }
+
+    /// <summary>
+    /// Only the node types this visitor translates are allowed through. Any other node would reach the base
+    /// <see cref="ExpressionVisitor"/>, which visits its children without adding a query condition, silently
+    /// dropping that part of the predicate.
+    /// </summary>
+    public override Expression? Visit(Expression? node)
+    {
+        switch (node)
+        {
+            case null:
+            case BinaryExpression:
+            case UnaryExpression:
+            case MethodCallExpression:
+            case ConstantExpression:
+            case MemberExpression:
+            case ConditionalExpression:
+                return base.Visit(node);
+            case TypeBinaryExpression:
+                throw new NotSupportedException($"The type check '{node}' is not supported. To test whether a link or nullable property is set, compare it with null instead.");
+            case InvocationExpression:
+                throw new NotSupportedException($"Invoking a delegate in a query ('{node}') is not supported. Pass the predicate expression to Where directly, or use Filter(\"...\").");
+            default:
+                throw new NotSupportedException($"The expression '{node}' (node type '{node.NodeType}') is not supported");
         }
     }
 
@@ -194,11 +237,16 @@ internal class RealmResultsVisitor : ExpressionVisitor
     {
         if (node.Method.DeclaringType == typeof(Queryable))
         {
+            if (_predicateDepth > 0)
+            {
+                var collection = (node.Arguments[0] as MemberExpression)?.Member.GetMappedOrOriginalName() ?? "Collection";
+                throw new NotSupportedException($"The method '{node.Method.Name}' is not supported inside a query predicate. To query backlinks or other collections, use Filter(\"{collection}.@count > 0\") or Filter(\"ANY {collection}.Property == $0\", value) instead.");
+            }
+
             if (node.Method.Name == nameof(Queryable.Where))
             {
                 Visit(node.Arguments[0]);
-                var lambda = (LambdaExpression)StripQuotes(node.Arguments[1]);
-                Visit(lambda.Body);
+                VisitPredicate((LambdaExpression)StripQuotes(node.Arguments[1]));
                 return node;
             }
 
@@ -1052,12 +1100,15 @@ internal class RealmResultsVisitor : ExpressionVisitor
             throw new NotSupportedException($"The member '{node.Member.Name}' is not supported");
         }
 
-        if (node.Type == typeof(bool))
+        // Only a boolean property can be a condition by itself; anything else would add no condition.
+        if (node.Type != typeof(bool))
         {
-            object rhs = true;  // box value
-            var leftName = GetColumnName(node, node.NodeType);
-            AddQueryEqual(_coreQueryHandle, leftName, rhs, node.Type);
+            throw new NotSupportedException($"The member '{node.Member.Name}' cannot be used as a condition by itself.\nUnable to process '{node}'.");
         }
+
+        object rhs = true;  // box value
+        var leftName = GetColumnName(node, node.NodeType);
+        AddQueryEqual(_coreQueryHandle, leftName, rhs, node.Type);
 
         return node;
     }

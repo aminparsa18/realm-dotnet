@@ -159,6 +159,13 @@ var ownersOfRex = realm.All<Person>().Where(p => favoriteDogs.Contains(p.Dog)); 
 
 The comparison is the same as `==`: case-sensitive for strings, `null` in the collection matches a `null` property, and objects must be managed. An empty collection matches nothing. The item must be a persisted property (not a computed value), and overloads that take an `IEqualityComparer<T>` are not supported.
 
+## Unsupported expressions
+A predicate that cannot be translated throws `NotSupportedException` when the query runs; no part of it is silently ignored. In particular, these are not supported inside a predicate:
+
+- LINQ operators on a backlinks property or another collection (`dog.Owners.Any()`, `dog.Owners.Count() > 0`). Use the string query language instead: `Filter("Owners.@count > 0")` or `Filter("ANY Owners.Name == $0", name)`.
+- Type checks (`d.TopDog is Dog`). Compare the link or nullable property with `null` instead.
+- Invoking a delegate (`Where(p => isMatch(p))`). Pass the `Expression<Func<T, bool>>` to `Where` directly.
+
 ## A note on liveness
 
 Realm queries are *live*, in the sense that they will continue to represent the current state of the database.
