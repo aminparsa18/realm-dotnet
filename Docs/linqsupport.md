@@ -16,7 +16,9 @@ var oldDogs = realm.All<Dog>().Where(dog => dog.Age > 8);
 ```
 
 ## Ordering Operators
-[`OrderBy`](xref:System.Linq.Queryable.OrderBy``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`OrderByDescending`](xref:System.Linq.Queryable.OrderByDescending``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`Thenby`](xref:System.Linq.Queryable.ThenBy``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), and [`ThenByDescending`](xref:System.Linq.Queryable.ThenByDescending``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})) are all supported. [`Reverse`](xref:System.Linq.Queryable.Reverse``1(System.Linq.IQueryable{``0})) is not yet supported. Currently, you can only order by persisted properties on the class that you are querying. This means that `dogs.OrderBy(dog => dog.Owner.FirstName)` and the like is not yet supported.
+[`OrderBy`](xref:System.Linq.Queryable.OrderBy``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`OrderByDescending`](xref:System.Linq.Queryable.OrderByDescending``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`Thenby`](xref:System.Linq.Queryable.ThenBy``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), and [`ThenByDescending`](xref:System.Linq.Queryable.ThenByDescending``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})) are all supported. [`Reverse`](xref:System.Linq.Queryable.Reverse``1(System.Linq.IQueryable{``0})) is not yet supported. You can order by persisted properties on the class that you are querying and by persisted properties of linked objects, such as `dogs.OrderBy(dog => dog.Owner.FirstName)`.
+
+Calling `OrderBy` or `OrderByDescending` again replaces the previous ordering; use `ThenBy` or `ThenByDescending` to add a secondary key.
 
 Example:
 
@@ -51,7 +53,7 @@ Note that, as is standard C# behaviour of [default(T)](https://msdn.microsoft.co
 ## Quantifiers
 [`Any`](xref:System.Linq.Queryable.Any*) is supported.
 
-[`All`](xref:System.Linq.Queryable.All*) and [`Contains`](xref:System.Linq.Queryable.Contains*) are not yet supported.
+[`All`](xref:System.Linq.Queryable.All*) and [`Contains`](xref:System.Linq.Queryable.Contains*) on the query itself (`query.Contains(obj)`) are not yet supported; use `query.AsRealmCollection().Contains(obj)` instead. To check whether a property matches one of several values, use `Contains` on a local collection inside the predicate, see [Matching one of several values](#matching-one-of-several-values).
 
 [`Any`](xref:System.Linq.Queryable.Any*) takes an optional predicate. To see the supported operations for predicates in Realm queries, refer to the [Predicate Operations](#predicate-operations) section.
 
@@ -131,6 +133,31 @@ Example:
 ```csharp
 var PuppyRexes = realm.All<Dog>().Where(dog => dog.Age < 2 && dog.Name == "Rex");
 ```
+
+Parts of a condition that only use local variables are evaluated before the query runs, so you can switch a filter on and off from your own state. This is useful for search boxes and filter toggles:
+
+```csharp
+var search = SearchText; // e.g. bound to a search box
+var showArchived = ShowArchived;
+
+var notes = realm.All<Note>().Where(n =>
+    (string.IsNullOrEmpty(search) || n.Title.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+    (showArchived || !n.IsArchived));
+```
+
+When `search` is empty, the first condition matches every note; otherwise only titles containing it. The conditional operator works the same way when its test only uses local values (`byTitle ? n.Title == text : n.Body == text`); a conditional whose test reads a property (`n.IsPinned ? ... : ...`) is not supported.
+
+## Matching one of several values
+`Contains` on a local collection checks whether a property equals any of the collection's values, like SQL's `IN`. Arrays, `List<T>`, `HashSet<T>` and other `IEnumerable<T>` collections are supported:
+
+```csharp
+var tags = new[] { "work", "home" };
+var notes = realm.All<Note>().Where(n => tags.Contains(n.Category));
+
+var ownersOfRex = realm.All<Person>().Where(p => favoriteDogs.Contains(p.Dog)); // a list of managed Dog objects
+```
+
+The comparison is the same as `==`: case-sensitive for strings, `null` in the collection matches a `null` property, and objects must be managed. An empty collection matches nothing. The item must be a persisted property (not a computed value), and overloads that take an `IEqualityComparer<T>` are not supported.
 
 ## A note on liveness
 

@@ -108,6 +108,29 @@ the `IsComplete` property value is `true`:
 > ```
 >
 
+Conditions that only use local variables are evaluated before the query runs,
+so you can turn parts of a filter on and off from UI state, such as a search box
+or a "show completed" switch:
+
+```csharp
+var search = SearchText;
+var showCompleted = ShowCompleted;
+
+var visibleItems = items.Where(i =>
+    (string.IsNullOrEmpty(search) || i.Assignee.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+    (showCompleted || !i.IsComplete));
+```
+
+### Match One of Several Values
+Call `Contains` on a local array, list, or set to find objects whose property
+equals any of its values, like SQL's `IN`. The comparison works like `==`, and an
+empty collection matches nothing:
+
+```csharp
+var team = new[] { "Ali", "Elvis" };
+var teamItems = items.Where(i => team.Contains(i.Assignee));
+```
+
 ### String Operators
 You can compare string values using the string operators listed in the following
 table. Regex-like wildcards allow more flexibility in search.
