@@ -84,7 +84,6 @@ Builds, test runs, restores and anything else that can take more than a few seco
 - Rework the README around the MAUI-only value proposition and basic usage as proposed in [realm-dotnet#2811](https://github.com/realm/realm-dotnet/issues/2811).
 - Evaluate source-generator support for using C# property names in queries when `[MapTo]` is applied, based on [realm-dotnet#2966](https://github.com/realm/realm-dotnet/issues/2966).
 - Evaluate two-way binding support for Realm models in compiled MAUI bindings from [realm-dotnet#2960](https://github.com/realm/realm-dotnet/issues/2960).
-- Reproduce rapid two-way binding updates that can loop or hang with managed Realm properties, based on [realm-dotnet#2957](https://github.com/realm/realm-dotnet/issues/2957), and verify behavior on MAUI.
 - Audit the lifetime and cleanup of weak GCHandles used by notification callbacks, as reported in [realm-dotnet#2867](https://github.com/realm/realm-dotnet/issues/2867).
 - Profile notification subscription overhead for large collections and linked objects based on [realm-dotnet#2917](https://github.com/realm/realm-dotnet/issues/2917); prior improvements may not cover `SubscribeForNotifications`.
 - Consider optional memoized properties from [realm-dotnet#2713](https://github.com/realm/realm-dotnet/issues/2713) only if MAUI workload benchmarks show meaningful getter overhead; preserve zero-copy as the default.

@@ -150,12 +150,16 @@ inside a [write transaction](../crud/write-transactions.md). What happens when
 no transaction is open depends on the kind of binding:
 
 - **Compiled bindings** (`x:DataType` set on the page or template) call the
-  property setter directly, so a `TwoWay` binding to a managed object throws
-  unless a transaction is open.
+  property setter directly, so the setter throws unless a transaction is open.
+  MAUI catches exceptions thrown by a binding's setter, so the edit is lost
+  without any error reaching your code.
 - **Reflection bindings** (a string path without `x:DataType`) go through the
   object's `IReflectableType` implementation, and Realm wraps the setter in
   `realm.Write()` when no transaction is open. Each edit is committed
-  immediately.
+  immediately. The `PropertyChanged` notification for the property being set
+  is raised after that write commits, so it never reports the previous value
+  while the binding is still pushing the new one. Setting the value several
+  times in a row does not loop.
 
 For explicit control, open a transaction for the duration of the edit (and
 commit or roll it back when the user saves or cancels), or bind the control to a

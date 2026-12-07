@@ -17,7 +17,9 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Threading.Tasks;
 using Realms.Exceptions;
 using Xunit;
 
@@ -385,6 +387,112 @@ public class ReflectableTypeTests : RealmInstanceTest
         var propName = typeInfo.GetProperty(nameof(Owner.Name))!;
         var declaredPropName = typeInfo.GetDeclaredProperty(nameof(Owner.Name));
         Assert.Equal(declaredPropName, propName);
+    }
+
+    // realm-dotnet#2957: the reflectable setter wraps a binding's set in realm.Write. Beginning that write delivers the
+    // previous commit's notifications synchronously, so a two-way binding mid-update would see the stale value.
+    [Fact]
+    public void ReflectableSetter_WhenItOpensTheWrite_DoesNotRaiseStaleNotificationForThatPropertyDuringTheSet()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var owner = AddDogAndOwner();
+            var setter = ((IReflectableType)owner).GetTypeInfo().GetProperty(nameof(Owner.Name))!.SetMethod!;
+
+            var insideSet = false;
+            var raisedInsideSet = new List<string?>();
+            var raised = new List<string?>();
+            owner.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Owner.Name))
+                {
+                    raised.Add(owner.Name);
+                    if (insideSet)
+                    {
+                        raisedInsideSet.Add(owner.Name);
+                    }
+                }
+            };
+
+            setter.Invoke(owner, new[] { "1" });
+
+            insideSet = true;
+            setter.Invoke(owner, new[] { "2" });
+            insideSet = false;
+
+            Assert.Empty(raisedInsideSet);
+
+            // The notification is posted, not dropped: it arrives after the set and reads the committed value.
+            await TestHelpers.WaitForConditionAsync(() => raised.Count >= 2);
+            Assert.All(raised, value => Assert.Equal("2", value));
+            Assert.Equal("2", owner.Name);
+        });
+    }
+
+    [Fact]
+    public void ReflectableSetter_TwoWayBindingSetTwice_DoesNotLoop()
+    {
+        TestHelpers.RunAsyncTest(async () =>
+        {
+            var owner = AddDogAndOwner();
+            var setter = ((IReflectableType)owner).GetTypeInfo().GetProperty(nameof(Owner.Name))!.SetMethod!;
+
+            // A two-way binding target that, like MAUI's BindableObject, queues re-entrant sets and drains them in a loop.
+            const int maxPushes = 50;
+            var pending = new Queue<string?>();
+            var draining = false;
+            string? target = null;
+            var pushes = 0;
+
+            void SetTarget(string? value)
+            {
+                pending.Enqueue(value);
+                if (draining)
+                {
+                    return;
+                }
+
+                draining = true;
+                try
+                {
+                    while (pending.Count > 0 && pushes < maxPushes)
+                    {
+                        var next = pending.Dequeue();
+                        if (next == target)
+                        {
+                            continue;
+                        }
+
+                        target = next;
+                        pushes++;
+                        setter.Invoke(owner, new[] { next });
+                    }
+                }
+                finally
+                {
+                    draining = false;
+                }
+            }
+
+            owner.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Owner.Name))
+                {
+                    SetTarget(owner.Name);
+                }
+            };
+
+            SetTarget("1");
+            SetTarget("2");
+
+            Assert.Equal(2, pushes);
+
+            await TestHelpers.WaitForConditionAsync(() => owner.Name == "2" && target == "2");
+            await Task.Delay(200);
+            Assert.Equal(2, pushes);
+            Assert.Equal("2", target);
+            Assert.Equal("2", owner.Name);
+        });
     }
 
     private Owner AddDogAndOwner(bool add = true)

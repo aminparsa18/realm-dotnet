@@ -24,6 +24,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Realms.DataBinding;
 using Realms.Exceptions;
 using Realms.Schema;
@@ -42,6 +43,9 @@ public abstract class ManagedAccessor
     private NotificationTokenHandle? _notificationToken;
 
     private Action<string>? _onNotifyPropertyChanged;
+
+    // The property a data binding is writing through WriteFromBinding, while that write is open.
+    private string? _propertyBeingSetFromBinding;
 
     internal ObjectHandle ObjectHandle { get; private set; }
 
@@ -229,7 +233,7 @@ public abstract class ManagedAccessor
 
                     if (i == propertyIndex)
                     {
-                        RaisePropertyChanged(property.ManagedName);
+                        RaiseOrDeferPropertyChanged(property.ManagedName);
                         break;
                     }
 
@@ -248,6 +252,47 @@ public abstract class ManagedAccessor
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Sets a property from a data binding by running <paramref name="setter"/> in a write transaction.
+    /// </summary>
+    /// <remarks>
+    /// Beginning the write delivers notifications for earlier commits synchronously. A notification for the property
+    /// being set would reach the binding while it is still pushing the new value, and the binding would copy the old
+    /// value back, which starts another write and so on (realm-dotnet#2957). While the write is open, that property's
+    /// notification is posted to the current <see cref="SynchronizationContext"/> instead, so it is raised once the
+    /// write has committed and readers see the new value.
+    /// </remarks>
+    internal object? WriteFromBinding(string propertyName, Func<object?> setter)
+    {
+        var previous = _propertyBeingSetFromBinding;
+        _propertyBeingSetFromBinding = propertyName;
+        try
+        {
+            return Realm.Write(setter);
+        }
+        finally
+        {
+            _propertyBeingSetFromBinding = previous;
+        }
+    }
+
+    private void RaiseOrDeferPropertyChanged(string propertyName)
+    {
+        if (propertyName == _propertyBeingSetFromBinding && SynchronizationContext.Current is { } context)
+        {
+            context.Post(_ =>
+            {
+                if (!Realm.IsClosed && IsValid)
+                {
+                    RaisePropertyChanged(propertyName);
+                }
+            }, null);
+            return;
+        }
+
+        RaisePropertyChanged(propertyName);
     }
 
     private void RaisePropertyChanged(string propertyName)

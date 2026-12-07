@@ -29,6 +29,8 @@ internal class WovenSetterMethodInfo : MethodInfo
 
     private readonly MethodInfo _setterMi;
 
+    private readonly string _propertyName;
+
     public override MethodAttributes Attributes => _setterMi.Attributes;
 
     public override Type? DeclaringType => _setterMi.DeclaringType;
@@ -43,13 +45,14 @@ internal class WovenSetterMethodInfo : MethodInfo
 
     public override Type ReturnType => _setterMi.ReturnType;
 
-    public WovenSetterMethodInfo(MethodInfo setterMi, MethodInfo getterMi)
+    public WovenSetterMethodInfo(MethodInfo setterMi, MethodInfo getterMi, string propertyName)
     {
         Argument.NotNull(setterMi, nameof(setterMi));
         Argument.NotNull(getterMi, nameof(getterMi));
 
         _setterMi = setterMi;
         _getterMi = getterMi;
+        _propertyName = propertyName;
     }
 
     public override MethodInfo GetBaseDefinition() => _setterMi.GetBaseDefinition();
@@ -77,13 +80,15 @@ internal class WovenSetterMethodInfo : MethodInfo
 
             var managingRealm = realmObject.Realm;
 
-            // If managingRealm is not null and not currently in transaction, wrap setting the property in a realm.Write(...)
+            // If managingRealm is not null and not currently in transaction, wrap setting the property in a write transaction.
+            // The accessor opens it so that the stale notification for this property is not raised mid-set (realm-dotnet#2957).
             if (managingRealm?.IsInTransaction == false)
             {
-                return managingRealm.Write(() =>
-                {
-                    return _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
-                });
+                object? Set() => _setterMi.Invoke(obj, invokeAttr, binder, parameters, culture);
+
+                return realmObject.Accessor is ManagedAccessor accessor
+                    ? accessor.WriteFromBinding(_propertyName, Set)
+                    : managingRealm.Write(Set);
             }
         }
 

@@ -142,7 +142,7 @@ internal class WovenPropertyInfo : PropertyInfo
         return new Lazy<MethodInfo?>(() =>
         {
             var mi = _pi.GetSetMethod(nonPublic);
-            return mi == null ? null : new WovenSetterMethodInfo(mi, _pi.GetMethod!);
+            return mi == null ? null : new WovenSetterMethodInfo(mi, _pi.GetMethod!, _pi.Name);
         });
     }
 }
