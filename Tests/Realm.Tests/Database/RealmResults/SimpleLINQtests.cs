@@ -1301,6 +1301,109 @@ public class SimpleLINQtests : PeopleTestsBase
         Assert.Contains("StringValue CONTAINS[c] \"foo\"", description, StringComparison.Ordinal);
     }
 
+    // Captured booleans become constants before translation; they used to be dropped from the predicate,
+    // so Count/Any/First returned rows they should not have.
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 0)]
+    public void ClosureBool_AndAlso_AppliesToAllOperators(bool enabled, int expected)
+    {
+        var query = _realm.All<Person>().Where(p => enabled && p.IsInteresting);
+
+        Assert.Equal(expected, query.Count());
+        Assert.Equal(expected, query.ToList().Count);
+        Assert.Equal(expected, _realm.All<Person>().Count(p => enabled && p.IsInteresting));
+        Assert.Equal(expected > 0, _realm.All<Person>().Any(p => enabled && p.IsInteresting));
+        Assert.Equal(expected > 0, _realm.All<Person>().FirstOrDefault(p => p.IsInteresting && enabled) != null);
+        Assert.Equal(expected, _realm.All<Person>().Where(p => p.IsInteresting && enabled).ToList().Count);
+    }
+
+    [Theory]
+    [InlineData(true, 3)]
+    [InlineData(false, 2)]
+    public void ClosureBool_OrElse_AppliesToAllOperators(bool includeAll, int expected)
+    {
+        var query = _realm.All<Person>().Where(p => includeAll || p.IsInteresting);
+
+        Assert.Equal(expected, query.Count());
+        Assert.Equal(expected, query.ToList().Count);
+        Assert.Equal(expected, _realm.All<Person>().Count(p => p.IsInteresting || includeAll));
+        Assert.Equal(expected, _realm.All<Person>().Where(p => p.IsInteresting || includeAll).ToList().Count);
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 3)]
+    public void ClosureBool_Negated(bool onlyBoring, int expected)
+    {
+        Assert.Equal(expected, _realm.All<Person>().Count(p => !onlyBoring || !p.IsInteresting));
+        Assert.Equal(expected, _realm.All<Person>().Where(p => !(onlyBoring && p.IsInteresting) && (!onlyBoring || !p.IsInteresting)).ToList().Count);
+    }
+
+    [Theory]
+    [InlineData("", 3)]
+    [InlineData(null, 3)]
+    [InlineData("Jam", 1)]
+    [InlineData("xyz", 0)]
+    public void SearchBoxPattern_FiltersOnlyWhenSearchIsSet(string? search, int expected)
+    {
+        var query = _realm.All<Person>().Where(p => string.IsNullOrEmpty(search) || p.LastName!.Contains(search!, StringComparison.OrdinalIgnoreCase));
+
+        Assert.Equal(expected, query.ToList().Count);
+        Assert.Equal(expected, query.Count());
+    }
+
+    [Fact]
+    public void LiteralFalse_MatchesNothing()
+    {
+        var query = _realm.All<Person>().Where(p => false);
+
+        Assert.Empty(query.ToList());
+        Assert.Equal(0, query.Count());
+        Assert.False(query.Any());
+        Assert.Null(query.FirstOrDefault());
+        Assert.Null(query.LastOrDefault());
+        Assert.Null(query.SingleOrDefault());
+        Assert.Null(query.ElementAtOrDefault(0));
+        Assert.Throws<InvalidOperationException>(() => query.First());
+        Assert.Equal(0, query.AsRealmCollection().Count);
+
+        Assert.Equal(0, _realm.All<Person>().OrderBy(p => p.FirstName).Where(p => false).Where(p => p.IsInteresting).Count());
+        Assert.Empty(_realm.All<Person>().Where(p => p.IsInteresting).Where(p => false).OrderBy(p => p.FirstName).ToList());
+        Assert.Equal(3, _realm.All<Person>().Where(p => true).ToList().Count);
+    }
+
+    [Fact]
+    public void LiteralFalse_StaysEmptyAfterWrites()
+    {
+        var results = _realm.All<Person>().Where(p => false).AsRealmCollection();
+        Assert.Empty(results);
+
+        _realm.Write(() => _realm.Add(new Person { FirstName = "Added" }));
+
+        Assert.Empty(results);
+    }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 1)]
+    public void Conditional_WithCapturedTest_PicksBranch(bool byFirstName, int expected)
+    {
+        var query = _realm.All<Person>().Where(p => byFirstName ? p.FirstName == "John" : p.LastName == "Jameson");
+
+        Assert.Equal(expected, query.ToList().Count);
+        Assert.Equal(expected, query.Count());
+    }
+
+    [Fact]
+    public void Conditional_DependingOnParameter_Throws()
+    {
+        var query = _realm.All<Person>().Where(p => p.IsInteresting ? p.Salary > 50000 : p.Salary < 50000);
+
+        Assert.Throws<NotSupportedException>(() => query.ToList());
+        Assert.Throws<NotSupportedException>(() => query.Count());
+    }
+
     private IQueryable<RemappedPropertiesObject> MakeThreeMappedObjects()
     {
         _realm.Write(() =>

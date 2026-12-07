@@ -38,6 +38,10 @@ internal class RealmResultsVisitor : ExpressionVisitor
     private QueryHandle _coreQueryHandle = null!;
     private SortDescriptorHandle _sortDescriptor = null!;
 
+    // Set when a predicate is the constant false (e.g. Where(p => enabled && p.X) with enabled == false).
+    // Core has no query node for false, so the results are filtered with FALSEPREDICATE instead.
+    private bool _matchesNothing;
+
     private static class Methods
     {
         internal static LazyMethod Capture<T>(Expression<Action<T>> lambda)
@@ -207,14 +211,14 @@ internal class RealmResultsVisitor : ExpressionVisitor
             if (node.Method.Name == nameof(Queryable.Count))
             {
                 RecurseToWhereOrRunLambda(node);
-                var foundCount = _coreQueryHandle.Count(_sortDescriptor);
+                var foundCount = _matchesNothing ? 0 : _coreQueryHandle.Count(_sortDescriptor);
                 return Expression.Constant(foundCount);
             }
 
             if (node.Method.Name == nameof(Queryable.Any))
             {
                 RecurseToWhereOrRunLambda(node);
-                return Expression.Constant(_coreQueryHandle.Count(_sortDescriptor) > 0);
+                return Expression.Constant(!_matchesNothing && _coreQueryHandle.Count(_sortDescriptor) > 0);
             }
 
             if (node.Method.Name.StartsWith(nameof(Queryable.First), StringComparison.OrdinalIgnoreCase))
@@ -924,6 +928,12 @@ internal class RealmResultsVisitor : ExpressionVisitor
             _coreQueryHandle = results.GetQuery();
             _sortDescriptor = results.GetSortDescriptor();
         }
+        else if (node.Value is bool value && node.Type == typeof(bool))
+        {
+            // PredicateSimplifier guarantees a boolean constant is a whole predicate here, never an operand
+            // of &&, || or !. True adds no condition; false matches nothing.
+            _matchesNothing |= !value;
+        }
         else if (node.Value?.GetType() == typeof(object))
         {
             throw new NotSupportedException($"The constant for '{node.Value}' is not supported");
@@ -949,8 +959,24 @@ internal class RealmResultsVisitor : ExpressionVisitor
         return node;
     }
 
+    protected override Expression VisitConditional(ConditionalExpression node)
+    {
+        // Conditionals whose test is a captured value are resolved by PredicateSimplifier. The base visitor would
+        // visit both branches and AND them, silently changing the query.
+        throw new NotSupportedException($"The conditional expression '{node}' is not supported. Only conditionals whose test does not depend on the query parameter can be used.");
+    }
+
     public ResultsHandle MakeResultsForQuery()
     {
-        return _coreQueryHandle.CreateResults(_realm.SharedRealmHandle, _sortDescriptor);
+        var results = _coreQueryHandle.CreateResults(_realm.SharedRealmHandle, _sortDescriptor);
+        if (!_matchesNothing)
+        {
+            return results;
+        }
+
+        using (results)
+        {
+            return results.GetFilteredResults("FALSEPREDICATE", Array.Empty<QueryArgument>());
+        }
     }
 }

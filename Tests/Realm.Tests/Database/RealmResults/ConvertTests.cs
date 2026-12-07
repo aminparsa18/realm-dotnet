@@ -502,10 +502,17 @@ public class ConvertTests : RealmInstanceTest
     }
 
     [Fact]
-    public void Equal_WhenVariableIsClassWithImplicitOperator_Fails()
+    public void Equal_WhenVariableIsClassWithImplicitOperator_AppliesConversion()
     {
+        // Captured values are evaluated before translation, so the implicit conversion runs like in LINQ to Objects,
+        // for enumeration and for scalar operators alike.
         var one = new MyOneClass();
-        Assert.Throws<InvalidCastException>(() => _realm.All<AllTypesObject>().Where(o => o.Int32Property == one).ToArray());
+        var query = _realm.All<AllTypesObject>().Where(o => o.Int32Property == one);
+
+        var results = query.ToArray();
+        Assert.Single(results);
+        Assert.Equal(1, results[0].Int32Property);
+        Assert.Equal(1, query.Count());
     }
 
     [Fact]

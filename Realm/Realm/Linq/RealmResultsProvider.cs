@@ -39,6 +39,11 @@ internal class RealmResultsProvider : IQueryProvider
 
     internal RealmResultsVisitor MakeVisitor() => new RealmResultsVisitor(_realm, Metadata);
 
+    // Enumeration and scalar operators (Count, Any, First, ...) must see the same expression, or the same
+    // predicate can be accepted by one and rejected or translated differently by the other.
+    internal static Expression PrepareExpression(Expression expression) =>
+        PredicateSimplifier.Simplify(PartialEvaluator.EvaluateIndependentSubtrees(expression));
+
     public IQueryable<T> CreateQuery<T>(Expression expression)
     {
         // If that line is changed, make sure to update the non-generic CreateQuery below!
@@ -78,7 +83,7 @@ internal class RealmResultsProvider : IQueryProvider
 
     public object? Execute(Expression expression)
     {
-        expression = PartialEvaluator.EvaluateIndependentSubtrees(expression);
+        expression = PrepareExpression(expression);
         var v = MakeVisitor();
         var visitResult = v.Visit(expression);
         var constExp = visitResult as ConstantExpression;

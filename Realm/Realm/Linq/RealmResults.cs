@@ -72,7 +72,7 @@ internal class RealmResults<T> : RealmCollectionBase<T>, IOrderedQueryable<T>, I
 
         // do all the LINQ expression evaluation to build a query
         var qv = ((RealmResultsProvider)Provider).MakeVisitor();
-        qv.Visit(Expression);
+        qv.Visit(RealmResultsProvider.PrepareExpression(Expression));
         return qv.MakeResultsForQuery();
     }
 
