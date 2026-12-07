@@ -47,9 +47,11 @@ struct MarshallableDictionaryChangeSet {
 };
 
 struct ManagedNotificationTokenContext {
+    // Declared before token so it is destroyed after it: members are destroyed in reverse order,
+    // and the token's callback reads the schema.
+    std::unique_ptr<ObjectSchema> schema;
     NotificationToken token;
-    void* managed_object;
-    ObjectSchema* schema;
+    void* managed_object = nullptr;
 };
 
 using ObjectNotificationCallbackT = void(void* managed_results, MarshallableCollectionChangeSet*, key_path_collection_type type, void* callback);
@@ -108,7 +110,7 @@ static inline void handle_changes(ManagedNotificationTokenContext* context, Coll
 
         for (auto& pair : changes.columns) {
                 if (!pair.second.empty()) {
-                    properties.emplace_back(get_property_index(context->schema, ColKey(pair.first)));
+                    properties.emplace_back(get_property_index(context->schema.get(), ColKey(pair.first)));
                 }
         }
 
@@ -130,14 +132,15 @@ template<typename Subscriber>
 inline ManagedNotificationTokenContext* subscribe_for_notifications(void* managed_object, Subscriber subscriber,
     key_path_collection_type type, void* callback = nullptr, ObjectSchema* schema = nullptr)
 {
-    auto context = new ManagedNotificationTokenContext();
+    // Owned here until returned, so the context and its schema are freed if subscribing throws.
+    auto context = std::make_unique<ManagedNotificationTokenContext>();
     context->managed_object = managed_object;
-    context->schema = schema;
-    context->token = subscriber([context, type, callback](CollectionChangeSet changes) {
+    context->schema.reset(schema);
+    context->token = subscriber([context = context.get(), type, callback](CollectionChangeSet changes) {
         handle_changes(context, changes, type, callback);
     });
 
-    return context;
+    return context.release();
 }
 
 static inline std::optional<KeyPathArray> build_keypath_array_impl(const SharedRealm& realm, StringData class_name, key_path_collection_type type, realm_string_t* keypaths, size_t len) {

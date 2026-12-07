@@ -20,6 +20,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Realms.Tests.Database;
@@ -48,6 +49,35 @@ public class NotificationHandleTests : RealmInstanceTest
             obj.PropertyChanged += handler;
             obj.PropertyChanged -= handler;
         });
+    }
+
+    [Fact]
+    public void ObjectPropertyChanged_SubscribeAndUnsubscribe_DoesNotGrowNativeHeap()
+    {
+        Assert.SkipUnless(OperatingSystem.IsAndroid(), "Native heap is measured with bionic's mallinfo, which is Android only.");
+
+        var obj = _realm.Write(() => _realm.Add(new TestNotificationObject()));
+        PropertyChangedEventHandler handler = (_, _) => { };
+
+        void SubscribeAndUnsubscribe(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                obj.PropertyChanged += handler;
+                obj.PropertyChanged -= handler;
+            }
+        }
+
+        // Warm up so allocator caches and lazily created native state are in place before measuring.
+        SubscribeAndUnsubscribe(1_000);
+        var before = NativeHeapAllocatedBytes();
+
+        SubscribeAndUnsubscribe(Iterations);
+
+        // Each object subscription used to leak a copy of the native ObjectSchema (about 2.3 KB on the S23).
+        var growthPerSubscription = (NativeHeapAllocatedBytes() - before) / Iterations;
+        Assert.True(growthPerSubscription < 64,
+            $"Native heap grew by {growthPerSubscription} bytes per subscription over {Iterations} subscriptions.");
     }
 
     [Fact]
@@ -143,6 +173,35 @@ public class NotificationHandleTests : RealmInstanceTest
         var growth = SettledLiveCount() - before;
         Assert.True(growth <= Tolerance, $"Notification GCHandles grew by {growth} over {Iterations} subscriptions.");
     }
+
+    private static long NativeHeapAllocatedBytes()
+    {
+        SettledLiveCount();
+        return (long)mallinfo().uordblks;
+    }
+
+#pragma warning disable IDE1006 // Naming Styles: names match bionic's malloc.h
+
+    // Bionic declares every mallinfo field as size_t; uordblks is the number of bytes currently allocated.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MallInfo
+    {
+        public nuint arena;
+        public nuint ordblks;
+        public nuint smblks;
+        public nuint hblks;
+        public nuint hblkhd;
+        public nuint usmblks;
+        public nuint fsmblks;
+        public nuint uordblks;
+        public nuint fordblks;
+        public nuint keepcost;
+    }
+
+    [DllImport("libc")]
+    private static extern MallInfo mallinfo();
+
+#pragma warning restore IDE1006
 
     private static long SettledLiveCount()
     {
