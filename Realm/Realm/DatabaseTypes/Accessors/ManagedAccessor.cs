@@ -26,6 +26,7 @@ using System.Reflection;
 using System.Threading;
 using Realms.DataBinding;
 using Realms.Exceptions;
+using Realms.Helpers;
 using Realms.Schema;
 
 namespace Realms;
@@ -231,7 +232,16 @@ public abstract class ManagedAccessor
 
                     if (i == propertyIndex)
                     {
-                        RaiseOrDeferPropertyChanged(property.ManagedName);
+                        // A throwing handler must not skip the other properties; see CallbackExceptions.
+                        try
+                        {
+                            RaiseOrDeferPropertyChanged(property.ManagedName);
+                        }
+                        catch (Exception ex)
+                        {
+                            CallbackExceptions.Report(ex);
+                        }
+
                         break;
                     }
 
@@ -241,7 +251,14 @@ public abstract class ManagedAccessor
 
             if (changes.Value.Deletions.Count > 0)
             {
-                RaisePropertyChanged(nameof(IsValid));
+                try
+                {
+                    RaisePropertyChanged(nameof(IsValid));
+                }
+                catch (Exception ex)
+                {
+                    CallbackExceptions.Report(ex);
+                }
 
                 if (!IsValid)
                 {

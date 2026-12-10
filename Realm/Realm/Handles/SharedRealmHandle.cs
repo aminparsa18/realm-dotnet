@@ -24,6 +24,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Realms.Exceptions;
+using Realms.Helpers;
 using Realms.Logging;
 using Realms.Native;
 using Realms.Schema;
@@ -757,8 +758,15 @@ internal class SharedRealmHandle : StandaloneHandle
     [MonoPInvokeCallback(typeof(NativeMethods.NotifyRealmCallback))]
     private static void NotifyRealmChanged(IntPtr stateHandle)
     {
-        var gch = GCHandle.FromIntPtr(stateHandle);
-        ((Realm.State)gch.Target!).NotifyChanged(EventArgs.Empty);
+        try
+        {
+            var gch = GCHandle.FromIntPtr(stateHandle);
+            ((Realm.State)gch.Target!).NotifyChanged(EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            CallbackExceptions.Report(ex);
+        }
     }
 
     [MonoPInvokeCallback(typeof(NativeMethods.OpenRealmCallback))]

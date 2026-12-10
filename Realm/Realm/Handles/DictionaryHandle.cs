@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Realms.Helpers;
 using Realms.Native;
 
 namespace Realms;
@@ -379,9 +380,16 @@ internal class DictionaryHandle : CollectionHandleBase
     [MonoPInvokeCallback(typeof(KeyNotificationCallback))]
     public static unsafe void NotifyDictionaryChanged(IntPtr managedHandle, DictionaryChangeSet* changes)
     {
-        if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<DictionaryChangeSet> notifiable)
+        try
         {
-            notifiable.NotifyCallbacks(changes == null ? null : *changes, KeyPathsCollectionType.Full, callback: null);
+            if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<DictionaryChangeSet> notifiable)
+            {
+                notifiable.NotifyCallbacks(changes == null ? null : *changes, KeyPathsCollectionType.Full, callback: null);
+            }
+        }
+        catch (Exception ex)
+        {
+            CallbackExceptions.Report(ex);
         }
     }
 }

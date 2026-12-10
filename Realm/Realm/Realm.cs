@@ -1260,7 +1260,15 @@ public class Realm : IDisposable
         {
             foreach (var realm in GetLiveRealms())
             {
-                realm.NotifyChanged(e);
+                // A throwing handler on one instance must not skip the others; see CallbackExceptions.
+                try
+                {
+                    realm.NotifyChanged(e);
+                }
+                catch (Exception ex)
+                {
+                    CallbackExceptions.Report(ex);
+                }
             }
         }
 

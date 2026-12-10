@@ -701,7 +701,15 @@ internal class NotificationCallbacks<T>
 
             foreach (var callback in subscription.Callbacks.ToArray())
             {
-                callback(_parent, changes);
+                // One throwing subscriber must not skip the others; the exception is rethrown after native returns.
+                try
+                {
+                    callback(_parent, changes);
+                }
+                catch (Exception ex)
+                {
+                    CallbackExceptions.Report(ex);
+                }
             }
         }
     }

@@ -293,7 +293,15 @@ public class RealmDictionary<TValue>
 
         foreach (var keyCallback in _keyCallbacks.ToArray())
         {
-            keyCallback(this, changeset);
+            // One throwing subscriber must not skip the others; the exception is rethrown after native returns.
+            try
+            {
+                keyCallback(this, changeset);
+            }
+            catch (Exception ex)
+            {
+                CallbackExceptions.Report(ex);
+            }
         }
     }
 }

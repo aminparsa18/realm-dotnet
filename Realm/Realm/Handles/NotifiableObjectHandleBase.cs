@@ -18,6 +18,7 @@
 
 using System;
 using System.Runtime.InteropServices;
+using Realms.Helpers;
 using Realms.Native;
 
 namespace Realms;
@@ -58,10 +59,17 @@ internal abstract class NotifiableObjectHandleBase : RealmHandle, IThreadConfine
     [MonoPInvokeCallback(typeof(NotificationCallback))]
     public static unsafe void NotifyObjectChanged(IntPtr managedHandle, CollectionChangeSet* changes, KeyPathsCollectionType type, IntPtr callback)
     {
-        if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<CollectionChangeSet> notifiable)
+        try
         {
-            var managedCallback = type == KeyPathsCollectionType.Explicit && GCHandle.FromIntPtr(callback).Target is Delegate c ? c : null;
-            notifiable.NotifyCallbacks(changes == null ? null : *changes, type, managedCallback);
+            if (GCHandle.FromIntPtr(managedHandle).Target is INotifiable<CollectionChangeSet> notifiable)
+            {
+                var managedCallback = type == KeyPathsCollectionType.Explicit && GCHandle.FromIntPtr(callback).Target is Delegate c ? c : null;
+                notifiable.NotifyCallbacks(changes == null ? null : *changes, type, managedCallback);
+            }
+        }
+        catch (Exception ex)
+        {
+            CallbackExceptions.Report(ex);
         }
     }
 }
