@@ -16,6 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System.Collections.Generic;
 using System.Linq;
 using Realms;
 
@@ -29,6 +30,9 @@ namespace SourceGeneratorPlayground
         [Backlink(nameof(BacklinkObj.InverseLink))]
         public partial IQueryable<BacklinkObj> CorrectBacklinkProp { get; }
 
+        [Backlink(nameof(BacklinkObj.DictionaryOfOtherType))]
+        public partial IQueryable<BacklinkObj> WrongDictionaryBacklinkProp { get; }
+
         public IQueryable<string> IgnoredBacklink { get; }
     }
 
@@ -38,5 +42,7 @@ namespace SourceGeneratorPlayground
 
         [PrimaryKey]
         public partial UnsupportedBacklink? InverseLink { get; set; }
+
+        public partial IDictionary<string, BacklinkObj?> DictionaryOfOtherType { get; }
     }
 }

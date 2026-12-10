@@ -226,13 +226,17 @@ internal class Parser
 
                 info.BacklinkMapTo = (string?)inverseProperty?.GetAttributeArgument("MapToAttribute");
 
-                if (inversePropertyTypeInfo?.IsListOrSet == true)
+                // A backlink can originate from a to-one link or from a list, set or dictionary of links.
+                // The element type is the single type argument of a list or set, or the value type of a dictionary.
+                if (inversePropertyTypeInfo?.IsCollection == true)
                 {
-                    inversePropertyTypeInfo.InternalType = GetSingleLevelPropertyTypeInfo(inverseProperty!.Type.AsNamed().TypeArguments.Single());
+                    var typeArguments = inverseProperty!.Type.AsNamed().TypeArguments;
+                    var elementType = inversePropertyTypeInfo.IsDictionary ? typeArguments.Last() : typeArguments.Single();
+                    inversePropertyTypeInfo.InternalType = GetSingleLevelPropertyTypeInfo(elementType);
                 }
 
                 var isSameType = SymbolEqualityComparer.Default.Equals(inversePropertyTypeInfo?.TypeSymbol, classInfo.TypeSymbol);
-                var isCollectionOfSameType = inversePropertyTypeInfo?.IsListOrSet == true
+                var isCollectionOfSameType = inversePropertyTypeInfo?.IsCollection == true
                     && SymbolEqualityComparer.Default.Equals(inversePropertyTypeInfo.InternalType.TypeSymbol, classInfo.TypeSymbol);
 
                 if (inversePropertyTypeInfo == null || (!isSameType && !isCollectionOfSameType))

@@ -20,6 +20,8 @@ internal static class RealmModuleInitializer
             typeof(global::SourceGeneratorAssemblyToProcess.NullableClass),
             typeof(global::SourceGeneratorAssemblyToProcess.PartialClass),
             typeof(global::SourceGeneratorAssemblyToProcess.Realm.ConfusingNamespaceClass),
+            typeof(global::SourceGeneratorPlayground.BacklinkSource),
+            typeof(global::SourceGeneratorPlayground.BacklinkTarget),
             typeof(global::SourceGeneratorPlayground.Dog),
             typeof(global::SourceGeneratorPlayground.EmbeddedObj),
             typeof(global::SourceGeneratorPlayground.Person),
