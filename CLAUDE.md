@@ -92,7 +92,6 @@ Builds, test runs, restores and anything else that can take more than a few seco
 - Define safe propagation and reporting for exceptions thrown by managed callbacks invoked from native code, based on [realm-dotnet#2626](https://github.com/realm/realm-dotnet/issues/2626).
 - Add migration tests and guidance for converting linked Realm objects to embedded objects, including orphaned or multiply linked data, based on [realm-dotnet#2394](https://github.com/realm/realm-dotnet/issues/2394).
 - Evaluate backlinks to object values stored in `RealmValue` from [realm-dotnet#2505](https://github.com/realm/realm-dotnet/issues/2505).
-- Audit many-to-many relationship tests and MAUI documentation across list, set, and dictionary links based on [realm-dotnet#2504](https://github.com/realm/realm-dotnet/issues/2504).
 - Consolidate list, set, and dictionary test fixtures as proposed in [realm-dotnet#2468](https://github.com/realm/realm-dotnet/issues/2468) when collection tests are next reorganized.
 - Preserve Android native debug symbols for wrapper crash symbolication, based on [realm-dotnet#2250](https://github.com/realm/realm-dotnet/issues/2250), when rebuilding or publishing wrappers.
 - Benchmark Android LTO and optimization settings from [realm-dotnet#2223](https://github.com/realm/realm-dotnet/issues/2223) with controlled, equivalent flags before changing release builds.
