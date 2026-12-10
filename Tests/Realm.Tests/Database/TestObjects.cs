@@ -807,6 +807,50 @@ public partial class Walker : TestRealmObject
     public partial ISet<Dog> SetOfDogs { get; }
 }
 
+// Many-to-many models from realm-dotnet#2504: a user links several shopping lists and a shopping list
+// can be linked by several users. Each collection kind has its own property so tests can check them separately.
+public partial class User : TestRealmObject
+{
+    [PrimaryKey]
+    [MapTo("_id")]
+    public partial ObjectId Id { get; private set; }
+
+    public partial string? Name { get; set; }
+
+    public partial IList<ShoppingList> ShoppingLists { get; }
+
+    public partial ISet<ShoppingList> SharedLists { get; }
+
+    public partial IDictionary<string, ShoppingList?> ListsByCategory { get; }
+
+    public User()
+    {
+        Id = ObjectId.GenerateNewId();
+    }
+}
+
+public partial class ShoppingList : TestRealmObject
+{
+    [PrimaryKey]
+    [MapTo("_id")]
+    public partial ObjectId Id { get; private set; }
+
+    public partial string? Name { get; set; }
+
+    [Backlink(nameof(User.ShoppingLists))]
+    public partial IQueryable<User> Owners { get; }
+
+    [Backlink(nameof(User.SharedLists))]
+    public partial IQueryable<User> SharedWith { get; }
+
+    // The source generator rejects a [Backlink] to User.ListsByCategory (BacklinkWrongRelationship),
+    // so dictionary backlinks are read through DynamicApi.GetBacklinksFromType.
+    public ShoppingList()
+    {
+        Id = ObjectId.GenerateNewId();
+    }
+}
+
 public partial class RequiredStringObject : TestRealmObject
 {
     public partial string String { get; set; }

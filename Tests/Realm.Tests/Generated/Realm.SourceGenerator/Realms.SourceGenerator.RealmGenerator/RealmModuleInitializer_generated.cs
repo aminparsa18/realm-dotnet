@@ -114,9 +114,11 @@ internal static class RealmModuleInitializer
             typeof(global::Realms.Tests.RemappedTypeObject),
             typeof(global::Realms.Tests.RequiredPrimaryKeyStringObject),
             typeof(global::Realms.Tests.RequiredStringObject),
+            typeof(global::Realms.Tests.ShoppingList),
             typeof(global::Realms.Tests.SyncAllTypesObject),
             typeof(global::Realms.Tests.SyncCollectionsObject),
             typeof(global::Realms.Tests.UnqueryableBacklinks),
+            typeof(global::Realms.Tests.User),
             typeof(global::Realms.Tests.Walker),
         });
     }
