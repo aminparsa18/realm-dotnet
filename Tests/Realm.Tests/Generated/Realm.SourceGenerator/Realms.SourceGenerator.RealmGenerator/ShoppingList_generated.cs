@@ -34,6 +34,7 @@ namespace Realms.Tests
             Realms.Schema.Property.Primitive("Name", Realms.RealmValueType.String, isPrimaryKey: false, indexType: IndexType.None, isNullable: true, managedName: "Name"),
             Realms.Schema.Property.Backlinks("Owners", "User", "ShoppingLists", managedName: "Owners"),
             Realms.Schema.Property.Backlinks("SharedWith", "User", "SharedLists", managedName: "SharedWith"),
+            Realms.Schema.Property.Backlinks("CategorizedBy", "User", "ListsByCategory", managedName: "CategorizedBy"),
         }.Build();
 
         public partial ObjectId Id
@@ -56,6 +57,11 @@ namespace Realms.Tests
         public partial IQueryable<User> SharedWith
         {
             get => Accessor.SharedWith!;
+        }
+
+        public partial IQueryable<User> CategorizedBy
+        {
+            get => Accessor.CategorizedBy!;
         }
 
         #region IRealmObject implementation
@@ -291,6 +297,8 @@ namespace Realms.Tests
             System.Linq.IQueryable<Realms.Tests.User> Owners { get; }
 
             System.Linq.IQueryable<Realms.Tests.User> SharedWith { get; }
+
+            System.Linq.IQueryable<Realms.Tests.User> CategorizedBy { get; }
         }
 
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
@@ -335,6 +343,20 @@ namespace Realms.Tests
                     return _sharedWith;
                 }
             }
+
+            private System.Linq.IQueryable<Realms.Tests.User> _categorizedBy = null!;
+            public System.Linq.IQueryable<Realms.Tests.User> CategorizedBy
+            {
+                get
+                {
+                    if (_categorizedBy == null)
+                    {
+                        _categorizedBy = GetBacklinks<Realms.Tests.User>("CategorizedBy");
+                    }
+
+                    return _categorizedBy;
+                }
+            }
         }
 
         [EditorBrowsable(EditorBrowsableState.Never), Realms.Preserve(AllMembers = true)]
@@ -368,6 +390,8 @@ namespace Realms.Tests
 
             public System.Linq.IQueryable<Realms.Tests.User> SharedWith => throw new NotSupportedException("Using backlinks is only possible for managed(persisted) objects.");
 
+            public System.Linq.IQueryable<Realms.Tests.User> CategorizedBy => throw new NotSupportedException("Using backlinks is only possible for managed(persisted) objects.");
+
             public ShoppingListUnmanagedAccessor(Type objectType) : base(objectType)
             {
             }
@@ -380,6 +404,7 @@ namespace Realms.Tests
                     "Name" => _name,
                     "Owners" => throw new NotSupportedException("Using backlinks is only possible for managed(persisted) objects."),
                     "SharedWith" => throw new NotSupportedException("Using backlinks is only possible for managed(persisted) objects."),
+                    "CategorizedBy" => throw new NotSupportedException("Using backlinks is only possible for managed(persisted) objects."),
                     _ => throw new MissingMemberException($"The object does not have a gettable Realm property with name {propertyName}"),
                 };
             }

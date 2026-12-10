@@ -843,8 +843,9 @@ public partial class ShoppingList : TestRealmObject
     [Backlink(nameof(User.SharedLists))]
     public partial IQueryable<User> SharedWith { get; }
 
-    // The source generator rejects a [Backlink] to User.ListsByCategory (BacklinkWrongRelationship),
-    // so dictionary backlinks are read through DynamicApi.GetBacklinksFromType.
+    [Backlink(nameof(User.ListsByCategory))]
+    public partial IQueryable<User> CategorizedBy { get; }
+
     public ShoppingList()
     {
         Id = ObjectId.GenerateNewId();

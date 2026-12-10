@@ -77,17 +77,15 @@ public class ManyToManyBacklinkTests : RealmInstanceTest
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    // List and set backlinks are declared with [Backlink]. The generator rejects a [Backlink] to a
-    // dictionary, so dictionary backlinks are read through the dynamic API.
-    private static IQueryable<IRealmObjectBase> BacklinkQuery(ShoppingList list, LinkKind kind) => kind switch
+    private static IQueryable<User> BacklinkQuery(ShoppingList list, LinkKind kind) => kind switch
     {
         LinkKind.List => list.Owners,
         LinkKind.Set => list.SharedWith,
-        LinkKind.Dictionary => list.DynamicApi.GetBacklinksFromType(nameof(User), nameof(User.ListsByCategory)),
+        LinkKind.Dictionary => list.CategorizedBy,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    private static User[] Backlinks(ShoppingList list, LinkKind kind) => BacklinkQuery(list, kind).ToArray().Cast<User>().ToArray();
+    private static User[] Backlinks(ShoppingList list, LinkKind kind) => BacklinkQuery(list, kind).ToArray();
 
     private (User Ann, User Bob, ShoppingList Groceries, ShoppingList Hardware) AddFixture()
     {
@@ -260,6 +258,7 @@ public class ManyToManyBacklinkTests : RealmInstanceTest
     [Theory]
     [InlineData(LinkKind.List)]
     [InlineData(LinkKind.Set)]
+    [InlineData(LinkKind.Dictionary)]
     public void Backlinks_ComposeWithLinq(LinkKind kind)
     {
         var (ann, bob, groceries, _) = AddFixture();
@@ -272,7 +271,7 @@ public class ManyToManyBacklinkTests : RealmInstanceTest
             Link(carl, groceries, kind);
         });
 
-        var owners = kind == LinkKind.List ? groceries.Owners : groceries.SharedWith;
+        var owners = BacklinkQuery(groceries, kind);
 
         Assert.Equal(3, owners.Count());
         Assert.Equal(2, owners.Count(u => u.Name != "Bob"));
@@ -282,31 +281,44 @@ public class ManyToManyBacklinkTests : RealmInstanceTest
         Assert.Empty(owners.Where(u => u.Name == "Nobody"));
     }
 
-    [Fact]
-    public void Backlinks_Dictionary_ComposeWithFilter()
+    [Theory]
+    [InlineData(LinkKind.List)]
+    [InlineData(LinkKind.Set)]
+    [InlineData(LinkKind.Dictionary)]
+    public void Backlinks_MatchDynamicApi(LinkKind kind)
     {
         var (ann, bob, groceries, _) = AddFixture();
-        var carl = _realm.Write(() => _realm.Add(new User { Name = "Carl" }));
 
         _realm.Write(() =>
         {
-            Link(ann, groceries, LinkKind.Dictionary);
-            Link(bob, groceries, LinkKind.Dictionary);
-            Link(carl, groceries, LinkKind.Dictionary);
+            Link(ann, groceries, kind);
+            Link(bob, groceries, kind);
         });
 
-        // Dynamic backlinks are IQueryable<IRealmObjectBase>, so typed LINQ predicates can't be used;
-        // Filter and the LINQ operators that need no predicate translation still compose.
-        var owners = (IQueryable<IRealmObject>)BacklinkQuery(groceries, LinkKind.Dictionary);
+        var sourceProperty = kind switch
+        {
+            LinkKind.List => nameof(User.ShoppingLists),
+            LinkKind.Set => nameof(User.SharedLists),
+            _ => nameof(User.ListsByCategory),
+        };
+        var backlinkProperty = kind switch
+        {
+            LinkKind.List => nameof(ShoppingList.Owners),
+            LinkKind.Set => nameof(ShoppingList.SharedWith),
+            _ => nameof(ShoppingList.CategorizedBy),
+        };
 
-        Assert.Equal(3, owners.Count());
-        Assert.Equal(2, owners.Filter("Name != 'Bob'").Count());
-        Assert.Equal(bob, owners.Filter("Name BEGINSWITH 'B'").Single());
+        var fromType = groceries.DynamicApi.GetBacklinksFromType(nameof(User), sourceProperty).ToArray().Cast<User>();
+        var byName = groceries.DynamicApi.GetBacklinks(backlinkProperty).ToArray().Cast<User>();
+
+        AssertEx.Equivalent(new[] { ann, bob }, fromType);
+        AssertEx.Equivalent(new[] { ann, bob }, byName);
     }
 
     [Theory]
     [InlineData(LinkKind.List, "Owners.Name == 'Ann'")]
     [InlineData(LinkKind.Set, "SharedWith.Name == 'Ann'")]
+    [InlineData(LinkKind.Dictionary, "CategorizedBy.Name == 'Ann'")]
     [InlineData(LinkKind.Dictionary, "@links.User.ListsByCategory.Name == 'Ann'")]
     public void Backlinks_CanBeQueriedFromTargetSide(LinkKind kind, string predicate)
     {
@@ -403,8 +415,8 @@ public class ManyToManyBacklinkTests : RealmInstanceTest
         Assert.Equal(0, party.BacklinksCount);
     }
 
-    // The source generator can't declare a backlink to a dictionary, but core accepts one in a
-    // schema built by hand, and the backlink property then works like a list or set backlink.
+    // A backlink to a dictionary declared in a schema built by hand (no generated models) works
+    // like a list or set backlink.
     [Fact]
     public void Backlinks_DeclaredInManualSchema_WorkThroughDictionary()
     {
