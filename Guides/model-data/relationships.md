@@ -300,17 +300,29 @@ var sharedLists = realm.All<ShoppingList>().Filter("Owners.@count > 1");
 
 ```
 
-The source property can be an `IList<T>` (as above) or an `ISet<T>`. A
-`[Backlink]` can't point at an `IDictionary<string, T?>` property: the source
-generator rejects it. To find the objects that link to an object through a
-dictionary, use the dynamic API, or `@links` in RQL:
+The source property can be a to-one link, an `IList<T>` (as above), an
+`ISet<T>` or an `IDictionary<string, T?>`. With a dictionary, each user who
+has the ShoppingList as a value appears in the backlink, whatever its key:
 
 ```csharp
-// With User.ListsByCategory declared as IDictionary<string, ShoppingList?>:
-var owners = groceries.DynamicApi.GetBacklinksFromType(nameof(User), nameof(User.ListsByCategory));
-var annsLists = realm.All<ShoppingList>().Filter("@links.User.ListsByCategory.Name == 'Ann'");
+public partial class User : IRealmObject
+{
+    // ...
+    public partial IDictionary<string, ShoppingList?> ListsByCategory { get; }
+}
+
+public partial class ShoppingList : IRealmObject
+{
+    // ...
+    [Backlink(nameof(User.ListsByCategory))]
+    public partial IQueryable<User> CategorizedBy { get; }
+}
 
 ```
+
+Removing the key, or setting its value to `null`, removes the user from
+`CategorizedBy`. Deleting the ShoppingList keeps its keys in every user's
+dictionary, with `null` values.
 
 ## Summary
 - A **relationship** is an object property that allows an object to
