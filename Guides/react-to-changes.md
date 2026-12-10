@@ -32,6 +32,19 @@ pending notifications. In a MAUI app, subscribe on the UI thread. See
 [Refreshing Realms](crud/threading.md#refreshing-realms).
 >
 
+> **IMPORTANT:**
+> Don't let exceptions escape a notification handler (`RealmChanged`,
+`PropertyChanged`, `CollectionChanged`, or a `SubscribeForNotifications` /
+`SubscribeForKeyNotifications` callback); catch and handle them inside the
+handler. If one does escape, Realm still delivers the rest of that
+notification (other callbacks, collections, objects and properties; as with any
+.NET event, handlers added to the same event after the throwing one are
+skipped), then rethrows the exception, with its original stack trace, on the thread's
+`SynchronizationContext` (or the thread pool if there is none). It surfaces as an
+ordinary unhandled exception, which by default ends the app. It is not thrown to
+the code that caused the notification, such as `Realm.Refresh()` or `Write()`.
+>
+
 ## Register a Realm Change Listener
 You can register a notification handler on an entire realm.
 Realm invokes the notification handler whenever any write
