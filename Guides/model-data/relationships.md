@@ -222,6 +222,96 @@ foreach (User u in oscillatorAssignees)
 
 ```
 
+#### Many-to-Many Relationship
+A **many-to-many** relationship is a to-many relationship whose targets can
+be shared: a User has many ShoppingLists, and a ShoppingList can belong to
+many Users. Model it as a to-many collection on one side and a `[Backlink]`
+on the other:
+
+```csharp
+public partial class User : IRealmObject
+{
+    [PrimaryKey]
+    [MapTo("_id")]
+    public partial ObjectId Id { get; set; }
+
+    public partial string Name { get; set; }
+
+    public partial IList<ShoppingList> ShoppingLists { get; }
+
+    public User()
+    {
+        Id = ObjectId.GenerateNewId();
+        Name = string.Empty;
+    }
+}
+
+public partial class ShoppingList : IRealmObject
+{
+    [PrimaryKey]
+    [MapTo("_id")]
+    public partial ObjectId Id { get; set; }
+
+    public partial string Name { get; set; }
+
+    [Backlink(nameof(User.ShoppingLists))]
+    public partial IQueryable<User> Owners { get; }
+
+    public ShoppingList()
+    {
+        Id = ObjectId.GenerateNewId();
+        Name = string.Empty;
+    }
+}
+
+```
+
+Adding the same ShoppingList to several users' `ShoppingLists` makes all of
+them appear in its `Owners`. Removing it from a user's list, or deleting the
+user, removes that user from `Owners`. Deleting the ShoppingList removes it
+from every user's list:
+
+```csharp
+realm.Write(() =>
+{
+    var groceries = realm.Add(new ShoppingList { Name = "Groceries" });
+    var ann = realm.Add(new User { Name = "Ann" });
+    var bob = realm.Add(new User { Name = "Bob" });
+
+    ann.ShoppingLists.Add(groceries);
+    bob.ShoppingLists.Add(groceries);
+});
+
+var groceries = realm.All<ShoppingList>().First(l => l.Name == "Groceries");
+var ownerCount = groceries.Owners.Count();                    // 2
+var annCount = groceries.Owners.Count(u => u.Name == "Ann");  // 1
+
+```
+
+The backlink is a live query, so you can compose it with LINQ operators such as
+`Where`, `Count` and `OrderBy`, and subscribe to it with
+`SubscribeForNotifications`. As above, LINQ can't look inside collection
+properties, so to filter ShoppingLists by their owners use RQL, which treats
+the backlink like any other to-many property:
+
+```csharp
+var annsLists = realm.All<ShoppingList>().Filter("Owners.Name == 'Ann'");
+var sharedLists = realm.All<ShoppingList>().Filter("Owners.@count > 1");
+
+```
+
+The source property can be an `IList<T>` (as above) or an `ISet<T>`. A
+`[Backlink]` can't point at an `IDictionary<string, T?>` property: the source
+generator rejects it. To find the objects that link to an object through a
+dictionary, use the dynamic API, or `@links` in RQL:
+
+```csharp
+// With User.ListsByCategory declared as IDictionary<string, ShoppingList?>:
+var owners = groceries.DynamicApi.GetBacklinksFromType(nameof(User), nameof(User.ListsByCategory));
+var annsLists = realm.All<ShoppingList>().Filter("@links.User.ListsByCategory.Name == 'Ann'");
+
+```
+
 ## Summary
 - A **relationship** is an object property that allows an object to
 reference other objects of the same or another object type.
