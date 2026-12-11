@@ -967,6 +967,80 @@ public class NotificationTests : RealmInstanceTest
         Assert.Equal(2, propertyEventArgs.Count);
     }
 
+    [Fact]
+    public void ListReplace_WithFullSubscription_RaisesReplaceNotificationsOnlyForReplace()
+    {
+        // realm-dotnet#3613: a full subscription on the same list must not make CollectionChanged report object modifications.
+        var container = new OrderedContainer();
+        for (var i = 0; i < 5; i++)
+        {
+            container.Items.Add(new OrderedObject
+            {
+                Order = i
+            });
+        }
+
+        _realm.Write(() => _realm.Add(container));
+
+        var eventArgs = new List<NotifyCollectionChangedEventArgs>();
+        var propertyEventArgs = new List<string>();
+
+        var collection = container.Items.AsRealmCollection();
+        collection.CollectionChanged += (sender, e) => eventArgs.Add(e);
+        collection.PropertyChanged += (sender, e) => propertyEventArgs.Add(e.PropertyName!);
+
+        var fullChanges = new List<ChangeSet?>();
+        using var token = container.Items.SubscribeForNotifications((s, c) => fullChanges.Add(c));
+        _realm.Refresh();
+        Assert.Single(fullChanges);
+        Assert.Null(fullChanges[0]);
+
+        _realm.Write(() => container.Items[1] = container.Items[4]);
+        _realm.Refresh();
+
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Replace, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].NewStartingIndex);
+        AssertEx.Equivalent(new[] { "Count", "Item[]" }, propertyEventArgs);
+        Assert.Equal(2, fullChanges.Count);
+
+        _realm.Write(() => container.Items[2].Order = 999);
+        _realm.Refresh();
+
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(2, propertyEventArgs.Count);
+
+        // The full subscription still sees the modification.
+        Assert.Equal(3, fullChanges.Count);
+        AssertEx.Equivalent(new[] { 2 }, fullChanges[2]!.NewModifiedIndices);
+    }
+
+    [Fact]
+    public void ListOfPrimitives_ReplaceWithFullSubscription_RaisesReplaceNotifications()
+    {
+        var obj = _realm.Write(() => _realm.Add(new CollectionsObject()));
+        _realm.Write(() =>
+        {
+            obj.Int32List.Add(1);
+            obj.Int32List.Add(2);
+            obj.Int32List.Add(3);
+        });
+
+        var eventArgs = new List<NotifyCollectionChangedEventArgs>();
+        var collection = obj.Int32List.AsRealmCollection();
+        collection.CollectionChanged += (sender, e) => eventArgs.Add(e);
+
+        using var token = obj.Int32List.SubscribeForNotifications((s, c) => { });
+        _realm.Refresh();
+
+        _realm.Write(() => obj.Int32List[1] = 42);
+        _realm.Refresh();
+
+        Assert.Equal(1, eventArgs.Count);
+        Assert.Equal(NotifyCollectionChangedAction.Replace, eventArgs[0].Action);
+        Assert.Equal(1, eventArgs[0].NewStartingIndex);
+    }
+
     // Adds 5 OrderedObject to a List, executes moveAction and returns the single change notification argument.
     private NotifyCollectionChangedEventArgs TestMoves(Action<IList<OrderedObject>> moveAction, NotifyCollectionChangedAction expectedAction)
     {
