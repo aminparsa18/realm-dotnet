@@ -30,7 +30,8 @@ namespace Realms;
 /// </summary>
 /// <param name="sender">The <see cref="IRealmCollection{T}"/> being monitored for changes.</param>
 /// <param name="changes">The <see cref="ChangeSet"/> describing the changes to a <see cref="IRealmCollection{T}"/>,
-/// or <c>null</c> the first time the callback is invoked.</param>
+/// or <c>null</c> the first time the callback is invoked. The first call always has <c>null</c> changes, even when it was delayed
+/// past later writes; the collection is then already at its latest delivered state.</param>
 /// <typeparam name="T">Type of the values contained in the collection.</typeparam>
 public delegate void NotificationCallbackDelegate<in T>(IRealmCollection<T> sender, ChangeSet? changes);
 
@@ -39,7 +40,8 @@ public delegate void NotificationCallbackDelegate<in T>(IRealmCollection<T> send
 /// </summary>
 /// <param name="sender">The <see cref="IDictionary{String, TValue}"/> being monitored for changes.</param>
 /// <param name="changes">The <see cref="DictionaryChangeSet"/> describing the changes to a <see cref="IDictionary{String, TValue}"/>,
-/// or <c>null</c> if this is the first notification being delivered.</param>
+/// or <c>null</c> if this is the first notification being delivered. The first notification always has <c>null</c> changes, even when
+/// it was delayed past later writes; the dictionary is then already at its latest delivered state.</param>
 /// <typeparam name="T">Type of the value contained in the dictionary.</typeparam>
 public delegate void DictionaryNotificationCallbackDelegate<T>(IDictionary<string, T> sender, DictionaryChangeSet? changes);
 
@@ -147,7 +149,9 @@ public interface IRealmCollection<out T> : IReadOnlyList<T>, INotifyCollectionCh
     /// <para>
     /// Notifications are delivered via the standard event loop, and so can't be delivered while the event loop is blocked by other activity.
     /// When notifications can't be delivered instantly, multiple notifications may be coalesced into a single notification.
-    /// This can include the notification with the initial collection.
+    /// The first call of every subscription still has <c>null</c> changes, even if changes happened after subscribing and before
+    /// it was delivered: the collection then already reflects them, so read the whole collection. Each later call describes the
+    /// changes since the previous call.
     /// </para>
     /// </remarks>
     /// <param name="callback">The callback to be invoked with the updated <see cref="IRealmCollection{T}" />.</param>
