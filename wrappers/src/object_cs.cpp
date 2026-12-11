@@ -186,16 +186,16 @@ extern "C" {
             case realm::binding::realm_value_type::RLM_TYPE_LIST:
             {
                 object.get_obj().set_collection(prop.column_key, CollectionType::List);
-                auto innerList = new List(object.realm(), object.get_obj(), prop.column_key);
+                auto innerList = std::make_unique<List>(object.realm(), object.get_obj(), prop.column_key);
                 innerList->remove_all();
-                return innerList;
+                return innerList.release();
             }
             case realm::binding::realm_value_type::RLM_TYPE_DICTIONARY:
             {
                 object.get_obj().set_collection(prop.column_key, CollectionType::Dictionary);
-                auto innerDict = new object_store::Dictionary(object.realm(), object.get_obj(), prop.column_key);
+                auto innerDict = std::make_unique<object_store::Dictionary>(object.realm(), object.get_obj(), prop.column_key);
                 innerDict->remove_all();
-                return innerDict;
+                return innerDict.release();
             }
             default:
                 REALM_TERMINATE("Invalid collection type");

@@ -96,16 +96,16 @@ REALM_EXPORT void* list_set_collection(List& list, size_t list_ndx, realm_value_
         case realm::binding::realm_value_type::RLM_TYPE_LIST:
         {
             list.set_collection(list_ndx, CollectionType::List);
-            auto innerList = new List(list.get_list(list_ndx));
+            auto innerList = std::make_unique<List>(list.get_list(list_ndx));
             innerList->remove_all();
-            return innerList;
+            return innerList.release();
         }
         case realm::binding::realm_value_type::RLM_TYPE_DICTIONARY:
         {
             list.set_collection(list_ndx, CollectionType::Dictionary);
-            auto innerDict = new object_store::Dictionary(list.get_dictionary(list_ndx));
+            auto innerDict = std::make_unique<object_store::Dictionary>(list.get_dictionary(list_ndx));
             innerDict->remove_all();
-            return innerDict;
+            return innerDict.release();
         }
         default:
             REALM_TERMINATE("Invalid collection type");
