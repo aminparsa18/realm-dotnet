@@ -51,6 +51,11 @@ internal sealed class PredicateSimplifier : ExpressionVisitor
 
         switch (binary.NodeType)
         {
+            // 4 < p.Age is p.Age > 4: the translators expect the property on the left.
+            case ExpressionType.Equal or ExpressionType.NotEqual or ExpressionType.LessThan or ExpressionType.LessThanOrEqual
+                or ExpressionType.GreaterThan or ExpressionType.GreaterThanOrEqual
+                when binary.Left is ConstantExpression && binary.Right is not ConstantExpression:
+                return Expression.MakeBinary(Mirror(binary.NodeType), binary.Right, binary.Left, binary.IsLiftedToNull, binary.Method, binary.Conversion);
             case ExpressionType.AndAlso:
                 if (left == false || right == false)
                 {
@@ -127,6 +132,15 @@ internal sealed class PredicateSimplifier : ExpressionVisitor
 
         return visited;
     }
+
+    private static ExpressionType Mirror(ExpressionType comparison) => comparison switch
+    {
+        ExpressionType.LessThan => ExpressionType.GreaterThan,
+        ExpressionType.LessThanOrEqual => ExpressionType.GreaterThanOrEqual,
+        ExpressionType.GreaterThan => ExpressionType.LessThan,
+        ExpressionType.GreaterThanOrEqual => ExpressionType.LessThanOrEqual,
+        _ => comparison,
+    };
 
     private static bool? AsBoolConstant(Expression expression) =>
         expression is ConstantExpression { Value: bool value } constant && constant.Type == typeof(bool) ? value : null;

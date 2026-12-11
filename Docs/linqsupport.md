@@ -92,17 +92,17 @@ class Person : RealmObject
 
 Given this class, you can create queries with conditions that apply to the `FirstName` and `LastName` properties but not to the `FullName` property. Likewise, properties with the [`[Ignored]`](xref:Realms.IgnoredAttribute) attribute cannot be used.
 
-Note that currently, the property must be the left side of a condition. This means that
+The property can be on either side of a comparison: `dog.Age > 7` and `7 < dog.Age` are the same query.
+
+### Properties of linked objects
+A predicate can read a property of a linked object, including embedded objects, by following the link:
 
 ```csharp
-var oldDogs = realm.All<Dog>().Where(dog => 7 < dog.Age); // INVALID query, do not copy
+var rexOwners = realm.All<Owner>().Where(o => o.TopDog.Name == "Rex");
+var notes = realm.All<Note>().Where(n => n.Category != null && n.Category.Name.StartsWith("W"));
 ```
 
-is illegal and would have to be changed into the equivalent
-
-```csharp
-var oldDogs = realm.All<Dog>().Where(dog => dog.Age > 7); // Fixed
-```
+An object whose link is `null` never matches a comparison on the linked property, so add a `!= null` check when you also want to reason about those rows. Predicates that follow a link are run through Realm's string query language, like the collection predicates below, and combine with everything else on this page.
 
 ## Relational Operators
 Equality operators can be applied to all property types: [==](https://msdn.microsoft.com/en-us/library/53k8ybth.aspx), [!=](https://msdn.microsoft.com/en-us/library/3tz250sf.aspx)

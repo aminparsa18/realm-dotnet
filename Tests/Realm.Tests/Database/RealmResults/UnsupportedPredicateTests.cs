@@ -115,8 +115,8 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         var dogs = _realm.All<Dog>();
         var owners = _realm.All<Owner>();
 
-        // Predicate over a linked property: LINQ throws, the query string reaches through the link.
-        Assert.Throws<NotSupportedException>(() => owners.Where(o => o.TopDog!.Name == "Rex").ToList());
+        // Predicate over a linked property: supported through LINQ, and still available as a query string.
+        Assert.Equal(new[] { "Alice" }, OwnerNames(owners.Where(o => o.TopDog!.Name == "Rex")));
         Assert.Equal(new[] { "Alice" }, OwnerNames(owners.Filter("TopDog.Name == 'Rex'")));
 
         // Aggregates over a computed value: LINQ throws, the query string aggregates a collection property, and
@@ -134,8 +134,8 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Assert.Throws<NotSupportedException>(() => dogs.OrderBy(d => d.Age).Skip(1).ToList());
         Assert.Equal(new[] { "Fido", "Rex" }, Names(dogs.Filter("TRUEPREDICATE SORT(Age ASC) LIMIT(2)")));
 
-        // Flipped operands: put the property on the left.
-        Assert.Throws<NotSupportedException>(() => dogs.Where(d => 4 < d.Age).ToList());
+        // Flipped operands are normalized: the constant can be on either side.
+        Assert.Equal(new[] { "Fido", "Spot" }, Names(dogs.Where(d => 4 < d.Age)));
         Assert.Equal(new[] { "Fido", "Spot" }, Names(dogs.Where(d => d.Age > 4)));
 
         // Contains(obj) on a query: use the collection wrapper instead.

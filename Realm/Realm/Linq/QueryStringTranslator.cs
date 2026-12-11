@@ -478,6 +478,14 @@ internal sealed class QueryStringTranslator
 
         protected override Expression VisitMember(MemberExpression node)
         {
+            // A property of a linked object (p.Owner.Name): the query handle only reaches the object's own properties.
+            if (node.Expression is MemberExpression link &&
+                IsRootedAtParameter(link) &&
+                typeof(IRealmObjectBase).IsAssignableFrom(link.Type))
+            {
+                Found = true;
+            }
+
             if (node.Member.Name is "Count" or "Length" && node.Expression != null && IsRootedAtParameter(node.Expression) && node.Expression.Type.IsAssignableTo(typeof(IEnumerable)))
             {
                 Found = true;
