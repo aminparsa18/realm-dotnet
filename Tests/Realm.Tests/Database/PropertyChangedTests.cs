@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -239,6 +240,163 @@ public class PropertyChangedTests : RealmInstanceTest
 
         _realm.Refresh();
         AssertEx.Equivalent(new[] { nameof(Person.FirstName), nameof(Person.LastName), nameof(Person.Score) }, notifiedPropertyNames);
+    }
+
+    // Collection mutations are reported by the collection's own CollectionChanged. They must not also raise the parent's
+    // PropertyChanged, otherwise a view bound to the collection through the parent resets instead of animating
+    // the item changes (realm-dotnet#3115).
+    private (List<string?> Parent, List<NotifyCollectionChangedAction> Collection) RunCollectionScenario(
+        Func<CollectionParent, object> collection, Action<CollectionParent> setup, Action<CollectionParent> mutate)
+    {
+        var parent = new CollectionParent();
+        _realm.Write(() =>
+        {
+            _realm.Add(parent);
+            setup(parent);
+        });
+        _realm.Refresh();
+
+        var parentEvents = new List<string?>();
+        var collectionEvents = new List<NotifyCollectionChangedAction>();
+        parent.PropertyChanged += (_, e) => parentEvents.Add(e.PropertyName);
+        ((INotifyCollectionChanged)collection(parent)).CollectionChanged += (_, e) => collectionEvents.Add(e.Action);
+
+        _realm.Write(() => mutate(parent));
+        _realm.Refresh();
+        return (parentEvents, collectionEvents);
+    }
+
+    private void AssertCollectionOnly(NotifyCollectionChangedAction expected, Func<CollectionParent, object> collection,
+        Action<CollectionParent> setup, Action<CollectionParent> mutate)
+    {
+        var (parentEvents, collectionEvents) = RunCollectionScenario(collection, setup, mutate);
+        Assert.Empty(parentEvents);
+        Assert.Equal(new[] { expected }, collectionEvents);
+    }
+
+    private static IntPropertyObject NewObj(int i) => new() { Int = i };
+
+    [Fact]
+    public void ListMutations_DoNotRaiseParentPropertyChanged()
+    {
+        const NotifyCollectionChangedAction Add = NotifyCollectionChangedAction.Add;
+        const NotifyCollectionChangedAction Remove = NotifyCollectionChangedAction.Remove;
+        const NotifyCollectionChangedAction Reset = NotifyCollectionChangedAction.Reset;
+        const NotifyCollectionChangedAction Replace = NotifyCollectionChangedAction.Replace;
+        const NotifyCollectionChangedAction Move = NotifyCollectionChangedAction.Move;
+
+        AssertCollectionOnly(Add, p => p.Ints, p => p.Ints.Add(1), p => p.Ints.Add(2));
+        AssertCollectionOnly(Remove, p => p.Ints, p => p.Ints.Add(1), p => p.Ints.RemoveAt(0));
+        AssertCollectionOnly(Reset, p => p.Ints, p => p.Ints.Add(1), p => p.Ints.Clear());
+        AssertCollectionOnly(Replace, p => p.Ints, p => p.Ints.Add(1), p => p.Ints[0] = 5);
+        AssertCollectionOnly(Move, p => p.Ints, p => { p.Ints.Add(1); p.Ints.Add(2); }, p => p.Ints.Move(0, 1));
+
+        AssertCollectionOnly(Add, p => p.Objects, p => p.Objects.Add(NewObj(1)), p => p.Objects.Add(NewObj(2)));
+        AssertCollectionOnly(Remove, p => p.Objects, p => p.Objects.Add(NewObj(1)), p => p.Objects.RemoveAt(0));
+        AssertCollectionOnly(Reset, p => p.Objects, p => p.Objects.Add(NewObj(1)), p => p.Objects.Clear());
+        AssertCollectionOnly(Replace, p => p.Objects, p => p.Objects.Add(NewObj(1)), p => p.Objects[0] = NewObj(9));
+        AssertCollectionOnly(Move, p => p.Objects, p => { p.Objects.Add(NewObj(1)); p.Objects.Add(NewObj(2)); }, p => p.Objects.Move(0, 1));
+    }
+
+    [Fact]
+    public void SetMutations_DoNotRaiseParentPropertyChanged()
+    {
+        AssertCollectionOnly(NotifyCollectionChangedAction.Add, p => p.IntSet, p => p.IntSet.Add(1), p => p.IntSet.Add(2));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Remove, p => p.IntSet, p => p.IntSet.Add(1), p => p.IntSet.Remove(1));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Reset, p => p.IntSet, p => p.IntSet.Add(1), p => p.IntSet.Clear());
+
+        AssertCollectionOnly(NotifyCollectionChangedAction.Add, p => p.ObjectSet, p => p.ObjectSet.Add(NewObj(1)), p => p.ObjectSet.Add(NewObj(2)));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Remove, p => p.ObjectSet, p => p.ObjectSet.Add(NewObj(1)), p => p.ObjectSet.Remove(p.ObjectSet.First()));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Reset, p => p.ObjectSet, p => p.ObjectSet.Add(NewObj(1)), p => p.ObjectSet.Clear());
+    }
+
+    [Fact]
+    public void DictionaryMutations_DoNotRaiseParentPropertyChanged()
+    {
+        AssertCollectionOnly(NotifyCollectionChangedAction.Add, p => p.IntDict, p => p.IntDict["a"] = 1, p => p.IntDict["b"] = 2);
+        AssertCollectionOnly(NotifyCollectionChangedAction.Remove, p => p.IntDict, p => p.IntDict["a"] = 1, p => p.IntDict.Remove("a"));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Reset, p => p.IntDict, p => p.IntDict["a"] = 1, p => p.IntDict.Clear());
+        AssertCollectionOnly(NotifyCollectionChangedAction.Replace, p => p.IntDict, p => p.IntDict["a"] = 1, p => p.IntDict["a"] = 5);
+
+        AssertCollectionOnly(NotifyCollectionChangedAction.Add, p => p.ObjectDict, p => p.ObjectDict["a"] = NewObj(1), p => p.ObjectDict["b"] = NewObj(2));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Remove, p => p.ObjectDict, p => p.ObjectDict["a"] = NewObj(1), p => p.ObjectDict.Remove("a"));
+        AssertCollectionOnly(NotifyCollectionChangedAction.Reset, p => p.ObjectDict, p => p.ObjectDict["a"] = NewObj(1), p => p.ObjectDict.Clear());
+        AssertCollectionOnly(NotifyCollectionChangedAction.Replace, p => p.ObjectDict, p => p.ObjectDict["a"] = NewObj(1), p => p.ObjectDict["a"] = NewObj(9));
+    }
+
+    [Fact]
+    public void ModifyingContainedObject_RaisesNeitherParentNorCollectionChanged()
+    {
+        var (listParent, listCollection) = RunCollectionScenario(p => p.Objects, p => p.Objects.Add(NewObj(1)), p => p.Objects[0].Int = 7);
+        Assert.Empty(listParent);
+        Assert.Empty(listCollection);
+
+        var (setParent, setCollection) = RunCollectionScenario(p => p.ObjectSet, p => p.ObjectSet.Add(NewObj(1)), p => p.ObjectSet.First().Int = 7);
+        Assert.Empty(setParent);
+        Assert.Empty(setCollection);
+
+        var (dictParent, dictCollection) = RunCollectionScenario(p => p.ObjectDict, p => p.ObjectDict["a"] = NewObj(1), p => p.ObjectDict["a"]!.Int = 7);
+        Assert.Empty(dictParent);
+        Assert.Empty(dictCollection);
+    }
+
+    [Fact]
+    public void AddingItemsToChildCollection_RaisesNoParentPropertyChanged()
+    {
+        // The scenario from realm-dotnet#3115: a view bound to Objects through the parent must not see the parent
+        // report a change for every item added, as that makes it redraw instead of animating the changes.
+        var parent = new CollectionParent();
+        _realm.Write(() => _realm.Add(parent));
+
+        var parentEvents = 0;
+        var collectionEvents = 0;
+        parent.PropertyChanged += (_, _) => parentEvents++;
+        ((INotifyCollectionChanged)parent.Objects).CollectionChanged += (_, _) => collectionEvents++;
+
+        for (var i = 0; i < 3; i++)
+        {
+            _realm.Write(() => parent.Objects.Add(NewObj(i)));
+            _realm.Refresh();
+        }
+
+        Assert.Equal(0, parentEvents);
+        Assert.Equal(3, collectionEvents);
+    }
+
+    [Fact]
+    public void NonCollectionPropertyChanges_StillRaiseParentPropertyChanged()
+    {
+        var (nameParent, _) = RunCollectionScenario(p => p.Ints, p => { }, p => p.Name = "x");
+        Assert.Equal(new[] { nameof(CollectionParent.Name) }, nameParent);
+
+        var (linkParent, _) = RunCollectionScenario(p => p.Ints, p => p.Link = NewObj(1), p => p.Link = NewObj(2));
+        Assert.Equal(new[] { nameof(CollectionParent.Link) }, linkParent);
+    }
+
+    [Fact]
+    public void RealmValueHoldingCollection_RaisesParentPropertyChanged()
+    {
+        // Documents current behavior: unlike list/set/dictionary properties, a RealmValue property that holds a collection
+        // does raise the parent's PropertyChanged, both for in-place changes and for assigning a new collection.
+        var (addParent, addCollection) = RunCollectionScenario(
+            p => p.Value.AsList(),
+            p => p.Value = RealmValue.List(new List<RealmValue> { 1 }),
+            p => p.Value.AsList().Add(2));
+        Assert.Equal(new[] { nameof(CollectionParent.Value) }, addParent);
+        Assert.Equal(new[] { NotifyCollectionChangedAction.Add }, addCollection);
+
+        var (dictParent, dictCollection) = RunCollectionScenario(
+            p => p.Value.AsDictionary(),
+            p => p.Value = RealmValue.Dictionary(new Dictionary<string, RealmValue> { ["a"] = 1 }),
+            p => p.Value.AsDictionary()["b"] = 2);
+        Assert.Equal(new[] { nameof(CollectionParent.Value) }, dictParent);
+        Assert.Equal(new[] { NotifyCollectionChangedAction.Add }, dictCollection);
+
+        var (assignParent, _) = RunCollectionScenario(
+            p => p.Value.AsList(),
+            p => p.Value = RealmValue.List(new List<RealmValue> { 1 }),
+            p => p.Value = RealmValue.List(new List<RealmValue> { 3 }));
+        Assert.Equal(new[] { nameof(CollectionParent.Value) }, assignParent);
     }
 
     [Fact]
@@ -885,4 +1043,25 @@ public partial class AgedObject : TestRealmObject
             RaisePropertyChanged(nameof(Age));
         }
     }
+}
+
+public partial class CollectionParent : TestRealmObject
+{
+    public partial string? Name { get; set; }
+
+    public partial IntPropertyObject? Link { get; set; }
+
+    public partial IList<int> Ints { get; }
+
+    public partial IList<IntPropertyObject> Objects { get; }
+
+    public partial ISet<int> IntSet { get; }
+
+    public partial ISet<IntPropertyObject> ObjectSet { get; }
+
+    public partial IDictionary<string, int> IntDict { get; }
+
+    public partial IDictionary<string, IntPropertyObject?> ObjectDict { get; }
+
+    public partial RealmValue Value { get; set; }
 }
