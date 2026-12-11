@@ -16,7 +16,7 @@ var oldDogs = realm.All<Dog>().Where(dog => dog.Age > 8);
 ```
 
 ## Ordering Operators
-[`OrderBy`](xref:System.Linq.Queryable.OrderBy``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`OrderByDescending`](xref:System.Linq.Queryable.OrderByDescending``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`Thenby`](xref:System.Linq.Queryable.ThenBy``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), and [`ThenByDescending`](xref:System.Linq.Queryable.ThenByDescending``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})) are all supported. [`Reverse`](xref:System.Linq.Queryable.Reverse``1(System.Linq.IQueryable{``0})) is not yet supported. You can order by persisted properties on the class that you are querying and by persisted properties of linked objects, such as `dogs.OrderBy(dog => dog.Owner.FirstName)`.
+[`OrderBy`](xref:System.Linq.Queryable.OrderBy``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`OrderByDescending`](xref:System.Linq.Queryable.OrderByDescending``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), [`Thenby`](xref:System.Linq.Queryable.ThenBy``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})), and [`ThenByDescending`](xref:System.Linq.Queryable.ThenByDescending``2(System.Linq.IOrderedQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})) are all supported. [`Reverse`](xref:System.Linq.Queryable.Reverse``1(System.Linq.IQueryable{``0})) is supported directly after an ordering (`OrderBy(...).ThenBy(...).Reverse()`), where it flips every sort direction. Realm has no natural order, so `Reverse` without an `OrderBy` throws. You can order by persisted properties on the class that you are querying and by persisted properties of linked objects, such as `dogs.OrderBy(dog => dog.Owner.FirstName)`.
 
 Calling `OrderBy` or `OrderByDescending` again replaces the previous ordering; use `ThenBy` or `ThenByDescending` to add a secondary key.
 
@@ -159,6 +159,20 @@ var ownersOfRex = realm.All<Person>().Where(p => favoriteDogs.Contains(p.Dog)); 
 
 The comparison is the same as `==`: case-sensitive for strings, `null` in the collection matches a `null` property, and objects must be managed. An empty collection matches nothing. The item must be a persisted property (not a computed value), and overloads that take an `IEqualityComparer<T>` are not supported.
 
+<a name="take-and-distinctby"> </a>
+## Take and DistinctBy
+`Take(n)` limits the results to the first `n` rows and `DistinctBy(key)` keeps the first row for each value of a persisted property (or link path, or an anonymous key such as `new { p.Category, p.Year }`). Both are applied by Realm after filtering and ordering, and the results stay live:
+
+```csharp
+// The five most recent notes
+var recent = realm.All<Note>().OrderByDescending(n => n.Created).Take(5);
+
+// The newest note per category
+var newest = realm.All<Note>().OrderByDescending(n => n.Created).DistinctBy(n => n.Category);
+```
+
+Because Realm applies them last, `Where`, `OrderBy`, `ThenBy`, `Reverse` and a second `DistinctBy` after a `Take` (or any filter or ordering after `DistinctBy`) throw `NotSupportedException` instead of returning different rows than LINQ to Objects would. Put the filter and the ordering first.
+
 <a name="collections-and-backlinks"> </a>
 ## Collections and backlinks
 Predicates can use operators on a list, set or backlinks property of the object being queried:
@@ -232,12 +246,10 @@ The following features are not yet supported. A few of them will not be supporte
 [`GroupBy`](xref:System.Linq.Queryable.GroupBy*) is not supported.
 
 ### Set Operators
-[`Distinct`](xref:System.Linq.Queryable.Distinct*), [`Union`](xref:System.Linq.Queryable.Union*), [`Intersect`](xref:System.Linq.Queryable.Intersect*), and [`Except`](xref:System.Linq.Queryable.Except*) are not supported.
+[`Union`](xref:System.Linq.Queryable.Union*), [`Intersect`](xref:System.Linq.Queryable.Intersect*), and [`Except`](xref:System.Linq.Queryable.Except*) are not supported. [`Distinct`](xref:System.Linq.Queryable.Distinct*) without a key is accepted and changes nothing, because every Realm object in a query is already distinct; use [`DistinctBy`](xref:System.Linq.Queryable.DistinctBy*) to remove duplicates of a property, see [Take and DistinctBy](#take-and-distinctby).
 
 ### Partitioning Operators
-[`Take`](xref:System.Linq.Queryable.Take*), [`Skip`](xref:System.Linq.Queryable.Skip*), [`TakeWhile`](xref:System.Linq.Queryable.TakeWhile*), and [`SkipWhile`](xref:System.Linq.Queryable.SkipWhile*) are not yet supported.
-
-These are less important than when using an ORM. Given Realm's zero-copy pattern, data is only read from the database when the properties on the objects are accessed, so there is little overhead in simply iterating over a part of a result.
+[`Skip`](xref:System.Linq.Queryable.Skip*), [`TakeWhile`](xref:System.Linq.Queryable.TakeWhile*), and [`SkipWhile`](xref:System.Linq.Queryable.SkipWhile*) are not supported: Realm Core has a limit but no offset. [`Take`](xref:System.Linq.Queryable.Take*) is supported, see below.
 
 ### Projection Operators
 [`Select`](xref:System.Linq.Queryable.Select*) and [`SelectMany`](xref:System.Linq.Queryable.SelectMany*) are not yet supported.

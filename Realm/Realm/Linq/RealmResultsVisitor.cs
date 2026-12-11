@@ -53,6 +53,15 @@ internal class RealmResultsVisitor : ExpressionVisitor
     private readonly List<string> _stringFilters = new();
     private readonly List<QueryArgument> _stringArguments = new();
 
+    // DISTINCT(...) and LIMIT(n) steps, in call order. Core applies them after the filter and the sort, so
+    // Where and OrderBy are rejected once one has been added (they would change the meaning of the query).
+    private readonly List<string> _descriptorTail = new();
+
+    // The sort clauses added by OrderBy/ThenBy in this expression, and whether an OrderBy (which replaces any
+    // earlier ordering) was among them. Reverse can only flip an ordering this expression fully defines.
+    private readonly List<(IntPtr[] Chain, bool Ascending)> _sortClauses = new();
+    private bool _orderingIsKnown;
+
     private static class Methods
     {
         internal static LazyMethod Capture<T>(Expression<Action<T>> lambda)
@@ -135,6 +144,11 @@ internal class RealmResultsVisitor : ExpressionVisitor
 
     private void VisitPredicate(LambdaExpression lambda)
     {
+        if (_descriptorTail.Count > 0)
+        {
+            throw new NotSupportedException("A filter cannot be applied after Take or DistinctBy. Filter first, then apply Take or DistinctBy.");
+        }
+
         if (QueryStringTranslator.RequiresQueryString(lambda))
         {
             _stringFilters.Add(new QueryStringTranslator(_stringArguments).TranslatePredicate(lambda));
@@ -185,8 +199,62 @@ internal class RealmResultsVisitor : ExpressionVisitor
             throw new NotSupportedException($"The expression {lambda} cannot be used in an Order clause");
         }
 
+        if (_descriptorTail.Count > 0)
+        {
+            throw new NotSupportedException("An ordering cannot be applied after Take or DistinctBy. Order first, then apply Take or DistinctBy.");
+        }
+
         var propertyChain = TraverseSort(body);
         _sortDescriptor.AddClause(_metadata.TableKey, propertyChain, isAscending, isReplacing);
+
+        if (isReplacing)
+        {
+            _sortClauses.Clear();
+            _orderingIsKnown = true;
+        }
+
+        _sortClauses.Add((propertyChain, isAscending));
+    }
+
+    private void ReverseOrdering()
+    {
+        if (!_orderingIsKnown)
+        {
+            throw new NotSupportedException("Reverse is only supported directly after OrderBy or OrderByDescending (and ThenBy), because Realm has no natural order to reverse.");
+        }
+
+        if (_descriptorTail.Count > 0)
+        {
+            throw new NotSupportedException("Reverse cannot be applied after Take or DistinctBy. Reverse the ordering first, then apply Take or DistinctBy.");
+        }
+
+        for (var i = 0; i < _sortClauses.Count; i++)
+        {
+            var (chain, ascending) = _sortClauses[i];
+            _sortClauses[i] = (chain, !ascending);
+            _sortDescriptor.AddClause(_metadata.TableKey, chain, !ascending, replacing: i == 0);
+        }
+    }
+
+    private string GetDistinctKey(Expression key)
+    {
+        if (key is not MemberExpression member)
+        {
+            throw new NotSupportedException($"The key '{key}' cannot be used with DistinctBy. Use a persisted property or a link path such as 'p => p.Owner.Name'.");
+        }
+
+        TraverseSort(member);
+
+        var names = new List<string>();
+        Expression? current = member;
+        while (current is MemberExpression m)
+        {
+            names.Add(GetColumnName(m));
+            current = m.Expression;
+        }
+
+        names.Reverse();
+        return string.Join(".", names);
     }
 
     private static bool IsSortClause(string methodName, out bool isAscending, out bool isReplacing)
@@ -258,6 +326,53 @@ internal class RealmResultsVisitor : ExpressionVisitor
             {
                 Visit(node.Arguments[0]);
                 VisitPredicate((LambdaExpression)StripQuotes(node.Arguments[1]));
+                return node;
+            }
+
+            if (node.Method.Name == nameof(Queryable.Take) && node.Arguments.Count == 2 && node.Arguments[1].Type == typeof(int))
+            {
+                Visit(node.Arguments[0]);
+                if (!TryExtractConstantValue(node.Arguments[1], out var takeArgument) || takeArgument is not int takeCount)
+                {
+                    throw new NotSupportedException($"The method '{node.Method}' has to be invoked with an integer constant or closure variable");
+                }
+
+                _descriptorTail.Add($"LIMIT({Math.Max(takeCount, 0)})");
+                return node;
+            }
+
+            if (node.Method.Name == nameof(Queryable.DistinctBy) && node.Arguments.Count == 2)
+            {
+                Visit(node.Arguments[0]);
+                if (_descriptorTail.Any(d => d.StartsWith("LIMIT", StringComparison.Ordinal)))
+                {
+                    throw new NotSupportedException("DistinctBy cannot be applied after Take. Apply DistinctBy first, then Take.");
+                }
+
+                var keyBody = ((LambdaExpression)StripQuotes(node.Arguments[1])).Body;
+                while (keyBody.NodeType == ExpressionType.Convert)
+                {
+                    keyBody = ((UnaryExpression)keyBody).Operand;
+                }
+
+                var keys = keyBody is NewExpression newKey
+                    ? newKey.Arguments.Select(a => GetDistinctKey(a)).ToArray()
+                    : new[] { GetDistinctKey(keyBody) };
+                _descriptorTail.Add($"DISTINCT({string.Join(", ", keys)})");
+                return node;
+            }
+
+            // Every row of a query over Realm objects is already a distinct object.
+            if (node.Method.Name == nameof(Queryable.Distinct) && node.Arguments.Count == 1)
+            {
+                Visit(node.Arguments[0]);
+                return node;
+            }
+
+            if (node.Method.Name == nameof(Queryable.Reverse) && node.Arguments.Count == 1)
+            {
+                Visit(node.Arguments[0]);
+                ReverseOrdering();
                 return node;
             }
 
@@ -1131,6 +1246,14 @@ internal class RealmResultsVisitor : ExpressionVisitor
         throw new NotSupportedException($"The conditional expression '{node}' is not supported. Only conditionals whose test does not depend on the query parameter can be used.");
     }
 
+    private bool HasStringStage => _stringFilters.Count > 0 || _descriptorTail.Count > 0;
+
+    private string BuildStringQuery()
+    {
+        var filter = _stringFilters.Count == 0 ? "TRUEPREDICATE" : string.Join(" AND ", _stringFilters.Select(f => $"({f})"));
+        return _descriptorTail.Count == 0 ? filter : $"{filter} {string.Join(" ", _descriptorTail)}";
+    }
+
     private int CountMatches()
     {
         if (_matchesNothing)
@@ -1138,7 +1261,7 @@ internal class RealmResultsVisitor : ExpressionVisitor
             return 0;
         }
 
-        if (_stringFilters.Count == 0)
+        if (!HasStringStage)
         {
             return _coreQueryHandle.Count(_sortDescriptor);
         }
@@ -1150,7 +1273,7 @@ internal class RealmResultsVisitor : ExpressionVisitor
     public ResultsHandle MakeResultsForQuery()
     {
         var results = _coreQueryHandle.CreateResults(_realm.SharedRealmHandle, _sortDescriptor);
-        if (!_matchesNothing && _stringFilters.Count == 0)
+        if (!_matchesNothing && !HasStringStage)
         {
             return results;
         }
@@ -1159,7 +1282,7 @@ internal class RealmResultsVisitor : ExpressionVisitor
         {
             return _matchesNothing
                 ? results.GetFilteredResults("FALSEPREDICATE", Array.Empty<QueryArgument>())
-                : results.GetFilteredResults(string.Join(" AND ", _stringFilters.Select(f => $"({f})")), _stringArguments.ToArray());
+                : results.GetFilteredResults(BuildStringQuery(), _stringArguments.ToArray());
         }
     }
 }

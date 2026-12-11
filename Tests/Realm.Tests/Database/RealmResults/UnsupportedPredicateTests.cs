@@ -130,8 +130,8 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Where(o => o.ListOfDogs.Any(d => d.Age > 4))));
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ANY ListOfDogs.Age > 4")));
 
-        // Take: LINQ throws, LIMIT in the query string applies after the sort.
-        Assert.Throws<NotSupportedException>(() => dogs.OrderBy(d => d.Age).Take(2).ToList());
+        // Skip: LINQ throws, Realm Core has no offset.
+        Assert.Throws<NotSupportedException>(() => dogs.OrderBy(d => d.Age).Skip(1).ToList());
         Assert.Equal(new[] { "Fido", "Rex" }, Names(dogs.Filter("TRUEPREDICATE SORT(Age ASC) LIMIT(2)")));
 
         // Flipped operands: put the property on the left.
