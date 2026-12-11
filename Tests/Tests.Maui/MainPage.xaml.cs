@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2022 Realm Inc.
 //
@@ -16,25 +16,103 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text;
+using System.Text.RegularExpressions;
 using Realms.Tests;
 
 namespace Tests.Maui;
 
 public partial class MainPage : ContentPage
 {
-    private const int MaxLogLines = 500;
+    private const int MaxLogLines = 10000;
+
+    // "  Realms.Tests.Foo.Bar [FINISHED] Time: 0.003s" (xUnit's verbose reporter)
+    private static readonly Regex TestLine = new(@"^\s*(?<name>.+?)\s+\[(?<state>STARTING|FINISHED|FAIL|SKIP|PASS)\](?:\s*Time:\s*(?<time>\S+))?\s*$", RegexOptions.Compiled);
+
+    private readonly List<LogEntry> _allEntries = new();
+    private CancellationTokenSource? _cts;
+    private string _filter = "All";
+    private int _passed, _failed, _skipped;
+    private LogEntry? _pending;
+    private string? _pendingName;
+    private Stopwatch _stopwatch = new();
+    private IDispatcherTimer? _timer;
 
     public MainPage()
     {
         InitializeComponent();
+        BindingContext = this;
+        UpdateFilterButtons();
 
         _ = RunHeadless();
     }
 
+    public ObservableCollection<LogEntry> Entries { get; } = new();
+
     private void OnRunTestsClicked(object sender, EventArgs e)
     {
         _ = RunTests();
+    }
+
+    private void OnStopTestsClicked(object sender, EventArgs e)
+    {
+        StopTestsButton.IsEnabled = false;
+        ResultsLabel.Text = "Stopping after the current test...";
+        _cts?.Cancel();
+    }
+
+    private void OnFilterClicked(object? sender, EventArgs e)
+    {
+        _filter = (string)((Button)sender!).CommandParameter;
+        UpdateFilterButtons();
+        Entries.Clear();
+        foreach (var entry in _allEntries.Where(Matches))
+        {
+            Entries.Add(entry);
+        }
+    }
+
+    private bool Matches(LogEntry entry) => _filter switch
+    {
+        "Failed" => entry.Kind == LogKind.Failed,
+        "Skipped" => entry.Kind == LogKind.Skipped,
+        "Passed" => entry.Kind == LogKind.Passed,
+        _ => true,
+    };
+
+    private void UpdateFilterButtons()
+    {
+        var primary = (Color)Application.Current!.Resources["PrimaryColor"];
+        foreach (var (button, name) in new[] { (FilterAllButton, "All"), (FilterFailedButton, "Failed"), (FilterSkippedButton, "Skipped"), (FilterPassedButton, "Passed") })
+        {
+            var selected = name == _filter;
+            button.BackgroundColor = selected ? primary : Colors.Transparent;
+            button.TextColor = selected ? Colors.White : primary;
+            button.BorderColor = primary;
+            button.BorderWidth = 1;
+        }
+    }
+
+    private void ResetResults()
+    {
+        _allEntries.Clear();
+        Entries.Clear();
+        _passed = _failed = _skipped = 0;
+        _pending = null;
+        _pendingName = null;
+        UpdateCounters();
+    }
+
+    private void UpdateCounters()
+    {
+        PassedCountLabel.Text = _passed.ToString();
+        FailedCountLabel.Text = _failed.ToString();
+        SkippedCountLabel.Text = _skipped.ToString();
+        ElapsedLabel.Text = _stopwatch.Elapsed.TotalMinutes >= 1
+            ? $"{(int)_stopwatch.Elapsed.TotalMinutes}m {_stopwatch.Elapsed.Seconds}s"
+            : $"{_stopwatch.Elapsed.Seconds}s";
     }
 
     private async Task RunHeadless()
@@ -64,7 +142,7 @@ public partial class MainPage : ContentPage
     /// </summary>
     private async Task<(int ExitCode, string Summary)> RunTests()
     {
-        if (!RunTestsButton.IsEnabled)
+        if (_cts != null)
         {
             return (-1, "A test run is already in progress.");
         }
@@ -85,10 +163,17 @@ public partial class MainPage : ContentPage
 
         try
         {
+            _cts = new CancellationTokenSource();
             RunTestsButton.IsEnabled = false;
+            StopTestsButton.IsEnabled = true;
             BusyIndicator.IsVisible = true;
             ResultsLabel.Text = "Running tests...";
-            LogsStack.Children.Clear();
+            ResetResults();
+            _stopwatch = Stopwatch.StartNew();
+            _timer = Dispatcher.CreateTimer();
+            _timer.Interval = TimeSpan.FromSeconds(1);
+            _timer.Tick += (_, _) => UpdateCounters();
+            _timer.Start();
 
             var arguments = GetRunnerArguments(MauiProgram.Args);
             Console.WriteLine($"[test-runner] xunit args: {string.Join(" ", arguments)}");
@@ -98,10 +183,14 @@ public partial class MainPage : ContentPage
                 CollectSummary(line);
                 Dispatcher.Dispatch(() => AppendLogLine(line));
             });
-            var exitCode = await Task.Run(() => TestRunner.RunAsync(arguments, writer));
+            var exitCode = await Task.Run(() => TestRunner.RunAsync(arguments, writer, _cts.Token));
 
             Console.WriteLine($"[test-runner] exit code: {exitCode}");
-            ResultsLabel.Text = exitCode == 0 ? "Test run complete: all passed." : $"Test run complete: failures (exit code {exitCode}).";
+            var cancelled = _cts.IsCancellationRequested;
+            ResultsLabel.Text = cancelled ? "Test run stopped."
+                : exitCode == 0 ? "✓ Test run complete: all passed."
+                : $"✗ Test run complete: failures (exit code {exitCode}).";
+            ResultsLabel.TextColor = cancelled ? Color.FromArgb("#B06000") : exitCode == 0 ? Color.FromArgb("#1E8E3E") : Color.FromArgb("#D93025");
 
             lock (summary)
             {
@@ -116,8 +205,16 @@ public partial class MainPage : ContentPage
         }
         finally
         {
+            _timer?.Stop();
+            _stopwatch.Stop();
+            FlushPending();
+            UpdateCounters();
+            _cts?.Dispose();
+            _cts = null;
             RunTestsButton.IsEnabled = true;
+            StopTestsButton.IsEnabled = false;
             BusyIndicator.IsVisible = false;
+            CurrentTestLabel.IsVisible = false;
         }
     }
 
@@ -150,16 +247,98 @@ public partial class MainPage : ContentPage
 
     private void AppendLogLine(string line)
     {
-        LogsStack.Children.Add(new Label { Text = line, FontSize = 12 });
-        while (LogsStack.Children.Count > MaxLogLines)
+        var match = TestLine.Match(line);
+        if (!match.Success)
         {
-            LogsStack.Children.RemoveAt(0);
+            // Message and stack trace lines of a failure/skip belong to it; anything else is general runner output.
+            if (_pending != null)
+            {
+                _pending.Detail = _pending.Detail.Length == 0 ? line.Trim() : _pending.Detail + "\n" + line.TrimEnd();
+            }
+            else if (!string.IsNullOrWhiteSpace(line))
+            {
+                AddEntry(new LogEntry(LogKind.Info, line.Trim()));
+            }
+
+            return;
         }
 
-        if (ScrollLogsToggle.IsToggled)
+        var name = match.Groups["name"].Value;
+        var time = match.Groups["time"].Value;
+        switch (match.Groups["state"].Value)
         {
-            _ = LogsScrollView.ScrollToAsync(0, 999999, false);
+            case "STARTING":
+                FlushPending();
+                CurrentTestLabel.Text = "Running: " + name;
+                CurrentTestLabel.IsVisible = true;
+                break;
+            case "FAIL":
+                FlushPending();
+                _pending = new LogEntry(LogKind.Failed, name);
+                _pendingName = name;
+                break;
+            case "SKIP":
+                FlushPending();
+                _pending = new LogEntry(LogKind.Skipped, name);
+                _pendingName = name;
+                break;
+            case "FINISHED":
+            case "PASS":
+                if (_pending != null && _pendingName == name)
+                {
+                    _pending.Time = time;
+                    FlushPending();
+                }
+                else
+                {
+                    FlushPending();
+                    AddEntry(new LogEntry(LogKind.Passed, name, time));
+                }
+
+                break;
         }
+    }
+
+    private void FlushPending()
+    {
+        if (_pending is { } entry)
+        {
+            _pending = null;
+            _pendingName = null;
+            AddEntry(entry);
+        }
+    }
+
+    private void AddEntry(LogEntry entry)
+    {
+        switch (entry.Kind)
+        {
+            case LogKind.Passed: _passed++; break;
+            case LogKind.Failed: _failed++; break;
+            case LogKind.Skipped: _skipped++; break;
+        }
+
+        _allEntries.Add(entry);
+        if (Matches(entry))
+        {
+            Entries.Add(entry);
+            if (Entries.Count > MaxLogLines)
+            {
+                Entries.RemoveAt(0);
+            }
+
+            if (ScrollLogsToggle.IsToggled)
+            {
+                LogsView.ScrollTo(Entries.Count - 1, position: ScrollToPosition.End, animate: false);
+            }
+        }
+
+        if (_allEntries.Count > MaxLogLines)
+        {
+            _allEntries.RemoveAt(0);
+        }
+
+        UpdateCounters();
     }
 
     /// <summary>

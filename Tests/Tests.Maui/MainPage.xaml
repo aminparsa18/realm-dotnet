@@ -1,56 +1,123 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Tests.Maui"
              x:Class="Tests.Maui.MainPage"
+             x:DataType="local:MainPage"
              BackgroundColor="{DynamicResource SecondaryColor}">
 
-    <Grid RowSpacing="25" RowDefinitions="Auto,Auto,32,Auto,Auto,*"
-          ColumnDefinitions="*,*"
-            Padding="{OnPlatform iOS='30,60,30,30', Default='30'}"
-            HorizontalOptions="Fill"
-            VerticalOptions="Fill">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*"
+          RowSpacing="12"
+          Padding="{OnPlatform iOS='20,60,20,16', Default='20,16'}">
 
-        <Label 
-            Text="Realm .NET MAUI Test Runner"
-            Grid.Row="0" Grid.ColumnSpan="2"
-            SemanticProperties.HeadingLevel="Level1"
-            FontSize="32"
-            HorizontalOptions="Center" />
+        <!-- Header -->
+        <Label Grid.Row="0"
+               Text="Realm .NET Test Runner"
+               SemanticProperties.HeadingLevel="Level1"
+               FontSize="24"
+               FontAttributes="Bold"
+               HorizontalOptions="Fill"
+               HorizontalTextAlignment="Start" />
 
-        <Button
-            x:Name="RunTestsButton"
-            Text="Run Tests"
-            FontAttributes="Bold"
-            Grid.Row="1" Grid.ColumnSpan="2"
-            Clicked="OnRunTestsClicked"
-            HorizontalOptions="Center" />
+        <!-- Run / Stop -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button x:Name="RunTestsButton"
+                    Grid.Column="0"
+                    Text="▶  Run tests"
+                    FontAttributes="Bold"
+                    Clicked="OnRunTestsClicked" />
+            <Button x:Name="StopTestsButton"
+                    Grid.Column="1"
+                    Text="■  Stop"
+                    FontAttributes="Bold"
+                    BackgroundColor="#D93025"
+                    IsEnabled="False"
+                    Clicked="OnStopTestsClicked" />
+        </Grid>
 
-        <ActivityIndicator
-            x:Name="BusyIndicator"
-            IsRunning="True"
-            IsVisible="False"
-            Grid.Row="2" Grid.ColumnSpan="2"
-            HorizontalOptions="Center"/>
+        <!-- Status -->
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
+            <HorizontalStackLayout Spacing="10">
+                <ActivityIndicator x:Name="BusyIndicator" IsRunning="True" IsVisible="False"
+                                   WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                <Label x:Name="ResultsLabel" Text="Tests not run yet." FontAttributes="Bold" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label x:Name="CurrentTestLabel" FontSize="12" TextColor="#5F6368"
+                   LineBreakMode="MiddleTruncation" IsVisible="False" />
+        </VerticalStackLayout>
 
-        <Label
-            x:Name="ResultsLabel"
-            Text="Tests not run yet."
-            Grid.Row="3" Grid.ColumnSpan="2"
-            HorizontalOptions="Center" />
+        <!-- Counters -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+            <Border Grid.Column="0" Style="{StaticResource CounterBorder}">
+                <VerticalStackLayout>
+                    <Label x:Name="PassedCountLabel" Text="0" Style="{StaticResource CounterValue}" TextColor="#1E8E3E" />
+                    <Label Text="Passed" Style="{StaticResource CounterCaption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CounterBorder}">
+                <VerticalStackLayout>
+                    <Label x:Name="FailedCountLabel" Text="0" Style="{StaticResource CounterValue}" TextColor="#D93025" />
+                    <Label Text="Failed" Style="{StaticResource CounterCaption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CounterBorder}">
+                <VerticalStackLayout>
+                    <Label x:Name="SkippedCountLabel" Text="0" Style="{StaticResource CounterValue}" TextColor="#B06000" />
+                    <Label Text="Skipped" Style="{StaticResource CounterCaption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource CounterBorder}">
+                <VerticalStackLayout>
+                    <Label x:Name="ElapsedLabel" Text="0s" Style="{StaticResource CounterValue}" />
+                    <Label Text="Elapsed" Style="{StaticResource CounterCaption}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
 
-        <Label Text="Automatically scroll logs"
-               HorizontalOptions="End" VerticalOptions="Center"
-               Grid.Row="4"/>
-        
-        <Switch IsToggled="True"
-                HorizontalOptions="Start" VerticalOptions="Center"
-                x:Name="ScrollLogsToggle"
-                Grid.Row="4" Grid.Column="1"/>
+        <!-- Filter + auto scroll -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <HorizontalStackLayout Grid.Column="0" Spacing="6">
+                <Button x:Name="FilterAllButton" Text="All" Clicked="OnFilterClicked" CommandParameter="All" Style="{StaticResource FilterChip}" />
+                <Button x:Name="FilterFailedButton" Text="Failed" Clicked="OnFilterClicked" CommandParameter="Failed" Style="{StaticResource FilterChip}" />
+                <Button x:Name="FilterSkippedButton" Text="Skipped" Clicked="OnFilterClicked" CommandParameter="Skipped" Style="{StaticResource FilterChip}" />
+                <Button x:Name="FilterPassedButton" Text="Passed" Clicked="OnFilterClicked" CommandParameter="Passed" Style="{StaticResource FilterChip}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                <Label Text="Follow" FontSize="12" VerticalOptions="Center" />
+                <Switch x:Name="ScrollLogsToggle" IsToggled="True" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Grid>
 
-        <ScrollView Grid.Row="5" Grid.ColumnSpan="2" x:Name="LogsScrollView" VerticalScrollBarVisibility="Always">
-            <StackLayout Orientation="Vertical" x:Name="LogsStack">
-                <Label Text="Test output will appear here"/>
-            </StackLayout>
-        </ScrollView>
+        <!-- Results -->
+        <CollectionView Grid.Row="5"
+                        x:Name="LogsView"
+                        ItemsSource="{Binding Entries}"
+                        VerticalScrollBarVisibility="Always">
+            <CollectionView.EmptyView>
+                <Label Text="Test results will appear here" HorizontalOptions="Center" VerticalOptions="Center" TextColor="#5F6368" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:LogEntry">
+                    <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8" Padding="0,6"
+                          RowDefinitions="Auto,Auto">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Text="{Binding Icon}" TextColor="{Binding Color}"
+                               FontSize="16" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="1">
+                            <Label Text="{Binding Title}" TextColor="{Binding TitleColor}" FontSize="14"
+                                   FontAttributes="{Binding TitleAttributes}" />
+                            <Label Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}"
+                                   TextColor="#5F6368" FontSize="11" LineBreakMode="MiddleTruncation" />
+                        </VerticalStackLayout>
+                        <Label Grid.Row="0" Grid.Column="2" Text="{Binding Time}"
+                               TextColor="#5F6368" FontSize="11" VerticalOptions="Start" />
+                        <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                               Text="{Binding Detail}" IsVisible="{Binding HasDetail}"
+                               TextColor="{Binding Color}" FontSize="11" FontFamily="monospace" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
     </Grid>
 </ContentPage>
