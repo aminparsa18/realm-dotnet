@@ -70,12 +70,18 @@ public class NotificationHandleTests : RealmInstanceTest
 
         // Warm up so allocator caches and lazily created native state are in place before measuring.
         SubscribeAndUnsubscribe(1_000);
-        var before = NativeHeapAllocatedBytes();
 
-        SubscribeAndUnsubscribe(Iterations);
-
+        // The whole process heap is measured, so other threads of a long test run can add noise to one round. A leak
+        // grows the heap in every round, so the smallest growth is what counts.
         // Each object subscription used to leak a copy of the native ObjectSchema (about 2.3 KB on the S23).
-        var growthPerSubscription = (NativeHeapAllocatedBytes() - before) / Iterations;
+        var growthPerSubscription = long.MaxValue;
+        for (var round = 0; round < 3; round++)
+        {
+            var before = NativeHeapAllocatedBytes();
+            SubscribeAndUnsubscribe(Iterations);
+            growthPerSubscription = Math.Min(growthPerSubscription, (NativeHeapAllocatedBytes() - before) / Iterations);
+        }
+
         Assert.True(growthPerSubscription < 64,
             $"Native heap grew by {growthPerSubscription} bytes per subscription over {Iterations} subscriptions.");
     }

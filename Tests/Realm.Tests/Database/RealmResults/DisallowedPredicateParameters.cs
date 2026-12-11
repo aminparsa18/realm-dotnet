@@ -44,8 +44,21 @@ public class DisallowedPredicateParameters : RealmTest
         var accessPropertyWithOnlyGet = realm.All<ClassWithUnqueryableMembers>().Where(c => c.PropertyWithOnlyGet == null);
         Assert.Throws<NotSupportedException>(() => accessPropertyWithOnlyGet.ToList());
 
+        // A persisted property of a linked object is supported; a non-persisted one is not.
         var indirectAccess = realm.All<ClassWithUnqueryableMembers>().Where(c => c.RealmObjectProperty!.FirstName == null);
-        Assert.Throws<NotSupportedException>(() => indirectAccess.ToList());
+        Assert.Empty(indirectAccess.ToList());
+
+        var indirectIgnored = realm.All<ClassWithUnqueryableMembers>().Where(c => c.RealmObjectProperty!.IsOnline == false);
+        Assert.Throws<NotSupportedException>(() => indirectIgnored.ToList());
+
+        var indirectComputed = realm.All<ClassWithUnqueryableMembers>().Where(c => c.RealmObjectProperty!.FullName == null);
+        Assert.Throws<NotSupportedException>(() => indirectComputed.ToList());
+
+        var ignoredInCollectionPredicate = realm.All<ClassWithUnqueryableMembers>().Where(c => c.RealmListProperty.Any(p => p.FullName == null));
+        Assert.Throws<NotSupportedException>(() => ignoredInCollectionPredicate.ToList());
+
+        var fieldInCollectionPredicate = realm.All<ClassWithUnqueryableMembers>().Where(c => c.PublicField == null || c.RealmListProperty.Count > 0);
+        Assert.Throws<NotSupportedException>(() => fieldInCollectionPredicate.ToList());
 
         var listAccess = realm.All<ClassWithUnqueryableMembers>().Where(c => c.RealmListProperty != null);
         Assert.Throws<NotSupportedException>(() => listAccess.ToArray());

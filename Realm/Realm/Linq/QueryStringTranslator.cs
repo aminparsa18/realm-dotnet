@@ -34,12 +34,14 @@ namespace Realms;
 /// </summary>
 internal sealed class QueryStringTranslator
 {
+    private readonly Realm _realm;
     private readonly List<QueryArgument> _arguments;
     private readonly Dictionary<ParameterExpression, Scope> _scopes = new();
     private int _subqueryCount;
 
-    internal QueryStringTranslator(List<QueryArgument> arguments)
+    internal QueryStringTranslator(Realm realm, List<QueryArgument> arguments)
     {
+        _realm = realm;
         _arguments = arguments;
     }
 
@@ -338,6 +340,7 @@ internal sealed class QueryStringTranslator
 
             var parent = Unwrap(member.Expression);
             var name = member.Member.GetMappedOrOriginalName();
+            EnsurePersisted(parent.Type, name, node);
             if (parent is ParameterExpression root)
             {
                 if (!_scopes.TryGetValue(root, out var scope))
@@ -358,6 +361,17 @@ internal sealed class QueryStringTranslator
         }
 
         throw new NotSupportedException($"The expression '{node}' is not a persisted property.");
+    }
+
+    // Core would reject an unknown name with a parser error; report it the way the rest of the LINQ provider does.
+    private void EnsurePersisted(Type ownerType, string? name, Expression node)
+    {
+        if (name == null ||
+            !_realm.Metadata.TryGetValue(ownerType.GetMappedOrOriginalName(), out var metadata) ||
+            !metadata.Schema.TryFindProperty(name, out _))
+        {
+            throw new NotSupportedException($"The member '{name}' is not a persisted property of {ownerType.Name}, so it cannot be used in a query.\nUnable to process '{node}'.");
+        }
     }
 
     private string AddArgument(object? value, Type? hint)

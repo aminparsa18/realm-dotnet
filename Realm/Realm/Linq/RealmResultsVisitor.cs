@@ -151,7 +151,7 @@ internal class RealmResultsVisitor : ExpressionVisitor
 
         if (QueryStringTranslator.RequiresQueryString(lambda))
         {
-            _stringFilters.Add(new QueryStringTranslator(_stringArguments).TranslatePredicate(lambda));
+            _stringFilters.Add(new QueryStringTranslator(_realm, _stringArguments).TranslatePredicate(lambda));
             return;
         }
 
