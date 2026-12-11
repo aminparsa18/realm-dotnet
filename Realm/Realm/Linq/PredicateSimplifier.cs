@@ -103,6 +103,12 @@ internal sealed class PredicateSimplifier : ExpressionVisitor
             return Constant(!value);
         }
 
+        // !(!x) is x. All(predicate) negates the predicate, so this is common there.
+        if (visited is UnaryExpression { NodeType: ExpressionType.Not, Operand: UnaryExpression { NodeType: ExpressionType.Not } inner })
+        {
+            return inner.Operand;
+        }
+
         return visited;
     }
 

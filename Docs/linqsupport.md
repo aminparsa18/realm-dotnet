@@ -53,7 +53,7 @@ Note that, as is standard C# behaviour of [default(T)](https://msdn.microsoft.co
 ## Quantifiers
 [`Any`](xref:System.Linq.Queryable.Any*) is supported.
 
-[`All`](xref:System.Linq.Queryable.All*) and [`Contains`](xref:System.Linq.Queryable.Contains*) on the query itself (`query.Contains(obj)`) are not yet supported; use `query.AsRealmCollection().Contains(obj)` instead. To check whether a property matches one of several values, use `Contains` on a local collection inside the predicate, see [Matching one of several values](#matching-one-of-several-values).
+[`All`](xref:System.Linq.Queryable.All*) and [`Contains`](xref:System.Linq.Queryable.Contains*) on the query itself are supported too: `query.All(predicate)` is `true` when every row matches (and for an empty query), and `query.Contains(obj)` tells whether a managed object is among the results; an unmanaged or deleted object is never in them. To check whether a property matches one of several values, use `Contains` on a local collection inside the predicate, see [Matching one of several values](#matching-one-of-several-values).
 
 [`Any`](xref:System.Linq.Queryable.Any*) takes an optional predicate. To see the supported operations for predicates in Realm queries, refer to the [Predicate Operations](#predicate-operations) section.
 

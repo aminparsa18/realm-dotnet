@@ -223,10 +223,9 @@ wrong results. Each has a workaround:
 |Aggregates over a computed value, such as `Sum(o => o.Price * o.Quantity)`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`, or materialize first: `orders.AsEnumerable().Sum(o => o.Price * o.Quantity)`. `Sum`, `Min`, `Max` and `Average` over a persisted property are supported.|
 |`Skip`|Not available; Realm Core has a limit but no offset. Use `Take` for the first rows, or materialize and use LINQ to objects.|
 |`GroupBy`, `Select` and `SelectMany` (projections)|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|
-|`query.Contains(obj)`|`query.AsRealmCollection().Contains(obj)`|
 
 > **NOTE:**
-> The workarounds for aggregates over computed values, `Skip` and `Contains`
+> The workarounds for aggregates over computed values and `Skip`
 are covered by a test that checks both that the LINQ form throws and that the
 workaround returns the expected rows.
 >

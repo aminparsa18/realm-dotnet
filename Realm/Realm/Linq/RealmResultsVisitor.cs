@@ -459,6 +459,34 @@ internal class RealmResultsVisitor : ExpressionVisitor
                 return VisitAggregate(node);
             }
 
+            // query.Contains(obj): whether the object is among the results.
+            if (node.Method.Name == nameof(Queryable.Contains) && node.Arguments.Count == 2)
+            {
+                Visit(node.Arguments[0]);
+                if (!TryExtractConstantValue(node.Arguments[1], out var item))
+                {
+                    throw new NotSupportedException($"The method '{node.Method}' has to be invoked with an object or a closure variable");
+                }
+
+                // An unmanaged or deleted object can never be in a query result.
+                if (item is not IRealmObjectBase { IsManaged: true, IsValid: true } obj || _matchesNothing)
+                {
+                    return Expression.Constant(false);
+                }
+
+                using var results = MakeResultsForQuery();
+                return Expression.Constant(results.Find(RealmValue.Object(obj)) >= 0);
+            }
+
+            // query.All(predicate): no row satisfies the negated predicate.
+            if (node.Method.Name == nameof(Queryable.All) && node.Arguments.Count == 2)
+            {
+                Visit(node.Arguments[0]);
+                var lambda = (LambdaExpression)StripQuotes(node.Arguments[1]);
+                VisitPredicate(Expression.Lambda(PredicateSimplifier.Simplify(Expression.Not(lambda.Body)), lambda.Parameters));
+                return Expression.Constant(CountMatches() == 0);
+            }
+
             if (node.Method.Name == nameof(Queryable.Any))
             {
                 RecurseToWhereOrRunLambda(node);

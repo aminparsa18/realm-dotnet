@@ -138,11 +138,12 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Assert.Equal(new[] { "Fido", "Spot" }, Names(dogs.Where(d => 4 < d.Age)));
         Assert.Equal(new[] { "Fido", "Spot" }, Names(dogs.Where(d => d.Age > 4)));
 
-        // Contains(obj) on a query: use the collection wrapper instead.
+        // Contains(obj) on a query is supported and agrees with the collection wrapper.
         var fido = dogs.Single(d => d.Name == "Fido");
         var olderThanTwo = dogs.Where(d => d.Age > 2);
-        Assert.Throws<NotSupportedException>(() => olderThanTwo.Contains(fido));
+        Assert.True(olderThanTwo.Contains(fido));
         Assert.True(olderThanTwo.AsRealmCollection().Contains(fido));
+        Assert.False(dogs.Where(d => d.Age > 6).Contains(fido));
         Assert.False(dogs.Where(d => d.Age > 6).AsRealmCollection().Contains(fido));
     }
 
