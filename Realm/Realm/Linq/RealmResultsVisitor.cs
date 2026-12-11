@@ -216,6 +216,70 @@ internal class RealmResultsVisitor : ExpressionVisitor
         _sortClauses.Add((propertyChain, isAscending));
     }
 
+    private ConstantExpression VisitAggregate(MethodCallExpression node)
+    {
+        Visit(node.Arguments[0]);
+
+        var body = ((LambdaExpression)StripQuotes(node.Arguments[1])).Body;
+        while (body.NodeType is ExpressionType.Convert or ExpressionType.ConvertChecked)
+        {
+            body = ((UnaryExpression)body).Operand;
+        }
+
+        if (body is not MemberExpression member || !AggregateOperators.IsSupported(node.Method.Name, member.Type))
+        {
+            throw new NotSupportedException($"{node.Method.Name} is only supported over a persisted numeric property (or a DateTimeOffset for Min and Max). Unable to process '{node.Arguments[1]}'.");
+        }
+
+        // Validates that every step of the path is a persisted property.
+        TraverseSort(member);
+        var names = new List<string>();
+        Expression? current = member;
+        while (current is MemberExpression m)
+        {
+            names.Add(GetColumnName(m));
+            current = m.Expression;
+        }
+
+        names.Reverse();
+
+        var values = new List<RealmValue>();
+        if (!_matchesNothing)
+        {
+            using var results = MakeResultsForQuery();
+            var count = results.Count();
+            for (var i = 0; i < count; i++)
+            {
+                values.Add(ReadPath(results.GetValueAtIndex(i, _realm).AsIRealmObject(), names));
+            }
+        }
+
+        var value = AggregateOperators.Compute(node.Method.Name, member.Type, values);
+        var resultType = Nullable.GetUnderlyingType(node.Type) ?? node.Type;
+        if (value != null && value.GetType() != resultType)
+        {
+            value = Convert.ChangeType(value, resultType, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return Expression.Constant(value, node.Type);
+    }
+
+    private static RealmValue ReadPath(IRealmObjectBase obj, List<string> names)
+    {
+        for (var i = 0; i < names.Count - 1; i++)
+        {
+            var link = obj.Accessor.GetValue(names[i]);
+            if (link.Type == RealmValueType.Null)
+            {
+                return RealmValue.Null;
+            }
+
+            obj = link.AsIRealmObject();
+        }
+
+        return obj.Accessor.GetValue(names[^1]);
+    }
+
     private void ReverseOrdering()
     {
         if (!_orderingIsKnown)
@@ -383,11 +447,16 @@ internal class RealmResultsVisitor : ExpressionVisitor
                 return node;
             }
 
-            if (node.Method.Name == nameof(Queryable.Count))
+            if (node.Method.Name is nameof(Queryable.Count) or nameof(Queryable.LongCount))
             {
                 RecurseToWhereOrRunLambda(node);
                 var foundCount = CountMatches();
-                return Expression.Constant(foundCount);
+                return node.Method.Name == nameof(Queryable.Count) ? Expression.Constant(foundCount) : Expression.Constant((long)foundCount);
+            }
+
+            if (AggregateOperators.IsAggregate(node.Method.Name) && node.Arguments.Count == 2)
+            {
+                return VisitAggregate(node);
             }
 
             if (node.Method.Name == nameof(Queryable.Any))

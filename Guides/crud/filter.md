@@ -221,7 +221,7 @@ wrong results. Each has a workaround:
 |Not supported in LINQ|Workaround|
 | --- | --- |
 |Predicate over a linked property, such as `o.TopDog.Name == "Rex"`|`owners.Filter("TopDog.Name == 'Rex'")`|
-|Aggregates: `Sum`, `Min`, `Max`, `Average`, `LongCount`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`. For a single number over a whole query, materialize first, such as `dogs.AsEnumerable().Sum(d => d.Age)`.|
+|Aggregates over a computed value, such as `Sum(o => o.Price * o.Quantity)`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`, or materialize first: `orders.AsEnumerable().Sum(o => o.Price * o.Quantity)`. `Sum`, `Min`, `Max` and `Average` over a persisted property are supported.|
 |`Skip`|Not available; Realm Core has a limit but no offset. Use `Take` for the first rows, or materialize and use LINQ to objects.|
 |`GroupBy`, `Select` and `SelectMany` (projections)|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|
 |Constant on the left of a comparison, such as `4 < d.Age`|Put the property on the left: `d.Age > 4`.|

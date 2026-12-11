@@ -119,10 +119,10 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Assert.Throws<NotSupportedException>(() => owners.Where(o => o.TopDog!.Name == "Rex").ToList());
         Assert.Equal(new[] { "Alice" }, OwnerNames(owners.Filter("TopDog.Name == 'Rex'")));
 
-        // Aggregates: LINQ throws, the query string aggregates a collection property, and LINQ to objects
-        // handles the rest after materializing.
-        Assert.Throws<NotSupportedException>(() => dogs.Sum(d => d.Age));
-        Assert.Equal(15, dogs.AsEnumerable().Sum(d => d.Age));
+        // Aggregates over a computed value: LINQ throws, the query string aggregates a collection property, and
+        // LINQ to objects handles the rest after materializing.
+        Assert.Throws<NotSupportedException>(() => dogs.Sum(d => d.Age * 2));
+        Assert.Equal(30, dogs.AsEnumerable().Sum(d => d.Age * 2));
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@max.Age > 4")));
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@sum.Age == 6")));
 

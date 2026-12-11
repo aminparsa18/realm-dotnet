@@ -60,7 +60,16 @@ Note that, as is standard C# behaviour of [default(T)](https://msdn.microsoft.co
 ## Aggregate Operators
 [`Count`](xref:System.Linq.Queryable.Count*) is supported.
 
-[`LongCount`](xref:System.Linq.Queryable.LongCount*), [`Sum`](xref:System.Linq.Queryable.Sum*), [`Min`](xref:System.Linq.Queryable.Min*), [`Max`](xref:System.Linq.Queryable.Max*), and [`Average`](xref:System.Linq.Queryable.Average*) are not yet supported.
+[`LongCount`](xref:System.Linq.Queryable.LongCount*) is supported like `Count`.
+
+[`Sum`](xref:System.Linq.Queryable.Sum*), [`Min`](xref:System.Linq.Queryable.Min*), [`Max`](xref:System.Linq.Queryable.Max*), and [`Average`](xref:System.Linq.Queryable.Average*) are supported with a selector over a persisted property, or a path through links, of type `int`, `long`, `float`, `double`, `decimal` (and their nullable forms); `Min` and `Max` also accept `DateTimeOffset`:
+
+```csharp
+var total = realm.All<Order>().Where(o => o.IsPaid).Sum(o => o.Amount);
+var newest = realm.All<Note>().Max(n => n.Created);
+```
+
+The values are read from the matching objects and aggregated with the LINQ to Objects operator, so the results follow its rules: `null` values are ignored, `Sum` of nothing is `0`, `Min`, `Max` and `Average` of nothing throw `InvalidOperationException` for non-nullable types and return `null` for nullable ones, and integer sums throw `OverflowException` on overflow. This is a single pass over the matching rows, not a native aggregate. To aggregate a list property of each object instead, use the query string: `Filter("ListOfDogs.@max.Age > 4")`. Computed selectors (`o => o.Price * o.Quantity`) and the overloads without a selector are not supported.
 
 [`Count`](xref:System.Linq.Queryable.Count*) takes an optional predicate. To see the supported operations for predicates in Realm queries, refer to the [Predicate Operations](#predicate-operations) section.
 
