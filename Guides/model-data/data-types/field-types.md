@@ -64,6 +64,62 @@ realm.Write(() =>
 
 ```
 
+### Using Enums
+Realm doesn't persist properties of an enum type directly. Persist the
+underlying integer instead, and expose the enum through a property that is not
+persisted. A property is only persisted when it is declared `partial`, so the
+enum property below is a plain computed property:
+
+```csharp
+public enum Status
+{
+    Unknown = 0,
+    Active = 1,
+    Archived = 2,
+}
+
+public partial class Project : IRealmObject
+{
+    // Persisted: Realm stores the integer value.
+    public partial int StatusRaw { get; set; }
+
+    // Not persisted: converts the stored integer.
+    public Status Status
+    {
+        get => (Status)StatusRaw;
+        set => StatusRaw = (int)value;
+    }
+
+    // Raise PropertyChanged for the enum when the stored value changes,
+    // so that bindings to Status update.
+    partial void OnPropertyChanged(string? propertyName)
+    {
+        if (propertyName == nameof(StatusRaw))
+        {
+            RaisePropertyChanged(nameof(Status));
+        }
+    }
+}
+
+```
+
+Query through the persisted property, because the enum property isn't stored:
+
+```csharp
+var active = (int)Status.Active;
+var activeProjects = realm.All<Project>().Where(p => p.StatusRaw == active);
+var archived = realm.All<Project>().Filter("StatusRaw == $0", (int)Status.Archived);
+
+```
+
+> **IMPORTANT:**
+> The file stores the numbers, not the names. Give every enum member an
+explicit value and never renumber or reuse the value of an existing member:
+existing data would silently change meaning. Adding new members with new values
+needs no migration. If you do have to change what stored values mean, update
+`StatusRaw` in a [migration](../change-an-object-model.md).
+>
+
 ## Realm-Specific Types
 ### ObjectId
 `Realms.ObjectId` is a 12-byte unique identifier with the same layout as a
