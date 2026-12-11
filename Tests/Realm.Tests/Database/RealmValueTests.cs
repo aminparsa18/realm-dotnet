@@ -46,7 +46,9 @@ public class RealmValueTests : RealmInstanceTest
     public static ObjectId[] ObjectIdValues = { new("5f63e882536de46d71877979"), ObjectId.Empty };
     public static string[] StringValues = { "a", "abc", string.Empty };
     public static byte[][] DataValues = { new byte[] { 0, 1, 2 }, Array.Empty<byte>() };
-    public static IRealmObject[] ObjectValues = { new InternalObject { IntProperty = 10, StringProperty = "brown" } };
+    // A property, so every read creates a fresh object: a shared instance stays managed by the first run's Realm, which
+    // fails a second run in the same process (the in-app runner can run repeatedly).
+    public static IRealmObject[] ObjectValues => new IRealmObject[] { new InternalObject { IntProperty = 10, StringProperty = "brown" } };
 
     [Theory]
     [Combinatorial]
