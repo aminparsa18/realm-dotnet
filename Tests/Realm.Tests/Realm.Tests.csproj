@@ -60,6 +60,7 @@
     <EmbeddedResource Include="EmbeddedResources\sync-guids.realm" />
     <EmbeddedResource Include="EmbeddedResources\bad-guids.realm" />
     <EmbeddedResource Include="EmbeddedResources\mixed-guids.realm" />
+    <EmbeddedResource Include="EmbeddedResources\encrypted-openssl-build.realm" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\App.config" Link="App.config" />
