@@ -1265,6 +1265,50 @@ public class InstanceTests : RealmTest
     }
 
     [Fact]
+    public void Write_InsideAnActiveTransaction_Throws()
+    {
+        using var realm = GetRealm();
+        using var ts = realm.BeginWrite();
+
+        Assert.Throws<RealmInvalidTransactionException>(() => realm.Write(() => { }));
+        Assert.Equal(TransactionState.Running, ts.State);
+    }
+
+    [Fact]
+    public void WriteJoiningActiveTransaction_RollsBackWithTheOuterTransaction()
+    {
+        using var realm = GetRealm();
+
+        // The documented pattern for shared code that may or may not run inside a transaction.
+        static void WriteOrJoin(Realms.Realm r, Action action)
+        {
+            if (r.IsInTransaction)
+            {
+                action();
+            }
+            else
+            {
+                r.Write(action);
+            }
+        }
+
+        WriteOrJoin(realm, () => realm.Add(new IntPrimaryKeyWithValueObject { Id = 1 }));
+        Assert.Equal(1, realm.All<IntPrimaryKeyWithValueObject>().Count());
+
+        using (var ts = realm.BeginWrite())
+        {
+            WriteOrJoin(realm, () => realm.Add(new IntPrimaryKeyWithValueObject { Id = 2 }));
+            Assert.True(realm.IsInTransaction);
+            Assert.Equal(2, realm.All<IntPrimaryKeyWithValueObject>().Count());
+
+            // The inner write has no transaction of its own, so only the outer one can roll it back.
+            ts.Rollback();
+        }
+
+        Assert.Equal(1, realm.All<IntPrimaryKeyWithValueObject>().Count());
+    }
+
+    [Fact]
     public void RealmDispose_DisposesActiveTransaction()
     {
         var realm = GetRealm();

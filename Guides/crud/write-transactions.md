@@ -112,3 +112,44 @@ using (var transaction = realm.BeginWrite())
 }
 
 ```
+
+## Writes Inside a Transaction
+A realm can have only one write transaction open at a time, and transactions
+cannot be nested. Calling `Write()` or `BeginWrite()` while a transaction is
+already running on that realm throws a `RealmInvalidTransactionException`.
+
+This matters for shared code that may run both on its own and from inside a
+caller's transaction. Check `Realm.IsInTransaction` and either join the
+running transaction or open a new one:
+
+```csharp
+static void WriteOrJoin(Realm realm, Action action)
+{
+    if (realm.IsInTransaction)
+    {
+        // Join the caller's transaction.
+        action();
+    }
+    else
+    {
+        realm.Write(action);
+    }
+}
+
+using (var transaction = realm.BeginWrite())
+{
+    WriteOrJoin(realm, () => realm.Add(new Dog { Id = 43, Name = "Rex" }));
+
+    // Only the outer transaction decides the outcome: rolling it back
+    // also discards the changes made by the joined write.
+    transaction.Rollback();
+}
+
+```
+
+> **NOTE:**
+> A joined write has no transaction of its own, so it can't be committed or
+rolled back independently. If the code you call throws, the exception
+propagates to your outer transaction, which you must then roll back (disposing
+an uncommitted `Transaction` does this).
+>
