@@ -167,6 +167,101 @@ ViewModel property and write to the object yourself inside `realm.Write()`.
 Prefer this over relying on the automatic write, because compiled bindings are
 the ones that work in trimmed and NativeAOT apps.
 
+## Computed Properties
+A property that is calculated from persisted properties, such as a full name
+built from a first and last name, isn't stored in the realm, so Realm doesn't
+know that it changed when one of its inputs does. Tell it by overriding the
+generated `OnPropertyChanged` partial method and raising the change for the
+computed property with `RaisePropertyChanged`:
+
+```csharp
+public partial class Person : IRealmObject
+{
+    public partial string Name { get; set; }
+
+    public partial string Surname { get; set; }
+
+    // Not persisted: a property with accessor bodies is ignored by Realm.
+    public string FullName
+    {
+        get => $"{Name} {Surname}";
+        set
+        {
+            var parts = value.Split(' ', 2);
+
+            void Apply()
+            {
+                Name = parts[0];
+                Surname = parts.Length > 1 ? parts[1] : string.Empty;
+            }
+
+            // A managed object can only be changed inside a write transaction.
+            // Open one unless the object is unmanaged or one is already open.
+            if (Realm is { IsInTransaction: false } realm)
+            {
+                realm.Write(Apply);
+            }
+            else
+            {
+                Apply();
+            }
+        }
+    }
+
+    partial void OnPropertyChanged(string? propertyName)
+    {
+        if (propertyName is nameof(Name) or nameof(Surname))
+        {
+            RaisePropertyChanged(nameof(FullName));
+        }
+    }
+}
+
+```
+
+With this, a `Label` bound to `FullName` updates when either `Name` or
+`Surname` changes, including changes made on other threads. The setter above
+commits each edit as it happens, like a reflection binding does. If you want
+the user to save or cancel an edit, leave the setter without the `Write` and
+open the transaction yourself, as described in
+[Two-Way Binding](#two-way-binding).
+
+### Ignored Properties
+A property marked `[Ignored]` is not stored, and Realm doesn't touch it: it
+behaves like any other C# property, so changing it does not raise
+`PropertyChanged`. If a control bound to it should update, write the setter
+yourself and call `RaisePropertyChanged`, which is available inside the model
+class:
+
+```csharp
+public partial class Person : IRealmObject
+{
+    public partial string Name { get; set; }
+
+    private Image? _thumbnail;
+
+    // In-memory only; not stored in the realm.
+    [Ignored]
+    public Image? Thumbnail
+    {
+        get => _thumbnail;
+        set
+        {
+            if (!ReferenceEquals(_thumbnail, value))
+            {
+                _thumbnail = value;
+                RaisePropertyChanged();
+            }
+        }
+    }
+}
+
+```
+
+`RaisePropertyChanged` uses the name of the calling property by default. Call
+it from a setter or another method, not from `OnPropertyChanged`, which it
+calls itself.
+
 ## Data Binding in Trimmed and NativeAOT Apps
 Release builds of MAUI apps are trimmed. Use compiled bindings (`x:DataType`)
 for Realm objects and collections: they don't use reflection, so trimming

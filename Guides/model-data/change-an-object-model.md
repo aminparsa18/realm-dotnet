@@ -220,3 +220,48 @@ MigrationCallback = (migration, oldSchemaVersion) =>
 };
 
 ```
+
+## Convert Linked Objects to Embedded Objects
+You can change a class from `IRealmObject` to `IEmbeddedObject` without writing
+a migration function. Raise the schema version and Realm converts the existing
+data when it opens the realm:
+
+```csharp
+// Before (schema version 0): Address is a regular object that Person links to.
+public partial class Address : IRealmObject
+{
+    [PrimaryKey]
+    public partial int Id { get; set; }
+
+    public partial string? Street { get; set; }
+}
+
+// After (schema version 1): Address is embedded in its parent.
+public partial class Address : IEmbeddedObject
+{
+    public partial string? Street { get; set; }
+}
+
+var config = new RealmConfiguration
+{
+    SchemaVersion = 1,
+};
+
+```
+
+An embedded object belongs to exactly one parent and cannot exist without one,
+so the conversion enforces that for data that was linked more freely:
+
+- **An object linked from more than one place is copied.** Each parent gets its
+  own copy, and later changes to one copy don't affect the others. The total
+  number of objects can therefore grow.
+- **An object that nothing links to is deleted.** To keep one, link it from a
+  parent before you ship the upgrade.
+- **The primary key must go.** Embedded objects cannot have a primary key, so
+  remove `[PrimaryKey]` from the class.
+
+The `Migration_ToEmbedded_DuplicatesObjects` and
+`Migration_ToEmbedded_DeletesOrphans` tests in `MigrationTests` show both cases
+with no migration callback. Back up the realm file before shipping a
+conversion on data you can't regenerate, because the deletion of orphans cannot
+be undone.

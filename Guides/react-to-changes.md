@@ -127,7 +127,8 @@ The notification contains a `ChangeSet` with these properties:
 To subscribe to collection notifications, call the `SubscribeForNotifications`
 method. It returns a subscription token; dispose of it to stop receiving
 notifications. Keep a reference to the token for as long as you want
-notifications.
+notifications. The token keeps the collection alive, so holding the token is
+enough.
 
 ```csharp
 // Watch for collection notifications.
@@ -226,7 +227,16 @@ is to handle the `CollectionChanged` event and check its
 
 Each call to `realm.All<T>()` or `AsRealmCollection()` on a new query returns a
 new collection instance, and the handler is attached to that instance. Store the
-collection in a field so that you can unsubscribe from the same instance later:
+collection in a field so that you can unsubscribe from the same instance later.
+
+> **IMPORTANT:**
+> Attaching a handler does not keep the collection alive. If nothing else
+references the collection, the garbage collector can collect it, and the handler
+silently stops being called. Don't write
+`realm.All<Dog>().AsRealmCollection().CollectionChanged += handler` without
+keeping the collection in a field. A collection that is bound to the UI is kept
+alive by its binding.
+>
 
 ```csharp
 private IRealmCollection<Dog> _dogs = null!;
@@ -260,6 +270,12 @@ private void HandleCollectionChanged(object? sender,
 Realm objects implement `INotifyPropertyChanged`. Handle `PropertyChanged` to be
 notified when any of an object's properties change. The event arguments contain
 the name of the changed property, so you can read the new value.
+
+> **NOTE:**
+> The same lifetime rule applies as for collections: attaching a handler does
+not keep the object alive. Keep a reference to the object for as long as you
+want the notifications, or they stop when it is garbage collected.
+>
 
 ```csharp
 var artist = realm.All<Person>()
