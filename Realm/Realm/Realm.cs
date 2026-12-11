@@ -96,6 +96,9 @@ public class Realm : IDisposable
     /// </exception>
     public static Realm GetInstance(RealmConfigurationBase? config = null)
     {
+        // Done here, outside of any static constructor, so a missing native library surfaces as a RealmException.
+        NativeCommon.Initialize();
+
         config ??= RealmConfiguration.DefaultConfiguration;
 
         return config.CreateRealm();
@@ -116,6 +119,8 @@ public class Realm : IDisposable
     /// <param name="cancellationToken">An optional cancellation token that can be used to cancel the work.</param>
     public static Task<Realm> GetInstanceAsync(RealmConfigurationBase? config = null, CancellationToken cancellationToken = default)
     {
+        NativeCommon.Initialize();
+
         config ??= RealmConfiguration.DefaultConfiguration;
 
         return config.CreateRealmAsync(cancellationToken);
@@ -150,6 +155,7 @@ public class Realm : IDisposable
     public static void DeleteRealm(RealmConfigurationBase configuration)
     {
         Argument.NotNull(configuration, nameof(configuration));
+        NativeCommon.Initialize();
 
         SharedRealmHandle.DeleteFiles(configuration.DatabasePath);
     }

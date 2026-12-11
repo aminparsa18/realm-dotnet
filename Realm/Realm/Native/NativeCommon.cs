@@ -21,6 +21,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Realms.Exceptions;
 using Realms.Logging;
 
 namespace Realms;
@@ -53,9 +54,38 @@ internal static class NativeCommon
                 });
             }
 
-            SynchronizationContextScheduler.Initialize();
-            SharedRealmHandle.Initialize();
+            try
+            {
+                SynchronizationContextScheduler.Initialize();
+                SharedRealmHandle.Initialize();
+            }
+            catch (Exception ex) when (IsNativeLibraryLoadFailure(ex))
+            {
+                // Allow a later call to retry and report the same actionable error instead of failing half-initialized.
+                Interlocked.Exchange(ref _isInitialized, 0);
+                throw CreateNativeLibraryLoadException(ex);
+            }
         }
+    }
+
+    internal static bool IsNativeLibraryLoadFailure(Exception ex) =>
+        ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException;
+
+    internal static RealmException CreateNativeLibraryLoadException(Exception inner)
+    {
+        var platform = OperatingSystem.IsAndroid() ? "Android (supported ABIs: arm64-v8a and x86_64; armeabi-v7a and x86 are not supported)" :
+                       OperatingSystem.IsIOS() ? "iOS" :
+                       OperatingSystem.IsWindows() ? "Windows" :
+                       RuntimeInformation.OSDescription;
+
+        return new RealmException(
+            $"Realm could not load its native library '{InteropConfig.DLL_NAME}' on {platform} (process architecture: {RuntimeInformation.ProcessArchitecture}). " +
+            "Likely causes: " +
+            "(1) the Realm NuGet package is not referenced by the app project that is being built and run - add it to the app project as well as to any class library; " +
+            "(2) the device or emulator ABI/architecture has no native library in the package - build the app only for supported ABIs; " +
+            "(3) the native library was removed from the app, for example by trimming or by a custom packaging step. " +
+            $"Original error: {inner.GetType().Name}: {inner.Message}",
+            inner);
     }
 
     /// <summary>
