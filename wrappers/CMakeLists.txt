@@ -19,6 +19,12 @@ if(ANDROID)
   endif()
 
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+
+  # The statically linked libraries (notably the prebuilt OpenSSL, built with default visibility) would otherwise
+  # export every symbol they define. Exported symbols are GC roots, so --gc-sections cannot drop the unused OpenSSL
+  # code. Only the wrapper's own REALM_EXPORT functions come from object files and stay exported. --icf=all folds
+  # identical functions.
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--exclude-libs,ALL -Wl,--icf=all")
 endif()
 
 # Newer Clang (Xcode, Android NDK r29+) rejects the std::is_pod specializations in realm-core's bundled S2
