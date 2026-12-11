@@ -60,6 +60,7 @@ internal static class RealmModuleInitializer
             typeof(global::Realms.Tests.Database.MixedProperties1),
             typeof(global::Realms.Tests.Database.MixedProperties2),
             typeof(global::Realms.Tests.Database.NoListProperties),
+            typeof(global::Realms.Tests.Database.ObjectWithEnumBackedProperty),
             typeof(global::Realms.Tests.Database.OnManagedTestClass),
             typeof(global::Realms.Tests.Database.OneListProperty),
             typeof(global::Realms.Tests.Database.OneNonListProperty),
