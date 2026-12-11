@@ -180,6 +180,7 @@ Temporary Items
 .apdisk
 # Misc.
 wrappers/cmake
+wrappers/symbols
 doxyout*
 NDependOut
 *.realm.lock

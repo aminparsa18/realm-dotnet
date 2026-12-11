@@ -37,6 +37,14 @@ Building for Android uses CMake with a toolchain file. You can either configure 
 
 You need to have the Android NDK installed, version r10e, and set an environment variable called `ANDROID_NDK_HOME` pointing to its location.
 
+### Native crash symbols
+
+`install/strip` strips the libraries in `wrappers/build/Android`, so native stack frames show only addresses. For Release builds `build-android.sh` also copies the unstripped library (same Build ID) to `wrappers/symbols/Android/Release-<abi>/librealm-wrappers.so`. This folder is git-ignored and deliberately outside `wrappers/build`, so it never ends up in the NuGet package or the app.
+
+CI uploads it as the separate `wrappers-android-symbols` artifact (90 days on branch builds), and the wrappers cache restores it too. Download it for every build you publish; a rebuild produces a different Build ID. To symbolicate a crash log (the `(BuildId: ...)` in each frame must match the library):
+
+    ndk-stack -sym wrappers/symbols/Android/Release-arm64-v8a -dump crash.log
+
 ### Building in Docker
 
 If you don't have NDK setup or don't want to set up paths, you can build the wrappers in docker. You can use the [CircleCI android docker image](https://hub.docker.com/r/cimg/android) and build in it:

@@ -22,7 +22,9 @@ jobs:
       id: check-cache-android
       uses: actions/cache/restore@v4
       with:
-        path: ./wrappers/build/**
+        path: |-
+          ./wrappers/build/**
+          ./wrappers/symbols/**
         key: wrappers-android-Release-${{hashFiles('./wrappers/**')}}
     - name: Store artifacts for wrappers-android
       if: steps.check-cache-android.outputs.cache-hit == 'true'
@@ -31,6 +33,15 @@ jobs:
         name: wrappers-android
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
+        if-no-files-found: error
+    - name: Store native symbols for wrappers-android
+      if: steps.check-cache-android.outputs.cache-hit == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: wrappers-android-symbols
+        path: wrappers/symbols/**
+        # Needed to symbolicate crashes of published builds, so keep them far longer than the wrappers themselves.
+        retention-days: ${{ github.event_name != 'pull_request' && 90 || 1 }}
         if-no-files-found: error
     - run: git clean -fdx
     - name: Check Cache for iOS-Simulator
@@ -105,7 +116,9 @@ jobs:
       id: check-cache
       uses: actions/cache@v4
       with:
-        path: ./wrappers/build/**
+        path: |-
+          ./wrappers/build/**
+          ./wrappers/symbols/**
         key: wrappers-android-Release-${{hashFiles('./wrappers/**')}}
     - name: Install Android NDK r27
       if: steps.check-cache.outputs.cache-hit != 'true'
@@ -128,4 +141,12 @@ jobs:
         name: wrappers-android
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
+        if-no-files-found: error
+    - name: Store native symbols for wrappers-android
+      uses: actions/upload-artifact@v4
+      with:
+        name: wrappers-android-symbols
+        path: wrappers/symbols/**
+        # Needed to symbolicate crashes of published builds, so keep them far longer than the wrappers themselves.
+        retention-days: ${{ github.event_name != 'pull_request' && 90 || 1 }}
         if-no-files-found: error
