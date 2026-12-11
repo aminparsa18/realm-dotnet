@@ -277,18 +277,20 @@ public class RealmDictionary<TValue>
 
         Debug.Assert(callback == null, "Dictionary notifications don't expose keypaths, so the callback should always be null");
 
+        // Core can coalesce the initial notification with later changes (realm-dotnet#3641). The first call must
+        // still have null changes: the dictionary is already at the delivered version.
         DictionaryChangeSet? changeset = null;
-        if (changes != null)
+        if (!_deliveredInitialKeyNotification)
+        {
+            _deliveredInitialKeyNotification = true;
+        }
+        else if (changes != null)
         {
             var actualChanges = changes.Value;
             changeset = new DictionaryChangeSet(
                 deletedKeys: actualChanges.Deletions.ToEnumerable().Select(v => v.AsString()).ToArray(),
                 insertedKeys: actualChanges.Insertions.ToEnumerable().Select(v => v.AsString()).ToArray(),
                 modifiedKeys: actualChanges.Modifications.ToEnumerable().Select(v => v.AsString()).ToArray());
-        }
-        else
-        {
-            _deliveredInitialKeyNotification = true;
         }
 
         foreach (var keyCallback in _keyCallbacks.ToArray())

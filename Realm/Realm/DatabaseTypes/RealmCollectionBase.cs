@@ -55,6 +55,8 @@ public abstract class RealmCollectionBase<T>
 
     private event NotifyCollectionChangedEventHandler? _collectionChanged;
 
+    private NotificationCallbackDelegate<T>? _collectionChangedCallback;
+
     private event PropertyChangedEventHandler? _propertyChanged;
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged
@@ -193,8 +195,23 @@ public abstract class RealmCollectionBase<T>
 
         if (keyPathsCollection.Type == KeyPathsCollectionType.Explicit)
         {
+            // Each key-path subscription has its own core notifier, so it tracks its own first delivery.
+            // Core can coalesce the initial notification with later changes (realm-dotnet#3641); the first
+            // call must still have null changes. The token keeps this wrapper alive: native holds it weakly.
+            var deliveredInitialNotification = false;
+            NotificationCallbackDelegate<T> deliver = (sender, changes) =>
+            {
+                if (!deliveredInitialNotification)
+                {
+                    deliveredInitialNotification = true;
+                    changes = null;
+                }
+
+                callback(sender, changes);
+            };
+
             var managedResultsHandle = NotificationGCHandles.AllocWeak(this);
-            var callbackHandle = NotificationGCHandles.AllocWeak(callback);
+            var callbackHandle = NotificationGCHandles.AllocWeak(deliver);
 
             NotificationTokenHandle token;
             try
@@ -209,7 +226,7 @@ public abstract class RealmCollectionBase<T>
                 throw;
             }
 
-            return NotificationToken.Create(callback, _ => token.Dispose());
+            return NotificationToken.Create(deliver, _ => token.Dispose());
         }
 
         // For notifications with type Full or Shallow we cache the callbacks on the managed level, to avoid creating multiple notifications in core
@@ -413,16 +430,25 @@ public abstract class RealmCollectionBase<T>
     {
         if (_collectionChanged == null && _propertyChanged == null)
         {
+            _collectionChangedCallback ??= OnChange;
             if (isSubscribed)
             {
-                SubscribeForNotificationsImpl(OnChange, KeyPathsCollection.Shallow);
+                SubscribeForNotificationsImpl(_collectionChangedCallback, KeyPathsCollection.Shallow);
             }
             else
             {
-                UnsubscribeFromNotifications(OnChange, KeyPathsCollectionType.Shallow);
+                UnsubscribeFromNotifications(_collectionChangedCallback, KeyPathsCollectionType.Shallow);
             }
         }
     }
+
+    /// <summary>
+    /// Gets a value indicating whether <paramref name="callback"/> is the one backing <see cref="CollectionChanged"/>
+    /// and <see cref="PropertyChanged"/>. It receives core's change set even on the first delivery: that change set is
+    /// relative to the version the bound view enumerated when it subscribed, so it updates the view exactly.
+    /// </summary>
+    internal bool IsCollectionChangedCallback(NotificationCallbackDelegate<T> callback)
+        => ReferenceEquals(callback, _collectionChangedCallback);
 
     #endregion INotifyCollectionChanged
 
@@ -694,7 +720,11 @@ internal class NotificationCallbacks<T>
     {
         if (_subscriptions.TryGetValue(kpcType, out var subscription))
         {
-            if (changes == null)
+            // Core can coalesce the initial notification with later changes (realm-dotnet#3641). The first call of
+            // a subscription must have null changes ("read the whole collection now"); the collection is already at
+            // the delivered version, and later change sets are relative to it.
+            var isInitial = !subscription.DeliveredInitialNotification;
+            if (isInitial)
             {
                 _subscriptions[kpcType] = (subscription.Token, true, subscription.Callbacks);
             }
@@ -704,7 +734,7 @@ internal class NotificationCallbacks<T>
                 // One throwing subscriber must not skip the others; the exception is rethrown after native returns.
                 try
                 {
-                    callback(_parent, changes);
+                    callback(_parent, isInitial && !_parent.IsCollectionChangedCallback(callback) ? null : changes);
                 }
                 catch (Exception ex)
                 {
