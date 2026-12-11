@@ -1,4 +1,4 @@
-////////////////////////////////////////////////////////////////////////////
+﻿////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2022 Realm Inc.
 //
@@ -178,10 +178,16 @@ public partial class MainPage : ContentPage
             var arguments = GetRunnerArguments(MauiProgram.Args);
             Console.WriteLine($"[test-runner] xunit args: {string.Join(" ", arguments)}");
 
+            // A headless run reports through the console only. Posting a UI update per test line floods the main
+            // thread and iOS's watchdog kills the app (0x8BADF00D) after a few thousand tests.
+            var headless = TestHelpers.IsHeadlessRun(MauiProgram.Args);
             using var writer = new LineWriter(line =>
             {
                 CollectSummary(line);
-                Dispatcher.Dispatch(() => AppendLogLine(line));
+                if (!headless)
+                {
+                    Dispatcher.Dispatch(() => AppendLogLine(line));
+                }
             });
             var exitCode = await Task.Run(() => TestRunner.RunAsync(arguments, writer, _cts.Token));
 
