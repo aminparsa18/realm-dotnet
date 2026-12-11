@@ -6,6 +6,42 @@ It has a reference to the [Realm Core](https://github.com/realm/realm-core) repo
 
 Wrappers also contains a small amount of C++ code which provides the mapping from C# to the Core logic.
 
+## Realm Core fork and local patches
+
+`realm/realm-core` is no longer maintained, so the submodule points at the fork [aminparsa18/realm-core](https://github.com/aminparsa18/realm-core). Patches live on its `maui` branch, as a short series of commits on top of the upstream release `v20.1.2` (`3aba889b`). Keep each patch small and focused, and never change the file format or the transaction logic without a confirmed bug and a passing core test suite.
+
+Patches applied on top of `v20.1.2`:
+
+| Patch | Why |
+|---|---|
+| Replace OpenSSL with a vendored, minimal Mbed TLS (AES only) for encryption on Android and Linux | OpenSSL was about 3.3 MB of the 7.9 MB library, and the prebuilt copy was frozen with no security updates. See below. |
+
+### Native library size (Android)
+
+The library is as small as practical because the project targets MAUI apps, where every MB ships in the APK. Measured on `arm64-v8a` Release, stripped, as shipped:
+
+| Build | Size | Dynamic exports |
+|---|---|---|
+| Upstream-style build (OpenSSL, default linking) | 10,374,848 bytes | 8,916 |
+| + `--exclude-libs,ALL`, `--icf=all` | 7,932,752 bytes | 194 |
+| + Mbed TLS instead of OpenSSL | 3,889,632 bytes | 194 |
+
+Where the savings come from:
+
+- **Linker flags** (`wrappers/CMakeLists.txt`). The prebuilt OpenSSL is built with default symbol visibility, so linking it exported about 8,700 extra symbols. Exported symbols are roots for `--gc-sections`, so none of the unused OpenSSL code could be dropped. `--exclude-libs,ALL` keeps only the wrapper's own `REALM_EXPORT` functions exported, and `--icf=all` folds identical functions.
+- **Mbed TLS instead of OpenSSL** (core patch). Core only needs AES-256-CBC for encrypted files. SHA-1, SHA-256 and HMAC use the bundled implementations in `realm-core/src/external/sha-1` and `sha-2`, as they already do on Windows. OpenSSL 3 could not be pruned further because its provider tables reference every algorithm it was built with (SM2/SM3, DES, SEED, Blake2, EC curves).
+
+Only the `arm64-v8a` library has been measured and run on a device. `x86_64` has not been rebuilt with these changes.
+
+### Encryption (Mbed TLS)
+
+Encrypted Realm files use AES-256-CBC without padding, one 4 KB page at a time, plus an HMAC per page. Apple platforms use CommonCrypto and Windows uses BCrypt. Android and Linux use the vendored Mbed TLS in `realm-core/src/external/mbedtls`:
+
+- Version `v3.6.8` (LTS branch), `Apache-2.0` (`LICENSE` is included). Only five source files are built: `aes.c`, `aesce.c`, `aesni.c`, `constant_time.c` and `platform_util.c`, with the minimal configuration in `include/realm_mbedtls_config.h`.
+- Hardware AES is used automatically where available (ARMv8 Crypto Extensions, AES-NI), with a table-based fallback otherwise.
+- To update: copy the same files and the `include/` folder from a newer 3.6.x tag, keep `realm_mbedtls_config.h`, rebuild, and run the encryption tests. Watch the [Mbed TLS security advisories](https://github.com/Mbed-TLS/mbedtls/security/advisories) for issues in AES.
+- The file format is unchanged. `Tests/Realm.Tests/Database/EncryptionCompatibilityTests.cs` opens a database written by the OpenSSL-based build (`EmbeddedResources/encrypted-openssl-build.realm`), reads it, writes to it, and checks that a wrong key is rejected.
+
 ## Downloading Realm Core
 
 ### Cloning
