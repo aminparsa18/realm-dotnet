@@ -298,6 +298,7 @@ internal class Parser
             if (info.IsPartial)
             {
                 info.DeclarationModifiers = propSyntax.Modifiers.ToString();
+                info.HasRequiredModifier = propSyntax.Modifiers.Any(SyntaxKind.RequiredKeyword);
                 info.DeclaredType = propSyntax.Type.ToString();
                 info.DeclaredAccessors = propSyntax.AccessorList!.Accessors
                     .Select(a => (a.Modifiers.ToString(), a.Keyword.ValueText))

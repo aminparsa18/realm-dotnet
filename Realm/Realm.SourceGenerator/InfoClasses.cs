@@ -89,6 +89,9 @@ internal record PropertyInfo(string Name)
 
     public bool IsRequired { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the property is declared with the C# <c>required</c> modifier.</summary>
+    public bool HasRequiredModifier { get; set; }
+
     public bool IsPrimaryKey { get; set; }
 
     public string? MapTo { get; set; }

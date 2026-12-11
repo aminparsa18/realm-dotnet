@@ -158,6 +158,16 @@ internal interface {_accessorInterfaceName} : Realms.IRealmAccessor
         return builder.ToString().TrimEnd();
     }
 
+    /// <summary>
+    /// Realm instantiates models itself, so members declared with the C# <c>required</c> modifier get a placeholder
+    /// value to satisfy the compiler. Callers constructing objects in their own code still have to set them.
+    /// </summary>
+    private string GetRequiredMemberInitializer()
+    {
+        var names = _classInfo.Properties.Where(p => p.HasRequiredModifier).Select(p => $"{p.Name} = default!").ToArray();
+        return names.Length == 0 ? string.Empty : $" {{ {string.Join(", ", names)} }}";
+    }
+
     private string GeneratePartialClass()
     {
         var schemaProperties = new StringBuilder();
@@ -575,7 +585,7 @@ private class {_helperClassName} : Realms.Weaving.IRealmObjectHelper
 
     public Realms.ManagedAccessor CreateAccessor() => new {_managedAccessorClassName}();
 
-    public Realms.IRealmObjectBase CreateInstance() => new {_classInfo.Name}();
+    public Realms.IRealmObjectBase CreateInstance() => new {_classInfo.Name}(){GetRequiredMemberInitializer()};
 
     public bool TryGetPrimaryKeyValue(Realms.IRealmObjectBase instance, out RealmValue value)
     {{

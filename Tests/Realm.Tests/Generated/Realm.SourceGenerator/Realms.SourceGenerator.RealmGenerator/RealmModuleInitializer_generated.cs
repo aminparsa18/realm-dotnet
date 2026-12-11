@@ -68,6 +68,7 @@ internal static class RealmModuleInitializer
             typeof(global::Realms.Tests.Database.Person),
             typeof(global::Realms.Tests.Database.Product),
             typeof(global::Realms.Tests.Database.Report),
+            typeof(global::Realms.Tests.Database.RequiredMemberObject),
             typeof(global::Realms.Tests.Database.RequiredPropertyClass),
             typeof(global::Realms.Tests.Database.SerializedObject),
             typeof(global::Realms.Tests.Database.SomeClass),
