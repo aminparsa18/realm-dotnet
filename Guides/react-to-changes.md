@@ -123,6 +123,19 @@ The notification contains a `ChangeSet` with these properties:
 > Handling insertions before deletions may result in unexpected behavior.
 >
 
+> **NOTE:**
+> Notifications are delivered after a change has been committed, so the deleted
+objects are already gone. `DeletedIndices` are positions in the collection as it
+was *before* the change; they don't give you access to the deleted objects, and
+Realm doesn't provide an "about to be deleted" callback or a view of the
+previous version. The `CollectionChanged` event behaves the same way: a
+`Remove` action reports the position of the removed items, but its `OldItems`
+are placeholders, not usable objects. If you need data from an object after it
+is deleted (for example to update a view model), keep your own copy of that
+data, such as the primary key or the values you display, and use the deleted
+indices to find the matching entries.
+>
+
 ### Get Notified of All Collection Changes
 To subscribe to collection notifications, call the `SubscribeForNotifications`
 method. It returns a subscription token; dispose of it to stop receiving
@@ -265,6 +278,36 @@ private void HandleCollectionChanged(object? sender,
 }
 
 ```
+
+### When the Owning Object Is Deleted
+A list, set or dictionary property belongs to its parent object. If you delete
+the parent while you are watching the collection, the collection becomes
+invalid. You get one final notification: `CollectionChanged` is raised with
+`NotifyCollectionChangedAction.Reset`, and the sender's `IsValid` is `false`.
+Stop using the collection after that, and unsubscribe from the event or dispose
+the notification token.
+
+```csharp
+var friends = person.Friends.AsRealmCollection();
+
+void OnFriendsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+{
+    if (sender is IRealmCollection<Person> { IsValid: false })
+    {
+        // The owning Person was deleted: this is the last notification.
+        friends.CollectionChanged -= OnFriendsChanged;
+        return;
+    }
+
+    // etc.
+}
+
+friends.CollectionChanged += OnFriendsChanged;
+
+```
+
+A `SubscribeForNotifications` callback is also called one last time with an
+invalid sender in this case, so check `sender.IsValid` there too.
 
 ## Register an Object Change Listener
 Realm objects implement `INotifyPropertyChanged`. Handle `PropertyChanged` to be
