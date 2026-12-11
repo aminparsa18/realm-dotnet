@@ -264,7 +264,7 @@ internal class RealmResultsVisitor : ExpressionVisitor
         return Expression.Constant(value, node.Type);
     }
 
-    private static RealmValue ReadPath(IRealmObjectBase obj, List<string> names)
+    internal static RealmValue ReadPath(IRealmObjectBase obj, IReadOnlyList<string> names)
     {
         for (var i = 0; i < names.Count - 1; i++)
         {
@@ -279,6 +279,38 @@ internal class RealmResultsVisitor : ExpressionVisitor
 
         return obj.Accessor.GetValue(names[^1]);
     }
+
+    /// <summary>
+    /// Validates that <paramref name="body"/> is a persisted property, or a path through links, of the query parameter
+    /// and returns the property names from the queried object down to the value.
+    /// </summary>
+    internal IReadOnlyList<string> GetPersistedPath(Expression body)
+    {
+        while (body.NodeType is ExpressionType.Convert or ExpressionType.ConvertChecked)
+        {
+            body = ((UnaryExpression)body).Operand;
+        }
+
+        if (body is not MemberExpression member)
+        {
+            throw new NotSupportedException($"The expression '{body}' is not a persisted property or a path through links.");
+        }
+
+        TraverseSort(member);
+
+        var names = new List<string>();
+        Expression? current = member;
+        while (current is MemberExpression m)
+        {
+            names.Add(GetColumnName(m));
+            current = m.Expression;
+        }
+
+        names.Reverse();
+        return names;
+    }
+
+    internal static bool IsIdentitySelector(LambdaExpression lambda) => lambda.Parameters.Count == 1 && lambda.Body == lambda.Parameters[0];
 
     private void ReverseOrdering()
     {
@@ -390,6 +422,13 @@ internal class RealmResultsVisitor : ExpressionVisitor
             {
                 Visit(node.Arguments[0]);
                 VisitPredicate((LambdaExpression)StripQuotes(node.Arguments[1]));
+                return node;
+            }
+
+            // Select(d => d) keeps the query as it is; any other projection is handled by RealmResultsProvider.
+            if (node.Method.Name == nameof(Queryable.Select) && node.Arguments.Count == 2 && IsIdentitySelector((LambdaExpression)StripQuotes(node.Arguments[1])))
+            {
+                Visit(node.Arguments[0]);
                 return node;
             }
 

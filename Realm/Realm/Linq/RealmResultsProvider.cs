@@ -17,6 +17,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
@@ -46,9 +48,60 @@ internal class RealmResultsProvider : IQueryProvider
 
     public IQueryable<T> CreateQuery<T>(Expression expression)
     {
+        if (expression is MethodCallExpression { Method.Name: nameof(Queryable.Select), Arguments.Count: 2 } select &&
+            select.Method.DeclaringType == typeof(Queryable) &&
+            !RealmResultsVisitor.IsIdentitySelector((LambdaExpression)StripQuotes(select.Arguments[1])))
+        {
+            return CreateProjection<T>(select);
+        }
+
         // If that line is changed, make sure to update the non-generic CreateQuery below!
         return new RealmResults<T>(_realm, Metadata, this, expression);
     }
+
+    private static Expression StripQuotes(Expression e)
+    {
+        while (e.NodeType == ExpressionType.Quote)
+        {
+            e = ((UnaryExpression)e).Operand;
+        }
+
+        return e;
+    }
+
+    // Select(x => x.Prop) over a Realm query. The result is a sequence of plain values, evaluated again each time it
+    // is enumerated; every operator applied after Select runs in memory over those values.
+    private IQueryable<T> CreateProjection<T>(MethodCallExpression select)
+    {
+        const string Unsupported = "Select is supported with a single persisted property, a path through links, or the object itself, for example Select(d => d.Name). To project a computed value or several properties, materialize the query first with ToList() or AsEnumerable() and use LINQ to objects.";
+
+        var lambda = (LambdaExpression)StripQuotes(select.Arguments[1]);
+        var body = lambda.Body;
+        while (body.NodeType is ExpressionType.Convert or ExpressionType.ConvertChecked)
+        {
+            body = ((UnaryExpression)body).Operand;
+        }
+
+        if (lambda.Parameters.Count != 1 || body is not MemberExpression || IsCollection(body.Type))
+        {
+            throw new NotSupportedException(Unsupported);
+        }
+
+        var names = MakeVisitor().GetPersistedPath(body);
+
+        var source = select.Arguments[0];
+        IEnumerable<T> Iterate()
+        {
+            foreach (IRealmObjectBase obj in (IEnumerable)CreateQuery(source))
+            {
+                yield return RealmResultsVisitor.ReadPath(obj, names).As<T>();
+            }
+        }
+
+        return Iterate().AsQueryable();
+    }
+
+    private static bool IsCollection(Type type) => type != typeof(string) && type != typeof(byte[]) && typeof(IEnumerable).IsAssignableFrom(type);
 
     // Queryable operators call the generic CreateQuery<T>; this overload is only reached by callers that build queries
     // from a non-generic IQueryable. Realm query results are always over model types, which are reference types, so

@@ -261,7 +261,16 @@ The following features are not yet supported. A few of them will not be supporte
 [`Skip`](xref:System.Linq.Queryable.Skip*), [`TakeWhile`](xref:System.Linq.Queryable.TakeWhile*), and [`SkipWhile`](xref:System.Linq.Queryable.SkipWhile*) are not supported: Realm Core has a limit but no offset. [`Take`](xref:System.Linq.Queryable.Take*) is supported, see below.
 
 ### Projection Operators
-[`Select`](xref:System.Linq.Queryable.Select*) and [`SelectMany`](xref:System.Linq.Queryable.SelectMany*) are not yet supported.
+[`Select`](xref:System.Linq.Queryable.Select*) is supported with a persisted property, a path through links, or the object itself. [`SelectMany`](xref:System.Linq.Queryable.SelectMany*) is not supported.
+
+```csharp
+var names = realm.All<Dog>().Where(d => d.Age > 2).OrderBy(d => d.Name).Select(d => d.Name).ToList();
+var ages = realm.All<Dog>().Select(d => d.Age).Distinct().OrderBy(a => a);
+var ownerNames = realm.All<Owner>().Select(o => o.TopDog.Name); // null where TopDog is null
+var topDogs = realm.All<Owner>().Select(o => o.TopDog).Distinct();
+```
+
+Filter and sort before the `Select`: those run in Realm. After a `Select` you get a sequence of plain values, not a live Realm collection, and every operator you apply to it (`Distinct`, `OrderBy`, `Where`, `Skip`, `GroupBy`, ...) runs in memory with LINQ to Objects. The sequence is evaluated again each time you enumerate it, so it reflects the database at that moment, but it does not raise change notifications. `Select(d => d)` returns the query unchanged. A projection of a non-nullable type over a link that is `null` throws; project to the nullable type (`Select(o => (int?)o.TopDog.Age)`) instead. Computed values (`d => d.Age * 2`), several properties (`d => new { d.Name, d.Age }`) and collection properties are not supported: call `ToList()` or `AsEnumerable()` first and project with LINQ to Objects.
 
 The [select](https://msdn.microsoft.com/en-us/library/bb384087.aspx) keyword used with the query syntax is supported as long as you select the [`RealmObject`](xref:Realms.RealmObject) itself and not some derivative:
 ```csharp

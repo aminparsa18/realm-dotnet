@@ -212,7 +212,7 @@ The following LINQ operators are not currently supported by the Realm .NET SDK:
 |Concatenation|`Concat` `Join`. While `Join` is not supported, it is not needed with Realm. Instead of using keys in a Join statement, as you would in a traditional relational database, you can reference another type as a property. For more information, refer to [Relationships](../model-data/relationships.md) and [Embedded Objects](../model-data/data-types/embedded-objects.md). `GroupJoin`|
 |Grouping|`GroupBy`|
 |Partitioning|`Skip` `TakeWhile` `SkipWhile`. `Take` is supported, see [LINQ support](../../docs/linqsupport.md#take-and-distinctby).|
-|Projection|`SelectMany` `Select`, with one exception: when used with the query syntax, `Select` is supported as long as you select the Realm object itself and not a derivative: `var aliItems = from i in realm.All<Item>() where i.Assignee == "Ali" select i;`|
+|Projection|`SelectMany`. `Select` is supported with a persisted property, a path through links, or the object itself (`realm.All<Item>().Select(i => i.Assignee)`); the result is a sequence of values, not a live query. Computed or multi-property projections are not supported: materialize first.|
 |Sets|`Union` `Intersect` `Except`. `DistinctBy` is supported; `Distinct` without a key is accepted and returns every row.|
 
 Other query shapes also throw a `NotSupportedException` instead of returning
@@ -222,7 +222,7 @@ wrong results. Each has a workaround:
 | --- | --- |
 |Aggregates over a computed value, such as `Sum(o => o.Price * o.Quantity)`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`, or materialize first: `orders.AsEnumerable().Sum(o => o.Price * o.Quantity)`. `Sum`, `Min`, `Max` and `Average` over a persisted property are supported.|
 |`Skip`|Not available; Realm Core has a limit but no offset. Use `Take` for the first rows, or materialize and use LINQ to objects.|
-|`GroupBy`, `Select` and `SelectMany` (projections)|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|
+|`GroupBy`, `SelectMany`, and `Select` of a computed value or several properties|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|
 
 > **NOTE:**
 > The workarounds for aggregates over computed values and `Skip`
