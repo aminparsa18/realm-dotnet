@@ -222,7 +222,6 @@ wrong results. Each has a workaround:
 | --- | --- |
 |Predicate over a linked property, such as `o.TopDog.Name == "Rex"`|`owners.Filter("TopDog.Name == 'Rex'")`|
 |Aggregates: `Sum`, `Min`, `Max`, `Average`, `LongCount`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`. For a single number over a whole query, materialize first, such as `dogs.AsEnumerable().Sum(d => d.Age)`.|
-|`Any` over a list property, such as `o.ListOfDogs.Any(d => d.Age > 4)`|`owners.Filter("ANY ListOfDogs.Age > 4")`|
 |`Take` and `Skip`|`dogs.Filter("TRUEPREDICATE SORT(Age ASC) LIMIT(2)")`|
 |`Distinct`|`dogs.Filter("TRUEPREDICATE DISTINCT(Age)")`|
 |`GroupBy`, `Select` and `SelectMany` (projections)|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|

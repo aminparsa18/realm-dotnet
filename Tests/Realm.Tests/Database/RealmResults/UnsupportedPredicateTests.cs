@@ -67,21 +67,6 @@ public class UnsupportedPredicateTests : RealmInstanceTest
     private static string[] Names(IQueryable<Dog> dogs) => dogs.ToArray().Select(d => d.Name!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
 
     [Fact]
-    public void QueryableOperatorOnBacklinks_Throws()
-    {
-        const string message = "is not supported inside a query predicate";
-
-        AssertUnsupported<Dog>(d => d.Owners.Any(), "Filter(\"Owners.@count > 0\")");
-        AssertUnsupported<Dog>(d => d.Owners.Any(o => o.Name == "Fido"), message);
-        AssertUnsupported<Dog>(d => d.Owners.Where(o => o.Name == "Bob").Any(), message);
-        AssertUnsupported<Dog>(d => d.Owners.Any() && d.Age > 3, message);
-
-        // Used to leave a dangling Not in the native query and crash.
-        AssertUnsupported<Dog>(d => !d.Owners.Any() || d.Age == 5, message);
-        AssertUnsupported<Dog>(d => d.Age > 3 && !d.Owners.Any(), message);
-    }
-
-    [Fact]
     public void QueryableOperatorOnCapturedQuery_Throws()
     {
         var noOwners = _realm.All<Owner>().Where(o => o.Name == "Nobody");
@@ -141,8 +126,8 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@max.Age > 4")));
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@sum.Age == 6")));
 
-        // Any over a list of objects.
-        Assert.Throws<NotSupportedException>(() => owners.Where(o => o.ListOfDogs.Any(d => d.Age > 4)).ToList());
+        // Any over a list of objects: supported through LINQ, and still available as a query string.
+        Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Where(o => o.ListOfDogs.Any(d => d.Age > 4))));
         Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ANY ListOfDogs.Age > 4")));
 
         // Take: LINQ throws, LIMIT in the query string applies after the sort.

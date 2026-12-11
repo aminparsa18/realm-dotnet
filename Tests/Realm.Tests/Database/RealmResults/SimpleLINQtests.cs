@@ -1488,12 +1488,21 @@ public class SimpleLINQtests : PeopleTestsBase
     }
 
     [Fact]
-    public void Conditional_DependingOnParameter_Throws()
+    public void Conditional_DependingOnParameter_MatchesLinqToObjects()
     {
-        var query = _realm.All<Person>().Where(p => p.IsInteresting ? p.Salary > 50000 : p.Salary < 50000);
+        _realm.Write(() =>
+        {
+            _realm.Add(new Person { FirstName = "A", IsInteresting = true, Salary = 60000 });
+            _realm.Add(new Person { FirstName = "B", IsInteresting = true, Salary = 40000 });
+            _realm.Add(new Person { FirstName = "C", IsInteresting = false, Salary = 40000 });
+            _realm.Add(new Person { FirstName = "D", IsInteresting = false, Salary = 60000 });
+        });
 
-        Assert.Throws<NotSupportedException>(() => query.ToList());
-        Assert.Throws<NotSupportedException>(() => query.Count());
+        // The fixture may already hold other people; only the four added here are compared.
+        var query = _realm.All<Person>().Where(p => p.FirstName!.Length == 1 && (p.IsInteresting ? p.Salary > 50000 : p.Salary < 50000));
+
+        Assert.Equal(new[] { "A", "C" }, query.ToList().Select(p => p.FirstName).OrderBy(n => n).ToArray());
+        Assert.Equal(2, query.Count());
     }
 
     private IQueryable<RemappedPropertiesObject> MakeThreeMappedObjects()

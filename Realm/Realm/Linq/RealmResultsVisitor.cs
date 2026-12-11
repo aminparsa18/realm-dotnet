@@ -48,6 +48,11 @@ internal class RealmResultsVisitor : ExpressionVisitor
     // the outer query and be silently dropped.
     private int _predicateDepth;
 
+    // Predicates that use collection or backlink operators cannot be expressed with the query handle. They are
+    // translated to the string query language and applied to the results, ANDed with everything else.
+    private readonly List<string> _stringFilters = new();
+    private readonly List<QueryArgument> _stringArguments = new();
+
     private static class Methods
     {
         internal static LazyMethod Capture<T>(Expression<Action<T>> lambda)
@@ -130,6 +135,12 @@ internal class RealmResultsVisitor : ExpressionVisitor
 
     private void VisitPredicate(LambdaExpression lambda)
     {
+        if (QueryStringTranslator.RequiresQueryString(lambda))
+        {
+            _stringFilters.Add(new QueryStringTranslator(_stringArguments).TranslatePredicate(lambda));
+            return;
+        }
+
         _predicateDepth++;
         try
         {
@@ -260,14 +271,14 @@ internal class RealmResultsVisitor : ExpressionVisitor
             if (node.Method.Name == nameof(Queryable.Count))
             {
                 RecurseToWhereOrRunLambda(node);
-                var foundCount = _matchesNothing ? 0 : _coreQueryHandle.Count(_sortDescriptor);
+                var foundCount = CountMatches();
                 return Expression.Constant(foundCount);
             }
 
             if (node.Method.Name == nameof(Queryable.Any))
             {
                 RecurseToWhereOrRunLambda(node);
-                return Expression.Constant(!_matchesNothing && _coreQueryHandle.Count(_sortDescriptor) > 0);
+                return Expression.Constant(CountMatches() > 0);
             }
 
             if (node.Method.Name.StartsWith(nameof(Queryable.First), StringComparison.OrdinalIgnoreCase))
@@ -1120,17 +1131,35 @@ internal class RealmResultsVisitor : ExpressionVisitor
         throw new NotSupportedException($"The conditional expression '{node}' is not supported. Only conditionals whose test does not depend on the query parameter can be used.");
     }
 
+    private int CountMatches()
+    {
+        if (_matchesNothing)
+        {
+            return 0;
+        }
+
+        if (_stringFilters.Count == 0)
+        {
+            return _coreQueryHandle.Count(_sortDescriptor);
+        }
+
+        using var results = MakeResultsForQuery();
+        return results.Count();
+    }
+
     public ResultsHandle MakeResultsForQuery()
     {
         var results = _coreQueryHandle.CreateResults(_realm.SharedRealmHandle, _sortDescriptor);
-        if (!_matchesNothing)
+        if (!_matchesNothing && _stringFilters.Count == 0)
         {
             return results;
         }
 
         using (results)
         {
-            return results.GetFilteredResults("FALSEPREDICATE", Array.Empty<QueryArgument>());
+            return _matchesNothing
+                ? results.GetFilteredResults("FALSEPREDICATE", Array.Empty<QueryArgument>())
+                : results.GetFilteredResults(string.Join(" AND ", _stringFilters.Select(f => $"({f})")), _stringArguments.ToArray());
         }
     }
 }

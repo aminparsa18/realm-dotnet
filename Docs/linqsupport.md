@@ -145,7 +145,7 @@ var notes = realm.All<Note>().Where(n =>
     (showArchived || !n.IsArchived));
 ```
 
-When `search` is empty, the first condition matches every note; otherwise only titles containing it. The conditional operator works the same way when its test only uses local values (`byTitle ? n.Title == text : n.Body == text`); a conditional whose test reads a property (`n.IsPinned ? ... : ...`) is not supported.
+When `search` is empty, the first condition matches every note; otherwise only titles containing it. The conditional operator works the same way when its test only uses local values (`byTitle ? n.Title == text : n.Body == text`); a conditional whose test reads a property (`n.IsPinned ? a : b`) is also supported, see [Collections and backlinks](#collections-and-backlinks).
 
 ## Matching one of several values
 `Contains` on a local collection checks whether a property equals any of the collection's values, like SQL's `IN`. Arrays, `List<T>`, `HashSet<T>` and other `IEnumerable<T>` collections are supported:
@@ -159,10 +159,29 @@ var ownersOfRex = realm.All<Person>().Where(p => favoriteDogs.Contains(p.Dog)); 
 
 The comparison is the same as `==`: case-sensitive for strings, `null` in the collection matches a `null` property, and objects must be managed. An empty collection matches nothing. The item must be a persisted property (not a computed value), and overloads that take an `IEqualityComparer<T>` are not supported.
 
+<a name="collections-and-backlinks"> </a>
+## Collections and backlinks
+Predicates can use operators on a list, set or backlinks property of the object being queried:
+
+```csharp
+// Dogs that have at least one owner named Bob (Owners is a [Backlink] property)
+var dogs = realm.All<Dog>().Where(d => d.Owners.Any(o => o.Name == "Bob"));
+
+// Owners with exactly two dogs, and with a dog older than 4
+var owners = realm.All<Owner>().Where(o => o.Dogs.Count == 2 || o.Dogs.Any(d => d.Age > 4));
+
+// Lists of primitives
+var tagged = realm.All<Note>().Where(n => n.Tags.Contains("work"));
+```
+
+Supported: `Any()`, `Any(predicate)`, `All(predicate)`, `Count()`, `Count(predicate)`, `Contains(item)`, the `Count` property, and `string.Length`. On a collection of Realm objects the inner predicate can combine conditions with `&&`, `||` and `!`, and use nested collections. On a collection of primitive values (`IList<string>`, ...) the inner predicate for `Any` and `All` must be a single comparison or string operation. `Count(predicate)` is only available for collections of Realm objects.
+
+These predicates are run through Realm's string query language (the same one `Filter` uses), so they combine freely with other `Where` clauses, ordering and the scalar operators (`Count`, `Any`, `First`, ...). A predicate that uses one of them is translated as a whole, with the same case-sensitivity and `null` rules as the rest of this page.
+
 ## Unsupported expressions
 A predicate that cannot be translated throws `NotSupportedException` when the query runs; no part of it is silently ignored. In particular, these are not supported inside a predicate:
 
-- LINQ operators on a backlinks property or another collection (`dog.Owners.Any()`, `dog.Owners.Count() > 0`). Use the string query language instead: `Filter("Owners.@count > 0")` or `Filter("ANY Owners.Name == $0", name)`.
+- LINQ operators on a captured query or a collection that is not reachable from the object being queried (`otherQuery.Any()` inside the predicate). Operators on a list or backlinks property of the queried object are supported, see [Collections and backlinks](#collections-and-backlinks).
 - Type checks (`d.TopDog is Dog`). Compare the link or nullable property with `null` instead.
 - Invoking a delegate (`Where(p => isMatch(p))`). Pass the `Expression<Func<T, bool>>` to `Where` directly.
 
