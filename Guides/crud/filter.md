@@ -215,6 +215,27 @@ The following LINQ operators are not currently supported by the Realm .NET SDK:
 |Projection|`SelectMany` `Select`, with one exception: when used with the query syntax, `Select` is supported as long as you select the Realm object itself and not a derivative: `var aliItems = from i in realm.All<Item>() where i.Assignee == "Ali" select i;`|
 |Sets|`Distinct` `Union` `Intersect` `Except`|
 
+Other query shapes also throw a `NotSupportedException` instead of returning
+wrong results. Each has a workaround:
+
+|Not supported in LINQ|Workaround|
+| --- | --- |
+|Predicate over a linked property, such as `o.TopDog.Name == "Rex"`|`owners.Filter("TopDog.Name == 'Rex'")`|
+|Aggregates: `Sum`, `Min`, `Max`, `Average`, `LongCount`|Aggregate a collection property in a query string, such as `owners.Filter("ListOfDogs.@max.Age > 4")`. For a single number over a whole query, materialize first, such as `dogs.AsEnumerable().Sum(d => d.Age)`.|
+|`Any` over a list property, such as `o.ListOfDogs.Any(d => d.Age > 4)`|`owners.Filter("ANY ListOfDogs.Age > 4")`|
+|`Take` and `Skip`|`dogs.Filter("TRUEPREDICATE SORT(Age ASC) LIMIT(2)")`|
+|`Distinct`|`dogs.Filter("TRUEPREDICATE DISTINCT(Age)")`|
+|`GroupBy`, `Select` and `SelectMany` (projections)|Materialize the results with `ToArray()` or `AsEnumerable()` and use LINQ to objects. The result is no longer a live query.|
+|Constant on the left of a comparison, such as `4 < d.Age`|Put the property on the left: `d.Age > 4`.|
+|`query.Contains(obj)`|`query.AsRealmCollection().Contains(obj)`|
+
+> **NOTE:**
+> The workarounds for linked properties, aggregates, `Any`, `Take`, flipped
+operands and `Contains` are covered by a test that checks both that the LINQ
+form throws and that the workaround returns the expected rows. The `Distinct`
+form is covered by a separate test.
+>
+
 ## Query with Realm Query Language
 You can also use the [Realm Query Language](../realm-query-language.md) (RQL)
 to query realms. RQL is a string-based query language used to access the query

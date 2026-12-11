@@ -123,4 +123,43 @@ public class UnsupportedPredicateTests : RealmInstanceTest
         Expression<Func<Owner, bool>> isBob = o => o.Name == "Bob";
         Assert.Equal("Bob", _realm.All<Owner>().Where(isBob).Single().Name);
     }
+
+    [Fact]
+    public void UnsupportedOperators_ThrowAndTheDocumentedWorkaroundsReturnTheExpectedRows()
+    {
+        var dogs = _realm.All<Dog>();
+        var owners = _realm.All<Owner>();
+
+        // Predicate over a linked property: LINQ throws, the query string reaches through the link.
+        Assert.Throws<NotSupportedException>(() => owners.Where(o => o.TopDog!.Name == "Rex").ToList());
+        Assert.Equal(new[] { "Alice" }, OwnerNames(owners.Filter("TopDog.Name == 'Rex'")));
+
+        // Aggregates: LINQ throws, the query string aggregates a collection property, and LINQ to objects
+        // handles the rest after materializing.
+        Assert.Throws<NotSupportedException>(() => dogs.Sum(d => d.Age));
+        Assert.Equal(15, dogs.AsEnumerable().Sum(d => d.Age));
+        Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@max.Age > 4")));
+        Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ListOfDogs.@sum.Age == 6")));
+
+        // Any over a list of objects.
+        Assert.Throws<NotSupportedException>(() => owners.Where(o => o.ListOfDogs.Any(d => d.Age > 4)).ToList());
+        Assert.Equal(new[] { "Bob" }, OwnerNames(owners.Filter("ANY ListOfDogs.Age > 4")));
+
+        // Take: LINQ throws, LIMIT in the query string applies after the sort.
+        Assert.Throws<NotSupportedException>(() => dogs.OrderBy(d => d.Age).Take(2).ToList());
+        Assert.Equal(new[] { "Fido", "Rex" }, Names(dogs.Filter("TRUEPREDICATE SORT(Age ASC) LIMIT(2)")));
+
+        // Flipped operands: put the property on the left.
+        Assert.Throws<NotSupportedException>(() => dogs.Where(d => 4 < d.Age).ToList());
+        Assert.Equal(new[] { "Fido", "Spot" }, Names(dogs.Where(d => d.Age > 4)));
+
+        // Contains(obj) on a query: use the collection wrapper instead.
+        var fido = dogs.Single(d => d.Name == "Fido");
+        var olderThanTwo = dogs.Where(d => d.Age > 2);
+        Assert.Throws<NotSupportedException>(() => olderThanTwo.Contains(fido));
+        Assert.True(olderThanTwo.AsRealmCollection().Contains(fido));
+        Assert.False(dogs.Where(d => d.Age > 6).AsRealmCollection().Contains(fido));
+    }
+
+    private static string[] OwnerNames(IQueryable<Owner> owners) => owners.ToArray().Select(o => o.Name!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
 }
