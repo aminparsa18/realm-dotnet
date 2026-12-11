@@ -24,13 +24,19 @@ generator is not running. Check that your project references
 ```
 
 ## Native Library Not Found
-If the first call into Realm throws a `DllNotFoundException`, or a
-`TypeInitializationException` whose inner exception is one, the native
-`realm-wrappers` library is missing from the app. Check that:
+If the first call into Realm throws a `RealmException` with the message
+`"Realm could not load its native library 'realm-wrappers' ..."`, the native
+library is missing from the app. The original `DllNotFoundException`,
+`EntryPointNotFoundException` or `BadImageFormatException` is the
+`InnerException`. Check that:
 
-- The app runs on a supported platform and architecture. On Android only
-  `arm64-v8a` is supported: an `x86_64` emulator won't work. See
+- The app project references the `Realm` package, not only a class library
+  that uses it.
+- The app runs on a supported platform and architecture. On Android that is
+  `arm64-v8a` and `x86_64`; `armeabi-v7a` and `x86` are not supported. See
   [Platform and Framework Compatibility](compatibility.md).
+- Nothing removes the library during packaging, for example a custom trimming or
+  packaging step.
 - The native library was built for the configuration you are building. When
   referencing the SDK from source, `Realm.Native.InSolution.props` picks the
   library from `wrappers/build/` by `$(Configuration)`, so if only the `Release`

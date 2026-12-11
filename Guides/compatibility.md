@@ -9,7 +9,7 @@ contains these native builds:
 
 |Platform|Status|
 | --- | --- |
-|Android|Supported on `arm64-v8a` devices and emulators. The native library is built for API level 21 and later and is 16 KB page-size aligned. Other ABIs (`armeabi-v7a`, `x86`, `x86_64`) are not included.|
+|Android|Supported on `arm64-v8a` and `x86_64` devices and emulators. The native libraries are built for API level 21 and later and are 16 KB page-size aligned. Other ABIs (`armeabi-v7a`, `x86`) are not included.|
 |iOS|iOS **simulator** only. Device builds are not included yet. The native library's deployment target is iOS 12.0.|
 |Windows|Not available yet: no native build is included.|
 |Mac Catalyst|Not supported.|
@@ -32,21 +32,26 @@ example Visual Studio 2026, or Visual Studio Code or JetBrains Rider with the
 MAUI tooling.
 
 ## Android Deployment
-Only the `arm64-v8a` native library is included. On a device or emulator with a
-different ABI (for example, an `x86_64` emulator), the first call into Realm
-fails with a `DllNotFoundException` or `TypeInitializationException`.
+The `arm64-v8a` and `x86_64` native libraries are included, and .NET for Android
+packages them automatically from the NuGet package. There is no props file to
+import, and the package can be referenced from the app project or only from a
+class library. Reference `Realm` from every project that declares Realm models,
+because the source generator comes with the package. On a device or emulator
+with a different ABI (`armeabi-v7a`, `x86`), the first call into Realm throws a
+`RealmException` that lists the supported ABIs and the likely causes, with the
+original `DllNotFoundException` as its `InnerException`.
 
-To avoid packaging an app for ABIs Realm can't run on, restrict the app to
-`android-arm64` in its project file:
+To avoid packaging an app for ABIs Realm can't run on, restrict the app in its
+project file:
 
 ```xml
 <PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
-  <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+  <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 </PropertyGroup>
 ```
 
-Use an arm64 emulator image (the default on Apple silicon Macs) or a physical
-arm64 device for testing.
+Only `arm64-v8a` has been verified on a physical device; `x86_64` is packaged
+but has not been run in an emulator.
 
 ## Trimming and NativeAOT
 The `Realm` library is marked trimmable and AOT-compatible (`IsTrimmable`,
