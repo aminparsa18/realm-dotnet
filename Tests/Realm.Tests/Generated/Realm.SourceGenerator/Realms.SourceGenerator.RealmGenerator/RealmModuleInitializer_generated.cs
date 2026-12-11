@@ -31,6 +31,7 @@ internal static class RealmModuleInitializer
             typeof(global::Realms.Tests.Database.B),
             typeof(global::Realms.Tests.Database.BacklinkObject),
             typeof(global::Realms.Tests.Database.Cities),
+            typeof(global::Realms.Tests.Database.CollectionParent),
             typeof(global::Realms.Tests.Database.CompletionReport),
             typeof(global::Realms.Tests.Database.DeepObject1),
             typeof(global::Realms.Tests.Database.DeepObject2),
