@@ -4,9 +4,13 @@
     Import from every MAUI head. The native library items are skipped when UseRealmNupkgsWithVersion is set;
     the Android ABI restriction always applies.
   -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
+    <!-- A RuntimeIdentifier of ios-arm64 means a physical device; anything else (or none) is the simulator. -->
+    <RealmAppleSdkFolder Condition="'$(RuntimeIdentifier)' == 'ios-arm64'">iphoneos</RealmAppleSdkFolder>
+    <RealmAppleSdkFolder Condition="'$(RealmAppleSdkFolder)' == ''">iphonesimulator</RealmAppleSdkFolder>
+  </PropertyGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('-ios')) AND '$(UseRealmNupkgsWithVersion)' == ''">
-    <!-- Simulator only: no iOS device wrappers are built. -->
-    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\iphonesimulator\$(Configuration)\realm-wrappers.framework">
+    <NativeReference Include="$(MSBuildThisFileDirectory)wrappers\build\$(RealmAppleSdkFolder)\$(Configuration)\realm-wrappers.framework">
       <Kind>Framework</Kind>
       <SmartLink>False</SmartLink>
     </NativeReference>
