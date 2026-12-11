@@ -539,24 +539,6 @@ internal class RealmResultsVisitor : ExpressionVisitor
                 return GetObjectAtIndex(0, rh, node.Method.Name);
             }
 
-            /*
-            // FIXME: See discussion in the test DefaultIfEmptyReturnsDefault
-            // kept because it shows part of what might be a viable implementation if can work out architectural issues
-
-                            if (m.Method.Name == nameof(Queryable.DefaultIfEmpty))
-                            {
-                                RecurseToWhereOrRunLambda(m);
-                                IntPtr firstObjectPtr = _coreQueryHandle.FindDirect(IntPtr.Zero);
-                                if (firstObjectPtr != IntPtr.Zero)
-                                    return m;  // as if just a "Where"
-                                var innerType = m.Type.GetGenericArguments()[0];
-                                var listType = typeof(List<>).MakeGenericType(innerType);
-                                var singleNullItemList = Activator.CreateInstance(listType);
-                                ((IList)singleNullItemList).Add(null);
-                                return Expression.Constant(singleNullItemList);
-                            }
-            */
-
             // same as unsorted First with extra checks
             if (node.Method.Name.StartsWith(nameof(Queryable.Single), StringComparison.OrdinalIgnoreCase))
             {

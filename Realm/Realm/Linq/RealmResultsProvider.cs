@@ -55,6 +55,12 @@ internal class RealmResultsProvider : IQueryProvider
             return CreateProjection<T>(select);
         }
 
+        if (expression is MethodCallExpression { Method.Name: nameof(Queryable.DefaultIfEmpty) } defaultIfEmpty &&
+            defaultIfEmpty.Method.DeclaringType == typeof(Queryable))
+        {
+            return CreateDefaultIfEmpty<T>(defaultIfEmpty);
+        }
+
         // If that line is changed, make sure to update the non-generic CreateQuery below!
         return new RealmResults<T>(_realm, Metadata, this, expression);
     }
@@ -99,6 +105,41 @@ internal class RealmResultsProvider : IQueryProvider
         }
 
         return Iterate().AsQueryable();
+    }
+
+    // DefaultIfEmpty() / DefaultIfEmpty(value): the rows of the query, or a single default when there are none. The
+    // default can be null, which a Realm collection cannot contain, so the result is an in-memory sequence that is
+    // evaluated again each time it is enumerated.
+    private IQueryable<T> CreateDefaultIfEmpty<T>(MethodCallExpression call)
+    {
+        T? defaultValue = default;
+        if (call.Arguments.Count == 2)
+        {
+            if (!RealmResultsVisitor.TryExtractConstantValue(call.Arguments[1], out var value))
+            {
+                throw new NotSupportedException($"The method '{call.Method}' has to be invoked with a constant or closure variable.");
+            }
+
+            defaultValue = (T?)value;
+        }
+
+        var source = call.Arguments[0];
+        IEnumerable<T?> Iterate()
+        {
+            var any = false;
+            foreach (var item in CreateQuery<T>(source))
+            {
+                any = true;
+                yield return item;
+            }
+
+            if (!any)
+            {
+                yield return defaultValue;
+            }
+        }
+
+        return Iterate().AsQueryable()!;
     }
 
     private static bool IsCollection(Type type) => type != typeof(string) && type != typeof(byte[]) && typeof(IEnumerable).IsAssignableFrom(type);

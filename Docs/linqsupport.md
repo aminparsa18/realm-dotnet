@@ -48,7 +48,7 @@ Access to a single element by an index is supported by [`ElementAt`](xref:System
 
 Note that, as is standard C# behaviour of [default(T)](https://msdn.microsoft.com/en-us/library/xwth0h0d.aspx), the variants `...OrDefault` return a single null [`RealmObject`](xref:Realms.RealmObject) if there is no matching element.
 
-[`DefaultIfEmpty`](xref:System.Linq.Queryable.DefaultIfEmpty*) is not yet supported.
+[`DefaultIfEmpty`](xref:System.Linq.Queryable.DefaultIfEmpty*) is supported, with or without a default value. It returns the matching objects, or one `null` (or the default you pass) when there are none. Because that `null` cannot be part of a Realm collection, the result is a sequence evaluated again each time you enumerate it, not a live collection, and operators applied after it run in memory. If you only need the first matching object or `null`, `FirstOrDefault` is simpler.
 
 ## Quantifiers
 [`Any`](xref:System.Linq.Queryable.Any*) is supported.
