@@ -288,9 +288,14 @@ REALM_EXPORT ManagedNotificationTokenContext* list_add_notification_callback(Lis
 {
     return handle_errors(ex, [=]() {
         auto keypath_array = build_keypath_array(list, type, keypaths, keypaths_len);
-        return subscribe_for_notifications(managed_list, [list, keypath_array](CollectionChangeCallback callback) {
-            return list->add_notification_callback(callback, keypath_array);
-        }, type, managedCallback);
+        std::shared_ptr<List> shallow_list;
+        if (type == key_path_collection_type::SHALLOW) {
+            shallow_list = make_unshared_for_shallow(list);
+        }
+        auto target = shallow_list ? shallow_list.get() : list;
+        return subscribe_for_notifications(managed_list, [target, keypath_array](CollectionChangeCallback callback) {
+            return target->add_notification_callback(callback, keypath_array);
+        }, type, managedCallback, nullptr, shallow_list);
     });
 }
 

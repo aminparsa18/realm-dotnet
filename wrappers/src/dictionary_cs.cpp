@@ -208,9 +208,14 @@ extern "C" {
     {
         return handle_errors(ex, [=]() {
             auto keypath_array = build_keypath_array(dictionary, type, keypaths, keypaths_len);
-            return subscribe_for_notifications(managed_dict, [dictionary, keypath_array](CollectionChangeCallback callback) {
-                return dictionary->add_notification_callback(callback, keypath_array);
-            }, type, managedCallback);
+            std::shared_ptr<object_store::Dictionary> shallow_dictionary;
+            if (type == key_path_collection_type::SHALLOW) {
+                shallow_dictionary = make_unshared_for_shallow(dictionary);
+            }
+            auto target = shallow_dictionary ? shallow_dictionary.get() : dictionary;
+            return subscribe_for_notifications(managed_dict, [target, keypath_array](CollectionChangeCallback callback) {
+                return target->add_notification_callback(callback, keypath_array);
+            }, type, managedCallback, nullptr, shallow_dictionary);
         });
     }
 

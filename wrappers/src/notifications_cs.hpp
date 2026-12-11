@@ -22,6 +22,10 @@
 #include "marshalling.hpp"
 #include <memory>
 #include <realm/object-store/collection_notifications.hpp>
+#include <realm/object-store/dictionary.hpp>
+#include <realm/object-store/list.hpp>
+#include <realm/object-store/results.hpp>
+#include <realm/object-store/set.hpp>
 #include "error_handling.hpp"
 
 using namespace realm::binding;
@@ -47,6 +51,9 @@ struct MarshallableDictionaryChangeSet {
 };
 
 struct ManagedNotificationTokenContext {
+    // Keeps alive the private collection a shallow subscription is registered on (see make_unshared_for_shallow).
+    // Declared first so it is destroyed last: the token must be released before the collection that owns its notifier.
+    std::shared_ptr<void> owner;
     // Declared before token so it is destroyed after it: members are destroyed in reverse order,
     // and the token's callback reads the schema.
     std::unique_ptr<ObjectSchema> schema;
@@ -128,12 +135,42 @@ static inline void handle_changes(ManagedNotificationTokenContext* context, Coll
     }
 }
 
+// Core keeps one notifier per collection instance, shared by all its callbacks, and it reports object modifications
+// to every callback as soon as one of them is unfiltered (realm-dotnet#3613). Copying a collection copies the
+// notifier pointer, so a shallow subscription is registered on a freshly constructed collection instead, which
+// gets a notifier of its own with a shallow-only modification checker.
+inline std::shared_ptr<List> make_unshared_for_shallow(const List* list)
+{
+    return std::make_shared<List>(list->get_realm(), list->get_impl());
+}
+
+inline std::shared_ptr<object_store::Set> make_unshared_for_shallow(const object_store::Set* set)
+{
+    return std::make_shared<object_store::Set>(set->get_realm(), set->get_impl());
+}
+
+inline std::shared_ptr<object_store::Dictionary> make_unshared_for_shallow(const object_store::Dictionary* dictionary)
+{
+    return std::make_shared<object_store::Dictionary>(dictionary->get_realm(), dictionary->get_impl());
+}
+
+inline std::shared_ptr<Results> make_unshared_for_shallow(const Results* results)
+{
+    if (auto collection = results->get_collection()) {
+        return std::make_shared<Results>(results->get_realm(), collection, results->get_descriptor_ordering());
+    }
+
+    return std::make_shared<Results>(results->get_realm(), results->get_query(), results->get_descriptor_ordering());
+}
+
 template<typename Subscriber>
 inline ManagedNotificationTokenContext* subscribe_for_notifications(void* managed_object, Subscriber subscriber,
-    key_path_collection_type type, void* callback = nullptr, ObjectSchema* schema = nullptr)
+    key_path_collection_type type, void* callback = nullptr, ObjectSchema* schema = nullptr,
+    std::shared_ptr<void> owner = nullptr)
 {
     // Owned here until returned, so the context and its schema are freed if subscribing throws.
     auto context = std::make_unique<ManagedNotificationTokenContext>();
+    context->owner = std::move(owner);
     context->managed_object = managed_object;
     context->schema.reset(schema);
     context->token = subscriber([context = context.get(), type, callback](CollectionChangeSet changes) {

@@ -161,9 +161,14 @@ REALM_EXPORT ManagedNotificationTokenContext* realm_set_add_notification_callbac
 {
     return handle_errors(ex, [=]() {
         auto keypath_array = build_keypath_array(set, type, keypaths, keypaths_len);
-        return subscribe_for_notifications(managed_set, [set, keypath_array](CollectionChangeCallback callback) {
-            return set->add_notification_callback(callback, keypath_array);
-        }, type, managedCallback);
+        std::shared_ptr<object_store::Set> shallow_set;
+        if (type == key_path_collection_type::SHALLOW) {
+            shallow_set = make_unshared_for_shallow(set);
+        }
+        auto target = shallow_set ? shallow_set.get() : set;
+        return subscribe_for_notifications(managed_set, [target, keypath_array](CollectionChangeCallback callback) {
+            return target->add_notification_callback(callback, keypath_array);
+        }, type, managedCallback, nullptr, shallow_set);
     });
 }
 
