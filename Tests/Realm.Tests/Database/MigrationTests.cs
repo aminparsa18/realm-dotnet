@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Realms.Exceptions;
 using Realms.Extensions;
@@ -59,9 +60,6 @@ public class MigrationTests : RealmInstanceTest
         // running in between and saving a copy with the added field
         // this should never be needed as this test just needs the Realm to need migrating
 
-        // Because Realms opened during migration are not immediately disposed of, they can't be deleted.
-        // To circumvent that, we're leaking realm files.
-        // See https://github.com/realm/realm-dotnet/issues/1357
         var triggersSchemaFieldValue = string.Empty;
 
         var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -101,9 +99,6 @@ public class MigrationTests : RealmInstanceTest
     [Fact]
     public void ExceptionInMigrationCallback()
     {
-        // Because Realms opened during migration are not immediately disposed of, they can't be deleted.
-        // To circumvent that, we're leaking realm files.
-        // See https://github.com/realm/realm-dotnet/issues/1357
         var dummyException = new Exception();
 
         var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
@@ -116,6 +111,55 @@ public class MigrationTests : RealmInstanceTest
 
         var ex = Assert.Throws<AggregateException>(() => GetRealm(configuration))!;
         Assert.Same(dummyException, ex.Flatten().InnerException);
+    }
+
+    [Fact]
+    public void MigrationCallbackThrows_DoesNotKeepTheRealmFileOpen()
+    {
+        // Regression check for https://github.com/realm/realm-dotnet/issues/1357: the Realms handed to the
+        // migration callback must be released even when the callback fails, so the file can be deleted.
+        var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
+        {
+            SchemaVersion = 100,
+            MigrationCallback = (migration, oldSchemaVersion) =>
+            {
+                // Touch both realms so that handles are created before failing.
+                _ = migration.OldRealm.DynamicApi.All("Person").Count();
+                _ = migration.NewRealm.All<Person>().Count();
+                throw new InvalidOperationException("Migration failed");
+            }
+        };
+
+        TestHelpers.CopyBundledFileToDocuments(FileToMigrate, configuration.DatabasePath);
+
+        Assert.ThrowsAny<Exception>(() => Realm.GetInstance(configuration));
+
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(configuration)));
+        Assert.False(File.Exists(configuration.DatabasePath));
+    }
+
+    [Fact]
+    public void MigrationCallback_WhenSchemaVersionIsUnchanged_IsNotInvoked()
+    {
+        var invocations = 0;
+        var configuration = new RealmConfiguration(Guid.NewGuid().ToString())
+        {
+            SchemaVersion = 1,
+            MigrationCallback = (_, _) => invocations++
+        };
+
+        using (var realm = Realm.GetInstance(configuration))
+        {
+            realm.Write(() => realm.Add(new Person { FirstName = "Foo" }));
+        }
+
+        using (var realm = Realm.GetInstance(configuration))
+        {
+            Assert.Equal(1, realm.All<Person>().Count());
+        }
+
+        Assert.Equal(0, invocations);
+        Assert.Null(Record.Exception(() => Realm.DeleteRealm(configuration)));
     }
 
     [Fact]
