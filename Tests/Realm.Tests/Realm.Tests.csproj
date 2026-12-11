@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- TEMPORARY: net10.0 added so the net10.0-ios head can reference it. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(Net10Ios)' == 'true'">net10.0</TargetFrameworks>
     <RootNamespace>Realms.Tests</RootNamespace>
     <!-- Needed so IDE0005 (unused usings) runs on build; tests are not documented. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

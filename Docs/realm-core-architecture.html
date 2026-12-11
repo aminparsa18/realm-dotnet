@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside realm-core: architecture of the native database engine</title>
+<meta name="claude:search" content="A long-form technical article explaining the architecture of realm-core, the C++ database engine under Realm .NET. It walks through the layers, the on-disk file format, memory mapping, MVCC transactions, the query engine, change notifications and the C# interop wrapper, with inline diagrams. Also known as a realm-core internals guide or architecture deep dive.">
+<style>
+  :root{
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2330; --muted:#5d667a; --line:#e3e0d8;
+    --accent:#4b3fd6; --accent2:#0f9d8a; --warn:#c2410c; --code:#f1eee7;
+    --c1:#e7e4fb; --c2:#d8f3ee; --c3:#fde9d7; --c4:#e3ecfb; --c5:#f7e1ea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161d; --panel:#1b1e28; --ink:#e8eaf2; --muted:#9aa3b8; --line:#2b3040;
+      --accent:#9b94ff; --accent2:#4fd1bd; --warn:#fb923c; --code:#232736;
+      --c1:#2a2753; --c2:#16403b; --c3:#4a3320; --c4:#1f3150; --c5:#4a2535;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.7 ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif}
+  .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:48px;padding:0 24px}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:40px 0;
+    font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+  nav b{display:block;margin-bottom:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+  nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 12px;border-left:2px solid var(--line)}
+  nav a:hover{color:var(--accent);border-left-color:var(--accent)}
+  main{padding:56px 0 96px;min-width:0}
+  header.hero{margin-bottom:40px;padding-bottom:32px;border-bottom:1px solid var(--line)}
+  .kicker{font:600 12px ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  h1{font:800 clamp(2rem,4.5vw,3rem)/1.1 ui-sans-serif,system-ui,sans-serif;margin:.3em 0 .4em;letter-spacing:-.02em}
+  .lede{font-size:1.2rem;color:var(--muted);max-width:60ch}
+  .meta{font:13px ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:18px}
+  h2{font:700 1.7rem/1.2 ui-sans-serif,system-ui,sans-serif;margin:64px 0 12px;letter-spacing:-.01em;scroll-margin-top:24px}
+  h2 .n{color:var(--accent);margin-right:.4em}
+  h3{font:700 1.1rem ui-sans-serif,system-ui,sans-serif;margin:32px 0 6px}
+  p{margin:.8em 0}
+  code{font:.86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:.12em .4em;border-radius:5px}
+  pre{background:var(--code);padding:14px 16px;border-radius:10px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
+  pre code{background:none;padding:0}
+  figure{margin:28px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  figure svg{width:100%;height:auto;display:block}
+  figcaption{font:13px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:10px}
+  .callout{border-left:4px solid var(--accent2);background:var(--panel);border:1px solid var(--line);border-left-width:4px;
+    border-radius:10px;padding:12px 18px;margin:22px 0;font:15px/1.6 ui-sans-serif,system-ui,sans-serif}
+  .callout.warn{border-left-color:var(--warn)}
+  .callout b.t{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:2px}
+  .callout.warn b.t{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;margin:18px 0;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block;overflow-x:auto}
+  th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--code)}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;font:600 11px ui-sans-serif,system-ui,sans-serif;padding:2px 9px;border-radius:99px;background:var(--c1);color:var(--accent);vertical-align:middle}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 18px 12px;font:15px/1.6 ui-sans-serif,system-ui,sans-serif}
+  .card h3{margin-top:14px}
+  svg text{font-family:ui-sans-serif,system-ui,sans-serif;fill:var(--ink)}
+  svg .mut{fill:var(--muted)}
+  svg .box{stroke:var(--line);stroke-width:1.2}
+  svg .l1{fill:var(--c1)} svg .l2{fill:var(--c2)} svg .l3{fill:var(--c3)} svg .l4{fill:var(--c4)} svg .l5{fill:var(--c5)}
+  svg .pn{fill:var(--panel)}
+  svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+  svg .ac{stroke:var(--accent);stroke-width:2;fill:none}
+  svg .arrow{marker-end:url(#ah)}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}nav{display:none}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>Contents</b>
+  <a href="#big-picture">1. The big picture</a>
+  <a href="#storage">2. Storage: arrays and refs</a>
+  <a href="#tables">3. Tables, clusters, objects</a>
+  <a href="#file">4. The file and its commit</a>
+  <a href="#memory">5. Memory mapping and allocator</a>
+  <a href="#mvcc">6. Transactions and MVCC</a>
+  <a href="#query">7. Queries</a>
+  <a href="#objectstore">8. The object store layer</a>
+  <a href="#notifications">9. Change notifications</a>
+  <a href="#interop">10. The C# wrapper</a>
+  <a href="#platform">11. Encryption and platform code</a>
+  <a href="#fork">12. What this fork builds</a>
+  <a href="#discuss">13. Points to discuss</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="kicker">Architecture guide · realm-core v20.1.2 + <code>maui</code> branch</div>
+  <h1>Inside realm-core</h1>
+  <p class="lede">The C++ engine under this library: how data sits on disk, how readers and a writer share one file without blocking each other, how queries run, and how a change in one thread becomes a UI notification in C#.</p>
+  <div class="meta">Source read: <code>wrappers/realm-core</code> (fork <code>aminparsa18/realm-core</code>, branch <code>maui</code>, upstream <code>3aba889b</code>). Facts below come from the headers and sources in that tree. Where I describe behaviour I did not trace line by line, I say so.</div>
+</header>
+
+<h2 id="big-picture"><span class="n">1</span>The big picture</h2>
+<p>realm-core is a <strong>embedded, transactional, object-oriented database</strong> written in C++17. It is not a SQL engine wrapped around SQLite. It has its own file format, its own memory manager, its own query engine, and its own change-tracking layer. The main design bet is: <em>map the database file into memory and let the application read objects straight out of the mapping</em>, with no deserialisation step.</p>
+
+<p>Roughly, the code splits into five layers. Line counts are from <code>src/realm</code> (C++ sources and headers, counted per folder):</p>
+
+<figure>
+<svg viewBox="0 0 860 470" role="img" aria-label="Layer stack from C# down to the file">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <rect x="20" y="14" width="560" height="56" rx="10" class="l4 box"/>
+  <text x="40" y="38" font-size="15" font-weight="700">Managed C# (Realm library)</text>
+  <text x="40" y="58" font-size="12.5" class="mut">RealmObject-style models, LINQ, notifications, SynchronizationContext</text>
+
+  <rect x="20" y="84" width="560" height="56" rx="10" class="l5 box"/>
+  <text x="40" y="108" font-size="15" font-weight="700">Wrapper  <tspan class="mut" font-weight="400">wrappers/src, ~176 exported functions</tspan></text>
+  <text x="40" y="128" font-size="12.5" class="mut">P/Invoke surface, marshalling structs, callbacks back into .NET</text>
+
+  <rect x="20" y="154" width="560" height="84" rx="10" class="l1 box"/>
+  <text x="40" y="178" font-size="15" font-weight="700">Object store  <tspan class="mut" font-weight="400">object-store/  ~27.9k lines</tspan></text>
+  <text x="40" y="198" font-size="12.5" class="mut">Realm, RealmCoordinator, Schema, Results, List, Object,</text>
+  <text x="40" y="216" font-size="12.5" class="mut">CollectionNotifier, Scheduler, thread-safe references</text>
+
+  <rect x="20" y="252" width="560" height="112" rx="10" class="l2 box"/>
+  <text x="40" y="276" font-size="15" font-weight="700">Core database engine  <tspan class="mut" font-weight="400">src/realm/*.cpp (top level)</tspan></text>
+  <text x="40" y="296" font-size="12.5" class="mut">DB / Transaction / Group  ·  Table / Spec / ClusterTree / Obj  ·  Query + parser/ (13.9k)</text>
+  <text x="40" y="316" font-size="12.5" class="mut">Array / Node / BPlusTree  ·  Replication + history (impl/ 2.7k)</text>
+  <text x="40" y="336" font-size="12.5" class="mut">Mixed, Lst, Set, Dictionary, StringIndex, Decimal128, ObjectId</text>
+
+  <rect x="20" y="378" width="560" height="76" rx="10" class="l3 box"/>
+  <text x="40" y="402" font-size="15" font-weight="700">Storage and OS  <tspan class="mut" font-weight="400">alloc_slab, group_writer, util/ ~22.9k</tspan></text>
+  <text x="40" y="422" font-size="12.5" class="mut">SlabAlloc, GroupWriter, file mapping, interprocess mutexes, AES page encryption</text>
+  <text x="40" y="440" font-size="12.5" class="mut">Output: the .realm file, the .realm.lock file, a notification pipe/fifo</text>
+
+  <path d="M300 70v14M300 140v14M300 238v14M300 364v14" class="ln arrow"/>
+
+  <g transform="translate(610,14)">
+    <text x="0" y="14" font-size="13" font-weight="700">How to read the stack</text>
+    <text x="0" y="38" font-size="12.5" class="mut">Top-down is the call path.</text>
+    <text x="0" y="58" font-size="12.5" class="mut">Bottom-up is the data path:</text>
+    <text x="0" y="78" font-size="12.5" class="mut">bytes in the file are mapped,</text>
+    <text x="0" y="98" font-size="12.5" class="mut">arrays are views over those</text>
+    <text x="0" y="118" font-size="12.5" class="mut">bytes, tables are trees of</text>
+    <text x="0" y="138" font-size="12.5" class="mut">arrays, and objects are rows</text>
+    <text x="0" y="158" font-size="12.5" class="mut">addressed by key.</text>
+    <rect x="0" y="190" width="230" height="130" rx="10" class="pn box"/>
+    <text x="14" y="214" font-size="12.5" font-weight="700">Not in this tree</text>
+    <text x="14" y="236" font-size="12" class="mut">There is no <tspan font-family="monospace">src/realm/sync</tspan></text>
+    <text x="14" y="254" font-size="12" class="mut">directory. Upstream's Device</text>
+    <text x="14" y="272" font-size="12" class="mut">Sync / Atlas client is absent,</text>
+    <text x="14" y="290" font-size="12" class="mut">so this is a pure local DB.</text>
+  </g>
+</svg>
+<figcaption>Layers of the engine. The line counts exclude generated parser output only where noted by the folder; they are a size hint, not a quality measure.</figcaption>
+</figure>
+
+<div class="callout"><b class="t">Mental model</b>A Realm file is a <strong>persistent, copy-on-write tree of integer arrays</strong>. Tables, columns, strings and links are all encoded as arrays. A commit writes new copies of the changed nodes and then atomically switches the root pointer. That one idea explains snapshots, crash safety, and why readers never block.</div>
+
+<h2 id="storage"><span class="n">2</span>Storage: everything is an array</h2>
+<p>The base unit is <code>Array</code> (<code>array.hpp</code>, <code>node.hpp</code>, <code>node_header.hpp</code>). Every node in the database starts with an <strong>8-byte header</strong> followed by a payload. A node is addressed by a <code>ref</code>, which is simply a byte offset into the database address space.</p>
+
+<figure>
+<svg viewBox="0 0 860 250" role="img" aria-label="Array header layout">
+  <text x="20" y="22" font-size="14" font-weight="700">One node = 8-byte header + packed payload</text>
+  <g transform="translate(20,40)">
+    <rect x="0" y="0" width="240" height="44" class="l1 box"/><text x="120" y="27" text-anchor="middle" font-size="13">bytes 0-3  capacity (in 8-byte units)</text>
+    <rect x="240" y="0" width="60" height="44" class="l3 box"/><text x="270" y="18" text-anchor="middle" font-size="11">byte 4</text><text x="270" y="34" text-anchor="middle" font-size="10.5" class="mut">flags+width</text>
+    <rect x="300" y="0" width="180" height="44" class="l2 box"/><text x="390" y="27" text-anchor="middle" font-size="13">bytes 5-7  element count (24 bit)</text>
+    <rect x="480" y="0" width="340" height="44" class="pn box"/><text x="650" y="27" text-anchor="middle" font-size="13">payload: N elements, each <tspan font-weight="700">w</tspan> bits wide</text>
+  </g>
+  <g transform="translate(20,110)">
+    <text x="0" y="0" font-size="12.5" font-weight="700">Byte 4, bit by bit</text>
+    <g font-size="11.5" text-anchor="middle">
+      <rect x="0" y="12" width="90" height="34" class="l5 box"/><text x="45" y="33">7  inner B+ node</text>
+      <rect x="90" y="12" width="90" height="34" class="l5 box"/><text x="135" y="33">6  has refs</text>
+      <rect x="180" y="12" width="90" height="34" class="l5 box"/><text x="225" y="33">5  context flag</text>
+      <rect x="270" y="12" width="120" height="34" class="l4 box"/><text x="330" y="33">4-3  width type</text>
+      <rect x="390" y="12" width="120" height="34" class="l2 box"/><text x="450" y="33">2-0  width code</text>
+    </g>
+    <text x="540" y="28" font-size="12.5" class="mut">width type: bits / bytes / ignore</text>
+    <text x="540" y="46" font-size="12.5" class="mut">width = (1 &lt;&lt; code) &gt;&gt; 1 → 0,1,2,4,8,16,32,64 bits</text>
+  </g>
+  <g transform="translate(20,184)" font-size="13">
+    <text x="0" y="14" font-weight="700">Consequences</text>
+    <text x="0" y="36" class="mut">· Elements are bit-packed: an array of small ints takes 1, 2, 4 or 8 bits each, and widens on demand when a bigger value arrives.</text>
+    <text x="0" y="56" class="mut">· A "has refs" array stores child offsets. Even values are refs; odd values are tagged integers (value&lt;&lt;1 | 1).</text>
+  </g>
+</svg>
+<figcaption>Header layout from <code>node_header.hpp</code>. Limits in the source: <code>max_array_size = 0x00ffffff</code> elements, <code>max_array_payload_aligned = 0x07ffffc0</code> bytes (about 128 MB).</figcaption>
+</figure>
+
+<p>On top of <code>Array</code> sit specialised leaf arrays for each value type: <code>ArrayInteger</code>, <code>ArrayString</code> (short, small-blob and big-blob variants), <code>ArrayBinary</code>, <code>ArrayTimestamp</code>, <code>ArrayDecimal128</code>, <code>ArrayFixedBytes</code> (ObjectId, UUID), <code>ArrayMixed</code>, <code>ArrayBacklink</code>, <code>ArrayTypedLink</code>, and so on. Large sequences are split into a <strong>B+ tree</strong> (<code>bplustree.hpp</code>) whose inner nodes are arrays of refs.</p>
+
+<div class="callout"><b class="t">Why this matters for decimals</b>The managed side stores <code>decimal</code> and converts to IEEE 754 decimal128 bits (<code>Helpers/Decimal128Bits.cs</code>). That is the format <code>ArrayDecimal128</code> keeps in these leaves, using the bundled Intel decimal library (<code>external/IntelRDFPMathLib20U2</code>) for arithmetic and comparison.</div>
+
+<h2 id="tables"><span class="n">3</span>Tables, clusters and objects</h2>
+<p>A <code>Group</code> is the top-level collection of tables, and the root of the file. Its <strong>top array</strong> is a fixed-slot array (<code>group.hpp</code>, <code>s_*_ndx</code> constants):</p>
+
+<table>
+<tr><th>Slot</th><th>Holds</th><th>Slot</th><th>Holds</th></tr>
+<tr><td>0</td><td>table names</td><td>6</td><td>current version number</td></tr>
+<tr><td>1</td><td>table refs</td><td>7</td><td>history type</td></tr>
+<tr><td>2</td><td>logical file size</td><td>8</td><td>history ref (change log)</td></tr>
+<tr><td>3</td><td>free-space positions</td><td>9</td><td>history schema version</td></tr>
+<tr><td>4</td><td>free-space sizes</td><td>10</td><td>sync file id (unused here)</td></tr>
+<tr><td>5</td><td>free-space versions</td><td>11</td><td>evacuation point</td></tr>
+</table>
+
+<p>Slots 3 to 5 are the <strong>persistent free list</strong>: the file tracks its own unused regions and the version at which each became free. This is what lets the engine reuse space safely once no reader can still see it (section 6).</p>
+
+<figure>
+<svg viewBox="0 0 860 330" role="img" aria-label="Group to table to cluster tree">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <rect x="20" y="20" width="150" height="54" rx="8" class="l3 box"/><text x="95" y="42" text-anchor="middle" font-size="13" font-weight="700">Group (top array)</text><text x="95" y="60" text-anchor="middle" font-size="11" class="mut">m_top, 12 slots</text>
+  <rect x="230" y="20" width="150" height="54" rx="8" class="l1 box"/><text x="305" y="42" text-anchor="middle" font-size="13" font-weight="700">Table "class_Dog"</text><text x="305" y="60" text-anchor="middle" font-size="11" class="mut">Spec + ClusterTree</text>
+  <rect x="230" y="110" width="150" height="40" rx="8" class="pn box"/><text x="305" y="135" text-anchor="middle" font-size="12.5">Spec: columns, types, keys</text>
+  <rect x="440" y="110" width="150" height="40" rx="8" class="l4 box"/><text x="515" y="135" text-anchor="middle" font-size="12.5" font-weight="700">ClusterTree root</text>
+  <rect x="380" y="190" width="120" height="40" rx="8" class="l4 box"/><text x="440" y="215" text-anchor="middle" font-size="12">inner node (keys)</text>
+  <rect x="530" y="190" width="120" height="40" rx="8" class="l4 box"/><text x="590" y="215" text-anchor="middle" font-size="12">inner node (keys)</text>
+  <rect x="330" y="262" width="110" height="52" rx="8" class="l2 box"/><text x="385" y="283" text-anchor="middle" font-size="12" font-weight="700">Cluster (leaf)</text><text x="385" y="300" text-anchor="middle" font-size="10.5" class="mut">≤ 256 objects</text>
+  <rect x="450" y="262" width="110" height="52" rx="8" class="l2 box"/><text x="505" y="283" text-anchor="middle" font-size="12" font-weight="700">Cluster (leaf)</text><text x="505" y="300" text-anchor="middle" font-size="10.5" class="mut">≤ 256 objects</text>
+  <rect x="570" y="262" width="110" height="52" rx="8" class="l2 box"/><text x="625" y="283" text-anchor="middle" font-size="12" font-weight="700">Cluster (leaf)</text><text x="625" y="300" text-anchor="middle" font-size="10.5" class="mut">≤ 256 objects</text>
+  <path d="M170 47h60M305 74v36M380 130h60M480 150l-40 40M550 150l40 40M420 230l-35 32M450 230l55 32M590 230l35 32" class="ln arrow"/>
+
+  <g transform="translate(700,20)">
+    <rect x="0" y="0" width="150" height="205" rx="8" class="pn box"/>
+    <text x="75" y="22" text-anchor="middle" font-size="12.5" font-weight="700">Inside one cluster</text>
+    <rect x="12" y="34" width="126" height="26" class="l5 box"/><text x="75" y="52" text-anchor="middle" font-size="11.5">keys[ ] (ObjKey)</text>
+    <rect x="12" y="62" width="126" height="26" class="l2 box"/><text x="75" y="80" text-anchor="middle" font-size="11.5">col "Name"  strings</text>
+    <rect x="12" y="90" width="126" height="26" class="l2 box"/><text x="75" y="108" text-anchor="middle" font-size="11.5">col "Age"  ints</text>
+    <rect x="12" y="118" width="126" height="26" class="l2 box"/><text x="75" y="136" text-anchor="middle" font-size="11.5">col "Owner"  link</text>
+    <rect x="12" y="146" width="126" height="26" class="l3 box"/><text x="75" y="164" text-anchor="middle" font-size="11.5">backlinks (auto)</text>
+    <text x="75" y="192" text-anchor="middle" font-size="10.5" class="mut">column-oriented</text>
+  </g>
+</svg>
+<figcaption>From <code>group.hpp</code>, <code>table.hpp</code>, <code>cluster_tree.hpp</code>, <code>cluster.hpp</code>. The 256 comes from <code>node_shift_factor = 8</code> when <code>REALM_MAX_BPNODE_SIZE &gt; 256</code> (the normal build). A tiny value is used for stress-testing builds.</figcaption>
+</figure>
+
+<h3>Objects have stable 64-bit keys</h3>
+<p>A table's rows are <code>Obj</code> instances addressed by <code>ObjKey</code>, a 64-bit key. Keys are the B+-tree index of the <code>ClusterTree</code>, so a lookup walks a few inner nodes and lands in one leaf <code>Cluster</code> (<code>cluster_tree.cpp</code>). Inside a cluster data is <strong>column-oriented</strong>: one array per column plus an array of keys. Scanning one column across many objects touches contiguous memory, which is what the query engine exploits.</p>
+
+<h3>Links, backlinks and embedded objects</h3>
+<ul>
+<li>A link property stores the target <code>ObjKey</code>. Core also maintains a hidden <strong>backlink column</strong> on the target table (the spec comment notes the column count "including backlinks"), which makes inverse queries and cascading deletes cheap. This is what <code>[Backlink]</code> properties read.</li>
+<li>Collections are <code>Lst</code>, <code>Set</code> and <code>Dictionary</code>, each stored in its own sub-tree under the owning object. <code>Mixed</code> is a tagged union value.</li>
+<li><strong>Embedded objects</strong> are tables flagged as embedded: they have exactly one parent and are deleted by cascade (<code>CascadeState</code>).</li>
+<li>Primary keys and indexed columns use a <code>StringIndex</code> (<code>index_string.cpp</code>) maintained inside the write transaction.</li>
+</ul>
+
+<h2 id="file"><span class="n">4</span>The file and how a commit is made durable</h2>
+<p>The <code>.realm</code> file starts with a 24-byte header (<code>SlabAlloc::Header</code> in <code>alloc_slab.hpp</code>):</p>
+
+<pre><code>struct Header {
+    uint64_t m_top_ref[2];   // TWO candidate roots
+    uint8_t  m_mnemonic[4];  // "T-DB"
+    uint8_t  m_file_format[2];
+    uint8_t  m_reserved;
+    uint8_t  m_flags;        // bit 0 selects which top ref is current
+};</code></pre>
+
+<p>There are <strong>two root slots</strong> and one bit that says which is live. The current file-format version in this source is <strong>24</strong> (<code>g_current_file_format_version</code> in <code>group.hpp</code>). A commit (<code>GroupWriter::commit</code> in <code>group_writer.cpp</code>) works like this:</p>
+
+<figure>
+<svg viewBox="0 0 860 300" role="img" aria-label="Two-slot atomic commit protocol">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <g transform="translate(20,16)" font-size="12.5">
+    <rect x="0" y="0" width="820" height="58" rx="8" class="pn box"/>
+    <rect x="12" y="10" width="160" height="38" class="l3 box"/><text x="92" y="33" text-anchor="middle">header (24 B)</text>
+    <rect x="182" y="10" width="110" height="38" class="l4 box"/><text x="237" y="33" text-anchor="middle">old tree v41</text>
+    <rect x="302" y="10" width="110" height="38" class="l4 box"/><text x="357" y="33" text-anchor="middle">old tree v41</text>
+    <rect x="422" y="10" width="110" height="38" class="l2 box"/><text x="477" y="33" text-anchor="middle">NEW nodes v42</text>
+    <rect x="542" y="10" width="110" height="38" class="l2 box"/><text x="597" y="33" text-anchor="middle">NEW nodes v42</text>
+    <rect x="662" y="10" width="146" height="38" class="pn box" stroke-dasharray="4 3"/><text x="735" y="33" text-anchor="middle" class="mut">free space</text>
+  </g>
+  <g transform="translate(20,96)" font-size="13">
+    <circle cx="14" cy="14" r="13" class="l1 box"/><text x="14" y="19" text-anchor="middle" font-weight="700">1</text>
+    <text x="38" y="19">Write changed nodes into free space. Old nodes are untouched, so readers of v41 are unaffected.</text>
+    <circle cx="14" cy="50" r="13" class="l1 box"/><text x="14" y="55" text-anchor="middle" font-weight="700">2</text>
+    <text x="38" y="55">Store the new top ref in the <tspan font-weight="700">inactive</tspan> slot. Flush and fsync the data and slot (a barrier).</text>
+    <circle cx="14" cy="86" r="13" class="l1 box"/><text x="14" y="91" text-anchor="middle" font-weight="700">3</text>
+    <text x="38" y="91">Flip the select bit in <tspan font-family="monospace">m_flags</tspan>. That single byte is the commit point.</text>
+    <circle cx="14" cy="122" r="13" class="l1 box"/><text x="14" y="127" text-anchor="middle" font-weight="700">4</text>
+    <text x="38" y="127">Sync again. After a crash, whichever slot the bit selects is a complete, consistent tree.</text>
+  </g>
+  <g transform="translate(20,244)" font-size="12.5">
+    <rect x="0" y="0" width="400" height="44" rx="8" class="pn box"/>
+    <text x="14" y="19" font-weight="700">Durability modes</text>
+    <text x="14" y="36" class="mut">Full (fsync) · MemOnly · Unsafe (skips sync, in <tspan font-family="monospace">group_writer.cpp</tspan>)</text>
+    <rect x="420" y="0" width="400" height="44" rx="8" class="pn box"/>
+    <text x="434" y="19" font-weight="700">No write-ahead log</text>
+    <text x="434" y="36" class="mut">Atomicity comes from the root flip, not from replaying a journal.</text>
+  </g>
+</svg>
+<figcaption>Shadow-paging commit. Compare with SQLite's rollback journal or WAL: there is no journal to replay, and no checkpointing; instead freed space has to be tracked (section 6).</figcaption>
+</figure>
+
+<h2 id="memory"><span class="n">5</span>Memory mapping and the allocator</h2>
+<p><code>SlabAlloc</code> (<code>alloc_slab.hpp</code>) is the allocator behind every <code>Array</code>. It owns two kinds of memory, split by a <code>m_baseline</code> offset:</p>
+
+<figure>
+<svg viewBox="0 0 860 230" role="img" aria-label="Address space: mapped file below baseline, slabs above">
+  <g transform="translate(20,20)">
+    <text x="0" y="0" font-size="13" font-weight="700">Logical address space (what a ref means)</text>
+    <rect x="0" y="14" width="500" height="56" class="l4 box"/>
+    <text x="250" y="38" text-anchor="middle" font-size="13" font-weight="700">refs &lt; baseline: the file, memory-mapped, read-only</text>
+    <text x="250" y="57" text-anchor="middle" font-size="11.5" class="mut">in sections of 64 MB (1&lt;&lt;26). Immutable snapshot data.</text>
+    <rect x="500" y="14" width="320" height="56" class="l3 box"/>
+    <text x="660" y="38" text-anchor="middle" font-size="13" font-weight="700">refs ≥ baseline: slabs, heap memory</text>
+    <text x="660" y="57" text-anchor="middle" font-size="11.5" class="mut">mutable, private to the open write transaction</text>
+    <line x1="500" y1="6" x2="500" y2="80" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="500" y="98" text-anchor="middle" font-size="11.5" fill="var(--accent)" style="fill:var(--accent)">m_baseline</text>
+  </g>
+  <g transform="translate(20,134)" font-size="13">
+    <text x="0" y="14" font-weight="700">translate(ref) → pointer</text>
+    <text x="0" y="36" class="mut">Pick the section from the ref, add the section's base address. No copy, no parse: an Array is a thin view over those bytes.</text>
+    <text x="0" y="58" class="mut">The first write to a node copies it into a slab (copy-on-write). Commit writes slab nodes out to file free space, then the baseline moves up.</text>
+    <text x="0" y="80" class="mut">When the file grows, new mappings are added; old mappings stay alive until no reader snapshot needs them (<tspan font-family="monospace">OldMapping</tspan>).</text>
+  </g>
+</svg>
+<figcaption>The file is mapped with <code>mmap(MAP_SHARED)</code> (<code>util/file_mapper.cpp</code>). Free blocks inside slabs are tracked with <code>FreeBlock</code>/<code>BetweenBlocks</code> structures and small/large free lists.</figcaption>
+</figure>
+
+<p>This design is what makes reads cheap: opening an object does not allocate. It is also the reason for several operational properties covered later (file growth, address-space use on 32-bit, behaviour on network file systems).</p>
+
+<h2 id="mvcc"><span class="n">6</span>Transactions and MVCC</h2>
+<p><code>DB</code> (<code>db.hpp</code>) represents one file. It hands out <code>Transaction</code> objects (a subclass of <code>Group</code>, <code>transaction.hpp</code>). The header comment defines three kinds:</p>
+
+<div class="grid2">
+<div class="card"><h3><span class="pill">frozen</span> read-only snapshot</h3><p>Pinned to one version. <strong>Thread-safe</strong>, can be handed across threads. Used for frozen Realms/results.</p></div>
+<div class="card"><h3><span class="pill">read</span> read transaction</h3><p>Pinned to a version, can <code>advance_read()</code> to newer ones, or be promoted to a write. Not thread-safe.</p></div>
+<div class="card"><h3><span class="pill">write</span> write transaction</h3><p>Exactly one at a time per file, across all threads <em>and processes</em>. Can be demoted back to read.</p></div>
+<div class="card"><h3>Writes are queued</h3><p><code>db.cpp</code> keeps a ticket queue (<code>m_write_lock_claim_ticket</code> / <code>_fulfilled</code>) so async write requests are served in order.</p></div>
+</div>
+
+<h3>How readers and a writer coexist</h3>
+<p>Alongside the data file there is a <code>.lock</code> file, memory-mapped by every process that opens the Realm. It holds a <code>SharedInfo</code> struct with interprocess mutexes and condition variables, plus a <code>VersionList</code> of <code>ReadCount</code> entries: one per live snapshot, counting how many readers pin it.</p>
+
+<figure>
+<svg viewBox="0 0 860 330" role="img" aria-label="Version timeline with readers pinning snapshots">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <text x="20" y="22" font-size="13" font-weight="700">Snapshots over time (each commit adds a version; old ones live while pinned)</text>
+  <g transform="translate(20,40)" font-size="12.5">
+    <line x1="0" y1="40" x2="800" y2="40" class="ln arrow"/>
+    <g>
+      <circle cx="60" cy="40" r="18" class="l4 box"/><text x="60" y="45" text-anchor="middle">v41</text>
+      <circle cx="260" cy="40" r="18" class="l4 box"/><text x="260" y="45" text-anchor="middle">v42</text>
+      <circle cx="460" cy="40" r="18" class="l4 box"/><text x="460" y="45" text-anchor="middle">v43</text>
+      <circle cx="660" cy="40" r="18" class="l2 box"/><text x="660" y="45" text-anchor="middle">v44</text>
+    </g>
+    <text x="60" y="80" text-anchor="middle" class="mut">pinned by R1</text>
+    <text x="260" y="80" text-anchor="middle" class="mut">pinned by R2</text>
+    <text x="460" y="80" text-anchor="middle" class="mut">no readers</text>
+    <text x="660" y="80" text-anchor="middle" class="mut">latest</text>
+  </g>
+  <g transform="translate(20,140)" font-size="13">
+    <rect x="0" y="0" width="390" height="150" rx="10" class="pn box"/>
+    <text x="14" y="24" font-weight="700">What the engine guarantees</text>
+    <text x="14" y="48" class="mut">· A reader sees one version, exactly as committed.</text>
+    <text x="14" y="68" class="mut">· The writer never waits for readers, and readers</text>
+    <text x="28" y="86" class="mut">never wait for the writer.</text>
+    <text x="14" y="106" class="mut">· Only one writer at a time (cross-process lock).</text>
+    <text x="14" y="126" class="mut">· A crash leaves the last committed snapshot.</text>
+    <rect x="410" y="0" width="390" height="150" rx="10" class="pn box" style="stroke:var(--warn)"/>
+    <text x="424" y="24" font-weight="700" style="fill:var(--warn)">The cost: pinned versions hold space</text>
+    <text x="424" y="48" class="mut">· A block freed at version N can be reused only</text>
+    <text x="438" y="66" class="mut">once no reader is pinned at an older version.</text>
+    <text x="424" y="88" class="mut">· A long-lived read transaction (a Realm kept</text>
+    <text x="438" y="106" class="mut">open and never refreshed) stops reuse, so the</text>
+    <text x="438" y="124" class="mut">file keeps growing as writes continue.</text>
+  </g>
+  <text x="20" y="316" font-size="12" class="mut">Free list entries carry a version (top array slot 5), which is how the writer knows what is safe to reuse.</text>
+</svg>
+<figcaption>MVCC by snapshot isolation. Commit ordering across processes is coordinated through the lock file, not through the data file.</figcaption>
+</figure>
+
+<div class="callout warn"><b class="t">Operational note</b>Because the file is shared with <code>mmap</code> and cross-process primitives, <code>db.hpp</code> states that two processes sharing a database must be on the same host. For a mobile app this is usually irrelevant, but it rules out network file systems.</div>
+
+<h3>Replication and history</h3>
+<p>Every write transaction records what it changed through a <code>Replication</code> object (<code>replication.hpp</code>, <code>impl/transact_log.*</code>): a compact stream of instructions like "insert row", "set column", "list insert". The log is kept as <em>history</em> in the file (top array slots 7 to 9, <code>history.cpp</code>). Its consumer in this library is the notification system: to compute "what changed between version A and B", core replays the log between those versions rather than diffing the data.</p>
+
+<h2 id="query"><span class="n">7</span>Queries</h2>
+<p>Queries have three stages: parse text into a tree, compile into executable nodes, then run over the clusters of a table.</p>
+
+<figure>
+<svg viewBox="0 0 860 220" role="img" aria-label="Query pipeline">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <g font-size="12.5">
+    <rect x="20" y="28" width="150" height="74" rx="10" class="l5 box"/><text x="95" y="52" text-anchor="middle" font-weight="700">Predicate text</text><text x="95" y="72" text-anchor="middle" class="mut" font-size="11.5">"Age &gt; 5 AND</text><text x="95" y="88" text-anchor="middle" class="mut" font-size="11.5">Owner.Name == $0"</text>
+    <rect x="215" y="28" width="150" height="74" rx="10" class="l1 box"/><text x="290" y="52" text-anchor="middle" font-weight="700">Parser</text><text x="290" y="72" text-anchor="middle" class="mut" font-size="11.5">flex + bison</text><text x="290" y="88" text-anchor="middle" class="mut" font-size="11.5">parser/ (driver.cpp)</text>
+    <rect x="410" y="28" width="150" height="74" rx="10" class="l4 box"/><text x="485" y="52" text-anchor="middle" font-weight="700">Query tree</text><text x="485" y="72" text-anchor="middle" class="mut" font-size="11.5">ParentNode chain</text><text x="485" y="88" text-anchor="middle" class="mut" font-size="11.5">+ Subexpr trees</text>
+    <rect x="605" y="28" width="150" height="74" rx="10" class="l2 box"/><text x="680" y="52" text-anchor="middle" font-weight="700">Execution</text><text x="680" y="72" text-anchor="middle" class="mut" font-size="11.5">cluster by cluster,</text><text x="680" y="88" text-anchor="middle" class="mut" font-size="11.5">packed-array scan</text>
+    <path d="M170 65h45M365 65h45M560 65h45" class="ln arrow"/>
+  </g>
+  <g font-size="12.5" transform="translate(20,130)">
+    <rect x="0" y="0" width="780" height="72" rx="10" class="pn box"/>
+    <text x="14" y="22" font-weight="700">Result: a TableView / Results of ObjKeys, optionally sorted, distinct, limited</text>
+    <text x="14" y="44" class="mut">Core has no join or group-by operator. Links are followed as paths inside the predicate; aggregates (sum, min, max, avg, count) run as one pass.</text>
+    <text x="14" y="62" class="mut">The query language is NSPredicate-flavoured: this is what the managed LINQ layer targets by emitting predicate strings.</text>
+  </g>
+</svg>
+<figcaption>The parser lives in <code>src/realm/parser</code>; it is generated from <code>query_flex.ll</code> and <code>query_bison.yy</code> and driven by <code>ParserDriver</code> (<code>driver.hpp</code>). The executor is <code>query_engine.hpp</code> and <code>query_expression.hpp</code>.</figcaption>
+</figure>
+
+<h3>The execution engine</h3>
+<ul>
+<li><code>query_engine.hpp</code> defines a family of <code>ParentNode</code> subclasses: <code>IntegerNode</code>, <code>FloatDoubleNode</code>, <code>BoolNode</code>, <code>BinaryNode</code>, <code>TimestampNode</code>, <code>DecimalNode</code>, <code>FixedBytesNode</code>, <code>MixedNode</code> and so on, specialised by comparison operator (<code>Equal</code>, <code>Greater</code>, ...) as templates. An <code>AND</code> chain is a linked list of nodes.</li>
+<li>Each node scans a column leaf directly with <code>ArrayWithFind</code> (<code>array_with_find.hpp</code>), which has an SSE path (<code>find_sse</code>) for packed integers. The scan visits one cluster at a time, advancing the node that is currently the "most selective" candidate.</li>
+<li>Conditions that compare properties with each other, follow link chains, or aggregate lists use the expression tree in <code>query_expression.hpp</code> (<code>Subexpr</code>, <code>Columns&lt;T&gt;</code>, <code>LinkChain</code>), which is more general but slower than the specialised nodes.</li>
+<li>Indexed columns can short-circuit the scan via <code>IndexEvaluator</code> and the <code>StringIndex</code>.</li>
+</ul>
+
+<h2 id="objectstore"><span class="n">8</span>The object store layer</h2>
+<p>Everything above is "core proper". <code>src/realm/object-store</code> is a higher-level library built on it that gives the usual ORM-ish behaviour. It exists because every language binding (Swift, Java, JS, .NET) needs the same semantics, so they share this code:</p>
+
+<table>
+<tr><th>Class</th><th>Role</th></tr>
+<tr><td><code>Realm</code> (<code>shared_realm.hpp</code>)</td><td>A per-thread handle to a database: owns a <code>Transaction</code>, a <code>Scheduler</code>, a schema, and the begin/commit/cancel write API.</td></tr>
+<tr><td><code>RealmCoordinator</code> (<code>impl/realm_coordinator.hpp</code>)</td><td>One per file path, shared by all <code>Realm</code> handles in the process. Holds the weak cache of instances, the <code>DB</code>, and the notifier machinery.</td></tr>
+<tr><td><code>Schema</code>, <code>ObjectSchema</code>, <code>Property</code>, <code>ObjectStore</code></td><td>The declared model. <code>ObjectStore</code> reconciles it with what is in the file: adds missing tables/columns, runs migrations, bumps the schema version.</td></tr>
+<tr><td><code>Object</code>, <code>List</code>, <code>Set</code>, <code>Dictionary</code></td><td>Accessors that pair a core <code>Obj</code>/collection with a <code>Realm</code> and make it notifiable.</td></tr>
+<tr><td><code>Results</code></td><td>A <strong>lazy, live</strong> query: stores the predicate plus sort/distinct descriptors, evaluates on demand, and can be observed.</td></tr>
+<tr><td><code>ThreadSafeReference</code></td><td>The legal way to move an object, list or results to another thread: you re-resolve it against another thread's <code>Realm</code>.</td></tr>
+<tr><td><code>Scheduler</code> (<code>util/scheduler.hpp</code>)</td><td>An abstraction of "the thread/queue this Realm lives on". Bindings supply their own.</td></tr>
+</table>
+
+<div class="callout"><b class="t">Thread confinement</b>A <code>Realm</code> handle, and everything derived from it, belongs to the thread (scheduler) it was opened on. Cross-thread use goes through <code>ThreadSafeReference</code> or a frozen snapshot. That is why .NET <code>Realm.GetInstance()</code> has per-thread semantics.</div>
+
+<h2 id="notifications"><span class="n">9</span>Change notifications</h2>
+<p>Notification is the most intricate part of the object store. The design runs the expensive work (re-running queries and diffing) <strong>off the UI thread</strong>, then hands finished change sets to each Realm's own thread.</p>
+
+<figure>
+<svg viewBox="0 0 860 400" role="img" aria-label="Notification sequence">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <g font-size="12.5" font-weight="700" text-anchor="middle">
+    <rect x="20" y="14" width="170" height="34" rx="8" class="l3 box"/><text x="105" y="36">Writer (any thread)</text>
+    <rect x="230" y="14" width="190" height="34" rx="8" class="l1 box"/><text x="325" y="36">RealmCoordinator</text>
+    <rect x="460" y="14" width="190" height="34" rx="8" class="l2 box"/><text x="555" y="36">Notifier thread</text>
+    <rect x="690" y="14" width="150" height="34" rx="8" class="l4 box"/><text x="765" y="36">Realm's thread (UI)</text>
+  </g>
+  <g stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4">
+    <line x1="105" y1="48" x2="105" y2="380"/><line x1="325" y1="48" x2="325" y2="380"/><line x1="555" y1="48" x2="555" y2="380"/><line x1="765" y1="48" x2="765" y2="380"/>
+  </g>
+  <g font-size="12" >
+    <path d="M105 80H325" class="ln arrow"/><text x="215" y="73" text-anchor="middle">1  commit()</text>
+    <path d="M325 112H555" class="ln arrow"/><text x="440" y="105" text-anchor="middle">2  on_change() wakes worker</text>
+    <path d="M555 150H590" class="ln"/><rect x="540" y="138" width="170" height="52" rx="6" class="pn box"/>
+    <text x="625" y="156" text-anchor="middle" font-size="11.5">3  advance own read txn</text>
+    <text x="625" y="172" text-anchor="middle" font-size="11.5">re-run queries, diff via the</text>
+    <text x="625" y="186" text-anchor="middle" font-size="11.5">transaction log</text>
+    <path d="M625 222H765" class="ln arrow"/><text x="690" y="214" text-anchor="middle">4  scheduler.notify()</text>
+    <rect x="690" y="238" width="150" height="62" rx="6" class="pn box"/>
+    <text x="765" y="256" text-anchor="middle" font-size="11.5">5  advance_to_ready:</text>
+    <text x="765" y="272" text-anchor="middle" font-size="11.5">move to the version the</text>
+    <text x="765" y="288" text-anchor="middle" font-size="11.5">change sets describe</text>
+    <path d="M765 328H640" class="ln arrow"/>
+    <text x="765" y="348" text-anchor="middle" font-size="11.5">6  invoke callbacks</text>
+    <text x="765" y="364" text-anchor="middle" font-size="11.5">(C# handlers)</text>
+  </g>
+  <g transform="translate(20,380)" font-size="11.5">
+    <text x="0" y="0" class="mut" style="fill:var(--muted)"></text>
+  </g>
+  <rect x="20" y="130" width="230" height="130" rx="10" class="pn box"/>
+  <text x="34" y="152" font-size="12" font-weight="700">Another process commits?</text>
+  <text x="34" y="172" font-size="11.5" class="mut">ExternalCommitHelper listens</text>
+  <text x="34" y="188" font-size="11.5" class="mut">and calls the same on_change().</text>
+  <text x="34" y="210" font-size="11.5" class="mut">Linux/Android: epoll + fifo,</text>
+  <text x="34" y="226" font-size="11.5" class="mut">Apple, Windows: own variants,</text>
+  <text x="34" y="242" font-size="11.5" class="mut">others: generic (degraded).</text>
+</svg>
+<figcaption>Based on <code>realm_coordinator.cpp</code> (<code>on_change</code>, <code>run_async_notifiers</code>, <code>advance_to_ready</code>, <code>process_available_async</code>). The notifier work and the delivery are separate steps so heavy diffing never blocks the UI thread.</figcaption>
+</figure>
+
+<h3>Details worth knowing</h3>
+<ul>
+<li><strong>Notifier classes</strong>: <code>ListNotifier</code>, <code>ResultsNotifier</code>, <code>ObjectNotifier</code> (all <code>CollectionNotifier</code> subclasses). They build <code>CollectionChangeSet</code>s (insertions, deletions, modifications, moves) with <code>CollectionChangeBuilder</code>. <code>deep_change_checker.cpp</code> decides whether a change to a linked object counts as a modification of the parent.</li>
+<li><strong>Cross-process</strong>: <code>ExternalCommitHelper</code> has one implementation per platform, chosen at compile time in <code>external_commit_helper.hpp</code> (Apple, epoll, Windows, Emscripten). The fallback emits <code>#warning "The GenericExternalCommitHelper has been selected. Notifications won't be delivered properly"</code>. The epoll version runs its own <code>std::thread</code>.</li>
+<li><strong>Delivery thread</strong> is whatever the <code>Scheduler</code> says. In .NET that is the captured <code>SynchronizationContext</code> (next section), and on a thread with none, notifications are not delivered.</li>
+</ul>
+
+<h2 id="interop"><span class="n">10</span>The C# wrapper</h2>
+<p><code>wrappers/src</code> is a small C++ project (about 5.5k lines across 26 files) that compiles together with core into <code>librealm-wrappers.so</code>. It is not part of upstream core. It exposes a flat C ABI marked <code>REALM_EXPORT</code>; there are about 176 such functions, matching the <code>DllImport</code> count in CLAUDE.md.</p>
+
+<figure>
+<svg viewBox="0 0 860 250" role="img" aria-label="Interop between C# and native">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+  <g font-size="12.5">
+    <rect x="20" y="30" width="250" height="150" rx="12" class="l4 box"/>
+    <text x="145" y="54" text-anchor="middle" font-weight="700">.NET</text>
+    <text x="40" y="82" class="mut">Realm, RealmObject-style models</text>
+    <text x="40" y="102" class="mut">Handles (SafeHandle wrappers)</text>
+    <text x="40" y="122" class="mut">Marshalled structs (strings, values)</text>
+    <text x="40" y="142" class="mut">SynchronizationContext</text>
+    <text x="40" y="162" class="mut">GCHandle for callbacks</text>
+
+    <rect x="330" y="30" width="250" height="150" rx="12" class="l5 box"/>
+    <text x="455" y="54" text-anchor="middle" font-weight="700">C ABI  (flat exports)</text>
+    <text x="350" y="82" class="mut">shared_realm_cs.cpp</text>
+    <text x="350" y="102" class="mut">object_cs · list_cs · set_cs · dictionary_cs</text>
+    <text x="350" y="122" class="mut">results_cs · query_cs · schema_cs</text>
+    <text x="350" y="142" class="mut">scheduler_cs · error_handling</text>
+    <text x="350" y="162" class="mut">marshalling.hpp (utf8, Value, structs)</text>
+
+    <rect x="640" y="30" width="200" height="150" rx="12" class="l2 box"/>
+    <text x="740" y="54" text-anchor="middle" font-weight="700">object-store + core</text>
+    <text x="660" y="82" class="mut">Realm, Results, List</text>
+    <text x="660" y="102" class="mut">Object, Schema</text>
+    <text x="660" y="122" class="mut">Scheduler (virtual)</text>
+    <text x="660" y="142" class="mut">DB, Transaction</text>
+
+    <path d="M270 78H330M580 78H640" class="ln arrow"/>
+    <path d="M640 134H580M330 134H270" class="ln arrow" style="stroke-dasharray:5 4"/>
+    <text x="300" y="70" text-anchor="middle" font-size="10.5" class="mut">calls</text>
+    <text x="300" y="150" text-anchor="middle" font-size="10.5" class="mut">callbacks</text>
+  </g>
+  <text x="20" y="214" font-size="12.5" class="mut">Native handles are opaque pointers owned by the managed side. Errors are caught in C++ and returned as a NativeException struct, then rethrown in C#.</text>
+  <text x="20" y="234" font-size="12.5" class="mut">The scheduler is how a C# SynchronizationContext becomes a core Scheduler: scheduler_cs.cpp implements is_same_as, post, invoke via function pointers set from managed code.</text>
+</svg>
+<figcaption>The managed layer talks to the C++ object-store classes through the wrapper, not through core's own <code>realm.h</code> C API (that lives in <code>object-store/c_api</code> and serves other bindings).</figcaption>
+</figure>
+
+<div class="callout warn"><b class="t">Constraint from CLAUDE.md</b>The 175 DllImports are unchanged from upstream 20.1.0, which keeps the official <code>librealm-wrappers.so</code> binary-compatible as a fallback. Any new P/Invoke ends that fallback. Core-internal patches (like the Mbed TLS swap) do not.</div>
+
+<h2 id="platform"><span class="n">11</span>Encryption and platform code</h2>
+<ul>
+<li><strong>Encryption</strong> (<code>util/encrypted_file_mapping.*</code>, <code>util/aes_cryptor.hpp</code>) sits <em>between</em> the mapping and the file: pages are AES-256-CBC encrypted in 4 KB units with a per-page HMAC. Because the engine reads through <code>mmap</code>, an encrypted Realm uses a software read/write barrier (<code>encryption_read_barrier</code> / <code>write_barrier</code> in <code>group_writer.cpp</code>) to decrypt a page on first touch. Backends: CommonCrypto (Apple), BCrypt (Windows), Mbed TLS (Android/Linux, this fork).</li>
+<li><strong>Interprocess locks</strong>: <code>util/interprocess_mutex.cpp</code> and <code>interprocess_condvar.cpp</code> implement robust (crash-safe) mutexes and condvars, using emulation where the OS lacks them (header notes "robust mutex emulation").</li>
+<li><strong>Platform glue</strong>: <code>object-store/impl/{apple,epoll,windows,generic}</code> for commit signalling; <code>util/file.cpp</code> for file operations.</li>
+<li><strong>Other bundled libraries</strong> (<code>src/external</code>): Intel decimal math, S2 (geospatial), jsonsl/json, mpark variant, SHA-1/SHA-2, Mbed TLS, a small <code>bson</code> codec.</li>
+</ul>
+
+<h2 id="fork"><span class="n">12</span>What this fork builds</h2>
+<table>
+<tr><th>Aspect</th><th>State in this tree</th></tr>
+<tr><td>Base</td><td>realm-core <code>v20.1.2</code> (<code>3aba889b</code>)</td></tr>
+<tr><td>Patch on <code>maui</code></td><td>One commit: Mbed TLS replaces OpenSSL for AES (<code>9318dd06</code>)</td></tr>
+<tr><td>Sync / Atlas client</td><td>Not present (no <code>src/realm/sync</code>)</td></tr>
+<tr><td>Encryption</td><td><code>REALM_ENABLE_ENCRYPTION</code> defaults ON</td></tr>
+<tr><td>Geospatial</td><td><code>REALM_ENABLE_GEOSPATIAL</code> defaults ON (pulls in <code>external/s2</code>)</td></tr>
+<tr><td>Release assertions</td><td>The wrapper's <code>CMakeLists.txt</code> sets <code>REALM_ENABLE_ASSERTIONS ON</code></td></tr>
+<tr><td>Android arm64 size</td><td>3.9 MB (was 10.4 MB), per <code>wrappers/README.md</code></td></tr>
+</table>
+
+<h2 id="discuss"><span class="n">13</span>Points to discuss next</h2>
+<p>You said we would later judge whether the design is good practice. These are neutral observations from the reading, each with the trade-off, so we can pick which ones deserve a verdict. I have not benchmarked any of them.</p>
+
+<div class="grid2">
+<div class="card"><h3>1 · mmap as the read path</h3><p><strong>For:</strong> zero-copy reads, low allocation, fast opens. <strong>Against:</strong> I/O errors surface as signals (SIGBUS) instead of return codes; address-space pressure on 32-bit; encryption needs a software barrier layer. Does MAUI's target set (64-bit only?) change the calculus?</p></div>
+<div class="card"><h3>2 · Shadow-paging, no WAL</h3><p><strong>For:</strong> simple recovery, no checkpoint stalls, readers unblocked. <strong>Against:</strong> file growth while any old snapshot is pinned; write amplification (whole path to the root is rewritten). Is a "compact on launch" policy worth exposing to MAUI users?</p></div>
+<div class="card"><h3>3 · Single writer, cross-process</h3><p>Matches SQLite's model. The cross-process machinery (lock file, robust mutexes, fifo notifications) is a large share of complexity. MAUI apps are mostly single-process; app extensions and widgets are the exceptions.</p></div>
+<div class="card"><h3>4 · Thread confinement</h3><p>Fast and lock-free, but pushes a rule onto every C# developer (thread-bound instances, <code>ThreadSafeReference</code>). Is it the right API for <code>async/await</code>-heavy MAUI code?</p></div>
+<div class="card"><h3>5 · Notification worker + diffing</h3><p>Re-running every observed query on each commit scales with the number of live subscriptions. Worth measuring against a CollectionView-bound query set. Also see the open Windows issue #3703 in CLAUDE.md.</p></div>
+<div class="card"><h3>6 · Query language only</h3><p>No joins, group-by, union or skip in core. Growing LINQ coverage means either managed in-memory work or core patches. A native aggregate would be the first such patch.</p></div>
+<div class="card"><h3>7 · Template-heavy C++ and size</h3><p>Per-type, per-operator query nodes buy speed and cost binary size. Beyond Mbed TLS, candidates are geospatial/S2, the Intel decimal library, release assertions, and exception tables. Each needs a check that the managed API does not use it.</p></div>
+<div class="card"><h3>8 · Fork maintenance</h3><p>Upstream is no longer maintained, so every dependency here (Mbed TLS, S2, Intel decimal) is now your security surface. The README already notes the Mbed TLS update procedure.</p></div>
+</div>
+
+<p style="margin-top:40px;font:13px ui-sans-serif,system-ui,sans-serif;color:var(--muted)">Scope note: this article describes the structure and the main protocols. It does not cover the full set of column types, the schema migration path in <code>object_store.cpp</code>, or the sorting/distinct descriptors in detail. Say which part you want expanded.</p>
+
+</main>
+</div>
+</body>
+</html>
