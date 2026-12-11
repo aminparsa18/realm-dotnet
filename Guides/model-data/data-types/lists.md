@@ -31,6 +31,37 @@ list contains reference types, such as `string` or `byte[]`.
 For more information, refer to
 [Required and Optional Properties](../define-object-model.md#required-and-optional-properties).
 
+## Querying Lists of Primitives
+A list of primitives (for example `IList<string>`) cannot be queried on its own:
+`AsRealmQueryable()` and `Filter()` on the list itself only work for lists of
+Realm objects, and LINQ predicates such as `o.Tags.Contains("x")` throw
+`NotSupportedException`. Instead, filter the objects that own the list with a
+[Realm Query Language](../../realm-query-language.md) string:
+
+```csharp
+public partial class Article : IRealmObject
+{
+    public partial IList<string> Tags { get; }
+}
+
+// Articles with at least one tag equal to "maui"
+var tagged = realm.All<Article>().Filter("ANY Tags == $0", "maui");
+
+// Articles with at least one tag that contains or starts with a string
+var containing = realm.All<Article>().Filter("ANY Tags CONTAINS 'net'");
+var starting = realm.All<Article>().Filter("ANY Tags BEGINSWITH $0", "ma");
+
+// Articles with more than one tag, or with no tags
+var multiple = realm.All<Article>().Filter("Tags.@count > 1");
+var untagged = realm.All<Article>().Filter("Tags.@count == 0");
+
+// Articles whose tags are all in a given set
+var known = realm.All<Article>().Filter("ALL Tags IN {'maui', 'net'}");
+```
+
+The result is a live query of `Article` objects, not of the individual
+elements. To get the matching elements, enumerate the `Tags` of each result.
+
 ## Watching For Changes
 You can use the [INotifyCollectionChanged.CollectionChanged](https://learn.microsoft.com/en-us/dotnet/api/system.collections.specialized.inotifycollectionchanged.collectionchanged)
 event on a list to watch for changes to the list, and the
