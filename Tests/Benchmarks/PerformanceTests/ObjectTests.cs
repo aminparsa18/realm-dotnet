@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -16,6 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System;
 using System.Linq;
 using System.Reflection;
 using BenchmarkDotNet.Attributes;
@@ -32,9 +33,10 @@ namespace PerformanceTests
         private Transaction _transaction = null!;
         private DummyClass? _temp;
 
+        protected override Type[] SchemaTypes => new[] { typeof(ObjectClass), typeof(DummyClass) };
+
         protected override void SeedData()
         {
-            base.SeedData();
 
             _realm.Write(() =>
             {
@@ -80,10 +82,12 @@ namespace PerformanceTests
 
             _robject = _realm.All<ObjectClass>().ElementAt(_faker.Random.Int(0, ObjectCount - 1));
 
+            // Property i is set to the object that property i + 1 points to, so every set really changes the link
+            // (setting a property to the value it already has could be short-circuited and measure nothing).
             _newPropertyValues = new DummyClass[32];
             for (var i = 0; i < _newPropertyValues.Length; i++)
             {
-                var prop = typeof(ObjectClass).GetProperty($"Value{i}", BindingFlags.Public | BindingFlags.Instance)!;
+                var prop = typeof(ObjectClass).GetProperty($"Value{(i + 1) % 32}", BindingFlags.Public | BindingFlags.Instance)!;
                 _newPropertyValues[i] = (DummyClass)prop.GetValue(_robject)!;
             }
 
@@ -95,7 +99,7 @@ namespace PerformanceTests
             _transaction.Rollback();
         }
 
-        [Benchmark(OperationsPerInvoke = 32, Description = "Time to get a property of type RealmObject")]
+        [Benchmark(OperationsPerInvoke = 32, Description = "Get a property of type RealmObject (link to another object), 32 properties per invocation")]
         public object? GetPropertyValue()
         {
             _temp = _robject.Value0;
@@ -133,7 +137,7 @@ namespace PerformanceTests
             return _temp;
         }
 
-        [Benchmark(OperationsPerInvoke = 32, Description = "Time to set a property of type RealmObject")]
+        [Benchmark(OperationsPerInvoke = 32, Description = "Set a property of type RealmObject (link to another object), 32 properties per invocation")]
         public void SetPropertyValue()
         {
             _robject.Value0 = _newPropertyValues[0];
@@ -170,7 +174,7 @@ namespace PerformanceTests
             _robject.Value31 = _newPropertyValues[31];
         }
 
-        private partial class ObjectClass : IRealmObject
+        private sealed partial class ObjectClass : IRealmObject
         {
             public partial DummyClass? Value0 { get; set; }
 
@@ -237,7 +241,7 @@ namespace PerformanceTests
             public partial DummyClass? Value31 { get; set; }
         }
 
-        private partial class DummyClass : IRealmObject
+        private sealed partial class DummyClass : IRealmObject
         {
             public partial int Int { get; set; }
         }

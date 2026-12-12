@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -17,39 +17,44 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using BenchmarkDotNet.Attributes;
 using Realms;
 
 namespace PerformanceTests
 {
+    /// <summary>
+    /// Commits write transactions that add <see cref="ObjectCount"/> objects with a binary or string payload of a given size.
+    /// The objects are created in the iteration setup, because an object that was added once is managed and
+    /// adding it again is a no-op. Each iteration starts from an empty table, so the file does not keep growing.
+    /// </summary>
     public abstract partial class WriteTests : BenchmarkBase
     {
+        private InsertClass[] _batch = null!;
+
         [Params(10, 100)]
         public int ObjectCount { get; set; }
 
         protected const int MaxObjectCount = 100;
 
-        protected IDictionary<int, InsertClass[]> _testObjects = null!;
+        protected override Type[] SchemaTypes => new[] { typeof(InsertClass) };
 
-        protected abstract int[] ObjectSizes { get; }
+        /// <summary>Gets a fresh, unmanaged object that carries payload number <paramref name="index"/> of the current size.</summary>
+        protected abstract InsertClass CreateObject(int index);
 
-        protected override void SeedData()
+        [IterationSetup]
+        public void PrepareBatch()
         {
-            _testObjects = ObjectSizes.ToDictionary(o => o, GenerateTestObjects);
+            _realm.Write(() => _realm.RemoveAll<InsertClass>());
+            _batch = Enumerable.Range(0, ObjectCount).Select(CreateObject).ToArray();
         }
 
-        protected abstract InsertClass[] GenerateTestObjects(int size);
-
-        protected abstract int GetCurrentSize();
-
-        [Benchmark(Description = "Time to write %ObjectCount% objects of particular size/length and commit the transaction")]
+        [Benchmark(Description = "Write ObjectCount objects with a payload of the size in the size column, in one committed transaction")]
         public void Write()
         {
             _realm.Write(() =>
             {
-                _realm.Add(_testObjects[GetCurrentSize()].Take(ObjectCount));
+                _realm.Add(_batch);
             });
         }
 
@@ -67,47 +72,56 @@ namespace PerformanceTests
         }
     }
 
-    public class EmptyWriteTests : BenchmarkBase
+    public partial class EmptyWriteTests : BenchmarkBase
     {
-        [Benchmark(Description = "Time to commit an empty write transaction")]
+        protected override Type[] SchemaTypes => new[] { typeof(Dummy) };
+
+        [Benchmark(Description = "Commit an empty write transaction")]
         public void Write()
         {
             using var transaction = _realm.BeginWrite();
             transaction.Commit();
         }
+
+        private sealed partial class Dummy : IRealmObject
+        {
+            public partial int Value { get; set; }
+        }
     }
 
+    [InvocationCount(1)]
     public class BinaryWriteTests : WriteTests
     {
         private const int Bytes_128B = 128;
         private const int Bytes_1KB = 1024;
-        private const int Bytes_1MB = 1024 * 1024;
+        private const int Bytes_100KB = 100 * 1024;
 
-        [Params(Bytes_128B, Bytes_1KB, Bytes_1MB)]
+        private byte[][] _payloads = null!;
+
+        [Params(Bytes_128B, Bytes_1KB, Bytes_100KB)]
         public int BinarySize { get; set; }
 
-        protected override int[] ObjectSizes => new[] { Bytes_128B, Bytes_1KB, Bytes_1MB };
+        protected override void SeedData()
+        {
+            _payloads = Enumerable.Range(0, MaxObjectCount).Select(_ => _faker.Random.Bytes(BinarySize)).ToArray();
+        }
 
-        protected override InsertClass[] GenerateTestObjects(int size)
-            => Enumerable.Range(0, MaxObjectCount)
-            .Select(_ => new InsertClass { Bytes = _faker.Random.Bytes(size) })
-            .ToArray();
-
-        protected override int GetCurrentSize() => BinarySize;
+        protected override InsertClass CreateObject(int index) => new() { Bytes = _payloads[index] };
     }
 
+    [InvocationCount(1)]
     public class StringWriteTests : WriteTests
     {
+        private string[] _payloads = null!;
+
         [Params(20, 200)]
         public int StringLength { get; set; }
 
-        protected override int[] ObjectSizes => new[] { 20, 200 };
+        protected override void SeedData()
+        {
+            _payloads = Enumerable.Range(0, MaxObjectCount).Select(_ => _faker.Random.Utf16String(StringLength, StringLength)).ToArray();
+        }
 
-        protected override InsertClass[] GenerateTestObjects(int size)
-            => Enumerable.Range(0, MaxObjectCount)
-            .Select(_ => new InsertClass { StringValue = _faker.Random.Utf16String(size, size) })
-            .ToArray();
-
-        protected override int GetCurrentSize() => StringLength;
+        protected override InsertClass CreateObject(int index) => new() { StringValue = _payloads[index] };
     }
 }

@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -25,8 +25,10 @@ namespace PerformanceTests
 {
     public partial class QueryTests : BenchmarkBase
     {
-        [Params(10, 100, 1000)]
+        [Params(100, 1000, 10_000)]
         public int ObjectCount { get; set; }
+
+        protected override Type[] SchemaTypes => new[] { typeof(QueryClass) };
 
         protected override void SeedData()
         {
@@ -38,35 +40,31 @@ namespace PerformanceTests
                     {
                         StringValue = _faker.Random.Utf16String(40, 40),
                         BoolValue = i % 2 == 0,
-                        IntValue = _faker.Random.Int()
+                        IntValue = _faker.Random.Int(),
                     });
                 }
             });
         }
 
-        [Benchmark(Description = "Time to execute Count query that matches half of %ObjectCount% elements")]
+        [Benchmark(Description = "Count the objects of a query that matches half of the objects (see ObjectCount)")]
         public int Count()
         {
-            var expectedBool = _faker.Random.Bool();
-            return _realm.All<QueryClass>().Where(c => c.BoolValue == expectedBool).Count();
+            return _realm.All<QueryClass>().Where(c => c.BoolValue).Count();
         }
 
-        [Benchmark(Description = "Time to execute enumerate results of a query that matches half of %ObjectCount% elements")]
+        [Benchmark(Description = "Enumerate the results of a query that matches half of the objects (see ObjectCount)")]
         public object Enumerate()
         {
-            var expectedBool = _faker.Random.Bool();
-            return _realm.All<QueryClass>().Where(c => c.BoolValue == expectedBool).ToArray();
+            return _realm.All<QueryClass>().Where(c => c.BoolValue).ToArray();
         }
 
-        private partial class QueryClass : IRealmObject
+        private sealed partial class QueryClass : IRealmObject
         {
             public partial string? StringValue { get; set; }
 
             public partial bool BoolValue { get; set; }
 
             public partial int IntValue { get; set; }
-
-            public partial DateTimeOffset DateValue { get; set; }
         }
     }
 }

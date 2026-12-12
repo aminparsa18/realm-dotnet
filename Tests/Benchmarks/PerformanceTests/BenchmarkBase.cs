@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -17,14 +17,15 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
-using System.IO;
-using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using Bogus;
 using Realms;
 
 namespace PerformanceTests
 {
+    /// <summary>
+    /// Base class for the Realm-only micro benchmarks: opens one Realm per benchmark case, seeds it, and deletes it again.
+    /// </summary>
     public abstract class BenchmarkBase
     {
         protected readonly Faker _faker = new Faker();
@@ -34,17 +35,21 @@ namespace PerformanceTests
         static BenchmarkBase()
         {
             Randomizer.Seed = new Random(12345);
-
-            // Store test files in the tmp directory for local development and in the current directory on CI.
-            var basePath = Environment.GetEnvironmentVariable("CI") == null ? Path.GetTempPath() : Path.Combine(Directory.GetCurrentDirectory(), "tmp");
-            InteropConfig.SetDefaultStorageFolder(Path.Combine(basePath, $"rt-{System.Diagnostics.Process.GetCurrentProcess().Id}"));
-            Directory.CreateDirectory(InteropConfig.GetDefaultStorageFolder("No error expected here"));
         }
+
+        /// <summary>
+        /// Gets the model classes of this benchmark. The schema is always listed explicitly so that a benchmark does not
+        /// pay for (or get influenced by) the model classes of all the other benchmarks in this assembly.
+        /// </summary>
+        protected abstract Type[] SchemaTypes { get; }
 
         [GlobalSetup]
         public void Setup()
         {
-            _realm = Realm.GetInstance(Path.GetTempFileName());
+            _realm = Realm.GetInstance(new RealmConfiguration(BenchmarkEnvironment.NewPath("realm", "realm"))
+            {
+                Schema = SchemaTypes,
+            });
             SeedData();
         }
 
@@ -53,20 +58,9 @@ namespace PerformanceTests
         {
             CleanupCore();
 
+            var config = _realm.Config;
             _realm.Dispose();
-
-            for (var i = 0; i < 10; i++)
-            {
-                try
-                {
-                    Realm.DeleteRealm(_realm.Config);
-                    break;
-                }
-                catch
-                {
-                    Task.Delay(10).Wait();
-                }
-            }
+            BenchmarkEnvironment.DeleteRealm(config);
         }
 
         protected virtual void SeedData()

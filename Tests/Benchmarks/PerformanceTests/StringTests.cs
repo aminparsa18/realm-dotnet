@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -16,6 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
+using System;
 using System.Linq;
 using System.Reflection;
 using BenchmarkDotNet.Attributes;
@@ -37,9 +38,10 @@ namespace PerformanceTests
         [Params(20, 100, 1000)]
         public int StringSize { get; set; }
 
+        protected override Type[] SchemaTypes => new[] { typeof(StringClass) };
+
         protected override void SeedData()
         {
-            base.SeedData();
 
             _realm.Write(() =>
             {
@@ -92,10 +94,12 @@ namespace PerformanceTests
                 _primaryKeys[i] = _realm.All<StringClass>().ElementAt(_faker.Random.Int(0, ObjectCount - 1)).Value;
             }
 
+            // Property i is set to the value of property i + 1, so every set really changes the value
+            // (setting a property to the value it already has could be short-circuited and measure nothing).
             _newPropertyValues = new string[32];
             for (var i = 0; i < _newPropertyValues.Length; i++)
             {
-                var prop = typeof(StringClass).GetProperty($"Value{i}", BindingFlags.Public | BindingFlags.Instance)!;
+                var prop = typeof(StringClass).GetProperty($"Value{(i + 1) % 32}", BindingFlags.Public | BindingFlags.Instance)!;
                 _newPropertyValues[i] = (string)prop.GetValue(_robject)!;
             }
 
@@ -107,7 +111,7 @@ namespace PerformanceTests
             _transaction.Rollback();
         }
 
-        [Benchmark(OperationsPerInvoke = 32, Description = "Time to get a property of type String")]
+        [Benchmark(OperationsPerInvoke = 32, Description = "Get a property of type string, 32 properties per invocation")]
         public string GetPropertyValue()
         {
             _temp = _robject.Value0;
@@ -145,7 +149,7 @@ namespace PerformanceTests
             return _temp;
         }
 
-        [Benchmark(OperationsPerInvoke = 32, Description = "Time to set a property of type String")]
+        [Benchmark(OperationsPerInvoke = 32, Description = "Set a property of type string, 32 properties per invocation")]
         public void SetPropertyValue()
         {
             _robject.Value0 = _newPropertyValues[0];
@@ -182,7 +186,7 @@ namespace PerformanceTests
             _robject.Value31 = _newPropertyValues[31];
         }
 
-        [Benchmark(OperationsPerInvoke = 32, Description = "Time to lookup an object with a String PK")]
+        [Benchmark(OperationsPerInvoke = 32, Description = "Find an object by its string primary key, 32 lookups per invocation")]
         public IRealmObject? LookupByPK()
         {
             _tempObj = _realm.Find<StringClass>(_primaryKeys[0]);
@@ -221,7 +225,7 @@ namespace PerformanceTests
             return _tempObj;
         }
 
-        private partial class StringClass : IRealmObject
+        private sealed partial class StringClass : IRealmObject
         {
             [PrimaryKey]
             public partial string Value { get; set; }

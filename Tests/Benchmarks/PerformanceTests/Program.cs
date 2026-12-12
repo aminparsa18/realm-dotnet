@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2020 Realm Inc.
 //
@@ -16,16 +16,7 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-using System;
-using System.Linq;
-using BenchmarkDotNet.Configs;
-using BenchmarkDotNet.Diagnosers;
-using BenchmarkDotNet.Exporters;
-using BenchmarkDotNet.Exporters.Json;
-using BenchmarkDotNet.Jobs;
-using BenchmarkDotNet.Order;
 using BenchmarkDotNet.Running;
-using BenchmarkDotNet.Toolchains.InProcess.Emit;
 
 namespace PerformanceTests
 {
@@ -33,28 +24,7 @@ namespace PerformanceTests
     {
         public static void Main(string[] args)
         {
-            var config = GetCustomConfig()
-                .AddJob(Job.Default.WithToolchain(new InProcessEmitToolchain(timeout: TimeSpan.FromHours(1), logOutput: true)));
-            BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
-        }
-
-        public static IConfig GetCustomConfig()
-        {
-            var defaultConfig = DefaultConfig.Instance;
-
-            var config = new ManualConfig()
-                .AddColumnProvider(defaultConfig.GetColumnProviders().ToArray())
-                .AddLogger(defaultConfig.GetLoggers().ToArray())
-                .AddAnalyser(defaultConfig.GetAnalysers().ToArray())
-                .AddValidator(defaultConfig.GetValidators().ToArray())
-                .WithUnionRule(defaultConfig.UnionRule)
-                .WithSummaryStyle(defaultConfig.SummaryStyle)
-                .WithArtifactsPath(defaultConfig.ArtifactsPath)
-                .AddDiagnoser(MemoryDiagnoser.Default)
-                .WithOrderer(new DefaultOrderer(SummaryOrderPolicy.Method, MethodOrderPolicy.Alphabetical))
-                .AddExporter(MarkdownExporter.GitHub, JsonExporter.BriefCompressed);
-
-            return config;
+            BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, BenchmarkConfigs.Create());
         }
     }
 }

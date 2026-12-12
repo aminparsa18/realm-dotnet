@@ -1,4 +1,4 @@
-﻿////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //
 // Copyright 2021 Realm Inc.
 //
@@ -18,7 +18,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using BenchmarkDotNet.Attributes;
 using Realms;
@@ -26,39 +25,53 @@ using Realms.Schema;
 
 namespace PerformanceTests
 {
-    public partial class SchemaTests : BenchmarkBase
+    /// <summary>
+    /// Measures what an app pays once at startup: turning the model classes into a schema, and creating a new
+    /// Realm file with that schema. The models cover every property type.
+    /// </summary>
+    public partial class SchemaTests
     {
-        private Type[] _schemaClasses = null!;
-        private string _basePath = null!;
+        private readonly List<string> _createdFiles = new();
 
-        protected override void SeedData()
+        private Type[] _schemaClasses = null!;
+
+        [GlobalSetup]
+        public void Setup()
         {
-            _schemaClasses = typeof(SchemaTests).GetNestedTypes().Where(t => typeof(RealmObjectBase).IsAssignableFrom(t)).ToArray();
-            _basePath = Path.Combine(Path.GetTempPath(), "schema-bench");
-            Directory.CreateDirectory(_basePath);
+            _schemaClasses = typeof(SchemaTests).GetNestedTypes().Where(t => typeof(IRealmObjectBase).IsAssignableFrom(t)).ToArray();
+            if (_schemaClasses.Length == 0)
+            {
+                throw new InvalidOperationException("No model classes were found; the benchmark would measure an empty schema.");
+            }
         }
 
-        [Benchmark(Description = "Time to convert C# classes containing all possible property types to Realm Schema")]
+        [IterationCleanup]
+        public void DeleteCreatedFiles()
+        {
+            foreach (var path in _createdFiles)
+            {
+                BenchmarkEnvironment.DeleteRealm(new RealmConfiguration(path));
+            }
+
+            _createdFiles.Clear();
+        }
+
+        [Benchmark(Description = "Convert the C# model classes (all property types) to a Realm schema")]
         public RealmSchema CreateSchema()
         {
             return new RealmSchema.Builder(_schemaClasses).Build();
         }
 
-        [Benchmark(Description = "Time to open a Realm with a schema containing all possible property types")]
-        public Realm OpenRealm()
+        [Benchmark(Description = "Create a new Realm file with a schema containing all property types, then close it")]
+        public void CreateRealm()
         {
-            var config = new RealmConfiguration(Path.Combine(_basePath, Guid.NewGuid().ToString()))
+            var path = BenchmarkEnvironment.NewPath("schema", "realm");
+            _createdFiles.Add(path);
+
+            using var realm = Realm.GetInstance(new RealmConfiguration(path)
             {
-                Schema = _schemaClasses
-            };
-
-            using var realm = Realm.GetInstance(config);
-            return realm;
-        }
-
-        protected override void CleanupCore()
-        {
-            base.CleanupCore();
+                Schema = _schemaClasses,
+            });
         }
 
         [Explicit]
