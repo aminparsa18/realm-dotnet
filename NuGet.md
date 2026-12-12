@@ -68,14 +68,16 @@ var open = realm.All<Item>().Where(i => !i.IsComplete);
 ```
 
 The API lives in the `Realms` namespace, as in the original SDK. If you are moving from the `Realm` package,
-see [Migrating from the Realm package](https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/Guides/migrating-from-realm.md).
+see [Migrating from the Realm package](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/migrating-from-realm.html).
 Do not install both packages in the same project.
 
 ## Documentation
 
-* [User guides](https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/Guides/README.md)
-* [Platform and Framework Compatibility](https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/Guides/compatibility.md)
-* [Changelog](https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/CHANGELOG.md)
+* [Documentation site](https://aminparsa18.github.io/Plugin.Maui.Realm/)
+* [User guides](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/README.html)
+* [API reference](https://aminparsa18.github.io/Plugin.Maui.Realm/api/)
+* [Platform and Framework Compatibility](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/compatibility.html)
+* [Changelog](https://aminparsa18.github.io/Plugin.Maui.Realm/CHANGELOG.html)
 
 ## Getting help
 

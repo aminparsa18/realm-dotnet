@@ -6,7 +6,7 @@
     <Copyright>Copyright © Realm Inc. Modifications Copyright © Amin Parsa.</Copyright>
     <Authors>Amin Parsa; Realm Inc.</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/aminparsa18/Plugin.Maui.Realm</PackageProjectUrl>
+    <PackageProjectUrl>https://aminparsa18.github.io/Plugin.Maui.Realm/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/aminparsa18/Plugin.Maui.Realm</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageIcon>icon.png</PackageIcon>

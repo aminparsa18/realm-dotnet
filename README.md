@@ -59,7 +59,7 @@ The library targets `net10.0` and requires C# 13 or later.
 |Windows|Not yet: no native build. A Windows build of an app that references the package reports warning `PMREALM001`.|
 |Mac Catalyst|Not supported|
 
-See [Platform and Framework Compatibility](Guides/compatibility.md) for details.
+See [Platform and Framework Compatibility](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/compatibility.html) for details.
 
 ## Getting Started
 
@@ -76,14 +76,19 @@ The API lives in the `Realms` namespace, as in the original SDK:
 using Realms;
 ```
 
-Then follow the [Quick Start](Guides/quick-start.md). Coming from the original `Realm` package?
-Read [Migrating from the Realm package](Guides/migrating-from-realm.md) first. Do not install both
+Then follow the [Quick Start](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/quick-start.html). Coming from the original `Realm` package?
+Read [Migrating from the Realm package](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/migrating-from-realm.html) first. Do not install both
 packages in the same project.
 
 ## Documentation
 
-- [User guides](Guides/README.md)
-- API reference: generate it with DocFX as described in [Docs/Readme.md](Docs/Readme.md).
+Full documentation: **[https://aminparsa18.github.io/Plugin.Maui.Realm/](https://aminparsa18.github.io/Plugin.Maui.Realm/)**
+
+- [User guides](https://aminparsa18.github.io/Plugin.Maui.Realm/guides/README.html)
+- [API reference](https://aminparsa18.github.io/Plugin.Maui.Realm/api/)
+- [Changelog](https://aminparsa18.github.io/Plugin.Maui.Realm/CHANGELOG.html)
+
+To build the site yourself, see [Docs/Readme.md](Docs/Readme.md).
 
 ## Building from Source
 
