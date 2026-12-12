@@ -5,6 +5,8 @@
     <TargetFrameworks>net11.0-android;net10.0-ios</TargetFrameworks>
     <!-- Build with the .NET 10 SDK: dotnet build -p:Net10Ios=true -f net10.0-ios -r ios-arm64 -c Release -->
     <TargetFrameworks Condition="'$(Net10Ios)' == 'true'">net10.0-ios</TargetFrameworks>
+    <!-- CI (Xcode 27): dotnet build -p:Net11Ios=true -f net11.0-ios -->
+    <TargetFrameworks Condition="'$(Net11Ios)' == 'true'">net11.0-android;net11.0-ios</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows')) and '$(MSBuildRuntimeType)' == 'Full' and '$(Net10Ios)' != 'true'">$(TargetFrameworks);net11.0-windows10.0.19041</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>Tests.Maui</RootNamespace>
