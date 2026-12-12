@@ -25,8 +25,8 @@
     <EmbeddedResource Include="Properties\Realm.rd.xml" />
     <None Include="..\Realm.SourceGenerator\bin\$(Configuration)\netstandard2.0\Realm.SourceGenerator.dll" PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" />
     <!-- MSBuild glue that adds the iOS framework to the app. The file name must match the PackageId. -->
-    <None Include="build\Plugin.Maui.Realm.targets" Pack="true" PackagePath="build\" />
-    <!-- iOS: device (ios-arm64) and simulator frameworks; build\Plugin.Maui.Realm.targets picks one by RuntimeIdentifier. -->
+    <None Include="PackageAssets\Plugin.Maui.Realm.targets" Pack="true" PackagePath="build" />
+    <!-- iOS: device (ios-arm64) and simulator frameworks; PackageAssets\Plugin.Maui.Realm.targets (packed as build\) picks one by RuntimeIdentifier. -->
     <None Include="..\..\wrappers\build\iphoneos\$(Configuration)\realm-wrappers.framework\**">
       <Pack>true</Pack>
       <PackagePath>runtimes\ios-arm64\native\realm-wrappers.framework</PackagePath>

@@ -1,0 +1,30 @@
+<Project>
+  <!--
+    Imported automatically into every project that references the Plugin.Maui.Realm package.
+    The file name must stay equal to the PackageId, or NuGet will not import it.
+
+    This is a .targets file on purpose. NuGet imports build/<id>.props before the project body, where
+    $(TargetFramework) and $(RuntimeIdentifier) are not set yet; build/<id>.targets is imported after it.
+
+    Android needs nothing here: .NET for Android picks up runtimes/<rid>/native/librealm-wrappers.so by itself.
+    iOS needs the native framework linked into the app, so add it as a NativeReference.
+    The logic mirrors Realm.Native.InSolution.props in the repository, which is what the device test suite uses.
+  -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
+    <!-- A RuntimeIdentifier of ios-arm64 means a physical device; anything else (or none) is the simulator. -->
+    <_PluginMauiRealmIosRuntime Condition="'$(RuntimeIdentifier)' == 'ios-arm64'">ios-arm64</_PluginMauiRealmIosRuntime>
+    <_PluginMauiRealmIosRuntime Condition="'$(_PluginMauiRealmIosRuntime)' == ''">iossimulator</_PluginMauiRealmIosRuntime>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+    <NativeReference Include="$(MSBuildThisFileDirectory)..\runtimes\$(_PluginMauiRealmIosRuntime)\native\realm-wrappers.framework">
+      <Kind>Framework</Kind>
+      <SmartLink>False</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+
+  <!-- There is no Windows native library yet. Say so at build time instead of failing at the first Realm call. -->
+  <Target Name="_PluginMauiRealmWarnWindows" BeforeTargets="CoreCompile" Condition="$(TargetFramework.Contains('-windows'))">
+    <Warning Code="PMREALM001" Text="Plugin.Maui.Realm does not include a native library for Windows yet. The app builds, but the first call into Realm will throw. Supported targets: Android (arm64, x64) and iOS." />
+  </Target>
+</Project>
