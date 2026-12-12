@@ -6,7 +6,7 @@ A personal fork of `realm-dotnet` (upstream is no longer maintained), reshaped i
 
 Naming: the NuGet `PackageId` is `Plugin.Maui.Realm`; the namespace stays `Realms` and the assembly stays `Realm` on purpose (source compatibility for people coming from the `Realm` package, and a `Plugin.Maui.Realm` namespace would sit next to the `Realms.Realm` class). Folders (`Realm/Realm`, ...) and project names are unchanged.
 
-Remote: `origin` is the user's own repository, branch `main`. It is named `aminparsa18/Plugin.Maui.Realm` after the GitHub rename; the old name `aminparsa18/realm-dotnet` redirects.
+Remote: `origin` is `aminparsa18/Plugin.Maui.Realm` (renamed from `realm-dotnet` on 2026-12-12), branch `main`. Docs are published at https://aminparsa18.github.io/Plugin.Maui.Realm/ by `.github/workflows/docs.yml` (Pages source: GitHub Actions).
 
 ## Direction and decisions already made
 
