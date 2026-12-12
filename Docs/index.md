@@ -1,32 +1,46 @@
-Plugin.Maui.Realm
-=================
+---
+_layout: landing
+---
 
-Plugin.Maui.Realm is a local object database for .NET MAUI apps, built on Realm Core. You define your data as `partial` C# classes that implement `IRealmObject`; a source generator writes the rest, and you query with LINQ.
+# Plugin.Maui.Realm
 
-The main types you will use are:
+A local object database for .NET MAUI apps, built on [Realm Core](https://github.com/realm/realm-core). Define your data as `partial` C# classes that implement `IRealmObject`, let the source generator do the rest, and query with LINQ. Objects and query results are live and bind directly to MAUI controls.
 
-- [Realm](xref:Realms.Realm)
-- [IRealmObject](xref:Realms.IRealmObject)
-- [IEmbeddedObject](xref:Realms.IEmbeddedObject)
-- [Transaction](xref:Realms.Transaction)
+```sh
+dotnet add package Plugin.Maui.Realm
+```
 
-Helper types you may use are:
+```csharp
+using Realms;
 
-- [RealmConfiguration](xref:Realms.RealmConfiguration)
+public partial class Item : IRealmObject
+{
+    [PrimaryKey]
+    public partial ObjectId Id { get; set; }
+    public partial string Name { get; set; }
+    public partial bool IsComplete { get; set; }
 
-Querying and Sorting are provided on a [Realm](xref:Realms.Realm) using standard LINQ syntax including `Where` and `OrderBy`.
-To see what is supported, refer to the [LINQ Support](linqsupport.md) page.
+    public Item()
+    {
+        Id = ObjectId.GenerateNewId();
+        Name = string.Empty;
+    }
+}
 
-Documentation
--------------
-The user guides are in the [Guides folder](https://github.com/aminparsa18/Plugin.Maui.Realm/tree/main/Guides) of the repository. The API reference is the one you are reading.
+var realm = await Realm.GetInstanceAsync();
+await realm.WriteAsync(() => realm.Add(new Item { Name = "Try Realm" }));
+var open = realm.All<Item>().Where(i => !i.IsComplete);
+```
 
-Source
-------
-Source is available [on Github](https://github.com/aminparsa18/Plugin.Maui.Realm).
+Supported platforms: Android (`arm64-v8a`, `x86_64`) and iOS (`arm64` device and simulator). Windows has no native library yet.
 
-Instructions on how to build from source are included in that repository's `README.md`.
+## Where to go next
 
-Problem reports and Feature requests
-------
-The [github issue tracker](https://github.com/aminparsa18/Plugin.Maui.Realm/issues) can be used to report problems or make feature requests.
+- [Quick start](../Guides/quick-start.md): define a model, open a realm, write and query.
+- [Guides](../Guides/README.md): modelling, queries, notifications, encryption and more.
+- [API reference](api/index.md): every public type and member.
+- [Migrating from the Realm package](../Guides/migrating-from-realm.md): moving an existing app over.
+- [Changelog](../CHANGELOG.md)
+- [Source and issues on GitHub](https://github.com/aminparsa18/Plugin.Maui.Realm)
+
+This is a community-maintained fork of [realm-dotnet](https://github.com/realm/realm-dotnet). It is not affiliated with or endorsed by MongoDB.

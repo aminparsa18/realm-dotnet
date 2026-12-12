@@ -1,0 +1,62 @@
+name: Docs
+
+# Builds the documentation site (Docs/, docfx) from the guides and the library's XML comments.
+# Pull requests only build it; pushes to main also deploy it to GitHub Pages
+# (Settings > Pages > Source: GitHub Actions).
+
+on:
+  push:
+    branches: [main]
+    paths: ['Docs/**', 'Guides/**', 'Realm/Realm/**', 'CHANGELOG.md', 'dotnet-tools.json', '.github/workflows/docs.yml']
+  pull_request:
+    paths: ['Docs/**', 'Guides/**', 'Realm/Realm/**', 'CHANGELOG.md', 'dotnet-tools.json', '.github/workflows/docs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - uses: actions/setup-dotnet@5d1464d5da459f3d7085106d52e499f4dc5d0f59
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore docfx
+        run: dotnet tool restore
+
+      # docfx compiles Realm.csproj for its API metadata. That needs no native libraries.
+      - name: Build site
+        run: dotnet docfx Docs/docfx.json --warningsAsErrors
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Docs/_site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

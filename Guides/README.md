@@ -36,6 +36,7 @@ Realm Query Language (RQL).
 - [CRUD](crud.md): write transactions, create, read, filter and sort, update,
   delete, and threading.
 - [Realm Query Language](realm-query-language.md): the full RQL reference.
+- [LINQ Support](linq-support.md): the supported LINQ operators and predicates.
 
 ## React to Changes
 Live objects mean that your data is always up to date. Bind objects and
@@ -50,9 +51,10 @@ collections to your UI, or register listeners to run your own logic.
 
 ## Recommended Reading
 ### .NET API Reference
-Generate reference docs for the SDK's .NET APIs with DocFX, as described in
-[Docs/Readme.md](../Docs/Readme.md).
+The API reference is at
+[aminparsa18.github.io/Plugin.Maui.Realm/api](https://aminparsa18.github.io/Plugin.Maui.Realm/api/).
+To build it yourself, see [Docs/Readme.md](https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/Docs/Readme.md).
 
 ### Example Project
-[QuickJournal](../examples/QuickJournal) is a small MAUI journaling app that uses
+[QuickJournal](https://github.com/aminparsa18/Plugin.Maui.Realm/tree/main/examples/QuickJournal) is a small MAUI journaling app that uses
 the SDK with data binding and MVVM.

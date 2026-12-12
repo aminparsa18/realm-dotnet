@@ -211,7 +211,7 @@ The following LINQ operators are not currently supported by the Realm .NET SDK:
 | --- | --- |
 |Concatenation|`Concat` `Join`. While `Join` is not supported, it is not needed with Realm. Instead of using keys in a Join statement, as you would in a traditional relational database, you can reference another type as a property. For more information, refer to [Relationships](../model-data/relationships.md) and [Embedded Objects](../model-data/data-types/embedded-objects.md). `GroupJoin`|
 |Grouping|`GroupBy`|
-|Partitioning|`Skip` `TakeWhile` `SkipWhile`. `Take` is supported, see [LINQ support](../../docs/linqsupport.md#take-and-distinctby).|
+|Partitioning|`Skip` `TakeWhile` `SkipWhile`. `Take` is supported, see [LINQ support](../linq-support.md#take-and-distinctby).|
 |Projection|`SelectMany`. `Select` is supported with a persisted property, a path through links, or the object itself (`realm.All<Item>().Select(i => i.Assignee)`); the result is a sequence of values, not a live query. Computed or multi-property projections are not supported: materialize first.|
 |Sets|`Union` `Intersect` `Except`. `DistinctBy` is supported; `Distinct` without a key is accepted and returns every row.|
 

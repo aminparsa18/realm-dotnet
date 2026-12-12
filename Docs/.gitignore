@@ -7,3 +7,7 @@
 /**/bin/
 /**/obj/
 _site
+
+# DocFX output (Docs/api/index.md is hand-written; the rest of Docs/api is generated)
+api/*.yml
+api/.manifest

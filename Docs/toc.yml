@@ -1,7 +1,8 @@
-- name: API Documentation
-  href: reference/
-  homepage: obj/temp/api/Realms.yml
-- name: LINQ Support
-  href: linqsupport.md
+- name: Guides
+  href: ../Guides/README.md
+- name: API reference
+  href: api/
 - name: Changelog
   href: ../CHANGELOG.md
+- name: GitHub
+  href: https://github.com/aminparsa18/Plugin.Maui.Realm

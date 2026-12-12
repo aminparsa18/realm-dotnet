@@ -35,7 +35,7 @@ namespace Realms;
 /// <remarks>Relationships are ordered and preserve their order, hence the ability to use ordinal
 /// indexes in calls such as Insert and RemoveAt.
 /// </remarks>
-/// <typeparam name="T">Type of the <see cref="RealmObject"/>, <see cref="EmbeddedObject"/>, or primitive which is contained by the list.</typeparam>
+/// <typeparam name="T">Type of the <see cref="IRealmObject"/>, <see cref="IEmbeddedObject"/>, or primitive which is contained by the list.</typeparam>
 #pragma warning disable CS1591 // Not meant to be used directly; intentionally not documented.
 [Preserve(AllMembers = true)]
 [EditorBrowsable(EditorBrowsableState.Never)]

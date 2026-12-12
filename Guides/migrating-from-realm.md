@@ -66,5 +66,5 @@ public partial class Item : IRealmObject
 
 ## Queries
 LINQ support is the original one with fixes. See
-[LINQ support](../Docs/linqsupport.md) for the operators that are supported and
+[LINQ support](linq-support.md) for the operators that are supported and
 the few that are not.

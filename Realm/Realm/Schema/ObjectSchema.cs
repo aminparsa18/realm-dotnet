@@ -41,12 +41,12 @@ public class ObjectSchema : IReadOnlyCollection<Property>
     public enum ObjectType : byte
     {
         /// <summary>
-        /// The value represents a <see cref="RealmObject"/> schema type.
+        /// The value represents a <see cref="IRealmObject"/> schema type.
         /// </summary>
         RealmObject = 0,
 
         /// <summary>
-        /// The value represents a <see cref="EmbeddedObject"/> schema type.
+        /// The value represents a <see cref="IEmbeddedObject"/> schema type.
         /// </summary>
         EmbeddedObject = 1,
     }
@@ -203,8 +203,8 @@ public class ObjectSchema : IReadOnlyCollection<Property>
         /// provided <paramref name="type"/>.
         /// </summary>
         /// <param name="type">
-        /// The <see cref="System.Type"/> that will be used to populate the builder. It must be a <see cref="RealmObject"/> or
-        /// an <see cref="EmbeddedObject"/> inheritor.
+        /// The <see cref="System.Type"/> that will be used to populate the builder. It must be a <see cref="IRealmObject"/> or
+        /// an <see cref="IEmbeddedObject"/> inheritor.
         /// </param>
         /// <remarks>
         /// If you want to use strongly typed API, such as <see cref="Realm.Add{T}(T, bool)">Realm.Add&lt;T&gt;</see> or

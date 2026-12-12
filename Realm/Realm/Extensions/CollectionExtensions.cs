@@ -36,7 +36,7 @@ public static class CollectionExtensions
     /// implements <see cref="INotifyCollectionChanged"/>.
     /// </summary>
     /// <param name="query">The <see cref="IQueryable{T}"/> to observe for changes.</param>
-    /// <typeparam name="T">Type of the <see cref="RealmObject"/> or <see cref="EmbeddedObject"/> in the results.</typeparam>
+    /// <typeparam name="T">Type of the <see cref="IRealmObject"/> or <see cref="IEmbeddedObject"/> in the results.</typeparam>
     /// <seealso cref="IRealmCollection{T}.SubscribeForNotifications"/>
     /// <returns>The collection, implementing <see cref="INotifyCollectionChanged"/>.</returns>
     public static IRealmCollection<T> AsRealmCollection<T>(this IQueryable<T> query)
@@ -51,7 +51,7 @@ public static class CollectionExtensions
     /// A convenience method that casts <see cref="IQueryable{T}"/> to <see cref="IRealmCollection{T}"/> and subscribes for change notifications.
     /// </summary>
     /// <param name="results">The <see cref="IQueryable{T}"/> to observe for changes.</param>
-    /// <typeparam name="T">Type of the <see cref="RealmObject"/> or <see cref="EmbeddedObject"/> in the results.</typeparam>
+    /// <typeparam name="T">Type of the <see cref="IRealmObject"/> or <see cref="IEmbeddedObject"/> in the results.</typeparam>
     /// <seealso cref="IRealmCollection{T}.SubscribeForNotifications"/>
     /// <param name="callback">The callback to be invoked with the updated <see cref="IRealmCollection{T}"/>.</param>
     /// <param name="keyPathsCollection">An optional <see cref="KeyPathsCollection"/>, that indicates which changes in properties should raise a notification.</param>

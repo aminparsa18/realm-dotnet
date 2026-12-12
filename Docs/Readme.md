@@ -1,13 +1,19 @@
-# Building API reference docs
+# Building the documentation site
 
-We're using [DocFX](https://dotnet.github.io/docfx/index.html) to build API reference docs.
+The site at https://aminparsa18.github.io/Plugin.Maui.Realm/ is built with [DocFX](https://dotnet.github.io/docfx/)
+from three sources:
 
-## Getting started
+* the guides in `Guides/`,
+* the API reference, generated from the XML comments of `Realm/Realm/Realm.csproj`,
+* `Docs/index.md`, `Docs/toc.yml` and `CHANGELOG.md`.
 
-Docfx works best on Windows when run from Developer Command Prompt.
+DocFX is a local .NET tool pinned in `dotnet-tools.json`. From the repository root:
 
-1. Run `choco install docfx`.
+```bash
+dotnet tool restore
+dotnet docfx Docs/docfx.json            # build into Docs/_site
+dotnet docfx Docs/docfx.json --serve    # build and serve on http://localhost:8080
+```
 
-## Building the docs
-1. In `$SolutionDir` run `docfx Docs/docfx.json`.
-1. To preview the docs, run `docfx Docs/docfx.json --serve`. To stop serving the docs, type `exit` and press enter (`Ctr+C` doesn't work).
+`.github/workflows/docs.yml` builds the site on every pull request that touches the docs or the library, and
+deploys it to GitHub Pages when the change lands on `main`.

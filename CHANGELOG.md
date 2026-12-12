@@ -15,7 +15,7 @@ Rename this section to the version and date when you release it (see `.github/wo
   The iOS framework is linked into the app by `build/Plugin.Maui.Realm.targets`.
 - LINQ: `Take`, `Distinct`, `DistinctBy`, `Reverse`, `Sum`, `Min`, `Max`, `Average`, `LongCount`, `DefaultIfEmpty`,
   `Select` of a property, link path or the object, collection and backlink operators in predicates, and linked-object
-  properties. See [Docs/linqsupport.md](Docs/linqsupport.md) for what is and is not supported.
+  properties. See [Guides/linq-support.md](Guides/linq-support.md) for what is and is not supported.
 - `[Backlink]` can target dictionary properties.
 - The C# `required` modifier is supported on persisted properties.
 - A descriptive `RealmException` when the native library cannot be loaded.

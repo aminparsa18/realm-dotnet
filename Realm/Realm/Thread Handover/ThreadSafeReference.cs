@@ -80,7 +80,7 @@ public abstract class ThreadSafeReference
     /// The thread-confined <see cref="IQueryable{T}"/> to create a thread-safe reference to. It must be a collection,
     /// obtained by calling <see cref="Realm.All{T}"/> or a subsequent LINQ query.
     /// </param>
-    /// <typeparam name="T">The type of the <see cref="RealmObject"/> or <see cref="EmbeddedObject"/> contained in the query.</typeparam>
+    /// <typeparam name="T">The type of the <see cref="IRealmObject"/> or <see cref="IEmbeddedObject"/> contained in the query.</typeparam>
     /// <returns>A <see cref="ThreadSafeReference"/> that can be passed to <see cref="Realm.ResolveReference{T}(Query{T})"/> on a different thread.</returns>
     public static Query<T> Create<T>(IQueryable<T> value)
         => new(Argument.EnsureType<RealmResults<T>>(value, "value must be a managed Query (i.e. the result of realm.All<T>).", nameof(value)));
@@ -88,8 +88,8 @@ public abstract class ThreadSafeReference
     /// <summary>
     /// Initializes a new instance of the <see cref="Object{T}"/> class.
     /// </summary>
-    /// <param name="value">The thread-confined <see cref="RealmObject"/> or <see cref="EmbeddedObject"/> to create a thread-safe reference to.</param>
-    /// <typeparam name="T">The type of the <see cref="RealmObject"/>/<see cref="EmbeddedObject"/>.</typeparam>
+    /// <param name="value">The thread-confined <see cref="IRealmObject"/> or <see cref="IEmbeddedObject"/> to create a thread-safe reference to.</param>
+    /// <typeparam name="T">The type of the <see cref="IRealmObject"/>/<see cref="IEmbeddedObject"/>.</typeparam>
     /// <returns>A <see cref="ThreadSafeReference"/> that can be passed to <see cref="Realm.ResolveReference{T}(Object{T})"/> on a different thread.</returns>
     public static Object<T> Create<T>(T value)
         where T : IRealmObjectBase
@@ -102,7 +102,7 @@ public abstract class ThreadSafeReference
     /// </summary>
     /// <param name="value">
     /// The thread-confined <see cref="IList{T}"/> to create a thread-safe reference to. It must be a collection
-    /// that is a managed property of a <see cref="RealmObject"/> or an <see cref="EmbeddedObject"/>.
+    /// that is a managed property of a <see cref="IRealmObject"/> or an <see cref="IEmbeddedObject"/>.
     /// </param>
     /// <typeparam name="T">The type of the objects contained in the list.</typeparam>
     /// <returns>A <see cref="ThreadSafeReference"/> that can be passed to <see cref="Realm.ResolveReference{T}(List{T})"/> on a different thread.</returns>
@@ -114,7 +114,7 @@ public abstract class ThreadSafeReference
     /// </summary>
     /// <param name="value">
     /// The thread-confined <see cref="ISet{T}"/> to create a thread-safe reference to. It must be a collection
-    /// that is a managed property of a <see cref="RealmObject"/> or an <see cref="EmbeddedObject"/>.
+    /// that is a managed property of a <see cref="IRealmObject"/> or an <see cref="IEmbeddedObject"/>.
     /// </param>
     /// <typeparam name="T">The type of the objects contained in the set.</typeparam>
     /// <returns>A <see cref="ThreadSafeReference"/> that can be passed to <see cref="Realm.ResolveReference{T}(Set{T})"/> on a different thread.</returns>
@@ -126,7 +126,7 @@ public abstract class ThreadSafeReference
     /// </summary>
     /// <param name="value">
     /// The thread-confined <see cref="IDictionary{String, TValue}"/> to create a thread-safe reference to. It must be a collection
-    /// that is a managed property of a <see cref="RealmObject"/> or an <see cref="EmbeddedObject"/>.
+    /// that is a managed property of a <see cref="IRealmObject"/> or an <see cref="IEmbeddedObject"/>.
     /// </param>
     /// <typeparam name="TValue">The type of the values contained in the dictionary.</typeparam>
     /// <returns>A <see cref="ThreadSafeReference"/> that can be passed to <see cref="Realm.ResolveReference{TValue}(Dictionary{TValue})"/> on a different thread.</returns>
@@ -152,7 +152,7 @@ public abstract class ThreadSafeReference
     /// Prefer short-lived <see cref="ThreadSafeReference"/>s as the data for the version of the source Realm
     /// will be retained until all references have been resolved or deallocated.
     /// </remarks>
-    /// <typeparam name="T">The type of the <see cref="RealmObject"/>/<see cref="EmbeddedObject"/> contained in the query.</typeparam>
+    /// <typeparam name="T">The type of the <see cref="IRealmObject"/>/<see cref="IEmbeddedObject"/> contained in the query.</typeparam>
     public class Query<T> : ThreadSafeReference
     {
         internal Query(RealmResults<T> value) : base(value, Type.Query)
@@ -161,7 +161,7 @@ public abstract class ThreadSafeReference
     }
 
     /// <summary>
-    /// A reference to a <see cref="RealmObject"/> or an <see cref="EmbeddedObject"/> intended to be passed between threads.
+    /// A reference to a <see cref="IRealmObject"/> or an <see cref="IEmbeddedObject"/> intended to be passed between threads.
     /// <para/>
     /// To resolve a thread-safe reference on a target <see cref="Realm"/> on a different thread, pass it to
     /// <see cref="Realm.ResolveReference{T}(ThreadSafeReference.Object{T})"/>.
@@ -175,7 +175,7 @@ public abstract class ThreadSafeReference
     /// Prefer short-lived <see cref="ThreadSafeReference"/>s as the data for the version of the source Realm
     /// will be retained until all references have been resolved or deallocated.
     /// </remarks>
-    /// <typeparam name="T">The type of the <see cref="RealmObject"/>/<see cref="EmbeddedObject"/>.</typeparam>
+    /// <typeparam name="T">The type of the <see cref="IRealmObject"/>/<see cref="IEmbeddedObject"/>.</typeparam>
     [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "A nested class with generic argument is unlikely to be confused with System.Object.")]
     [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "This is intentional as ThreadSafeReference.Object represents an object.")]
     public class Object<T> : ThreadSafeReference

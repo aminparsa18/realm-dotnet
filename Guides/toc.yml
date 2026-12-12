@@ -1,0 +1,92 @@
+- name: Overview
+  href: README.md
+- name: Get started
+  items:
+  - name: Install
+    href: install.md
+  - name: Quick start
+    href: quick-start.md
+  - name: Platform compatibility
+    href: compatibility.md
+  - name: Migrating from the Realm package
+    href: migrating-from-realm.md
+- name: Model data
+  href: model-data.md
+  items:
+  - name: Object models
+    href: model-data/define-object-model.md
+  - name: Object models and schemas
+    href: model-data/object-models-and-schemas.md
+  - name: Relationships
+    href: model-data/relationships.md
+  - name: Data types
+    href: model-data/data-types.md
+    items:
+    - name: Field types
+      href: model-data/data-types/field-types.md
+    - name: Lists
+      href: model-data/data-types/lists.md
+    - name: Sets
+      href: model-data/data-types/sets.md
+    - name: Dictionaries
+      href: model-data/data-types/dictionaries.md
+    - name: Embedded objects
+      href: model-data/data-types/embedded-objects.md
+    - name: RealmValue
+      href: model-data/data-types/realm-value.md
+    - name: RealmInteger
+      href: model-data/data-types/realm-integer.md
+    - name: Results collections
+      href: model-data/data-types/collections.md
+    - name: Geospatial
+      href: model-data/data-types/geospatials.md
+  - name: Change an object model
+    href: model-data/change-an-object-model.md
+  - name: Manually define a schema
+    href: model-data/manual-schema.md
+  - name: Data binding
+    href: model-data/data-binding.md
+- name: Realm files
+  href: realm-files.md
+  items:
+  - name: Configure and open a Realm
+    href: realm-files/realms.md
+  - name: Encrypt a Realm
+    href: realm-files/encrypt-a-realm.md
+  - name: Bundle a Realm
+    href: realm-files/bundle-a-realm.md
+  - name: Reduce file size
+    href: realm-files/compact-realm.md
+  - name: Delete a Realm
+    href: realm-files/delete-a-realm.md
+- name: CRUD
+  href: crud.md
+  items:
+  - name: Write transactions
+    href: crud/write-transactions.md
+  - name: Create
+    href: crud/create.md
+  - name: Read
+    href: crud/read.md
+  - name: Filter and sort
+    href: crud/filter.md
+  - name: Update
+    href: crud/update.md
+  - name: Delete
+    href: crud/delete.md
+  - name: Threading
+    href: crud/threading.md
+- name: Queries
+  items:
+  - name: LINQ support
+    href: linq-support.md
+  - name: Realm Query Language
+    href: realm-query-language.md
+- name: React to changes
+  href: react-to-changes.md
+- name: Diagnose problems
+  items:
+  - name: Logging
+    href: logging.md
+  - name: Troubleshooting
+    href: troubleshooting.md
