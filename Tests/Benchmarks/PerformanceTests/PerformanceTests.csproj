@@ -10,8 +10,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The SQLite build inside SQLitePCLRaw 2.x is older than 3.50.2 (CVE-2025-6965, aggregate-term memory corruption). The benchmarks only run SQL they write themselves on data they create, and nothing here ships. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2m69-gcr7-jv3q" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Bogus" />
+    <PackageReference Include="sqlite-net-pcl" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseRealmNupkgsWithVersion)' == ''">

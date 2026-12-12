@@ -34,6 +34,12 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
   </ItemGroup>
+  <!-- SQLite, only used by the Realm-vs-SQLite benchmarks in Tests/Benchmarks -->
+  <ItemGroup>
+    <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
+    <PackageVersion Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="10.0.14" />
+  </ItemGroup>
   <!-- MAUI and samples -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.10" />
