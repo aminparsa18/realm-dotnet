@@ -11,7 +11,7 @@ jobs:
       CACHE_SKIP_SAVE: true
     outputs:
       wrappers-android: ${{ steps.check-cache-android.outputs.cache-hit }}
-      wrappers-iOS-Simulator: ${{ steps.check-cache-iOS-Simulator.outputs.cache-hit }}
+      wrappers-iOS: ${{ steps.check-cache-iOS.outputs.cache-hit }}
     steps:
     - name: Checkout Code
       uses: actions/checkout@v4
@@ -44,23 +44,23 @@ jobs:
         retention-days: ${{ github.event_name != 'pull_request' && 90 || 1 }}
         if-no-files-found: error
     - run: git clean -fdx
-    - name: Check Cache for iOS-Simulator
-      id: check-cache-iOS-Simulator
+    - name: Check Cache for iOS
+      id: check-cache-iOS
       uses: actions/cache/restore@v4
       with:
         path: ./wrappers/build/**
-        key: wrappers-iOS-Simulator-Release-${{hashFiles('./wrappers/**')}}
-    - name: Store artifacts for wrappers-iOS-Simulator
-      if: steps.check-cache-iOS-Simulator.outputs.cache-hit == 'true'
+        key: wrappers-iOS-Release-${{hashFiles('./wrappers/**')}}
+    - name: Store artifacts for wrappers-iOS
+      if: steps.check-cache-iOS.outputs.cache-hit == 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: wrappers-iOS-Simulator
+        name: wrappers-iOS
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
   ios:
-    name: iOS (Simulator)
-    if: needs.check-cache.outputs.wrappers-iOS-Simulator != 'true'
+    name: iOS (Device, Simulator)
+    if: needs.check-cache.outputs.wrappers-iOS != 'true'
     needs:
     - check-cache
     runs-on: macos-latest
@@ -71,12 +71,12 @@ jobs:
       with:
         submodules: recursive
         ref: ${{ github.event.pull_request.head.sha }}
-    - name: Check Cache for iOS-Simulator
+    - name: Check Cache for iOS
       id: check-cache
       uses: actions/cache@v4
       with:
         path: ./wrappers/build/**
-        key: wrappers-iOS-Simulator-Release-${{hashFiles('./wrappers/**')}}
+        key: wrappers-iOS-Release-${{hashFiles('./wrappers/**')}}
     - name: Setup Xcode
       if: steps.check-cache.outputs.cache-hit != 'true'
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
@@ -89,11 +89,16 @@ jobs:
         cmake-version: 3.29.0
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
-      run: pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Simulator -Configuration Release
-    - name: Store artifacts for wrappers-iOS-Simulator
+      # The script wipes the CMake build directory unless -Incremental is given, so configure once with the
+      # device build and reuse that configuration for the simulator build. Outputs land in
+      # wrappers/build/iphoneos/Release and wrappers/build/iphonesimulator/Release.
+      run: |-
+        pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Device -Configuration Release
+        pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Simulator -Configuration Release -Incremental
+    - name: Store artifacts for wrappers-iOS
       uses: actions/upload-artifact@v4
       with:
-        name: wrappers-iOS-Simulator
+        name: wrappers-iOS
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error

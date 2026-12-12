@@ -5,8 +5,9 @@
     <RootNamespace>Realms</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Title>Realm</Title>
-    <PackageReleaseNotes>https://docs.mongodb.com/realm-sdks/dotnet/latest/CHANGELOG.html</PackageReleaseNotes>
+    <PackageId>Plugin.Maui.Realm</PackageId>
+    <Title>Realm for .NET MAUI</Title>
+    <PackageReleaseNotes>https://github.com/aminparsa18/Plugin.Maui.Realm/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <Nullable>enable</Nullable>
     <NoWarn>NU5100</NoWarn>
     <PackageReadmeFile>NuGet.md</PackageReadmeFile>
@@ -23,18 +24,20 @@
     <None Include="$(ProjectDir)..\..\NuGet.md" Pack="true" PackagePath="\" />
     <EmbeddedResource Include="Properties\Realm.rd.xml" />
     <None Include="..\Realm.SourceGenerator\bin\$(Configuration)\netstandard2.0\Realm.SourceGenerator.dll" PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" />
-    <!-- iOS -->
-    <Content Include="wrappers-props\xamarinios\Realm.dll.config">
+    <!-- MSBuild glue that adds the iOS framework to the app. The file name must match the PackageId. -->
+    <None Include="build\Plugin.Maui.Realm.targets" Pack="true" PackagePath="build\" />
+    <!-- iOS: device (ios-arm64) and simulator frameworks; build\Plugin.Maui.Realm.targets picks one by RuntimeIdentifier. -->
+    <None Include="..\..\wrappers\build\iphoneos\$(Configuration)\realm-wrappers.framework\**">
       <Pack>true</Pack>
-      <PackagePath>build\xamarinios\</PackagePath>
-    </Content>
-    <Content Include="wrappers-props\xamarinios\wrappers.props" Pack="true" PackagePath="build\xamarinios\Realm.props" />
+      <PackagePath>runtimes\ios-arm64\native\realm-wrappers.framework</PackagePath>
+      <Link>wrappers\iphoneos\realm-wrappers.framework\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </None>
     <None Include="..\..\wrappers\build\iphonesimulator\$(Configuration)\realm-wrappers.framework\**">
       <Pack>true</Pack>
       <PackagePath>runtimes\iossimulator\native\realm-wrappers.framework</PackagePath>
       <Link>wrappers\iphonesimulator\realm-wrappers.framework\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>
-    <!-- Android -->
+    <!-- Android: .NET for Android picks up runtimes\<rid>\native\*.so from the package on its own. -->
     <None Include="..\..\wrappers\build\Android\$(Configuration)-arm64-v8a\librealm-wrappers.so">
       <Pack>true</Pack>
       <PackagePath>runtimes\android-arm64\native</PackagePath>
@@ -70,46 +73,5 @@
     <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
   </ItemGroup>
   <Import Project="..\AssemblyInfo.props " />
-
-  <UsingTask TaskName="ExtractChangelog" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-
-    <ParameterGroup>
-      <FilePath ParameterType="System.String" Required="true" />
-      <ExtractedText ParameterType="System.String" Output="true" />
-    </ParameterGroup>
-
-    <Task>
-      <Using Namespace="System" />
-      <Using Namespace="System.IO" />
-      <Using Namespace="System.Text.RegularExpressions" />
-      <Code Type="Fragment" Language="cs">
-        <![CDATA[
-try
-{
-    var textToParse = File.ReadAllText(FilePath);
-    var regex = new Regex("(?sm)^(## \\d{1,2}\\.\\d{1,2}\\.\\d{1,2}(?:-[a-zA-Z]*\\.\\d{1,2})? \\(\\d{4}-\\d{2}-\\d{2}\\))(.+?)(?=\n## \\d{1,2}\\.\\d{1,2}\\.\\d{1,2}(?:-[a-zA-Z]*\\.\\d{1,2})? \\(\\d{4}-\\d{2}-\\d{2}\\))");
-    var matches = regex.Matches(textToParse);
-    ExtractedText = matches[0].Groups[0].Value;
-}
-catch (Exception ex)
-{
-    Log.LogError($"The changelog could not be extracted because of the following exception:\n{ex.ToString()}\nAborting the build.");
-    Success = false;
-}
-]]>
-      </Code>
-    </Task>
-  </UsingTask>
-
-  <Target Name="ExtractChangelogToPack" BeforeTargets="GenerateNuspec" Condition="'$(CI)' == 'true'">
-    <Message Text="Extracting release note" />
-    <ExtractChangelog FilePath="..\..\CHANGELOG.md">
-      <Output TaskParameter="ExtractedText" PropertyName="PackageReleaseNotes" />
-    </ExtractChangelog>
-  </Target>
-
-  <Target Name="WriteChangelogToFile" AfterTargets="ExtractChangelogToPack">
-    <WriteLinesToFile File="ExtractedChangelog.md" Lines="$(PackageReleaseNotes)" Overwrite="true" />
-  </Target>
 
 </Project>

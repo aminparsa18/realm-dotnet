@@ -41,8 +41,8 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
   </ItemGroup>
-  <!-- Consuming a published Realm nupkg instead of the project reference -->
+  <!-- Consuming a built Plugin.Maui.Realm nupkg instead of the project reference -->
   <ItemGroup>
-    <PackageVersion Include="Realm" Version="$(UseRealmNupkgsWithVersion)" />
+    <PackageVersion Include="Plugin.Maui.Realm" Version="$(UseRealmNupkgsWithVersion)" />
   </ItemGroup>
 </Project>

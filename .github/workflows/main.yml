@@ -56,10 +56,10 @@ jobs:
       with:
         name: wrappers-android
         path: wrappers/build
-    - name: Fetch wrappers for iOS-Simulator
+    - name: Fetch wrappers for iOS
       uses: actions/download-artifact@v4
       with:
-        name: wrappers-iOS-Simulator
+        name: wrappers-iOS
         path: wrappers/build
     - name: Pack Realm/Realm
       run: dotnet pack Realm/Realm -c Release -p:PackageOutputPath=${{ github.workspace }}/Realm/packages -p:VersionSuffix=${{ steps.set-version-suffix.outputs.build_suffix }}
@@ -68,50 +68,13 @@ jobs:
       shell: bash
       run: |-
         cd Realm/packages
-        pkgVersion=$(find . -type f -regex ".*Realm.[1-9].*.nupkg" -exec basename {} \; | sed -n 's/Realm\.\(.*\)\.nupkg$/\1/p')
+        pkgVersion=$(find . -type f -name "Plugin.Maui.Realm.[0-9]*.nupkg" -exec basename {} \; | sed -n 's/^Plugin\.Maui\.Realm\.\(.*\)\.nupkg$/\1/p')
         echo "package_version=$pkgVersion" >> "$GITHUB_OUTPUT"
-    - name: Store artifacts for Realm.${{ steps.get-version.outputs.package_version }}
+    - name: Store artifacts for Plugin.Maui.Realm.${{ steps.get-version.outputs.package_version }}
       uses: actions/upload-artifact@v4
       with:
-        name: Realm.${{ steps.get-version.outputs.package_version }}
-        path: Realm/packages/Realm.${{ steps.get-version.outputs.package_version }}.*nupkg
-        retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
-        if-no-files-found: error
-    - name: Store artifacts for ExtractedChangelog
-      uses: actions/upload-artifact@v4
-      with:
-        name: ExtractedChangelog
-        path: Realm/Realm/ExtractedChangelog.md
-        retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
-        if-no-files-found: error
-    - name: Install docfx
-      if: contains(github.head_ref, 'release')
-      run: dotnet tool install -g docfx
-    - name: Build docs
-      if: contains(github.head_ref, 'release')
-      env:
-        DOCFX_SOURCE_BRANCH_NAME: ${{ github.head_ref }}
-      run: docfx Docs/docfx.json
-    - name: Update Improve this doc links
-      if: contains(github.head_ref, 'release')
-      shell: pwsh
-      run: |-
-        Get-ChildItem Docs/_site -Filter *.html -Recurse -File |
-        ForEach-Object {
-          $content = ($_ | Get-Content -Raw)
-          $content = $content -replace "/Docs/apispec/new\?filename", "/Docs/apispec?filename"
-          Set-Content $_.FullName $content
-        }
-    - name: Archive docs
-      if: contains(github.head_ref, 'release')
-      shell: pwsh
-      run: Compress-Archive -Path Docs/_site -DestinationPath "Realm/packages/Docs.zip"
-    - name: Store artifacts for Docs.zip
-      if: contains(github.head_ref, 'release')
-      uses: actions/upload-artifact@v4
-      with:
-        name: Docs.zip
-        path: Realm/packages/Docs.zip
+        name: Plugin.Maui.Realm.${{ steps.get-version.outputs.package_version }}
+        path: Realm/packages/Plugin.Maui.Realm.${{ steps.get-version.outputs.package_version }}.*nupkg
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
   test-source-generation:
@@ -167,10 +130,10 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha }}
     - name: Register problem matchers
       run: echo "::add-matcher::.github/problem-matchers/csc.json"
-    - name: Fetch Realm
+    - name: Fetch Plugin.Maui.Realm
       uses: actions/download-artifact@v4
       with:
-        name: Realm.${{ needs.build-packages.outputs.package_version }}
+        name: Plugin.Maui.Realm.${{ needs.build-packages.outputs.package_version }}
         path: ${{ github.workspace }}/Realm/packages/
     - uses: actions/setup-dotnet@5d1464d5da459f3d7085106d52e499f4dc5d0f59
       with:
@@ -194,10 +157,10 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha }}
     - name: Register problem matchers
       run: echo "::add-matcher::.github/problem-matchers/csc.json"
-    - name: Fetch Realm
+    - name: Fetch Plugin.Maui.Realm
       uses: actions/download-artifact@v4
       with:
-        name: Realm.${{ needs.build-packages.outputs.package_version }}
+        name: Plugin.Maui.Realm.${{ needs.build-packages.outputs.package_version }}
         path: ${{ github.workspace }}/Realm/packages/
     - uses: actions/setup-dotnet@5d1464d5da459f3d7085106d52e499f4dc5d0f59
       with:

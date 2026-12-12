@@ -1,16 +1,16 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <Product Condition="'$(Product)' == ''">Realm .NET</Product>
-    <VersionPrefix>20.1.0</VersionPrefix>
-    <Description Condition="'$(Description)' == ''">Realm is a mobile database: a replacement for SQLite</Description>
-    <Company>Realm Inc.</Company>
-    <Copyright>Copyright © $([System.DateTime]::Now.ToString(yyyy)) Realm Inc.</Copyright>
-    <Authors>Realm</Authors>
-    <owners>realmnuget</owners>
+    <Product Condition="'$(Product)' == ''">Plugin.Maui.Realm</Product>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Description Condition="'$(Description)' == ''">A local object database for .NET MAUI apps on Android and iOS, built on Realm Core. A community-maintained, MAUI-only fork of realm-dotnet.</Description>
+    <Copyright>Copyright © Realm Inc. Modifications Copyright © Amin Parsa.</Copyright>
+    <Authors>Amin Parsa; Realm Inc.</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/realm/realm-dotnet</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/aminparsa18/Plugin.Maui.Realm</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/aminparsa18/Plugin.Maui.Realm</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageTags>Realm database db persistence sqlite</PackageTags>
+    <PackageTags>maui;realm;database;db;local-database;nosql;persistence;sqlite-alternative;android;ios</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageOutputPath>$(MsBuildThisFileDirectory)packages</PackageOutputPath>
     <!-- Optional: Embed source files that are not tracked by the source control manager in the PDB -->

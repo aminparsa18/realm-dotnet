@@ -35,7 +35,7 @@
     <ProjectReference Include="..\..\Realm\Realm.SourceGenerator\Realm.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseRealmNupkgsWithVersion)' != ''">
-    <PackageReference Include="Realm" PrivateAssets="None" />
+    <PackageReference Include="Plugin.Maui.Realm" PrivateAssets="None" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp' AND '$(UseRealmNupkgsWithVersion)' == ''">

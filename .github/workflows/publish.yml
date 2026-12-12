@@ -1,0 +1,131 @@
+name: Publish NuGet Package
+
+# Builds the native wrappers, packs Plugin.Maui.Realm and pushes it to nuget.org.
+#
+# To release: bump <VersionPrefix> in Realm/AssemblyInfo.props, add the entry to CHANGELOG.md, merge to main,
+# then publish a GitHub release whose tag is the version (v0.1.0 or 0.1.0). This workflow refuses to push if the
+# tag and the packed version disagree.
+#
+# Publishing uses NuGet Trusted Publishing (OIDC) instead of a stored API
+# key: the job requests a short-lived GitHub OIDC token, exchanges it with
+# nuget.org for a temporary API key, then uses that to push. See
+# https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing
+#
+# One-time setup required before this workflow can push successfully:
+#   1. On nuget.org: username -> Trusted Publishing -> Add policy
+#        Repository Owner: aminparsa18
+#        Repository:       Plugin.Maui.Realm
+#        Workflow File:    publish.yml
+#        Environment:      release
+#   2. In this GitHub repo: Settings -> Environments -> New environment named "release".
+#   3. In this GitHub repo: Settings -> Secrets and variables -> Actions ->
+#      New repository secret named NUGET_USER, value = your nuget.org
+#      profile username (not your email).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+
+jobs:
+  build-wrappers:
+    name: Wrappers
+    uses: ./.github/workflows/wrappers.yml
+
+  build-and-publish:
+    name: Pack and publish
+    needs: build-wrappers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      id-token: write # required to request the GitHub OIDC token
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@5d1464d5da459f3d7085106d52e499f4dc5d0f59
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Fetch Android wrappers
+        uses: actions/download-artifact@v4
+        with:
+          name: wrappers-android
+          path: wrappers/build
+
+      - name: Fetch iOS wrappers (device and simulator)
+        uses: actions/download-artifact@v4
+        with:
+          name: wrappers-iOS
+          path: wrappers/build
+
+      - name: Pack
+        run: >
+          dotnet pack Realm/Realm/Realm.csproj
+          -c Release
+          -p:PackageOutputPath=${{ github.workspace }}/nupkg
+
+      - name: Check the package
+        shell: bash
+        run: |-
+          set -euo pipefail
+          nupkg=$(ls nupkg/Plugin.Maui.Realm.*.nupkg)
+          version=${nupkg#nupkg/Plugin.Maui.Realm.}
+          version=${version%.nupkg}
+          echo "Packed Plugin.Maui.Realm $version"
+
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+            tag=${GITHUB_REF_NAME#v}
+            if [ "$tag" != "$version" ]; then
+              echo "::error::Release tag '${GITHUB_REF_NAME}' does not match the packed version '$version'."
+              exit 1
+            fi
+          fi
+
+          # A missing native library only shows up when an app calls Realm, so fail the release here instead.
+          contents=$(unzip -Z1 "$nupkg")
+          missing=0
+          for expected in \
+            lib/net10.0/Realm.dll \
+            analyzers/dotnet/cs/Realm.SourceGenerator.dll \
+            build/Plugin.Maui.Realm.targets \
+            runtimes/android-arm64/native/librealm-wrappers.so \
+            runtimes/android-x64/native/librealm-wrappers.so \
+            runtimes/ios-arm64/native/realm-wrappers.framework/realm-wrappers \
+            runtimes/iossimulator/native/realm-wrappers.framework/realm-wrappers; do
+            if ! grep -qxF "$expected" <<< "$contents"; then
+              echo "::error::Package is missing $expected"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Store the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Plugin.Maui.Realm-nupkg
+          path: nupkg/*nupkg
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: NuGet login (OIDC -> temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: NuGet push
+        run: >
+          dotnet nuget push ./nupkg/*.nupkg
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
