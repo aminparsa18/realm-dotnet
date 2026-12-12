@@ -1,8 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows')) and '$(MSBuildRuntimeType)' == 'Full'">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+    <!-- net10 needs the .NET 10 SDK (the global.json in Tests/Benchmarks pins it), which has the Android and iOS workloads for net10. -->
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows')) and '$(MSBuildRuntimeType)' == 'Full'">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>Benchmarks.Maui</RootNamespace>
     <SingleProject>true</SingleProject>
@@ -15,8 +16,11 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
-    <!-- BenchmarkDotNet's in-process toolchain relies on Reflection.Emit, which needs the interpreter on iOS. -->
-    <UseInterpreter>true</UseInterpreter>
+    <!-- BenchmarkDotNet's in-process toolchain relies on Reflection.Emit, which needs the interpreter on iOS. Android JITs, so it stays off there.
+         Only BenchmarkDotNet and its dependencies are interpreted (the AOT compiler crashes on them);
+         Realm, SQLite and the benchmark classes stay AOT compiled, so the measured code runs the way it does in a shipped app. -->
+    <UseInterpreter Condition="$(TargetFramework.Contains('-ios'))">true</UseInterpreter>
+    <MtouchInterpreter Condition="$(TargetFramework.Contains('-ios'))">-all,BenchmarkDotNet,BenchmarkDotNet.Annotations,CommandLine,Dia2Lib,Gee.External.Capstone,Iced,Microsoft.CodeAnalysis,Microsoft.CodeAnalysis.CSharp,Microsoft.Diagnostics.FastSerialization,Microsoft.Diagnostics.NETCore.Client,Microsoft.Diagnostics.Runtime,Microsoft.Diagnostics.Tracing.TraceEvent,Microsoft.Win32.Registry,Perfolizer,Pragmastat,System.Management,TraceReloggerLib</MtouchInterpreter>
     <MtouchUseLlvm>false</MtouchUseLlvm>
 
     <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">15.0</SupportedOSPlatformVersion>
@@ -25,6 +29,11 @@
     <TargetPlatformMinVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</TargetPlatformMinVersion>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Android uses the e_sqlite3 build inside SQLitePCLRaw 2.x, older than 3.50.2 (CVE-2025-6965). The benchmarks only run SQL they write themselves on data they create, and nothing here ships. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2m69-gcr7-jv3q" />
+  </ItemGroup>
+
   <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
     <OutputType>WinExe</OutputType>
     <RuntimeIdentifier>win10-x64</RuntimeIdentifier>
@@ -32,6 +41,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" />
+    <!-- net10 targets need MAUI 10; the central version is for net11. -->
+    <PackageReference Update="Microsoft.Maui.Controls" VersionOverride="10.0.110" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,26 +1,27 @@
-////////////////////////////////////////////////////////////////////////////
-//
-// Copyright 2021 Realm Inc.
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-// http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-////////////////////////////////////////////////////////////////////////////
-
 namespace Benchmarks.Maui;
 
 public static class MauiProgram
 {
-    public static string[] Args { get; private set; } = Array.Empty<string>();
+    public static string[] Args { get; set; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Gets the folder results are written to. On Android that is the app's external files folder, which <c>adb pull</c> can read
+    /// even from a release build (the internal folder is only reachable for debuggable apps).
+    /// </summary>
+    public static string ResultsRoot
+    {
+        get
+        {
+#if ANDROID
+            var root = Android.App.Application.Context.GetExternalFilesDir(null)?.AbsolutePath ?? FileSystem.AppDataDirectory;
+#elif IOS
+            var root = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+#else
+            var root = FileSystem.AppDataDirectory;
+#endif
+            return Path.Combine(root, "benchmarks");
+        }
+    }
 
     public static MauiApp CreateMauiApp(params string[] args)
     {

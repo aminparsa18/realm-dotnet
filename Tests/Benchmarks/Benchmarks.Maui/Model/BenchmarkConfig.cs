@@ -1,29 +1,28 @@
-////////////////////////////////////////////////////////////////////////////
-//
-// Copyright 2021 Realm Inc.
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-// http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-////////////////////////////////////////////////////////////////////////////
-
-using Realms;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Benchmarks.Maui.Model;
 
-[Explicit]
-public partial class BenchmarkConfig : IRealmObject
+/// <summary>The job and filters picked in the UI, kept between launches with <see cref="Preferences"/>.</summary>
+public sealed class BenchmarkConfig : INotifyPropertyChanged
 {
-    public partial string SelectedJob { get; set; }
+    public event PropertyChangedEventHandler? PropertyChanged;
 
-    public partial string? Filters { get; set; }
+    public string SelectedJob
+    {
+        get => Preferences.Get(nameof(SelectedJob), "Default job");
+        set => Set(value);
+    }
+
+    public string? Filters
+    {
+        get => Preferences.Get(nameof(Filters), string.Empty);
+        set => Set(value);
+    }
+
+    private void Set(string? value, [CallerMemberName] string propertyName = "")
+    {
+        Preferences.Set(propertyName, value ?? string.Empty);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
 }
