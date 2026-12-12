@@ -162,9 +162,12 @@ jobs:
       with:
         name: Plugin.Maui.Realm.${{ needs.build-packages.outputs.package_version }}
         path: ${{ github.workspace }}/Realm/packages/
-    - uses: actions/setup-dotnet@5d1464d5da459f3d7085106d52e499f4dc5d0f59
+    # The xcode-27 runner is Apple Silicon. The older pinned setup-dotnet installed the x64 SDK there, which cannot
+    # load (incompatible architecture), so use a version with the architecture input and ask for arm64.
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
+        architecture: arm64
     - name: Setup Maui workload
       run: dotnet workload install maui
     - name: Setup Xcode
