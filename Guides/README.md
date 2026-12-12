@@ -11,7 +11,8 @@ SDK.
 >
 
 ## Get Started
-- [Install the .NET SDK](install.md): reference the SDK and build the native library.
+- [Install the .NET SDK](install.md): add the NuGet package, or reference the source.
+- [Migrating from the Realm package](migrating-from-realm.md): moving an existing app from the original `Realm` package.
 - [Quick Start](quick-start.md): define a model, open a realm, and read and write data.
 - [Platform and Framework Compatibility](compatibility.md): supported platforms, .NET and C# versions.
 

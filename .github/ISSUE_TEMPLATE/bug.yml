@@ -27,19 +27,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What version of the .NET SDK are you using?
-    validations:
-      required: true
-  - type: dropdown
-    id: services
-    attributes:
-      label: What Atlas Services are you using?
-      options:
-        - -- select --
-        - Local Database only
-        - Atlas Device Sync
-        - 'Atlas App Services: Functions or GraphQL or DataAPI etc'
-        - Both Atlas Device Sync and Atlas App Services
+      description: What version of the Plugin.Maui.Realm package are you using?
     validations:
       required: true
   - type: dropdown
@@ -48,10 +36,9 @@ body:
       label: "What type of application is this?"
       options:
         - -- select --
-        - Unity
-        - Xamarin
-        - WPF
-        - Console/Server
+        - .NET MAUI (Android)
+        - .NET MAUI (iOS)
+        - .NET MAUI (Windows)
         - Other
     validations:
       required: true

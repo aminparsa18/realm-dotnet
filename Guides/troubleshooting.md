@@ -15,11 +15,13 @@ See [Define an Object Model](model-data/define-object-model.md) for the model ru
 
 ### "Partial property must have an implementation part"
 If every `partial` property in your models reports error CS9248, the source
-generator is not running. Check that your project references
-`Realm.SourceGenerator` as an analyzer (see [Install the .NET SDK](install.md)):
+generator is not running. Check that the project that declares the models
+references the `Plugin.Maui.Realm` package, which carries the generator
+(see [Install the .NET SDK](install.md)). If you reference the source instead of
+the package, the project must reference `Realm.SourceGenerator` as an analyzer:
 
 ```xml
-<ProjectReference Include="path/to/realm-dotnet/Realm/Realm.SourceGenerator/Realm.SourceGenerator.csproj"
+<ProjectReference Include="path/to/Plugin.Maui.Realm/Realm/Realm.SourceGenerator/Realm.SourceGenerator.csproj"
                   OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 ```
 
@@ -30,7 +32,7 @@ library is missing from the app. The original `DllNotFoundException`,
 `EntryPointNotFoundException` or `BadImageFormatException` is the
 `InnerException`. Check that:
 
-- The app project references the `Realm` package, not only a class library
+- The app project references the `Plugin.Maui.Realm` package, not only a class library
   that uses it.
 - The app runs on a supported platform and architecture. On Android that is
   `arm64-v8a` and `x86_64`; `armeabi-v7a` and `x86` are not supported. See
@@ -66,7 +68,7 @@ generator did not process it. Check that:
 
 - The class is declared `partial` and implements `IRealmObject` or
   `IEmbeddedObject` directly.
-- The project that declares the class references the `Realm` package, which
+- The project that declares the class references the `Plugin.Maui.Realm` package, which
   carries the source generator. A model in a separate class library needs the
   reference in that library.
 - The build has no source generator errors (diagnostics starting with `RLM`).

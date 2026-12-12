@@ -1,6 +1,6 @@
 # Platform and Framework Compatibility - .NET SDK
 ## Target Platforms
-The SDK is a .NET MAUI library. The `Realm` package targets `net10.0`, so it
+The SDK is a .NET MAUI library. The `Plugin.Maui.Realm` package targets `net10.0`, so it
 can be used from MAUI apps that target .NET 10 or later.
 
 The managed library runs on top of a native library (`realm-wrappers`), which
@@ -10,8 +10,8 @@ contains these native builds:
 |Platform|Status|
 | --- | --- |
 |Android|Supported on `arm64-v8a` and `x86_64` devices and emulators. The native libraries are built for API level 21 and later and are 16 KB page-size aligned. Other ABIs (`armeabi-v7a`, `x86`) are not included.|
-|iOS|iOS **simulator** only. Device builds are not included yet. The native library's deployment target is iOS 12.0.|
-|Windows|Not available yet: no native build is included.|
+|iOS|`arm64` devices and the simulator. The native library's deployment target is iOS 12.0.|
+|Windows|Not available yet: no native build is included. A Windows build of an app that references the package reports warning `PMREALM001`.|
 |Mac Catalyst|Not supported.|
 
 Use your MAUI app's own minimum OS versions (`SupportedOSPlatformVersion`) as
@@ -35,7 +35,7 @@ MAUI tooling.
 The `arm64-v8a` and `x86_64` native libraries are included, and .NET for Android
 packages them automatically from the NuGet package. There is no props file to
 import, and the package can be referenced from the app project or only from a
-class library. Reference `Realm` from every project that declares Realm models,
+class library. Reference `Plugin.Maui.Realm` from every project that declares Realm models,
 because the source generator comes with the package. On a device or emulator
 with a different ABI (`armeabi-v7a`, `x86`), the first call into Realm throws a
 `RealmException` that lists the supported ABIs and the likely causes, with the
@@ -54,7 +54,7 @@ Only `arm64-v8a` has been verified on a physical device; `x86_64` is packaged
 but has not been run in an emulator.
 
 ## Trimming and NativeAOT
-The `Realm` library is marked trimmable and AOT-compatible (`IsTrimmable`,
+The `Plugin.Maui.Realm` library is marked trimmable and AOT-compatible (`IsTrimmable`,
 `IsAotCompatible`) and builds without trim or AOT warnings. Source-generated
 models need no extra configuration: Realm reaches each model's schema and
 factory methods through the generated helper class, which is annotated so the

@@ -2,7 +2,7 @@
 
 ## Filing Issues
 
-Whether you find a bug, typo or an API call that could be clarified, please [file an issue](https://github.com/realm/realm-dotnet/issues) on our GitHub repository.
+Whether you find a bug, typo or an API call that could be clarified, please [file an issue](https://github.com/aminparsa18/Plugin.Maui.Realm/issues) on this GitHub repository.
 
 When filing an issue, please provide as much of the following information as possible in order to help others fix it:
 
@@ -10,19 +10,25 @@ When filing an issue, please provide as much of the following information as pos
 2. **Expected results**
 3. **Actual results**
 4. **Steps to reproduce**
-5. **Code sample that highlights the issue** (full Xamarin Studio or Visual Studio projects that we can compile ourselves are ideal)
-6. **Version of Realm / Xamarin Studio or Visual Studio / OSX, Windows or Linux**
-6. **Version of target mobile OS**
-7. **Version of NuGet dependency manager**
-
-If you'd like to send us sensitive sample code to help troubleshoot your issue, you can email <help@realm.io> directly.
+5. **Code sample that highlights the issue** (a MAUI project that we can build ourselves is ideal)
+6. **Version of Plugin.Maui.Realm / your IDE / the .NET SDK and MAUI workload**
+7. **Version of target mobile OS**
 
 ## Contributing Enhancements
 
-We love contributions to Realm! If you'd like to contribute code, documentation, or any other improvements, please [file a Pull Request](https://github.com/realm/realm-dotnet/pulls) on our GitHub repository. Make sure to accept our [CLA](#CLA) and to follow our [style guide](https://github.com/realm/realm-dotnet/wiki/Objective-C-Style-Guide).
+Contributions are welcome. Open an issue first for anything larger than a small fix, so the direction can be agreed
+before you spend time on it. Then send a pull request.
 
-### CLA
+This fork only serves .NET MAUI on Android, iOS and Windows. Changes that add support for other frameworks are
+out of scope.
 
-Realm welcomes all contributions! The only requirement we have is that, like many other projects, we need to have a [Contributor License Agreement](https://en.wikipedia.org/wiki/Contributor_License_Agreement) (CLA) in place before we can accept any external code. Our own CLA is a modified version of the Apache Software Foundation’s CLA.
+Before you open a pull request:
 
-[Please submit your CLA electronically using our Google form](https://docs.google.com/forms/d/1ga5zIS9qnwwFPmbq-orSPsiBIXQjltKg7ytHd2NmDYo/viewform) so we can accept your submissions. The GitHub username you file there will need to match that of your Pull Requests. If you have any questions or cannot file the CLA electronically, you can email <help@realm.io>.
+* Build the library with `dotnet build Realm/Realm/Realm.csproj`. The built-in .NET analyzers are configured in
+  `.editorconfig`, and public API needs XML documentation.
+* Run the source generator tests: `dotnet test --project Tests/SourceGenerators/Realm.SourceGenerator.Tests`.
+* For changes to the library, run the main suite on a device through `Tests/Tests.Maui`, as described in the
+  [README](README.md#running-the-tests).
+* Add an entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
+
+By contributing you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).

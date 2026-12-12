@@ -3,7 +3,9 @@
     <img src="./media/logo.svg" alt="realm">
 </picture>
 
-# Realm for .NET MAUI
+# Plugin.Maui.Realm
+
+[![NuGet](https://img.shields.io/nuget/v/Plugin.Maui.Realm.svg)](https://www.nuget.org/packages/Plugin.Maui.Realm)
 
 A local object database for .NET MAUI apps, built on [Realm Core](https://github.com/realm/realm-core).
 
@@ -53,18 +55,30 @@ The library targets `net10.0` and requires C# 13 or later.
 |Platform|Status|
 | --- | --- |
 |Android|`arm64-v8a`, `x86_64`|
-|iOS|Simulator only (device builds not yet included)|
-|Windows|Not yet: no native build|
+|iOS|`arm64` device and simulator|
+|Windows|Not yet: no native build. A Windows build of an app that references the package reports warning `PMREALM001`.|
+|Mac Catalyst|Not supported|
 
 See [Platform and Framework Compatibility](Guides/compatibility.md) for details.
 
 ## Getting Started
 
-The library is not published to NuGet yet. Do not install the `Realm` package
-from nuget.org: that is the original upstream SDK.
+Install the package in your MAUI app project, and in every project that declares Realm models:
 
-See [Install the .NET SDK](Guides/install.md) to reference the library from
-source, then the [Quick Start](Guides/quick-start.md).
+```bash
+dotnet add package Plugin.Maui.Realm
+```
+
+The package includes the source generator and the native library for each supported platform.
+The API lives in the `Realms` namespace, as in the original SDK:
+
+```csharp
+using Realms;
+```
+
+Then follow the [Quick Start](Guides/quick-start.md). Coming from the original `Realm` package?
+Read [Migrating from the Realm package](Guides/migrating-from-realm.md) first. Do not install both
+packages in the same project.
 
 ## Documentation
 
@@ -81,7 +95,7 @@ Prerequisites:
 
 Steps:
 
-1. Clone with submodules: `git clone --recurse-submodules <repo-url>`.
+1. Clone with submodules: `git clone --recurse-submodules https://github.com/aminparsa18/Plugin.Maui.Realm.git`.
 1. Build the Android native libraries as described in [`wrappers/README.md`](wrappers/README.md):
    `./wrappers/build-android.sh --ARCH=arm64-v8a --configuration=Release` and
    `./wrappers/build-android.sh --ARCH=x86_64 --configuration=Release`.

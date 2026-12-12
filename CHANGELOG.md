@@ -1,16 +1,53 @@
-## vNext (TBD)
+# Changelog
 
-### Enhancements
-* None
+All notable changes to Plugin.Maui.Realm are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+Rename this section to the version and date when you release it (see `.github/workflows/publish.yml`).
+
+### Added
+- First release as `Plugin.Maui.Realm`, a community-maintained, MAUI-only fork of realm-dotnet 20.1.0.
+  Install it with `dotnet add package Plugin.Maui.Realm`. The namespace is still `Realms`.
+- Native libraries for Android (`arm64-v8a`, `x86_64`) and iOS (`arm64` device and simulator) in the package.
+  The iOS framework is linked into the app by `build/Plugin.Maui.Realm.targets`.
+- LINQ: `Take`, `Distinct`, `DistinctBy`, `Reverse`, `Sum`, `Min`, `Max`, `Average`, `LongCount`, `DefaultIfEmpty`,
+  `Select` of a property, link path or the object, collection and backlink operators in predicates, and linked-object
+  properties. See [Docs/linqsupport.md](Docs/linqsupport.md) for what is and is not supported.
+- `[Backlink]` can target dictionary properties.
+- The C# `required` modifier is supported on persisted properties.
+- A descriptive `RealmException` when the native library cannot be loaded.
+
+### Changed
+- **Breaking:** the library targets `net10.0` only. Xamarin, Unity, UWP, Avalonia, tvOS, Mac Catalyst and the
+  netstandard, net6 and net8 targets are gone.
+- **Breaking:** the Fody weaver and the `RealmObject` / `EmbeddedObject` base classes are removed. Models are
+  `partial` classes that implement `IRealmObject` / `IEmbeddedObject` and use the source generator.
+  See [Migrating from the Realm package](Guides/migrating-from-realm.md).
+- **Breaking:** the `MongoDB.Bson` dependency is removed. `ObjectId` is `Realms.ObjectId`, decimal properties are
+  `decimal`, and Realm objects have no BSON serialization (use System.Text.Json).
+- The library is trimmable and NativeAOT-compatible. Model schemas come from the generated helper instead of
+  reflection.
+- Encryption on Android and Linux uses a vendored Mbed TLS instead of OpenSSL. Files encrypted by the earlier
+  builds stay readable. The Android arm64 native library went from 10.4 MB to 3.9 MB.
+- Realm Core is a fork (`aminparsa18/realm-core`, branch `maui`) on top of Core 20.1.2.
+- Analyzers: the built-in .NET analyzers replace StyleCop; public API has XML documentation.
 
 ### Fixed
-* None
+- Exceptions thrown by notification handlers surface as normal unhandled exceptions instead of being swallowed in
+  native frames.
+- The first collection notification always has `null` changes.
+- LINQ queries no longer silently drop captured boolean conditions or unsupported predicates.
+- Two-way bindings no longer loop on rapid property sets.
+- Several native handle leaks in notification subscriptions.
+- .NET 10 on iOS resolves the `realm-wrappers` framework (realm-dotnet#3711).
 
-### Compatibility
-* Realm Studio: 15.0.0 or later.
+## Upstream history (realm-dotnet)
 
-### Internal
-* Using Core x.y.z.
+Everything below is the changelog of the original realm-dotnet SDK, up to 20.1.0, which this fork starts from.
+Entries describe the upstream package, not Plugin.Maui.Realm.
 
 ## 20.1.0 (2025-01-07)
 

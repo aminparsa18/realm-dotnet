@@ -2,9 +2,11 @@
 
 ## What this repo is
 
-A personal fork of `realm-dotnet` (upstream is no longer maintained), being reshaped into a **MAUI-only** local database library. It may be renamed and republished as `Plugin.Maui.Realm`. The only target that matters is .NET MAUI on Android, iOS and Windows. If something does not serve MAUI, it is a candidate for removal.
+A personal fork of `realm-dotnet` (upstream is no longer maintained), reshaped into a **MAUI-only** local database library and published to NuGet as **`Plugin.Maui.Realm`** (same naming as the user's other MAUI plugins). The only target that matters is .NET MAUI on Android, iOS and Windows. If something does not serve MAUI, it is a candidate for removal.
 
-Remote: `origin` is the user's own fork (`aminparsa18/realm-dotnet`), branch `main`.
+Naming: the NuGet `PackageId` is `Plugin.Maui.Realm`; the namespace stays `Realms` and the assembly stays `Realm` on purpose (source compatibility for people coming from the `Realm` package, and a `Plugin.Maui.Realm` namespace would sit next to the `Realms.Realm` class). Folders (`Realm/Realm`, ...) and project names are unchanged.
+
+Remote: `origin` is the user's own repository, branch `main`. It is named `aminparsa18/Plugin.Maui.Realm` after the GitHub rename; the old name `aminparsa18/realm-dotnet` redirects.
 
 ## Direction and decisions already made
 
@@ -58,6 +60,14 @@ This Intel machine cannot run Xcode 27, which `net11.0-ios` needs, so iOS runs o
 
 Gotchas: headless runs deliberately skip on-screen updates (the on-screen counters stay at 0), because per-test UI updates backed up the main thread and iOS's watchdog killed the app (`0x8BADF00D`) around 3,800 tests. Crash reports: `xcrun devicectl device info files --device <id> --domain-type systemCrashLogs`, then `device copy from`. When watching the log, do not grep for `rror`: parameter names like `expectedErrorFragment` match it. `GetInstance_RepeatedOpenWriteDispose_DoesNotCrash` takes about a minute; a quiet log is not a hang.
 
+## Releasing to NuGet
+
+`.github/workflows/publish.yml` builds the native wrappers (`wrappers.yml`: Android arm64 + x86_64, iOS device + simulator), packs `Realm/Realm/Realm.csproj`, checks the package contents, and pushes to nuget.org with Trusted Publishing (OIDC, environment `release`, secret `NUGET_USER`), the same setup as the other `Plugin.Maui.*` repos. The nuget.org policy needs: owner `aminparsa18`, repository `Plugin.Maui.Realm`, workflow `publish.yml`, environment `release`.
+
+To release: bump `<VersionPrefix>` in `Realm/AssemblyInfo.props`, rename `[Unreleased]` in `CHANGELOG.md` to the version and date, merge to `main`, then publish a GitHub release tagged `v<version>`. The workflow fails if the tag and the packed version differ, or if any expected native library is missing from the package.
+
+Package layout: `build/Plugin.Maui.Realm.targets` (file name must equal the PackageId) adds the iOS framework as a `NativeReference`, device or simulator by `RuntimeIdentifier`, and warns (`PMREALM001`) on Windows, which has no native library yet. Android natives are picked up from `runtimes/<rid>/native/` by .NET for Android itself. `Realm.Native.InSolution.props` is the in-repo equivalent used by the test apps. Tests, benchmarks and `main.yml`/`pr.yml` consume the packed nupkg through `-p:UseRealmNupkgsWithVersion=<version>`.
+
 ## How to work: long-running tasks (IMPORTANT)
 
 Builds, test runs, restores and anything else that can take more than a few seconds must **never block the conversation**.
@@ -76,7 +86,10 @@ Builds, test runs, restores and anything else that can take more than a few seco
 
 ## Known leftovers / backlog
 
-- Native packaging still includes Linux, Windows x86 and Mac Catalyst binaries; decide what to keep.
+- Windows: build the wrapper (`wrappers/build.ps1`), add a job to `wrappers.yml`, pack it at `runtimes/win-x64/native/realm-wrappers.dll`, add it to the expected-files check in `publish.yml`, and remove the `PMREALM001` warning from `build/Plugin.Maui.Realm.targets`.
+- The iOS device wrapper is built in CI (`wrappers.yml`) and packed, but the CI recipe has not run yet; the local recipe is verified. First `publish.yml` run is also the first check of the iOS packaging and the `build/Plugin.Maui.Realm.targets` import on a real consumer.
+- `main.yml` and `pr.yml` still use the upstream runner label `xcode-27` for the iOS build job, which is not a GitHub-hosted label. Pick a real runner when Xcode 27 is available.
+- Decide on the package icon: `icon.png` is the Realm logo (MongoDB trademark).
 - Xamarin/IL2CPP workaround comments (e.g. `Operator.cs`) are kept until verified obsolete.
 - `Operator.cs` is generated from `Operator.tt` (T4), but T4 is not run here; keep both in sync by hand.
 - Validate the .NET 10 iOS native-library resolver fix from [realm-dotnet#3711](https://github.com/realm/realm-dotnet/issues/3711) **on a physical iOS device** (not just a green CI build; CI only compiles the simulator build and never launches the app). The fix is in `NativeCommon.Initialize` (`DllImportSearchPath.ApplicationDirectory` for the `realm-wrappers` framework) and is committed and pushed. **Verified on a physical iPhone 14 Plus (iOS 26.7.1) with `net10.0-ios`**: first native call succeeds and the full Realm suite passes (5240 tests, 0 failed, 11 skipped). Still unverified on `net11.0-ios` and with the real Xcode 27 toolchain.
