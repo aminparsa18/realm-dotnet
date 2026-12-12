@@ -6,7 +6,7 @@ All notable changes to Plugin.Maui.Realm are documented in this file. The format
 
 ## [Unreleased]
 
-Rename this section to the version and date when you release it (see `.github/workflows/publish.yml`).
+## [0.1.0] - 2026-12-12
 
 ### Added
 - First release as `Plugin.Maui.Realm`, a community-maintained, MAUI-only fork of realm-dotnet 20.1.0.
